@@ -184,16 +184,23 @@ export default function AdminPage() {
         try {
           const loadedTasks = await Promise.all(
             snapshot.docs.map(async (item) => {
-              const task = { id: item.id, ...item.data() } as Task;
+              const task = { ...(item.data() as Task), id: item.id };
               const subtasksCol = collection(db, 'users', user.uid, 'tasks', item.id, 'subtasks');
               const subtasksSnap = await getDocs(subtasksCol);
-              task.subtasks = subtasksSnap.docs.map((sub) => ({ id: sub.id, ...(sub.data() as any) }));
+              task.subtasks = subtasksSnap.docs.map((sub) => ({ ...(sub.data() as any), id: sub.id }));
               return task;
             }),
           );
 
           if (!cancelled) {
-            setTasks(loadedTasks.filter((task) => !task.isRecurring || task.endDate));
+            const taskMap = new Map<string, Task>();
+            for (const item of loadedTasks) {
+              if (item.id) {
+                taskMap.set(item.id, item);
+              }
+            }
+            const uniqueTasks = Array.from(taskMap.values());
+            setTasks(uniqueTasks.filter((task) => !task.isRecurring || task.endDate));
             setLoaded(true);
           }
         } catch (err) {
@@ -442,8 +449,8 @@ export default function AdminPage() {
             </button>
           </div>
         ) : (
-          filteredTasks.map((task) => (
-            <article key={task.id} className={`work-card ${cardStatusClass(task)}`}>
+          filteredTasks.map((task, index) => (
+            <article key={task.id || `task-${index}`} className={`work-card ${cardStatusClass(task)}`}>
               <div className="work-card-top">
                 <div className="work-card-title-wrap">
                   <span className="work-card-kicker">{task.priority || 'Thường'}</span>

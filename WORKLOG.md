@@ -47,3 +47,11 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - Sửa an toàn phép tính ngày còn lại (`daysLeft`) trong thùng rác của trang `templates`.
 - **Cấu hình ESLint Flat Config**:
   - Thêm `eslint.config.mjs` tương thích với ESLint v9 và Next.js 16.
+
+#### 5. Sửa lỗi trùng lặp React Key ("Encountered two children with the same key")
+- **Nguyên nhân**:
+  - Tại `app/admin/page.tsx`, khi nạp tasks từ Firestore: `const task = { id: item.id, ...item.data() }`. Nếu trong document data của Firestore có trường `id` (do sao chép, import hoặc lưu task kèm form), `...item.data()` sẽ ghi đè lên `id: item.id` thật của document, dẫn đến việc nhiều document nhận chung một `task.id` và React báo lỗi trùng key khi render `<article key={task.id}>`.
+- **Giải pháp**:
+  - Đảo thứ tự gán thuộc tính thành `{ ...(item.data() as Task), id: item.id }` để ID document Firestore luôn được ưu tiên cao nhất, không bao giờ bị ghi đè.
+  - Sử dụng cấu trúc `Map<string, Task>` để loại bỏ hoàn toàn các task trùng lặp `id` trước khi đưa vào state `tasks` tại `app/admin/page.tsx`, `app/admin/journal/page.tsx`, và `app/admin/templates/page.tsx`.
+  - Bổ sung fallback key dạng `key={task.id || ...}` tại các vòng lặp render danh sách để đảm bảo an toàn tuyệt đối.

@@ -55,17 +55,17 @@ export default function TemplatesPage() {
       const tasksCol = collection(db, 'users', user.uid, 'tasks');
       const q = query(tasksCol, where('isRecurring', '==', true));
       offTasks = onSnapshot(q, (snapshot) => {
-        const active: Task[] = [];
-        const trash: Task[] = [];
+        const activeMap = new Map<string, Task>();
+        const trashMap = new Map<string, Task>();
 
         snapshot.forEach((item) => {
           const data = { ...(item.data() as Task), id: item.id };
-          if (data.deletedAt) trash.push(data);
-          else active.push(data);
+          if (data.deletedAt) trashMap.set(item.id, data);
+          else activeMap.set(item.id, data);
         });
 
-        setTemplates(active);
-        setTrashed(trash);
+        setTemplates(Array.from(activeMap.values()));
+        setTrashed(Array.from(trashMap.values()));
       });
     });
 
@@ -195,8 +195,8 @@ export default function TemplatesPage() {
           </div>
         ) : (
           <div className="templates-list">
-            {templates.map((task) => (
-              <article key={task.id} className="templates-card">
+            {templates.map((task, idx) => (
+              <article key={task.id || `template-${idx}`} className="templates-card">
                 <div className="templates-card-top">
                   <div className="templates-card-title">{task.title}</div>
                   <span className="templates-recurring-badge">Định kỳ</span>
@@ -234,7 +234,7 @@ export default function TemplatesPage() {
           </div>
         ) : (
           <div className="templates-list">
-            {trashed.map((task) => {
+            {trashed.map((task, idx) => {
               let deletedTime = Date.now();
               if (task.deletedAt && typeof task.deletedAt === 'object' && 'toDate' in task.deletedAt && typeof task.deletedAt.toDate === 'function') {
                 deletedTime = task.deletedAt.toDate().getTime();
@@ -245,7 +245,7 @@ export default function TemplatesPage() {
               const daysLeft = Math.max(0, Math.ceil((deletedTime + 90 * 24 * 60 * 60 * 1000 - Date.now()) / (1000 * 60 * 60 * 24)));
 
               return (
-                <div key={task.id} className="templates-card templates-card-trashed">
+                <div key={task.id || `trashed-${idx}`} className="templates-card templates-card-trashed">
                   <div>
                     <div className="templates-trashed-title">{task.title}</div>
                     <div className="templates-trashed-days">Tự động xóa sau {daysLeft} ngày.</div>

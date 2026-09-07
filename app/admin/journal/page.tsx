@@ -43,7 +43,11 @@ export default function JournalPage() {
       const tasksCol = collection(db, 'users', user.uid, 'tasks');
       const q = query(tasksCol, where('status', '==', 'completed'));
       offTasks = onSnapshot(q, (snapshot) => {
-        setTasks(snapshot.docs.map((item) => ({ ...(item.data() as Task), id: item.id })));
+        const taskMap = new Map<string, Task>();
+        for (const item of snapshot.docs) {
+          taskMap.set(item.id, { ...(item.data() as Task), id: item.id });
+        }
+        setTasks(Array.from(taskMap.values()));
         setLoaded(true);
       });
     });
@@ -233,8 +237,8 @@ export default function JournalPage() {
               </tr>
             </thead>
             <tbody>
-              {filteredTasks.map((task) => (
-                <tr key={task.id}>
+              {filteredTasks.map((task, index) => (
+                <tr key={task.id || `journal-${index}`}>
                   <td className="journal-cell-date">
                     <span className="journal-date-full">{formatDateFull(task.endDate || task.dueDate)}</span>
                     <span className="journal-date-short">{formatDateShort(task.endDate || task.dueDate)}</span>
