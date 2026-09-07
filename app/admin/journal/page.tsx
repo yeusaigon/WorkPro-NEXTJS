@@ -31,7 +31,10 @@ export default function JournalPage() {
     setSelectedMonth(now.getMonth());
     setSelectedYear(now.getFullYear());
 
+    let offTasks: (() => void) | undefined;
     const offAuth = onAuthStateChanged(auth, (user) => {
+      offTasks?.();
+
       if (!user) {
         window.location.href = '/login/';
         return;
@@ -39,21 +42,41 @@ export default function JournalPage() {
 
       const tasksCol = collection(db, 'users', user.uid, 'tasks');
       const q = query(tasksCol, where('status', '==', 'completed'));
-      const offTasks = onSnapshot(q, (snapshot) => {
+      offTasks = onSnapshot(q, (snapshot) => {
         setTasks(snapshot.docs.map((item) => ({ ...(item.data() as Task), id: item.id })));
         setLoaded(true);
       });
-
-      return () => offTasks();
     });
 
-    return () => offAuth();
+    return () => {
+      offTasks?.();
+      offAuth();
+    };
   }, [auth, db]);
 
+  const parseTaskDate = (task: Task) => {
+    const raw = task.endDate || task.dueDate;
+    if (!raw) return null;
+    const parts = raw.slice(0, 10).split('-');
+    if (parts.length >= 2) {
+      return {
+        year: parseInt(parts[0], 10),
+        month: parseInt(parts[1], 10) - 1,
+      };
+    }
+    const d = new Date(raw);
+    return isNaN(d.getTime()) ? null : { year: d.getFullYear(), month: d.getMonth() };
+  };
+
   const years = useMemo(() => {
-    const list = [...new Set(tasks.map((task) => new Date(task.endDate || task.dueDate || 0).getFullYear()))]
-      .filter((y) => !Number.isNaN(y))
-      .sort((a, b) => b - a);
+    const list = [
+      ...new Set(
+        tasks
+          .map((task) => parseTaskDate(task)?.year)
+          .filter((y): y is number => typeof y === 'number' && !Number.isNaN(y)),
+      ),
+    ].sort((a, b) => b - a);
+
     const currentYear = new Date().getFullYear();
     if (!list.includes(currentYear)) list.unshift(currentYear);
     return list;
@@ -63,9 +86,10 @@ export default function JournalPage() {
     let list = [...tasks];
 
     list = list.filter((task) => {
-      const date = new Date(task.endDate || task.dueDate || 0);
-      const matchMonth = selectedMonth === 'all' || date.getMonth() === selectedMonth;
-      const matchYear = selectedYear === 'all' || date.getFullYear() === selectedYear;
+      const parsed = parseTaskDate(task);
+      if (!parsed) return selectedMonth === 'all' && selectedYear === 'all';
+      const matchMonth = selectedMonth === 'all' || parsed.month === selectedMonth;
+      const matchYear = selectedYear === 'all' || parsed.year === selectedYear;
       return matchMonth && matchYear;
     });
 

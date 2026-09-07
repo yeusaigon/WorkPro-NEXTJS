@@ -122,8 +122,16 @@ export default function ReportPage() {
 
       const monthTasks = tasks.filter((t) => {
         if (t.isRecurring && !t.instanceDate) return false;
-        const d = new Date(t.endDate || t.startDate || t.dueDate || "");
-        return d.getMonth() === selMonth && d.getFullYear() === selYear;
+        const dateStr = t.endDate || t.startDate || t.dueDate || "";
+        if (!dateStr) return false;
+        const parts = dateStr.slice(0, 10).split("-");
+        if (parts.length >= 2) {
+          const y = parseInt(parts[0], 10);
+          const m = parseInt(parts[1], 10) - 1;
+          return m === selMonth && y === selYear;
+        }
+        const d = new Date(dateStr);
+        return !isNaN(d.getTime()) && d.getMonth() === selMonth && d.getFullYear() === selYear;
       });
 
       const layoutRef = doc(db, "users", user.uid, "report_layouts", `${selYear}-${selMonth}`);

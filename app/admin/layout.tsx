@@ -182,9 +182,10 @@ export default function AdminLayout({
       });
 
       // Templates count (recurring templates)
-      const templatesCol = collection(db, 'users', user.uid, 'templates');
-      const offTemplates = onSnapshot(templatesCol, (snap) => {
-        setBadgeCounts((prev) => ({ ...prev, templates: snap.size }));
+      const qTemplates = query(tasksCol, where('isRecurring', '==', true));
+      const offTemplates = onSnapshot(qTemplates, (snap) => {
+        const activeCount = snap.docs.filter((d) => !d.data().deletedAt).length;
+        setBadgeCounts((prev) => ({ ...prev, templates: activeCount }));
       });
 
       return () => {

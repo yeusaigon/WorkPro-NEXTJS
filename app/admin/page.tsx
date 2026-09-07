@@ -91,6 +91,13 @@ const getWeekBounds = (source: Date) => {
   return { weekStart, weekEnd };
 };
 
+export const getEffectiveTaskStatus = (task: Task, todayKey = toLocalDateKey()): 'doing' | 'overdue' | 'completed' => {
+  if (task.status === 'completed') return 'completed';
+  const dateValue = task.endDate ? task.endDate.slice(0, 10) : '';
+  if (dateValue && dateValue < todayKey) return 'overdue';
+  return 'doing';
+};
+
 const computeStats = (docs: Task[], todayKey: string): TaskStats => {
   const stats = { ...emptyStats };
   const today = new Date();
@@ -98,16 +105,17 @@ const computeStats = (docs: Task[], todayKey: string): TaskStats => {
   const { weekStart, weekEnd } = getWeekBounds(today);
 
   for (const task of docs) {
+    const effectiveStatus = getEffectiveTaskStatus(task, todayKey);
     const dateValue = task.endDate ?? '';
     const dateObj = parseDate(dateValue);
 
     stats.total += 1;
-    if (task.status === 'doing' || task.status === 'upcoming') stats.doing += 1;
-    if (task.status === 'completed') stats.completed += 1;
-    if (task.status === 'overdue') stats.overdue += 1;
-    if (dateValue.slice(0, 10) === todayKey && task.status !== 'completed') stats.today += 1;
+    if (effectiveStatus === 'doing') stats.doing += 1;
+    if (effectiveStatus === 'completed') stats.completed += 1;
+    if (effectiveStatus === 'overdue') stats.overdue += 1;
+    if (dateValue.slice(0, 10) === todayKey && effectiveStatus !== 'completed') stats.today += 1;
 
-    if (task.status === 'completed' && dateObj && dateObj >= weekStart && dateObj <= weekEnd) {
+    if (effectiveStatus === 'completed' && dateObj && dateObj >= weekStart && dateObj <= weekEnd) {
       stats.doneWeek += 1;
     }
   }
@@ -161,6 +169,7 @@ export default function AdminPage() {
     }
 
     let offTasks: (() => void) | undefined;
+    let cancelled = false;
     const offAuth = onAuthStateChanged(auth, (user) => {
       offTasks?.();
 
@@ -172,22 +181,30 @@ export default function AdminPage() {
       const tasksCol = collection(db, 'users', user.uid, 'tasks');
       const q = query(tasksCol);
       offTasks = onSnapshot(q, async (snapshot) => {
-        const loadedTasks = await Promise.all(
-          snapshot.docs.map(async (item) => {
-            const task = { id: item.id, ...item.data() } as Task;
-            const subtasksCol = collection(db, 'users', user.uid, 'tasks', item.id, 'subtasks');
-            const subtasksSnap = await getDocs(subtasksCol);
-            task.subtasks = subtasksSnap.docs.map((sub) => ({ id: sub.id, ...(sub.data() as any) }));
-            return task;
-          }),
-        );
+        try {
+          const loadedTasks = await Promise.all(
+            snapshot.docs.map(async (item) => {
+              const task = { id: item.id, ...item.data() } as Task;
+              const subtasksCol = collection(db, 'users', user.uid, 'tasks', item.id, 'subtasks');
+              const subtasksSnap = await getDocs(subtasksCol);
+              task.subtasks = subtasksSnap.docs.map((sub) => ({ id: sub.id, ...(sub.data() as any) }));
+              return task;
+            }),
+          );
 
-        setTasks(loadedTasks.filter((task) => !task.isRecurring || task.endDate));
-        setLoaded(true);
+          if (!cancelled) {
+            setTasks(loadedTasks.filter((task) => !task.isRecurring || task.endDate));
+            setLoaded(true);
+          }
+        } catch (err) {
+          console.error('[AdminPage] Error loading tasks:', err);
+          if (!cancelled) setLoaded(true);
+        }
       });
     });
 
     return () => {
+      cancelled = true;
       offTasks?.();
       offAuth();
     };
@@ -211,6 +228,7 @@ export default function AdminPage() {
   const stats = useMemo(() => computeStats(tasks, toLocalDateKey()), [tasks]);
 
   const filteredTasks = useMemo(() => {
+    const todayKey = toLocalDateKey();
     let list = [...tasks];
 
     if (filterMonth) {
@@ -218,9 +236,8 @@ export default function AdminPage() {
     }
 
     list = list.filter((task) => {
-      if (activeFilter === 'doing') return task.status === 'doing' || task.status === 'upcoming';
-      if (activeFilter === 'completed') return task.status === 'completed';
-      return task.status === 'overdue';
+      const effectiveStatus = getEffectiveTaskStatus(task, todayKey);
+      return effectiveStatus === activeFilter;
     });
 
     if (deferredSearchTerm) {
@@ -240,14 +257,14 @@ export default function AdminPage() {
   }, [tasks, filterMonth, activeFilter, deferredSearchTerm, sortBy]);
 
   const counts = useMemo(() => {
+    const todayKey = toLocalDateKey();
     const result = { doing: 0, overdue: 0, completed: 0 };
     const monthTasks = filterMonth
       ? tasks.filter((task) => (task.endDate || '').startsWith(filterMonth))
       : tasks;
     monthTasks.forEach((task) => {
-      if (task.status === 'doing' || task.status === 'upcoming') result.doing += 1;
-      if (task.status === 'overdue') result.overdue += 1;
-      if (task.status === 'completed') result.completed += 1;
+      const effectiveStatus = getEffectiveTaskStatus(task, todayKey);
+      result[effectiveStatus] += 1;
     });
     return result;
   }, [tasks, filterMonth]);
@@ -315,8 +332,9 @@ export default function AdminPage() {
   const toggleTask = async (task: Task) => {
     const user = auth.currentUser;
     if (!user) return;
+    const isCompleted = task.status === 'completed';
     await updateDoc(doc(db, 'users', user.uid, 'tasks', task.id), {
-      status: task.status === 'completed' ? 'doing' : 'completed',
+      status: isCompleted ? 'doing' : 'completed',
     });
   };
 
@@ -327,10 +345,8 @@ export default function AdminPage() {
     setDeleteId(null);
   };
 
-  const cardStatusClass = (status?: string) => {
-    if (status === 'completed') return 'completed';
-    if (status === 'overdue') return 'overdue';
-    return 'doing';
+  const cardStatusClass = (task: Task) => {
+    return getEffectiveTaskStatus(task);
   };
 
   return (
@@ -405,7 +421,13 @@ export default function AdminPage() {
 
       {/* Task list */}
       <div className="work-list">
-        {filteredTasks.length === 0 ? (
+        {!loaded ? (
+          <div className="work-skeleton">
+            <div className="work-skeleton-card" />
+            <div className="work-skeleton-card" />
+            <div className="work-skeleton-card" />
+          </div>
+        ) : filteredTasks.length === 0 ? (
           <div className="work-empty">
             <div className="work-empty-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24">
@@ -421,7 +443,7 @@ export default function AdminPage() {
           </div>
         ) : (
           filteredTasks.map((task) => (
-            <article key={task.id} className={`work-card ${cardStatusClass(task.status)}`}>
+            <article key={task.id} className={`work-card ${cardStatusClass(task)}`}>
               <div className="work-card-top">
                 <div className="work-card-title-wrap">
                   <span className="work-card-kicker">{task.priority || 'Thường'}</span>

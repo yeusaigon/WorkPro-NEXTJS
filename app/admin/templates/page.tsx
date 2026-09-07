@@ -235,11 +235,14 @@ export default function TemplatesPage() {
         ) : (
           <div className="templates-list">
             {trashed.map((task) => {
-              const deletedDate =
-                task.deletedAt && typeof task.deletedAt === 'object' && 'toDate' in task.deletedAt && task.deletedAt.toDate
-                  ? task.deletedAt.toDate()
-                  : new Date(typeof task.deletedAt === 'string' ? task.deletedAt : '');
-              const daysLeft = Math.max(0, Math.ceil((deletedDate.getTime() + 90 * 24 * 60 * 60 * 1000 - Date.now()) / (1000 * 60 * 60 * 24)));
+              let deletedTime = Date.now();
+              if (task.deletedAt && typeof task.deletedAt === 'object' && 'toDate' in task.deletedAt && typeof task.deletedAt.toDate === 'function') {
+                deletedTime = task.deletedAt.toDate().getTime();
+              } else if (typeof task.deletedAt === 'string') {
+                const parsed = new Date(task.deletedAt).getTime();
+                if (!Number.isNaN(parsed)) deletedTime = parsed;
+              }
+              const daysLeft = Math.max(0, Math.ceil((deletedTime + 90 * 24 * 60 * 60 * 1000 - Date.now()) / (1000 * 60 * 60 * 24)));
 
               return (
                 <div key={task.id} className="templates-card templates-card-trashed">

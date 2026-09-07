@@ -336,8 +336,16 @@
             // Filter Month Tasks
             const monthTasks = allTasks.filter(t => {
                 if(t.isRecurring && !t.instanceDate) return false;
-                const d = new Date(t.endDate || t.startDate || t.dueDate);
-                return d.getMonth() === m && d.getFullYear() === y;
+                const dateStr = t.endDate || t.startDate || t.dueDate || '';
+                if (!dateStr) return false;
+                const parts = dateStr.slice(0, 10).split('-');
+                if (parts.length >= 2) {
+                    const py = parseInt(parts[0], 10);
+                    const pm = parseInt(parts[1], 10) - 1;
+                    return pm === m && py === y;
+                }
+                const d = new Date(dateStr);
+                return !isNaN(d.getTime()) && d.getMonth() === m && d.getFullYear() === y;
             });
 
             // Load Saved Layout

@@ -31,3 +31,19 @@ Stack: **Next.js + React + TypeScript + Firebase**
 #### 3. Tạo quy trình quản lý & nhật ký công việc
 - Tạo file `WORKLOG.md` theo dõi chi tiết toàn bộ tiến trình thay đổi.
 - Thiết lập quy tắc: Hoàn thành tính năng nào ➔ Tự động commit tính năng đó; chỉ push khi có yêu cầu.
+
+#### 4. Rà soát & sửa lỗi logic toàn bộ dự án
+- **Tính toán trạng thái công việc (Overdue/Doing/Completed)**:
+  - Bổ sung hàm chuẩn hóa `getEffectiveTaskStatus`: tự động nhận diện các công việc có hạn chót trước ngày hiện tại là `overdue` (quá hạn) ngay cả khi trạng thái lưu trong Firestore là `doing` hoặc `upcoming`.
+  - Đồng bộ logic hiển thị số đếm (`counts`), bộ lọc danh sách (`filteredTasks`), thống kê (`computeStats`) và màu sắc trạng thái thẻ công việc (`cardStatusClass`).
+  - Sửa logic nút đổi trạng thái: khi bỏ hoàn thành một công việc, đưa về `doing` thay vì giữ trạng thái cũ không xác định.
+- **Sửa đếm Badge Sidebar cho mục "Định kỳ"**:
+  - Sửa truy vấn trong `app/admin/layout.tsx` từ collection không tồn tại `templates` sang `tasks` với điều kiện `isRecurring == true` (và lọc bỏ các mục trong thùng rác `deletedAt`), giúp badge hiển thị chính xác số lượng công việc định kỳ đang hoạt động.
+- **Sửa lỗi lệch ngày theo múi giờ (Timezone Shift) tại Báo cáo & Nhật ký**:
+  - Trích xuất trực tiếp `year` và `month` từ chuỗi `YYYY-MM-DD` trong `app/admin/report/page.tsx`, `public/admin/report/index.html` và `app/admin/journal/page.tsx`, tránh việc convert qua `new Date("YYYY-MM-DD")` gây lệch lùi 1 tháng đối với ngày mùng 1 ở múi giờ UTC+7.
+- **Tránh rò rỉ bộ nhớ & hiệu ứng giật màn hình**:
+  - Thêm cờ `cancelled` cho async onSnapshot trong `app/admin/page.tsx` và sửa cleanup unmount trong `app/admin/journal/page.tsx`.
+  - Bổ sung hiệu ứng skeleton loading (`work-skeleton`) trong khi chờ Firestore tải dữ liệu lần đầu, tránh chớp thông báo "Không có công việc".
+  - Sửa an toàn phép tính ngày còn lại (`daysLeft`) trong thùng rác của trang `templates`.
+- **Cấu hình ESLint Flat Config**:
+  - Thêm `eslint.config.mjs` tương thích với ESLint v9 và Next.js 16.
