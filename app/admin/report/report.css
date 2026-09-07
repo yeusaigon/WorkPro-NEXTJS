@@ -1,0 +1,970 @@
+/* ══════════════════════════════════════════════════════════════════════
+   ADMIN REPORT PAGE STYLES
+   ══════════════════════════════════════════════════════════════════════ */
+
+.rp-root {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  height: calc(100vh - 110px);
+  min-height: 680px;
+  background: #cbd5e1;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
+  overflow: hidden;
+  animation: page-enter var(--duration-slow) var(--ease-out-expo);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   TOP TOOLBAR
+   ══════════════════════════════════════════════════════════════════════ */
+
+.rp-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 18px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  flex-wrap: wrap;
+}
+
+.rp-toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.rp-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.rp-toolbar-divider {
+  width: 1px;
+  height: 24px;
+  background: rgba(148, 163, 184, 0.3);
+  margin: 0 4px;
+}
+
+/* Primary Customize Drawer Toggle Button */
+.rp-btn-customize {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--duration-fast) ease;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+.rp-btn-customize:hover {
+  background: var(--primary-bg);
+  border-color: rgba(37, 99, 235, 0.3);
+  color: var(--primary-dark);
+  transform: translateY(-1px);
+}
+
+.rp-customize-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* Date Selector in Toolbar */
+.rp-toolbar-date {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #f8fafc;
+  padding: 3px 6px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+.rp-toolbar-date-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+  margin-left: 4px;
+}
+
+.rp-toolbar-select {
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  outline: none;
+  cursor: pointer;
+  transition: background var(--duration-fast) ease, border-color var(--duration-fast) ease;
+}
+
+.rp-toolbar-select:hover,
+.rp-toolbar-select:focus {
+  background: #fff;
+  border-color: rgba(148, 163, 184, 0.3);
+}
+
+/* Refresh Button */
+.rp-btn-icon-toolbar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: #fff;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all var(--duration-fast) ease;
+}
+
+.rp-btn-icon-toolbar:hover {
+  background: var(--primary-bg);
+  color: var(--primary);
+  border-color: rgba(37, 99, 235, 0.3);
+}
+
+/* Zoom Controls */
+.rp-zoom-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: #f8fafc;
+  padding: 3px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+.rp-zoom-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--duration-fast) ease;
+}
+
+.rp-zoom-btn:hover {
+  background: #fff;
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.rp-zoom-value {
+  padding: 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  min-width: 44px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.rp-zoom-value:hover {
+  color: var(--primary);
+}
+
+/* Print Toolbar Button */
+.rp-btn-print-toolbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 10px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28);
+  transition: all var(--duration-fast) ease;
+}
+
+.rp-btn-print-toolbar:hover {
+  background: var(--primary-dark);
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+  transform: translateY(-1px);
+}
+
+.rp-btn-print-toolbar:active {
+  transform: translateY(0);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   SLIDE-OUT CUSTOMIZE DRAWER (PANEL)
+   ══════════════════════════════════════════════════════════════════════ */
+
+.rp-panel-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.4);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 40;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.rp-panel-overlay.rp-panel-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.rp-panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 440px;
+  max-width: 100%;
+  background: #ffffff;
+  z-index: 50;
+  box-shadow: 8px 0 32px rgba(15, 23, 42, 0.15);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(-105%);
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rp-panel.rp-panel-open {
+  transform: translateX(0);
+}
+
+.rp-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 22px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  background: #f8fafc;
+  flex-shrink: 0;
+}
+
+.rp-panel-header-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+
+.rp-panel-close-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all var(--duration-fast) ease;
+}
+
+.rp-panel-close-btn:hover {
+  background: #fee2e2;
+  color: #dc2626;
+  border-color: rgba(220, 38, 38, 0.2);
+}
+
+.rp-panel-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.rp-panel-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.rp-panel-body::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 20px;
+}
+
+.rp-panel-footer {
+  padding: 16px 20px;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+  background: #f8fafc;
+  flex-shrink: 0;
+}
+
+/* ─── Drawer Cards & Sections ─── */
+.rp-section-box {
+  background: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.rp-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.rp-section-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 0;
+}
+
+.rp-link-btn {
+  background: none;
+  border: none;
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: color var(--duration-fast) ease;
+}
+
+.rp-link-btn:hover {
+  color: var(--primary-dark);
+  text-decoration: underline;
+}
+
+/* ─── Sortable List (Drag & Drop) ─── */
+.rp-sort-container {
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.rp-sort-list {
+  max-height: 290px;
+  overflow-y: auto;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rp-sort-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.rp-sort-list::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 20px;
+}
+
+.rp-sort-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  background: #ffffff;
+  font-size: 13px;
+  color: var(--text);
+  cursor: grab;
+  transition: background var(--duration-fast) ease, border-color var(--duration-fast) ease;
+  user-select: none;
+}
+
+.rp-sort-item:hover {
+  background: #f1f5f9;
+  border-color: rgba(37, 99, 235, 0.2);
+}
+
+.rp-sort-item:active {
+  cursor: grabbing;
+}
+
+.rp-sort-item.dragging {
+  opacity: 0.45;
+  background: #eff6ff;
+  border: 2px dashed var(--primary);
+}
+
+.rp-sort-item.drag-over {
+  border-bottom: 2px solid var(--primary);
+}
+
+.rp-sort-group {
+  background: linear-gradient(135deg, #e2e8f0 0%, #edf2f7 100%);
+  border-color: #cbd5e1;
+  font-weight: 700;
+  color: #0f172a;
+  margin-top: 6px;
+}
+
+.rp-sort-group .rp-item-title {
+  font-weight: 700;
+}
+
+.rp-sort-excluded {
+  opacity: 0.55;
+  background: #f8fafc;
+}
+
+.rp-grip-icon {
+  width: 16px;
+  height: 16px;
+  color: #94a3b8;
+  flex-shrink: 0;
+}
+
+.rp-checkbox {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--primary);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.rp-item-title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.rp-line-through {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.rp-delete-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  background: none;
+  border: none;
+  color: #ef4444;
+  font-size: 16px;
+  cursor: pointer;
+  line-height: 1;
+  transition: background var(--duration-fast) ease;
+}
+
+.rp-delete-btn:hover {
+  background: #fee2e2;
+}
+
+.rp-hint {
+  font-size: 11px;
+  color: var(--muted);
+  font-style: italic;
+  margin: 6px 0 0;
+}
+
+.rp-empty-msg {
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* ─── Config Accordion Section ─── */
+.rp-config-section {
+  background: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.rp-config-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 14px 16px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  transition: background var(--duration-fast) ease;
+}
+
+.rp-config-toggle:hover {
+  background: rgba(0, 0, 0, 0.02);
+}
+
+.rp-config-panel {
+  padding: 0 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 1px solid rgba(148, 163, 184, 0.12);
+  margin-top: 2px;
+  padding-top: 14px;
+}
+
+.rp-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rp-form-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.rp-input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 9px;
+  font-size: 13px;
+  outline: none;
+  background: #fff;
+  color: var(--text);
+  transition: border-color var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
+}
+
+.rp-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.rp-config-divider {
+  border-top: 1px solid rgba(148, 163, 184, 0.15);
+  margin: 6px 0;
+}
+
+.rp-sub-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin: 0;
+}
+
+.rp-check-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  user-select: none;
+}
+
+.rp-check-label input {
+  accent-color: var(--primary);
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+/* ─── Suggestions Section ─── */
+.rp-suggest-section {
+  background: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.rp-textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.5;
+  resize: vertical;
+  outline: none;
+  font-family: inherit;
+  background: #fff;
+  color: var(--text);
+  box-sizing: border-box;
+  transition: border-color var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
+}
+
+.rp-textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   MAIN CANVAS & A4 PAPER PREVIEW
+   ══════════════════════════════════════════════════════════════════════ */
+
+.rp-main {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: auto;
+  background: #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 16px 40px;
+}
+
+.rp-main::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.rp-main::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border-radius: 20px;
+}
+
+.rp-paper-wrapper {
+  transition: transform 0.15s ease-out;
+  transform-origin: top center;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.rp-a4-paper {
+  width: 210mm;
+  min-height: 297mm;
+  background: #ffffff;
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.05),
+    0 20px 25px -5px rgba(0, 0, 0, 0.1),
+    0 0 0 1px rgba(0, 0, 0, 0.05);
+  margin: 0 auto;
+  padding: 20mm;
+  font-family: 'Times New Roman', Times, serif;
+  color: #000000;
+  border-radius: 2px;
+  box-sizing: border-box;
+  position: relative;
+}
+
+/* ─── Administrative Paper Content (Nghị định 30/2020/NĐ-CP) ─── */
+.rp-paper-content {
+  font-size: 11pt;
+}
+
+.rp-paper-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+}
+
+.rp-header-left {
+  text-align: center;
+}
+
+.rp-header-right {
+  text-align: center;
+}
+
+.rp-header-unit {
+  font-weight: 700;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.rp-header-dept {
+  font-weight: 700;
+  text-decoration: underline;
+  margin: 0;
+}
+
+.rp-header-country {
+  font-weight: 700;
+  margin: 0;
+}
+
+.rp-header-motto {
+  font-weight: 700;
+  text-decoration: underline;
+  margin: 0;
+}
+
+.rp-paper-meta {
+  display: flex;
+  justify-content: space-between;
+  font-style: italic;
+  margin-bottom: 24px;
+}
+
+.rp-paper-meta p {
+  margin: 0;
+}
+
+.rp-paper-title {
+  text-align: center;
+  font-weight: 700;
+  font-size: 14pt;
+  margin: 0 0 8px;
+  text-transform: uppercase;
+}
+
+.rp-paper-recipient {
+  text-align: center;
+  font-weight: 700;
+  font-size: 12pt;
+  margin: 0 0 24px;
+}
+
+.rp-paper-body {
+  font-size: 12pt;
+}
+
+.rp-section-title {
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.rp-print-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #000;
+  margin-bottom: 24px;
+  font-size: 11pt;
+}
+
+.rp-print-table th {
+  border: 1px solid #000;
+  padding: 6px;
+  background: #f3f4f6;
+  font-weight: 700;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.rp-th-stt {
+  width: 40px;
+  text-align: center;
+}
+
+.rp-th-desc {
+  text-align: left;
+}
+
+.rp-th-date {
+  width: 96px;
+  text-align: center;
+}
+
+.rp-th-note {
+  width: 112px;
+  text-align: left;
+}
+
+.rp-table-cell {
+  border: 1px solid #000;
+  padding: 6px;
+  vertical-align: top;
+}
+
+.rp-group-cell {
+  font-weight: 700;
+  background: #f8fafc;
+  text-align: left;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.rp-col-stt {
+  text-align: center;
+}
+
+.rp-col-desc {
+  text-align: justify;
+}
+
+.rp-desc-text {
+  font-size: 10pt;
+  margin-top: 4px;
+}
+
+.rp-col-date {
+  text-align: center;
+  font-size: 10pt;
+}
+
+.rp-col-note {
+  text-align: center;
+  font-size: 10pt;
+}
+
+.rp-suggest-text {
+  white-space: pre-wrap;
+  padding-left: 16px;
+  margin-bottom: 32px;
+  text-align: justify;
+}
+
+.rp-signatures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 40px;
+}
+
+.rp-sig-block {
+  text-align: center;
+}
+
+.rp-sig-title {
+  font-weight: 700;
+  margin: 0;
+}
+
+.rp-sig-hint {
+  font-style: italic;
+  margin: 0 0 64px;
+}
+
+.rp-sig-name {
+  font-weight: 700;
+  margin: 0;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   SKELETON SHIMMER LOADING
+   ══════════════════════════════════════════════════════════════════════ */
+
+.rp-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 0;
+}
+
+.rp-skel-box {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 6px;
+  height: 18px;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.rp-skel-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+.rp-skel-sm {
+  width: 140px;
+  height: 38px;
+}
+
+.rp-skel-md {
+  width: 180px;
+  height: 38px;
+}
+
+.rp-skel-lg {
+  width: 70%;
+  height: 32px;
+  margin: 20px auto 0;
+}
+
+.rp-skel-full {
+  width: 100%;
+  height: 60px;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   RESPONSIVE MEDIA QUERIES
+   ══════════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 920px) {
+  .rp-panel {
+    width: 100%;
+  }
+
+  .rp-toolbar {
+    padding: 10px 12px;
+  }
+
+  .rp-toolbar-date {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 640px) {
+  .rp-root {
+    border-radius: 0;
+    border: none;
+    height: calc(100vh - 70px);
+  }
+
+  .rp-toolbar-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .rp-btn-print-toolbar {
+    flex: 1;
+    justify-content: center;
+  }
+}

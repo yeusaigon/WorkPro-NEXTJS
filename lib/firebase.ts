@@ -1,6 +1,12 @@
 import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
 import { getAuth, type Auth } from 'firebase/auth';
-import { enableIndexedDbPersistence, getFirestore, type Firestore } from 'firebase/firestore';
+import {
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+  getFirestore,
+  type Firestore,
+} from 'firebase/firestore';
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -18,7 +24,6 @@ if (!firebaseConfig.apiKey) {
 let app: FirebaseApp;
 let auth: Auth;
 let db: Firestore;
-let persistenceStarted = false;
 
 export function getFirebaseApp() {
   if (!app) {
@@ -38,14 +43,21 @@ export function getFirebaseAuth() {
 
 export function getFirebaseDb() {
   if (!db) {
-    db = getFirestore(getFirebaseApp());
-  }
-
-  if (!persistenceStarted && typeof window !== 'undefined') {
-    persistenceStarted = true;
-    void enableIndexedDbPersistence(db).catch(() => {
-      // Ignore cache setup failures in unsupported browsers or multi-tab mode.
-    });
+    const firebaseApp = getFirebaseApp();
+    if (typeof window !== 'undefined') {
+      try {
+        db = initializeFirestore(firebaseApp, {
+          localCache: persistentLocalCache({
+            tabManager: persistentMultipleTabManager(),
+          }),
+        });
+      } catch {
+        // In case initializeFirestore was already called (e.g. Next.js HMR)
+        db = getFirestore(firebaseApp);
+      }
+    } else {
+      db = getFirestore(firebaseApp);
+    }
   }
 
   return db;

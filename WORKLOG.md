@@ -86,3 +86,33 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - Bổ sung trạng thái `isSaving` và `isDeleting` chống click đúp, có thông báo tải và xử lý lỗi form (`formError`).
   - Hỗ trợ phím `Escape` và click ra ngoài backdrop để đóng modal.
   - Dọn dẹp sạch sẽ toàn bộ subtasks trong Firestore khi xóa một task cha, chống rác database.
+
+#### 8. Khắc phục cảnh báo Next.js Smooth Scrolling
+- Thêm thuộc tính `data-scroll-behavior="smooth"` vào thẻ `<html>` trong `app/layout.tsx` theo khuyến nghị của Next.js, khắc phục cảnh báo `missing-data-scroll-behavior` và giúp kiểm soát hiệu ứng cuộn mượt khi chuyển route.
+
+#### 9. Cải tiến toàn diện trang Quản lý công việc định kỳ (`/admin/templates/`)
+- **Tạo mẫu định kỳ trực tiếp**: Bổ sung nút và modal `+ Tạo mẫu định kỳ` ngay trên trang với các trường: Tiêu đề, Mức độ ưu tiên, Người phối hợp, Nội dung mô tả (không cần phải qua trang Dashboard).
+- **Chỉnh sửa toàn diện**: Mở rộng modal chỉnh sửa cho phép sửa cả Tiêu đề, Mức độ ưu tiên, Người phối hợp và Nội dung mô tả.
+- **Tìm kiếm, Lọc & Sắp xếp Realtime**: Hỗ trợ tìm kiếm theo từ khóa (tiêu đề/mô tả/người phối hợp), lọc theo mức độ ưu tiên (Khẩn cấp, Quan trọng, Thường), sắp xếp (Mới nhất, Cũ nhất, A-Z, Z-A).
+- **Chọn nhiều & Thêm hàng loạt vào báo cáo (Batch Add)**: Tích hợp checkbox trên từng thẻ kèm nút "Chọn tất cả" và thanh hành động nổi (Floating Action Bar) ở đáy màn hình, đưa hàng loạt việc vào báo cáo tháng chỉ với 1 click.
+- **Nhân bản mẫu (Duplicate)**: Nút nhân bản nhanh cấu trúc công việc định kỳ.
+- **Nâng cấp Thùng rác**: Thêm nút "Khôi phục tất cả" và "Dọn sạch thùng rác" có modal xác nhận an toàn.
+- **Khắc phục lỗi style tab**: Đóng gói đầy đủ CSS (`.work-tabs`, `.work-tab`, `.work-action`) vào `templates.css`, giúp trang hiển thị chuẩn đẹp, độc lập ngay cả khi truy cập link trực tiếp hoặc F5.
+
+#### 10. Sửa lỗi console trùng React Key tại trang Báo cáo (`/admin/report/`)
+- **Nguyên nhân**: Tại `fetchData`, cú pháp `{ id: d.id, ...d.data() }` khiến thuộc tính `id` bị ghi đè bởi giá trị cũ bên trong body document Firestore nếu task từng được sao chép/clone.
+- **Giải pháp**: Đảo thứ tự gán thành `{ ...d.data(), id: d.id }` để ID Firestore luôn là duy nhất; bổ sung lọc trùng lặp `Set<string>` và cập nhật React key dạng `${item.id}-${idx}` trong JSX.
+
+#### 11. Nâng cấp toàn diện giao diện trang Báo cáo tháng (`/admin/report/`)
+- **Tách CSS chuyên biệt**: Chuyển toàn bộ CSS từ thẻ `<style>` inline sang file `app/admin/report/report.css`.
+- **Nâng cấp thanh công cụ Toolbar**:
+  - Tích hợp bộ chọn Tháng & Năm trực tiếp trên Toolbar, không cần mở drawer.
+  - Bổ sung nút "In báo cáo" nhanh và nút "Làm mới" dữ liệu trực tiếp trên Toolbar.
+  - Nút "Tùy chỉnh" kèm badge đếm số lượng công việc đã đưa vào báo cáo.
+  - Cụm điều khiển Zoom trực quan (nút `−`, tỷ lệ `%`, nút `+` và nhấp để reset 100%).
+- **Tối ưu Drawer Tùy chỉnh (Slide-out Panel)**:
+  - Phân cấp rõ rệt thẻ nhóm công việc và các mục công việc trong danh sách kéo thả.
+  - Nhóm form cấu hình thông tin hành chính & người ký khoa học, viền focus xanh cyan hiện đại.
+  - Nút `✨ Gợi ý tự động` theo phong cách trợ lý thông minh.
+- **Khung xem trước trang A4 chân thực**: Nền canvas dịu mắt, tờ giấy A4 có bóng đổ đa tầng (*elevation shadow*), hiệu ứng Shimmer Skeleton Loading mượt mà, giữ nguyên chuẩn thể thức văn bản hành chính theo Nghị định 30/2020/NĐ-CP.
+
