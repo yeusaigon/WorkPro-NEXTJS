@@ -55,3 +55,13 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - Đảo thứ tự gán thuộc tính thành `{ ...(item.data() as Task), id: item.id }` để ID document Firestore luôn được ưu tiên cao nhất, không bao giờ bị ghi đè.
   - Sử dụng cấu trúc `Map<string, Task>` để loại bỏ hoàn toàn các task trùng lặp `id` trước khi đưa vào state `tasks` tại `app/admin/page.tsx`, `app/admin/journal/page.tsx`, và `app/admin/templates/page.tsx`.
   - Bổ sung fallback key dạng `key={task.id || ...}` tại các vòng lặp render danh sách để đảm bảo an toàn tuyệt đối.
+
+#### 6. Sửa lỗi đăng nhập Google (`auth/cancelled-popup-request`) tại trang Login
+- **Nguyên nhân**:
+  - Tại `app/login/page.tsx`, component sử dụng phương pháp DOM thao tác trực tiếp (`document.getElementById('google-login-btn').addEventListener('click', ...)` bên trong `useEffect`) mà không có hàm dọn dẹp (`removeEventListener`).
+  - Trong môi trường phát triển (React 19 / Next.js Turbopack Strict Mode), `useEffect` chạy mount 2 lần, dẫn tới việc gắn 2 listener `click` trùng lặp trên nút Google.
+  - Khi người dùng bấm nút, cả 2 listener đồng thời kích hoạt `signInWithPopup(auth, provider)` cùng một lúc, khiến Firebase hủy popup đầu tiên và trả về mã lỗi `auth/cancelled-popup-request` cùng cảnh báo "Đăng nhập thất bại".
+- **Giải pháp**:
+  - Chuyển đổi toàn bộ `app/login/page.tsx` sang chuẩn React Hooks (`useState`, `onClick={handleGoogleLogin}`), loại bỏ hoàn toàn việc can thiệp trực tiếp vào DOM (`getElementById`, `classList`).
+  - Thêm trạng thái `signingIn` để vô hiệu hóa nút bấm (`disabled`), hiển thị spinner và ngăn chặn việc bấm liên tiếp nhiều lần.
+  - Xử lý bắt lỗi thân thiện: bỏ qua các mã hủy tự nhiên từ người dùng (`auth/cancelled-popup-request`, `auth/popup-closed-by-user`) để không báo lỗi giả khi người dùng tự đóng popup.
