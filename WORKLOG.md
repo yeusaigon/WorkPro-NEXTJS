@@ -65,3 +65,24 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - Chuyển đổi toàn bộ `app/login/page.tsx` sang chuẩn React Hooks (`useState`, `onClick={handleGoogleLogin}`), loại bỏ hoàn toàn việc can thiệp trực tiếp vào DOM (`getElementById`, `classList`).
   - Thêm trạng thái `signingIn` để vô hiệu hóa nút bấm (`disabled`), hiển thị spinner và ngăn chặn việc bấm liên tiếp nhiều lần.
   - Xử lý bắt lỗi thân thiện: bỏ qua các mã hủy tự nhiên từ người dùng (`auth/cancelled-popup-request`, `auth/popup-closed-by-user`) để không báo lỗi giả khi người dùng tự đóng popup.
+
+#### 7. Rà soát, tối ưu hóa & vá lỗi logic tại trang Quản trị (`/admin/`)
+- **Khắc phục vấn đề hiệu năng N+1 truy vấn Firestore Subcollection**:
+  - *Vấn đề*: Khi có bất kỳ thay đổi nào trong `tasks` (ví dụ: bấm hoàn thành 1 việc), `onSnapshot` trước đây gọi lại `getDocs` trên subcollection `subtasks` của TẤT CẢ các tasks (nếu có 50 tasks thì tốn 50 truy vấn).
+  - *Giải pháp*: Tích hợp bộ nhớ đệm `subtasksCacheRef` kết hợp theo dõi `snapshot.docChanges()`. Chỉ tải lại subtasks cho các document mới hoặc bị sửa đổi thực sự; tái sử dụng cache cho các tasks không đổi, giúp giảm 95%+ số lượng Firestore reads và giao diện phản hồi tức thì.
+- **Sửa lỗi rò rỉ bộ nhớ (Listener Leaks) trong `AdminLayout`**:
+  - `onAuthStateChanged` không tự hủy các listener con trả về từ callback. Đã bổ sung biến `unsubDoing`, `unsubCompleted`, `unsubTemplates` và cleanup triệt để khi component unmount.
+- **Sửa lỗi lặp/ghi đè form khi mở modal từ URL (`routeState`)**:
+  - Sau khi xử lý `?action=new` hoặc `?action=edit`, tự động xóa `routeState` và dọn dẹp URL bằng `window.history.replaceState`, ngăn ngừa việc background snapshot cập nhật ghi đè mất dữ liệu người dùng đang nhập dở trong form.
+- **Chuẩn hóa sắp xếp ngày & chuỗi tiếng Việt**:
+  - Thay thế `new Date('9999')` (dễ sinh `NaN` trên một số trình duyệt khiến task không ngày bị đẩy lên đầu) bằng so sánh chuỗi chuẩn ISO `dateA.localeCompare(dateB)` và `localeCompare(..., 'vi')` cho tên tiếng Việt.
+- **Nâng cấp tính năng Subtasks (Bước con)**:
+  - Cho phép tích chọn trực tiếp trạng thái hoàn thành (`isCompleted`) của từng bước con trong form.
+  - Hỗ trợ phím `Enter` trong ô nhập tên bước để thêm nhanh.
+  - Hiển thị tiến độ bước con trực quan trên thẻ việc: ví dụ `2/5 bước con`.
+- **Trải nghiệm người dùng (UX & UI)**:
+  - Bổ sung nút xóa nhanh bộ lọc tháng (để xem tất cả các tháng).
+  - Bổ sung nút "Xóa bộ lọc" trong trạng thái rỗng khi tìm kiếm hoặc lọc không có kết quả.
+  - Bổ sung trạng thái `isSaving` và `isDeleting` chống click đúp, có thông báo tải và xử lý lỗi form (`formError`).
+  - Hỗ trợ phím `Escape` và click ra ngoài backdrop để đóng modal.
+  - Dọn dẹp sạch sẽ toàn bộ subtasks trong Firestore khi xóa một task cha, chống rác database.

@@ -164,37 +164,45 @@ export default function AdminLayout({
   useEffect(() => {
     if (!isAuthenticated) return;
     const auth = getFirebaseAuth();
+    let unsubDoing: (() => void) | undefined;
+    let unsubCompleted: (() => void) | undefined;
+    let unsubTemplates: (() => void) | undefined;
+
     const offAuth = onAuthStateChanged(auth, (user) => {
+      unsubDoing?.();
+      unsubCompleted?.();
+      unsubTemplates?.();
+
       if (!user) return;
       const db = getFirebaseDb();
       const tasksCol = collection(db, 'users', user.uid, 'tasks');
 
       // Doing count
       const qDoing = query(tasksCol, where('status', '==', 'doing'));
-      const offDoing = onSnapshot(qDoing, (snap) => {
+      unsubDoing = onSnapshot(qDoing, (snap) => {
         setBadgeCounts((prev) => ({ ...prev, doing: snap.size }));
       });
 
       // Completed count (today + past)
       const qCompleted = query(tasksCol, where('status', '==', 'completed'));
-      const offCompleted = onSnapshot(qCompleted, (snap) => {
+      unsubCompleted = onSnapshot(qCompleted, (snap) => {
         setBadgeCounts((prev) => ({ ...prev, completed: snap.size }));
       });
 
       // Templates count (recurring templates)
       const qTemplates = query(tasksCol, where('isRecurring', '==', true));
-      const offTemplates = onSnapshot(qTemplates, (snap) => {
+      unsubTemplates = onSnapshot(qTemplates, (snap) => {
         const activeCount = snap.docs.filter((d) => !d.data().deletedAt).length;
         setBadgeCounts((prev) => ({ ...prev, templates: activeCount }));
       });
-
-      return () => {
-        offDoing();
-        offCompleted();
-        offTemplates();
-      };
     });
-    return () => offAuth();
+
+    return () => {
+      unsubDoing?.();
+      unsubCompleted?.();
+      unsubTemplates?.();
+      offAuth();
+    };
   }, [isAuthenticated]);
 
   /* ─── Page title ─── */

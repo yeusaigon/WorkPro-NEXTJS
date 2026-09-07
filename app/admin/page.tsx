@@ -12,7 +12,7 @@ import {
   updateDoc,
   writeBatch,
 } from 'firebase/firestore';
-import { useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase';
 
 type Task = {
@@ -26,6 +26,8 @@ type Task = {
   isRecurring?: boolean;
   status?: string;
   createdAt?: string;
+  updatedAt?: string;
+  completedAt?: string | null;
   subtasks?: { id?: string; title: string; isCompleted?: boolean }[];
 };
 
@@ -74,6 +76,10 @@ const toLocalDateKey = (date = new Date()) =>
 
 const parseDate = (value?: string) => {
   if (!value) return null;
+  const match = value.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (match) {
+    return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  }
   const parsed = new Date(value);
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 };
@@ -150,10 +156,28 @@ export default function AdminPage() {
   const [form, setForm] = useState(emptyForm);
   const [routeState, setRouteState] = useState<{ action?: string; id?: string; date?: string }>({});
   const [loaded, setLoaded] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const auth = useMemo(() => getFirebaseAuth(), []);
   const db = useMemo(() => getFirebaseDb(), []);
   const deferredSearchTerm = useDeferredValue(searchTerm);
+
+  // Subtask memory cache to prevent N+1 queries on every snapshot update
+  const subtasksCacheRef = useRef<Map<string, { id?: string; title: string; isCompleted?: boolean }[]>>(new Map());
+
+  // Handle ESC key to dismiss dialogs
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (open) setOpen(false);
+        if (deleteId) setDeleteId(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [open, deleteId]);
 
   useEffect(() => {
     const today = new Date();
@@ -161,11 +185,16 @@ export default function AdminPage() {
 
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
-      setRouteState({
-        action: params.get('action') || undefined,
-        id: params.get('id') || undefined,
-        date: params.get('date') || undefined,
-      });
+      const action = params.get('action');
+      const id = params.get('id');
+      const date = params.get('date');
+      if (action || id || date) {
+        setRouteState({
+          action: action || undefined,
+          id: id || undefined,
+          date: date || undefined,
+        });
+      }
     }
 
     let offTasks: (() => void) | undefined;
@@ -182,12 +211,37 @@ export default function AdminPage() {
       const q = query(tasksCol);
       offTasks = onSnapshot(q, async (snapshot) => {
         try {
+          const currentDocs = snapshot.docs;
+          const currentDocIds = new Set(currentDocs.map((d) => d.id));
+
+          // Clean cache of removed tasks
+          for (const cachedId of subtasksCacheRef.current.keys()) {
+            if (!currentDocIds.has(cachedId)) {
+              subtasksCacheRef.current.delete(cachedId);
+            }
+          }
+
+          // Check which docs were added or modified in this snapshot
+          const changes = snapshot.docChanges();
+          const modifiedOrAddedIds = new Set(
+            changes
+              .filter((c) => c.type === 'added' || c.type === 'modified')
+              .map((c) => c.doc.id)
+          );
+
           const loadedTasks = await Promise.all(
-            snapshot.docs.map(async (item) => {
+            currentDocs.map(async (item) => {
               const task = { ...(item.data() as Task), id: item.id };
-              const subtasksCol = collection(db, 'users', user.uid, 'tasks', item.id, 'subtasks');
-              const subtasksSnap = await getDocs(subtasksCol);
-              task.subtasks = subtasksSnap.docs.map((sub) => ({ ...(sub.data() as any), id: sub.id }));
+              // Use cached subtasks if unmodified and already in cache
+              if (subtasksCacheRef.current.has(item.id) && !modifiedOrAddedIds.has(item.id)) {
+                task.subtasks = subtasksCacheRef.current.get(item.id);
+              } else {
+                const subtasksCol = collection(db, 'users', user.uid, 'tasks', item.id, 'subtasks');
+                const subtasksSnap = await getDocs(subtasksCol);
+                const fetchedSubtasks = subtasksSnap.docs.map((sub) => ({ ...(sub.data() as any), id: sub.id }));
+                subtasksCacheRef.current.set(item.id, fetchedSubtasks);
+                task.subtasks = fetchedSubtasks;
+              }
               return task;
             }),
           );
@@ -217,18 +271,30 @@ export default function AdminPage() {
     };
   }, [auth, db]);
 
+  // Handle URL route actions once, then clear to prevent loop resets
   useEffect(() => {
     if (routeState.action === 'new') {
       setEditingId(null);
-      setForm({ ...emptyForm, endDate: routeState.date || new Date().toISOString().split('T')[0] });
+      setForm({ ...emptyForm, endDate: routeState.date || toLocalDateKey() });
       setSubtasks([]);
       setSubtaskInput('');
+      setFormError(null);
       setOpen(true);
+      setRouteState({});
+      if (typeof window !== 'undefined') {
+        window.history.replaceState(null, '', window.location.pathname);
+      }
     }
 
-    if (routeState.action === 'edit') {
+    if (routeState.action === 'edit' && tasks.length > 0) {
       const task = tasks.find((item) => item.id === routeState.id);
-      if (task) openForm(task);
+      if (task) {
+        openForm(task);
+        setRouteState({});
+        if (typeof window !== 'undefined') {
+          window.history.replaceState(null, '', window.location.pathname);
+        }
+      }
     }
   }, [routeState, tasks]);
 
@@ -253,11 +319,20 @@ export default function AdminPage() {
     }
 
     list.sort((a, b) => {
-      if (sortBy === 'name_asc') return a.title.localeCompare(b.title);
-      if (sortBy === 'date_asc') return new Date(a.endDate || '9999') > new Date(b.endDate || '9999') ? 1 : -1;
+      if (sortBy === 'name_asc') return a.title.localeCompare(b.title, 'vi');
+      const dateA = a.endDate ? a.endDate.slice(0, 10) : '9999-99-99';
+      const dateB = b.endDate ? b.endDate.slice(0, 10) : '9999-99-99';
+      if (sortBy === 'date_asc') {
+        const cmp = dateA.localeCompare(dateB);
+        if (cmp !== 0) return cmp;
+        return a.title.localeCompare(b.title, 'vi');
+      }
+      // default: priority_desc
       const diff = (priorityOrder[b.priority || 'Thường'] || 0) - (priorityOrder[a.priority || 'Thường'] || 0);
       if (diff !== 0) return diff;
-      return new Date(a.endDate || '9999') > new Date(b.endDate || '9999') ? 1 : -1;
+      const cmp = dateA.localeCompare(dateB);
+      if (cmp !== 0) return cmp;
+      return a.title.localeCompare(b.title, 'vi');
     });
 
     return list;
@@ -277,6 +352,7 @@ export default function AdminPage() {
   }, [tasks, filterMonth]);
 
   const openForm = (task?: Task) => {
+    setFormError(null);
     if (task) {
       setEditingId(task.id);
       setForm({
@@ -291,7 +367,7 @@ export default function AdminPage() {
       setSubtasks(task.subtasks?.filter(Boolean).map((item) => ({ title: item.title, isCompleted: !!item.isCompleted })) || []);
     } else {
       setEditingId(null);
-      setForm({ ...emptyForm, endDate: new Date().toISOString().split('T')[0] });
+      setForm({ ...emptyForm, endDate: toLocalDateKey() });
       setSubtasks([]);
     }
 
@@ -299,57 +375,102 @@ export default function AdminPage() {
     setOpen(true);
   };
 
+  const handleAddSubtask = () => {
+    if (!subtaskInput.trim()) return;
+    setSubtasks((prev) => [...prev, { title: subtaskInput.trim(), isCompleted: false }]);
+    setSubtaskInput('');
+  };
+
   const saveTask = async () => {
     const user = auth.currentUser;
-    if (!user || !form.title.trim()) return;
-
-    const payload = {
-      title: form.title.trim(),
-      priority: form.priority,
-      endDate: form.endDate,
-      description: form.description.trim(),
-      location: form.location.trim(),
-      collaborator: form.collaborator.trim(),
-      isRecurring: form.isRecurring,
-      ...(editingId ? {} : { status: 'upcoming', createdAt: new Date().toISOString() }),
-    };
-
-    const taskRef = editingId
-      ? doc(db, 'users', user.uid, 'tasks', editingId)
-      : doc(collection(db, 'users', user.uid, 'tasks'));
-
-    const batch = writeBatch(db);
-    if (editingId) batch.update(taskRef, payload);
-    else batch.set(taskRef, payload);
-
-    if (editingId) {
-      const subCol = collection(db, 'users', user.uid, 'tasks', editingId, 'subtasks');
-      const snaps = await getDocs(subCol);
-      snaps.forEach((item) => batch.delete(item.ref));
+    if (!user) return;
+    if (!form.title.trim()) {
+      setFormError('Vui lòng nhập tiêu đề công việc.');
+      return;
     }
 
-    subtasks.forEach((subtask) => {
-      batch.set(doc(collection(taskRef, 'subtasks')), subtask);
-    });
+    setIsSaving(true);
+    setFormError(null);
 
-    await batch.commit();
-    setOpen(false);
+    try {
+      const payload = {
+        title: form.title.trim(),
+        priority: form.priority,
+        endDate: form.endDate,
+        description: form.description.trim(),
+        location: form.location.trim(),
+        collaborator: form.collaborator.trim(),
+        isRecurring: form.isRecurring,
+        updatedAt: new Date().toISOString(),
+        ...(editingId ? {} : { status: 'upcoming', createdAt: new Date().toISOString() }),
+      };
+
+      const taskRef = editingId
+        ? doc(db, 'users', user.uid, 'tasks', editingId)
+        : doc(collection(db, 'users', user.uid, 'tasks'));
+
+      const batch = writeBatch(db);
+      if (editingId) batch.update(taskRef, payload);
+      else batch.set(taskRef, payload);
+
+      if (editingId) {
+        const subCol = collection(db, 'users', user.uid, 'tasks', editingId, 'subtasks');
+        const snaps = await getDocs(subCol);
+        snaps.forEach((item) => batch.delete(item.ref));
+      }
+
+      subtasks.forEach((subtask) => {
+        batch.set(doc(collection(taskRef, 'subtasks')), subtask);
+      });
+
+      await batch.commit();
+
+      // Pre-populate memory cache
+      subtasksCacheRef.current.set(taskRef.id, [...subtasks]);
+      setOpen(false);
+    } catch (err) {
+      console.error('[AdminPage] Error saving task:', err);
+      setFormError('Không thể lưu công việc. Vui lòng thử lại.');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const toggleTask = async (task: Task) => {
     const user = auth.currentUser;
     if (!user) return;
     const isCompleted = task.status === 'completed';
-    await updateDoc(doc(db, 'users', user.uid, 'tasks', task.id), {
-      status: isCompleted ? 'doing' : 'completed',
-    });
+    try {
+      await updateDoc(doc(db, 'users', user.uid, 'tasks', task.id), {
+        status: isCompleted ? 'doing' : 'completed',
+        completedAt: isCompleted ? null : new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      });
+    } catch (err) {
+      console.error('[AdminPage] Error updating task status:', err);
+    }
   };
 
   const removeTask = async () => {
     const user = auth.currentUser;
     if (!user || !deleteId) return;
-    await deleteDoc(doc(db, 'users', user.uid, 'tasks', deleteId));
-    setDeleteId(null);
+    setIsDeleting(true);
+    try {
+      const taskRef = doc(db, 'users', user.uid, 'tasks', deleteId);
+      const subCol = collection(db, 'users', user.uid, 'tasks', deleteId, 'subtasks');
+      const snaps = await getDocs(subCol);
+      const batch = writeBatch(db);
+      snaps.forEach((item) => batch.delete(item.ref));
+      batch.delete(taskRef);
+      await batch.commit();
+
+      subtasksCacheRef.current.delete(deleteId);
+      setDeleteId(null);
+    } catch (err) {
+      console.error('[AdminPage] Error deleting task:', err);
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   const cardStatusClass = (task: Task) => {
@@ -394,13 +515,28 @@ export default function AdminPage() {
           />
         </div>
 
-        <input
-          className="work-control"
-          type="month"
-          value={filterMonth}
-          onChange={(e) => setFilterMonth(e.target.value)}
-          aria-label="Lọc theo tháng"
-        />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+          <input
+            className="work-control"
+            type="month"
+            value={filterMonth}
+            onChange={(e) => setFilterMonth(e.target.value)}
+            aria-label="Lọc theo tháng"
+            title="Lọc theo tháng (xóa để xem tất cả)"
+          />
+          {filterMonth && (
+            <button
+              type="button"
+              className="work-control"
+              style={{ padding: '0 12px', minWidth: 'auto', cursor: 'pointer', fontWeight: 'bold' }}
+              onClick={() => setFilterMonth('')}
+              title="Xem tất cả các tháng"
+              aria-label="Xem tất cả các tháng"
+            >
+              ✕
+            </button>
+          )}
+        </div>
 
         <select
           className="work-control"
@@ -444,111 +580,198 @@ export default function AdminPage() {
             </div>
             <h3 className="work-empty-title">Không có công việc phù hợp</h3>
             <p className="work-empty-copy">Hãy đổi từ khóa, tháng hoặc trạng thái để xem kết quả khác.</p>
-            <button type="button" className="work-empty-action" onClick={() => openForm()}>
-              Tạo công việc
-            </button>
+            <div style={{ display: 'flex', gap: 10, justifyContent: 'center', marginTop: 12 }}>
+              {(searchTerm || filterMonth) && (
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => {
+                    setSearchTerm('');
+                    setFilterMonth('');
+                  }}
+                >
+                  Xóa bộ lọc
+                </button>
+              )}
+              <button type="button" className="work-empty-action" onClick={() => openForm()}>
+                Tạo công việc
+              </button>
+            </div>
           </div>
         ) : (
-          filteredTasks.map((task, index) => (
-            <article key={task.id || `task-${index}`} className={`work-card ${cardStatusClass(task)}`}>
-              <div className="work-card-top">
-                <div className="work-card-title-wrap">
-                  <span className="work-card-kicker">{task.priority || 'Thường'}</span>
-                  <h3 className="work-card-title">{task.title}</h3>
+          filteredTasks.map((task, index) => {
+            const totalSubtasks = task.subtasks?.length || 0;
+            const doneSubtasks = task.subtasks?.filter((s) => s.isCompleted).length || 0;
+
+            return (
+              <article key={task.id || `task-${index}`} className={`work-card ${cardStatusClass(task)}`}>
+                <div className="work-card-top">
+                  <div className="work-card-title-wrap">
+                    <span className="work-card-kicker">{task.priority || 'Thường'}</span>
+                    <h3 className="work-card-title">{task.title}</h3>
+                  </div>
                 </div>
-              </div>
 
-              <p className="work-card-desc">{task.description || 'Chưa có mô tả'}</p>
+                <p className="work-card-desc">{task.description || 'Chưa có mô tả'}</p>
 
-              <div className="work-card-meta">
-                {task.endDate ? <span className="work-chip">{formatDateLabel(task.endDate)}</span> : null}
-                {task.location ? <span className="work-chip">{task.location}</span> : null}
-                {task.collaborator ? <span className="work-chip">{task.collaborator}</span> : null}
-                {task.subtasks?.length ? <span className="work-chip">{task.subtasks.length} bước con</span> : null}
-              </div>
+                <div className="work-card-meta">
+                  {task.endDate ? <span className="work-chip">{formatDateLabel(task.endDate)}</span> : null}
+                  {task.location ? <span className="work-chip">{task.location}</span> : null}
+                  {task.collaborator ? <span className="work-chip">{task.collaborator}</span> : null}
+                  {totalSubtasks > 0 ? (
+                    <span className="work-chip" title={`${doneSubtasks}/${totalSubtasks} bước đã hoàn thành`}>
+                      {doneSubtasks}/{totalSubtasks} bước con
+                    </span>
+                  ) : null}
+                </div>
 
-              <div className="work-card-actions">
-                <button type="button" className="work-action work-action-primary" onClick={() => toggleTask(task)}>
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    {task.status === 'completed' ? (
-                      <>
-                        <path d="M20 12a8 8 0 1 1-2.34-5.66" />
-                        <path d="M20 6v6h-6" />
-                      </>
-                    ) : (
-                      <path d="M20 6 9 17l-5-5" />
-                    )}
-                  </svg>
-                  <span>{task.status === 'completed' ? 'Bỏ hoàn thành' : 'Hoàn thành'}</span>
-                </button>
-                <button
-                  type="button"
-                  className="work-action"
-                  onClick={() => openForm(task)}
-                  aria-label="Sửa công việc"
-                  title="Sửa"
-                >
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M4 20h4l10.5-10.5a2 2 0 0 0-4-4L4 16v4Z" />
-                    <path d="M13.5 6.5 17.5 10.5" />
-                  </svg>
-                </button>
-                <button
-                  type="button"
-                  className="work-action work-action-danger"
-                  onClick={() => setDeleteId(task.id)}
-                  aria-label="Xóa công việc"
-                  title="Xóa"
-                >
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M4 7h16" />
-                    <path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7" />
-                    <path d="M7 7l1 13h8l1-13" />
-                    <path d="M10 11v5M14 11v5" />
-                  </svg>
-                </button>
-              </div>
-            </article>
-          ))
+                <div className="work-card-actions">
+                  <button type="button" className="work-action work-action-primary" onClick={() => toggleTask(task)}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      {task.status === 'completed' ? (
+                        <>
+                          <path d="M20 12a8 8 0 1 1-2.34-5.66" />
+                          <path d="M20 6v6h-6" />
+                        </>
+                      ) : (
+                        <path d="M20 6 9 17l-5-5" />
+                      )}
+                    </svg>
+                    <span>{task.status === 'completed' ? 'Bỏ hoàn thành' : 'Hoàn thành'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="work-action"
+                    onClick={() => openForm(task)}
+                    aria-label="Sửa công việc"
+                    title="Sửa"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 20h4l10.5-10.5a2 2 0 0 0-4-4L4 16v4Z" />
+                      <path d="M13.5 6.5 17.5 10.5" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    className="work-action work-action-danger"
+                    onClick={() => setDeleteId(task.id)}
+                    aria-label="Xóa công việc"
+                    title="Xóa"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 7h16" />
+                      <path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7" />
+                      <path d="M7 7l1 13h8l1-13" />
+                      <path d="M10 11v5M14 11v5" />
+                    </svg>
+                  </button>
+                </div>
+              </article>
+            );
+          })
         )}
       </div>
 
       {/* Dialog: Create / Edit */}
       {open ? (
-        <div className="dialog-backdrop">
+        <div
+          className="dialog-backdrop"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !isSaving) setOpen(false);
+          }}
+        >
           <div className="dialog-card">
             <div className="dialog-head">
               <h3 className="dialog-title">{editingId ? 'Sửa công việc' : 'Tạo công việc'}</h3>
-              <button className="btn btn-secondary" onClick={() => setOpen(false)}>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                disabled={isSaving}
+                onClick={() => setOpen(false)}
+              >
                 Đóng
               </button>
             </div>
 
+            {formError && (
+              <div style={{ padding: '8px 12px', background: '#fee2e2', color: '#b91c1c', borderRadius: 8, fontSize: 13, fontWeight: 600 }}>
+                {formError}
+              </div>
+            )}
+
             <div className="dialog-grid">
-              <input className="input" placeholder="Tiêu đề" value={form.title} onChange={(e) => setForm((prev) => ({ ...prev, title: e.target.value }))} />
+              <input
+                className="input"
+                placeholder="Tiêu đề (bắt buộc)"
+                value={form.title}
+                disabled={isSaving}
+                onChange={(e) => {
+                  setForm((prev) => ({ ...prev, title: e.target.value }));
+                  if (formError) setFormError(null);
+                }}
+              />
               <div className="dialog-two-col">
-                <select className="input" value={form.priority} onChange={(e) => setForm((prev) => ({ ...prev, priority: e.target.value }))}>
+                <select
+                  className="input"
+                  value={form.priority}
+                  disabled={isSaving}
+                  onChange={(e) => setForm((prev) => ({ ...prev, priority: e.target.value }))}
+                >
                   <option>Thường</option>
                   <option>Quan trọng</option>
                   <option>Khẩn cấp</option>
                 </select>
-                <input className="input" type="date" value={form.endDate} onChange={(e) => setForm((prev) => ({ ...prev, endDate: e.target.value }))} />
+                <input
+                  className="input"
+                  type="date"
+                  value={form.endDate}
+                  disabled={isSaving}
+                  onChange={(e) => setForm((prev) => ({ ...prev, endDate: e.target.value }))}
+                />
               </div>
-              <input className="input" placeholder="Mô tả" value={form.description} onChange={(e) => setForm((prev) => ({ ...prev, description: e.target.value }))} />
+              <input
+                className="input"
+                placeholder="Mô tả"
+                value={form.description}
+                disabled={isSaving}
+                onChange={(e) => setForm((prev) => ({ ...prev, description: e.target.value }))}
+              />
               <div className="dialog-two-col">
-                <input className="input" placeholder="Địa điểm" value={form.location} onChange={(e) => setForm((prev) => ({ ...prev, location: e.target.value }))} />
-                <input className="input" placeholder="Người phối hợp" value={form.collaborator} onChange={(e) => setForm((prev) => ({ ...prev, collaborator: e.target.value }))} />
+                <input
+                  className="input"
+                  placeholder="Địa điểm"
+                  value={form.location}
+                  disabled={isSaving}
+                  onChange={(e) => setForm((prev) => ({ ...prev, location: e.target.value }))}
+                />
+                <input
+                  className="input"
+                  placeholder="Người phối hợp"
+                  value={form.collaborator}
+                  disabled={isSaving}
+                  onChange={(e) => setForm((prev) => ({ ...prev, collaborator: e.target.value }))}
+                />
               </div>
 
               <div className="subtask-builder">
-                <input className="input" placeholder="Tên bước..." value={subtaskInput} onChange={(e) => setSubtaskInput(e.target.value)} />
-                <button
-                  className="btn btn-secondary"
-                  onClick={() => {
-                    if (!subtaskInput.trim()) return;
-                    setSubtasks((prev) => [...prev, { title: subtaskInput.trim(), isCompleted: false }]);
-                    setSubtaskInput('');
+                <input
+                  className="input"
+                  placeholder="Tên bước... (Enter để thêm)"
+                  value={subtaskInput}
+                  disabled={isSaving}
+                  onChange={(e) => setSubtaskInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleAddSubtask();
+                    }
                   }}
+                />
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  disabled={isSaving}
+                  onClick={handleAddSubtask}
                 >
                   Thêm
                 </button>
@@ -556,24 +779,57 @@ export default function AdminPage() {
 
               {subtasks.map((item, idx) => (
                 <div key={`${item.title}-${idx}`} className="subtask-row">
-                  <span>{item.title}</span>
-                  <button className="btn btn-secondary" onClick={() => setSubtasks((prev) => prev.filter((_, i) => i !== idx))}>
-                    X
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', flex: 1, textDecoration: item.isCompleted ? 'line-through' : 'none', opacity: item.isCompleted ? 0.6 : 1 }}>
+                    <input
+                      type="checkbox"
+                      checked={item.isCompleted}
+                      disabled={isSaving}
+                      onChange={(e) => {
+                        const checked = e.target.checked;
+                        setSubtasks((prev) => prev.map((s, i) => (i === idx ? { ...s, isCompleted: checked } : s)));
+                      }}
+                    />
+                    <span>{item.title}</span>
+                  </label>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    style={{ minHeight: 30, padding: '0 8px', fontSize: 12 }}
+                    disabled={isSaving}
+                    onClick={() => setSubtasks((prev) => prev.filter((_, i) => i !== idx))}
+                    title="Xóa bước này"
+                  >
+                    ✕
                   </button>
                 </div>
               ))}
 
               <label className="check-row">
-                <input type="checkbox" checked={form.isRecurring} onChange={(e) => setForm((prev) => ({ ...prev, isRecurring: e.target.checked }))} />
+                <input
+                  type="checkbox"
+                  checked={form.isRecurring}
+                  disabled={isSaving}
+                  onChange={(e) => setForm((prev) => ({ ...prev, isRecurring: e.target.checked }))}
+                />
                 <span>Lặp lại hằng tháng</span>
               </label>
 
               <div className="dialog-actions">
-                <button className="btn btn-secondary" onClick={() => setOpen(false)}>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  disabled={isSaving}
+                  onClick={() => setOpen(false)}
+                >
                   Hủy
                 </button>
-                <button className="btn btn-primary" onClick={saveTask}>
-                  Lưu
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  disabled={isSaving}
+                  onClick={saveTask}
+                >
+                  {isSaving ? 'Đang lưu...' : 'Lưu'}
                 </button>
               </div>
             </div>
@@ -583,15 +839,33 @@ export default function AdminPage() {
 
       {/* Dialog: Delete confirm */}
       {deleteId ? (
-        <div className="dialog-backdrop">
+        <div
+          className="dialog-backdrop"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !isDeleting) setDeleteId(null);
+          }}
+        >
           <div className="dialog-card dialog-card-small">
             <h3 className="dialog-title">Xóa công việc này?</h3>
+            <p style={{ margin: '8px 0 16px', fontSize: 14, color: '#64748b' }}>
+              Thao tác này sẽ xóa công việc và toàn bộ các bước con. Không thể hoàn tác.
+            </p>
             <div className="dialog-actions">
-              <button className="btn btn-secondary" onClick={() => setDeleteId(null)}>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                disabled={isDeleting}
+                onClick={() => setDeleteId(null)}
+              >
                 Hủy
               </button>
-              <button className="btn btn-primary" onClick={removeTask}>
-                Đồng ý
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={isDeleting}
+                onClick={removeTask}
+              >
+                {isDeleting ? 'Đang xóa...' : 'Đồng ý'}
               </button>
             </div>
           </div>
