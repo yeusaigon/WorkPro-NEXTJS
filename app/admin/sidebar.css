@@ -39,6 +39,56 @@
   padding: 12px 14px 14px;
 }
 
+/* ─── Sidebar Header (Brand link to home) ─── */
+.admin-sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px 12px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.admin-sidebar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  border-radius: 12px;
+  padding: 4px 6px;
+  transition: background 140ms ease;
+}
+
+.admin-sidebar-brand:hover {
+  background: rgba(15, 23, 42, 0.04);
+}
+
+.admin-sidebar-brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06);
+  flex-shrink: 0;
+}
+
+.admin-sidebar-brand-copy {
+  display: grid;
+}
+
+.admin-sidebar-brand-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+}
+
+.admin-mobile-close-button {
+  display: none;
+}
+
 /* ─── Nav ─── */
 
 .admin-nav {

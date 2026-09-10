@@ -29,7 +29,6 @@ const navGroups: NavGroup[] = [
   {
     title: 'Điều hướng',
     items: [
-      { href: '/', label: 'Về trang chủ', icon: HomeIcon },
       { href: '/admin/', label: 'Tổng quan', icon: DashboardIcon, badgeKey: 'doing' },
     ],
   },
@@ -57,14 +56,6 @@ const navGroups: NavGroup[] = [
 const navItems: NavItem[] = navGroups.flatMap((g) => g.items);
 
 /* ─── Icons ─── */
-
-function HomeIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M12 4l-8 7h3v8h4v-5h2v5h4v-8h3l-8-7Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
-    </svg>
-  );
-}
 
 function DashboardIcon() {
   return (
@@ -277,14 +268,16 @@ export default function AdminLayout({
 
       <aside className={`admin-sidebar${mobileNavOpen ? ' open' : ''}`} aria-label="Điều hướng admin">
         <div className="admin-sidebar-inner">
-          {/* Mobile drawer header with brand and close button */}
-          <div className="admin-mobile-drawer-head">
-            <div className="admin-mobile-drawer-brand">
-              <span className="admin-mobile-brand-mark">
-                <Image src="/logo.svg" alt="" width={20} height={20} priority />
+          {/* Sidebar header with Brand logo linking to Home */}
+          <div className="admin-sidebar-header">
+            <Link href="/" className="admin-sidebar-brand" title="Về trang chủ">
+              <span className="admin-sidebar-brand-mark">
+                <Image src="/logo.svg" alt="" width={22} height={22} priority />
               </span>
-              <span className="admin-mobile-drawer-title">aWorkPro</span>
-            </div>
+              <span className="admin-sidebar-brand-copy">
+                <span className="admin-sidebar-brand-title">aWorkPro</span>
+              </span>
+            </Link>
             <button
               type="button"
               className="admin-mobile-close-button"

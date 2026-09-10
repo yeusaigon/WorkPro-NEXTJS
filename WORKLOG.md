@@ -154,5 +154,13 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - Điều chỉnh thanh tác vụ nổi hàng loạt (`.templates-floating-bar`) trong [app/admin/templates/templates.css](file:///c:/Users/Minh%20Tri/Documents/GitHub/WorkPro-NEXTJS/app/admin/templates/templates.css) về lại `bottom: 16px`.
   - Tăng chiều cao khả dụng của khung xem trước văn bản A4 trong [app/admin/report/report.css](file:///c:/Users/Minh%20Tri/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/report.css) lên `calc(100dvh - 72px)` giúp xem văn bản rộng rãi hơn.
 
+#### 14. Tích hợp liên kết trang chủ vào Brand Logo và tinh gọn menu
+- **Lý do**: Bỏ mục riêng "Về trang chủ" trong danh sách menu để giao diện menu bar gọn gàng, trực quan và đúng chuẩn UX hiện đại.
+- **Các điều chỉnh thực hiện**:
+  - Loại bỏ mục `{ href: '/', label: 'Về trang chủ', icon: HomeIcon }` khỏi `navGroups` và xóa component `HomeIcon` trong [app/admin/layout.tsx](file:///c:/Users/Minh%20Tri/Documents/GitHub/WorkPro-NEXTJS/app/admin/layout.tsx).
+  - Tích hợp liên kết `<Link href="/" ...>` trực tiếp vào khối Logo + Tên thương hiệu `aWorkPro` ở đầu thanh Sidebar (`.admin-sidebar-header`) hiển thị trên cả desktop và mobile drawer.
+  - Cập nhật styles cho `.admin-sidebar-header`, `.admin-sidebar-brand`, `.admin-sidebar-brand-mark`, `.admin-sidebar-brand-title` trong [app/admin/sidebar.css](file:///c:/Users/Minh%20Tri/Documents/GitHub/WorkPro-NEXTJS/app/admin/sidebar.css).
+
+
 
 
