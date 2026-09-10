@@ -326,10 +326,10 @@
    ══════════════════════════════════════════════════════════════════════ */
 
 @media (max-width: 640px) {
-  /* FAB displayed floating above bottom navigation */
+  /* FAB displayed floating at bottom right */
   .admin-fab {
     display: flex;
-    bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
     right: 16px;
   }
 

@@ -955,7 +955,7 @@
   .rp-root {
     border-radius: 16px;
     border: 1px solid var(--border);
-    height: calc(100dvh - 130px);
+    height: calc(100dvh - 72px);
     min-height: 520px;
   }
 

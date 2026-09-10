@@ -144,4 +144,15 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - **Horizontal Swipe Tabs**: Thanh tab chuyển đổi danh mục (Hệ thống, Liên hệ, Lộ trình, Giới thiệu) có thể vuốt ngang mượt mà, ẩn thanh cuộn, không bị ép co rúm trên màn hình hẹp.
   - Tối ưu các khối Hero, Feature Card, Contact và Timeline lộ trình chuẩn mobile.
 
+#### 13. Gỡ bỏ hoàn toàn Thanh điều hướng đáy (Bottom Navigation Bar) theo yêu cầu người dùng
+- **Lý do**: Người dùng ưu tiên sử dụng menu 3 gạch (hamburger) mở Drawer bên trái để tối đa hóa không gian hiển thị nội dung trên màn hình điện thoại.
+- **Các điều chỉnh thực hiện**:
+  - Xóa bỏ hoàn toàn component `<nav className="admin-bottom-nav">` và mảng `bottomNavItems` khỏi [app/admin/layout.tsx](file:///c:/Users/Minh%20Tri/Documents/GitHub/WorkPro-NEXTJS/app/admin/layout.tsx).
+  - Xóa toàn bộ CSS rules liên quan đến `.admin-bottom-nav` khỏi [app/admin/sidebar.css](file:///c:/Users/Minh%20Tri/Documents/GitHub/WorkPro-NEXTJS/app/admin/sidebar.css).
+  - Điều chỉnh `.admin-main` về khoảng đệm đáy tiêu chuẩn: `padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px))`.
+  - Điều chỉnh vị trí nút FAB (`.admin-fab`) trong [app/components/shared.css](file:///c:/Users/Minh%20Tri/Documents/GitHub/WorkPro-NEXTJS/app/components/shared.css) về lại sát góc phải đáy màn hình (`bottom: calc(16px + env(safe-area-inset-bottom, 0px))`).
+  - Điều chỉnh thanh tác vụ nổi hàng loạt (`.templates-floating-bar`) trong [app/admin/templates/templates.css](file:///c:/Users/Minh%20Tri/Documents/GitHub/WorkPro-NEXTJS/app/admin/templates/templates.css) về lại `bottom: 16px`.
+  - Tăng chiều cao khả dụng của khung xem trước văn bản A4 trong [app/admin/report/report.css](file:///c:/Users/Minh%20Tri/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/report.css) lên `calc(100dvh - 72px)` giúp xem văn bản rộng rãi hơn.
+
+
 

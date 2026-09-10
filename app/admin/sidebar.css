@@ -13,8 +13,7 @@
 }
 
 .admin-mobile-menu-button,
-.admin-mobile-overlay,
-.admin-bottom-nav { display: none; }
+.admin-mobile-overlay { display: none; }
 .admin-mobile-topbar,
 .admin-mobile-drawer-head,
 .admin-mobile-brand { display: none; }
@@ -350,86 +349,6 @@
 
   .admin-main {
     width: 100%;
-    padding: 12px 14px calc(76px + env(safe-area-inset-bottom, 0px));
-  }
-
-  /* ─── Bottom Navigation Bar ─── */
-  .admin-bottom-nav {
-    display: flex;
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    z-index: 45;
-    height: calc(58px + env(safe-area-inset-bottom, 0px));
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-    background: rgba(255, 255, 255, 0.94);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border-top: 1px solid rgba(148, 163, 184, 0.18);
-    box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.06);
-  }
-
-  .admin-bottom-nav-item {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    color: #64748b;
-    font-size: 10.5px;
-    font-weight: 700;
-    text-decoration: none;
-    position: relative;
-    padding: 4px 0 2px;
-    transition: color 140ms ease;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .admin-bottom-nav-item.active {
-    color: #2563eb;
-  }
-
-  .admin-bottom-nav-icon {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 28px;
-    height: 24px;
-  }
-
-  .admin-bottom-nav-icon svg {
-    width: 20px;
-    height: 20px;
-  }
-
-  .admin-bottom-nav-item.active .admin-bottom-nav-icon svg {
-    stroke-width: 2.2;
-    transform: scale(1.06);
-    transition: transform 140ms ease;
-  }
-
-  .admin-bottom-nav-badge {
-    position: absolute;
-    top: -3px;
-    right: -6px;
-    min-width: 16px;
-    height: 16px;
-    padding: 0 4px;
-    border-radius: 999px;
-    background: #ef4444;
-    color: #fff;
-    font-size: 10px;
-    font-weight: 800;
-    line-height: 16px;
-    text-align: center;
-    box-shadow: 0 2px 6px rgba(239, 68, 68, 0.35);
-  }
-
-  .admin-bottom-nav-label {
-    white-space: nowrap;
-    letter-spacing: -0.01em;
+    padding: 12px 14px calc(24px + env(safe-area-inset-bottom, 0px));
   }
 }

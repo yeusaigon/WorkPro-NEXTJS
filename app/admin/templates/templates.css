@@ -772,7 +772,7 @@
     width: calc(100% - 24px);
     justify-content: space-between;
     padding: 10px 14px;
-    bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
     z-index: 55;
     border-radius: 14px;
   }
