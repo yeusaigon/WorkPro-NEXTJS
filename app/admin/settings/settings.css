@@ -487,45 +487,55 @@
 
 @media (max-width: 640px) {
   .settings-page {
-    gap: 14px;
-  }
-
-  .settings-hero {
-    padding: 16px 18px;
-    border-radius: 16px;
     gap: 12px;
   }
 
-  .settings-hero-icon {
-    width: 44px;
-    height: 44px;
+  .settings-hero {
+    padding: 14px 16px;
     border-radius: 14px;
+    gap: 10px;
   }
 
-  .settings-hero-icon svg {
-    width: 24px;
-    height: 24px;
-  }
-
-  .settings-hero-title {
-    font-size: 18px;
-  }
-
-  .settings-hero-sub {
-    font-size: 13px;
-  }
-
-  .settings-tabs {
-    gap: 4px;
-    padding: 3px;
+  .settings-hero-icon {
+    width: 40px;
+    height: 40px;
     border-radius: 12px;
   }
 
+  .settings-hero-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .settings-hero-title {
+    font-size: 17px;
+  }
+
+  .settings-hero-sub {
+    font-size: 12.5px;
+  }
+
+  /* Smooth Horizontal Swipe Tabs */
+  .settings-tabs {
+    display: flex;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 12px;
+  }
+  .settings-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
   .settings-tab {
-    min-height: 38px;
-    padding: 0 10px;
+    flex-shrink: 0;
+    min-height: 40px;
+    padding: 0 12px;
     font-size: 13px;
     border-radius: 8px;
+    white-space: nowrap;
   }
 
   .settings-tab svg {
@@ -535,20 +545,22 @@
 
   .settings-dev-notice {
     flex-direction: column;
-    padding: 16px;
+    padding: 14px;
     gap: 10px;
   }
 
   .settings-feature-grid {
     grid-template-columns: 1fr;
+    gap: 10px;
   }
 
   .settings-contact-2col {
     grid-template-columns: 1fr;
+    gap: 10px;
   }
 
   .settings-contact-card-large {
-    padding: 20px 16px;
+    padding: 18px 14px;
     gap: 10px;
   }
 
@@ -564,24 +576,25 @@
 
   .settings-timeline-item {
     gap: 10px;
-    padding-bottom: 18px;
+    padding-bottom: 16px;
   }
 
   .settings-timeline-dot {
-    width: 20px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
   }
 
   .settings-timeline-item::after {
-    left: 9px;
+    left: 8px;
   }
 
   .settings-timeline-title {
-    font-size: 14px;
+    font-size: 13.5px;
   }
 
   .settings-timeline-desc {
     font-size: 12px;
   }
 }
+
 

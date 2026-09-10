@@ -515,39 +515,43 @@ export default function AdminPage() {
           />
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-          <input
-            className="work-control"
-            type="month"
-            value={filterMonth}
-            onChange={(e) => setFilterMonth(e.target.value)}
-            aria-label="Lọc theo tháng"
-            title="Lọc theo tháng (xóa để xem tất cả)"
-          />
-          {filterMonth && (
-            <button
-              type="button"
+        <div className="work-toolbar-filters">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 4, flex: 1, minWidth: 0 }}>
+            <input
               className="work-control"
-              style={{ padding: '0 12px', minWidth: 'auto', cursor: 'pointer', fontWeight: 'bold' }}
-              onClick={() => setFilterMonth('')}
-              title="Xem tất cả các tháng"
-              aria-label="Xem tất cả các tháng"
-            >
-              ✕
-            </button>
-          )}
-        </div>
+              type="month"
+              value={filterMonth}
+              onChange={(e) => setFilterMonth(e.target.value)}
+              aria-label="Lọc theo tháng"
+              title="Lọc theo tháng (xóa để xem tất cả)"
+              style={{ width: '100%' }}
+            />
+            {filterMonth && (
+              <button
+                type="button"
+                className="work-control"
+                style={{ padding: '0 10px', minWidth: 'auto', cursor: 'pointer', fontWeight: 'bold' }}
+                onClick={() => setFilterMonth('')}
+                title="Xem tất cả các tháng"
+                aria-label="Xem tất cả các tháng"
+              >
+                ✕
+              </button>
+            )}
+          </div>
 
-        <select
-          className="work-control"
-          value={sortBy}
-          onChange={(e) => setSortBy(e.target.value)}
-          aria-label="Sắp xếp công việc"
-        >
-          <option value="priority_desc">Ưu tiên cao nhất</option>
-          <option value="date_asc">Hạn chót gần nhất</option>
-          <option value="name_asc">Tên A-Z</option>
-        </select>
+          <select
+            className="work-control"
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            aria-label="Sắp xếp công việc"
+            style={{ flex: 1, minWidth: 0 }}
+          >
+            <option value="priority_desc">Ưu tiên cao nhất</option>
+            <option value="date_asc">Hạn chót gần nhất</option>
+            <option value="name_asc">Tên A-Z</option>
+          </select>
+        </div>
 
         <button
           type="button"

@@ -424,3 +424,148 @@
   color: #b91c1c;
 }
 
+/* ══════════════════════════════════════════════════════════════════════
+   TOOLBAR FILTERS WRAPPER
+   ══════════════════════════════════════════════════════════════════════ */
+
+.work-toolbar-filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   MOBILE (<= 640px)
+   ══════════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 640px) {
+  /* ─── Compact Work Tabs on Mobile ─── */
+  .work-tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .work-tab {
+    min-height: 74px;
+    padding: 10px 10px;
+    border-radius: 14px;
+    gap: 2px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+  }
+
+  .work-tab-label {
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .work-tab-count {
+    font-size: 24px;
+  }
+
+  /* ─── Responsive Toolbar ─── */
+  .work-toolbar {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .work-search {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 12px;
+  }
+
+  .work-search svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .work-search input {
+    font-size: 14px;
+  }
+
+  .work-toolbar-filters {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .work-control {
+    min-height: 42px;
+    padding: 0 8px;
+    font-size: 13px;
+    border-radius: 10px;
+  }
+
+  /* Hide desktop create button since mobile has floating FAB */
+  .work-create-button {
+    display: none;
+  }
+
+  /* ─── Compact Google Keep Style Cards ─── */
+  .work-card {
+    padding: 12px 14px;
+    border-radius: 14px;
+    gap: 8px;
+    border-left-width: 4px;
+  }
+
+  .work-card-kicker {
+    font-size: 11px;
+  }
+
+  .work-card-title {
+    font-size: 15px;
+    line-height: 1.35;
+  }
+
+  .work-card-desc {
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .work-card-meta {
+    gap: 6px;
+  }
+
+  .work-chip {
+    min-height: 24px;
+    padding: 0 8px;
+    font-size: 11px;
+    border-radius: 6px;
+  }
+
+  /* ─── Touch-friendly actions ─── */
+  .work-card-actions {
+    padding-top: 8px;
+    gap: 6px;
+    justify-content: stretch;
+  }
+
+  .work-action {
+    min-height: 38px;
+    padding: 0 10px;
+    font-size: 12.5px;
+    border-radius: 9px;
+  }
+
+  .work-action-primary {
+    flex: 1;
+  }
+
+  .work-skeleton-card {
+    height: 90px;
+    border-radius: 14px;
+  }
+
+  .work-empty {
+    padding: 28px 16px;
+    border-radius: 14px;
+  }
+}
+
+

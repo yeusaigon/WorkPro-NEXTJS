@@ -116,6 +116,16 @@ function ReportIcon() {
   );
 }
 
+/* ─── Bottom Nav Items (Mobile) ─── */
+
+const bottomNavItems = [
+  { href: '/admin/', label: 'Tổng quan', icon: DashboardIcon, badgeKey: 'doing' },
+  { href: '/admin/journal/', label: 'Nhật ký', icon: JournalIcon, badgeKey: 'completed' },
+  { href: '/admin/templates/', label: 'Định kỳ', icon: RepeatIcon, badgeKey: 'templates' },
+  { href: '/admin/report/', label: 'Báo cáo', icon: ReportIcon },
+  { href: '/admin/settings/', label: 'Cài đặt', icon: SettingsIcon },
+];
+
 /* ─── Component ─── */
 
 export default function AdminLayout({
@@ -276,6 +286,25 @@ export default function AdminLayout({
 
       <aside className={`admin-sidebar${mobileNavOpen ? ' open' : ''}`} aria-label="Điều hướng admin">
         <div className="admin-sidebar-inner">
+          {/* Mobile drawer header with brand and close button */}
+          <div className="admin-mobile-drawer-head">
+            <div className="admin-mobile-drawer-brand">
+              <span className="admin-mobile-brand-mark">
+                <Image src="/logo.svg" alt="" width={20} height={20} priority />
+              </span>
+              <span className="admin-mobile-drawer-title">aWorkPro</span>
+            </div>
+            <button
+              type="button"
+              className="admin-mobile-close-button"
+              aria-label="Đóng menu"
+              onClick={() => setMobileNavOpen(false)}
+            >
+              <span />
+              <span />
+            </button>
+          </div>
+
           <nav className="admin-nav">
             {navGroups.map((group) => (
               <div key={group.title} className="admin-nav-group">
@@ -364,6 +393,35 @@ export default function AdminLayout({
         </header>
 
         <main className="admin-main">{children}</main>
+
+        {/* Bottom Navigation Bar (Mobile only) */}
+        <nav className="admin-bottom-nav" aria-label="Thanh điều hướng di động">
+          {bottomNavItems.map((item) => {
+            const Icon = item.icon;
+            const active = isActive(item.href);
+            const badgeCount = item.badgeKey ? badgeCounts[item.badgeKey] : undefined;
+            const showBadge = badgeCount !== undefined && badgeCount > 0;
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`admin-bottom-nav-item${active ? ' active' : ''}`}
+                aria-current={active ? 'page' : undefined}
+              >
+                <span className="admin-bottom-nav-icon">
+                  <Icon />
+                  {showBadge && (
+                    <span className="admin-bottom-nav-badge">
+                      {badgeCount > 99 ? '99+' : badgeCount}
+                    </span>
+                  )}
+                </span>
+                <span className="admin-bottom-nav-label">{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
       </div>
     </div>
   );

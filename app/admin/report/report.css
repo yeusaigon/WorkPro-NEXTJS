@@ -953,18 +953,86 @@
 
 @media (max-width: 640px) {
   .rp-root {
-    border-radius: 0;
-    border: none;
-    height: calc(100vh - 70px);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    height: calc(100dvh - 130px);
+    min-height: 520px;
+  }
+
+  .rp-toolbar {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  .rp-toolbar-left {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .rp-btn-customize {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+
+  .rp-toolbar-date {
+    order: unset;
+    width: auto;
+    padding: 2px 4px;
+  }
+
+  .rp-toolbar-select {
+    height: 28px;
+    font-size: 12px;
+    padding: 0 4px;
   }
 
   .rp-toolbar-right {
     width: 100%;
     justify-content: space-between;
+    gap: 6px;
   }
 
   .rp-btn-print-toolbar {
     flex: 1;
     justify-content: center;
+    padding: 7px 12px;
+    font-size: 12px;
+    min-height: 36px;
+  }
+
+  .rp-zoom-group {
+    padding: 2px;
+  }
+
+  .rp-btn-zoom {
+    width: 28px;
+    height: 28px;
+  }
+
+  .rp-zoom-value {
+    font-size: 11px;
+    padding: 0 4px;
+  }
+
+  .rp-main {
+    padding: 12px 6px 24px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Drawer fullscreen on mobile */
+  .rp-panel {
+    width: 100%;
+    border-radius: 0;
+  }
+
+  .rp-panel-body {
+    padding: 16px 14px 24px;
+  }
+
+  .rp-input,
+  .rp-select,
+  .rp-textarea {
+    font-size: 16px !important; /* iOS zoom prevention */
   }
 }

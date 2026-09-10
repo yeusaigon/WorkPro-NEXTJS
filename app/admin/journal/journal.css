@@ -245,13 +245,18 @@
   font-size: 11px;
 }
 
+/* Desktop Mobile List default hidden */
+.journal-mobile-list {
+  display: none;
+}
+
 /* ══════════════════════════════════════════════════════════════════════
-   MOBILE – Journal
+   MOBILE – Journal (<= 640px)
    ══════════════════════════════════════════════════════════════════════ */
 
 @media (max-width: 640px) {
   .journal-page {
-    gap: 10px;
+    gap: 12px;
   }
 
   .journal-banner {
@@ -259,98 +264,129 @@
   }
 
   .journal-toolbar {
-    flex-wrap: nowrap;
-    gap: 6px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
   }
 
   .journal-filters {
     display: flex;
-    gap: 4px;
-    flex-shrink: 0;
+    gap: 6px;
+    width: 100%;
   }
 
-  .journal-period-select {
-    min-height: 40px;
-    padding: 0 10px;
+  .journal-filters .work-control {
+    flex: 1;
+    min-height: 42px;
+    padding: 0 8px;
     font-size: 13px;
     border-radius: 10px;
   }
 
   .journal-search {
-    flex: 1;
-    min-height: 40px;
-    min-width: 0;
-    border-radius: 10px;
-    padding: 0 10px;
+    width: 100%;
+    min-height: 44px;
+    border-radius: 12px;
+    padding: 0 12px;
   }
 
   .journal-search input {
-    font-size: 13px;
+    font-size: 14px;
   }
 
   .journal-search svg {
-    width: 16px;
-    height: 16px;
-    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
   }
 
   .journal-stats {
-    font-size: 13px;
+    font-size: 12.5px;
+    line-height: 1.4;
+    padding: 0 2px;
   }
 
+  /* Hide cramped table on mobile */
   .journal-table-wrap {
-    border-radius: 10px;
+    display: none;
   }
 
-  .journal-table {
-    min-width: 0;
+  /* Show Card List on mobile */
+  .journal-mobile-list {
+    display: grid;
+    gap: 10px;
+  }
+
+  .journal-mobile-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: #fff;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    animation: card-slide-up var(--duration-fast) var(--ease-out-expo);
+  }
+
+  .journal-mobile-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .journal-mobile-card-date {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     font-size: 12px;
-    table-layout: auto;
+    font-weight: 700;
+    color: var(--muted);
   }
 
-  .journal-table th,
-  .journal-table td {
-    padding: 8px 8px;
-    white-space: normal;
-    word-break: break-word;
-    overflow-wrap: break-word;
+  .journal-mobile-card-date svg {
+    width: 14px;
+    height: 14px;
+    color: var(--primary);
   }
 
-  .journal-table th {
-    font-size: 10px;
+  .journal-mobile-card-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.35;
   }
 
-  .journal-col-date { width: 110px; min-width: 110px; white-space: nowrap; }
-  .journal-col-title { width: 110px; min-width: 110px; }
-  .journal-col-desc { width: auto; }
-  .journal-col-priority { display: none; }
-  .journal-col-collab { display: none; }
-
-  .journal-cell-date {
-    font-size: 11px;
-    white-space: nowrap;
-    width: 110px;
-    min-width: 110px;
+  .journal-mobile-card-desc {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.45;
   }
 
-  .journal-date-full { display: none; }
-  .journal-date-short { display: inline; }
-
-  .journal-cell-title {
-    font-size: 12px;
-    width: 110px;
-    min-width: 110px;
+  .journal-mobile-card-collab {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #475569;
+    background: #f8fafc;
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(148, 163, 184, 0.15);
+    width: fit-content;
   }
 
-  .journal-cell-desc {
-    font-size: 11px;
+  .journal-mobile-card-collab svg {
+    width: 13px;
+    height: 13px;
   }
-
-  .journal-cell-priority { display: none; }
-  .journal-cell-collab { display: none; }
 
   .journal-empty {
     padding: 32px 16px;
+    border-radius: 14px;
   }
 
   .journal-empty-icon {
@@ -368,7 +404,9 @@
   }
 
   .journal-skeleton-item {
-    height: 40px;
+    height: 60px;
+    border-radius: 12px;
   }
 }
+
 

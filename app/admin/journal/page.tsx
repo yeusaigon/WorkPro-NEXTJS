@@ -225,39 +225,81 @@ export default function JournalPage() {
           <h3 className="journal-empty-title">Không có nhật ký nào</h3>
         </div>
       ) : (
-        <div className="journal-table-wrap">
-          <table className="journal-table">
-            <thead>
-              <tr>
-                <th className="journal-col-date">Ngày hoàn thành</th>
-                <th className="journal-col-title">Công việc</th>
-                <th className="journal-col-desc">Mô tả</th>
-                <th className="journal-col-priority">Ưu tiên</th>
-                <th className="journal-col-collab">Phối hợp</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredTasks.map((task, index) => (
-                <tr key={task.id || `journal-${index}`}>
-                  <td className="journal-cell-date">
-                    <span className="journal-date-full">{formatDateFull(task.endDate || task.dueDate)}</span>
-                    <span className="journal-date-short">{formatDateShort(task.endDate || task.dueDate)}</span>
-                  </td>
-                  <td className="journal-cell-title">{task.title}</td>
-                  <td className="journal-cell-desc">{task.description || '-'}</td>
-                  <td className="journal-cell-priority">
-                    <span
-                      className={`journal-priority-chip ${task.priority === 'Khẩn cấp' ? 'urgent' : ''}`}
-                    >
-                      {task.priority || 'Thường'}
-                    </span>
-                  </td>
-                  <td className="journal-cell-collab">{task.collaborator || '-'}</td>
+        <>
+          {/* Desktop Table View */}
+          <div className="journal-table-wrap">
+            <table className="journal-table">
+              <thead>
+                <tr>
+                  <th className="journal-col-date">Ngày hoàn thành</th>
+                  <th className="journal-col-title">Công việc</th>
+                  <th className="journal-col-desc">Mô tả</th>
+                  <th className="journal-col-priority">Ưu tiên</th>
+                  <th className="journal-col-collab">Phối hợp</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {filteredTasks.map((task, index) => (
+                  <tr key={task.id || `journal-${index}`}>
+                    <td className="journal-cell-date">
+                      <span className="journal-date-full">{formatDateFull(task.endDate || task.dueDate)}</span>
+                      <span className="journal-date-short">{formatDateShort(task.endDate || task.dueDate)}</span>
+                    </td>
+                    <td className="journal-cell-title">{task.title}</td>
+                    <td className="journal-cell-desc">{task.description || '-'}</td>
+                    <td className="journal-cell-priority">
+                      <span
+                        className={`journal-priority-chip ${task.priority === 'Khẩn cấp' ? 'urgent' : ''}`}
+                      >
+                        {task.priority || 'Thường'}
+                      </span>
+                    </td>
+                    <td className="journal-cell-collab">{task.collaborator || '-'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Mobile Card List View */}
+          <div className="journal-mobile-list">
+            {filteredTasks.map((task, index) => (
+              <article key={`mob-${task.id || index}`} className="journal-mobile-card">
+                <div className="journal-mobile-card-top">
+                  <span className="journal-mobile-card-date">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                      <line x1="16" y1="2" x2="16" y2="6"/>
+                      <line x1="8" y1="2" x2="8" y2="6"/>
+                      <line x1="3" y1="10" x2="21" y2="10"/>
+                    </svg>
+                    {formatDateFull(task.endDate || task.dueDate)}
+                  </span>
+                  {task.priority && (
+                    <span className={`journal-priority-chip ${task.priority === 'Khẩn cấp' ? 'urgent' : ''}`}>
+                      {task.priority}
+                    </span>
+                  )}
+                </div>
+                <h4 className="journal-mobile-card-title">{task.title}</h4>
+                {task.description && (
+                  <p className="journal-mobile-card-desc">{task.description}</p>
+                )}
+                {task.collaborator && (
+                  <div className="journal-mobile-card-collab">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                      <circle cx="9" cy="7" r="4"/>
+                      <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                      <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                    <span>Phối hợp: {task.collaborator}</span>
+                  </div>
+                )}
+              </article>
+            ))}
+          </div>
+        </>
       )}
     </section>
   );

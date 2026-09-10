@@ -116,3 +116,32 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - Nút `✨ Gợi ý tự động` theo phong cách trợ lý thông minh.
 - **Khung xem trước trang A4 chân thực**: Nền canvas dịu mắt, tờ giấy A4 có bóng đổ đa tầng (*elevation shadow*), hiệu ứng Shimmer Skeleton Loading mượt mà, giữ nguyên chuẩn thể thức văn bản hành chính theo Nghị định 30/2020/NĐ-CP.
 
+#### 12. Tối ưu hóa tối đa giao diện Mobile toàn bộ khu vực Admin
+- **Admin Layout Shell (`layout.tsx`, `sidebar.css`)**:
+  - **Thanh điều hướng đáy (Bottom Navigation Bar)**: Tích hợp thanh Bottom Nav chuẩn app di động (<= 640px) cố định ở đáy với 5 mục chính: *Tổng quan*, *Nhật ký*, *Định kỳ*, *Báo cáo*, *Cài đặt*, tự động active và hiển thị badge đếm số lượng công việc realtime.
+  - **Hỗ trợ Safe Area Insets**: Xử lý `env(safe-area-inset-bottom)` cho iPhone (Dynamic Island, Home Indicator) và Android, bổ sung padding-bottom hợp lý cho `.admin-main` tránh bị che khuất nội dung.
+  - **Topbar di động thông minh**: Căn chỉnh hợp lý Menu button, Brand title và Page badge; giải quyết triệt để xung đột khoảng cách và tràn màn hình.
+  - **Drawer Sidebar hoàn thiện**: Bổ sung Drawer Header có logo và nút đóng `✕` trực quan, mở/đóng mượt mà bằng cử chỉ hoặc chạm.
+- **Tổng quan & Danh sách công việc (`/admin/` - `dashboard.css`, `shared.css`, `page.tsx`)**:
+  - **Tabs đếm số lượng compact**: Thu gọn 3 tab trạng thái (Đang làm, Quá hạn, Hoàn thành) thành 3 ô tỉ lệ cân đối trên di động, font chữ số đếm 24px vừa vặn không tràn.
+  - **Thanh tìm kiếm & Bộ lọc 2 tầng**: Tách thành 2 hàng khoa học (Hàng 1: Ô tìm kiếm co giãn 100%; Hàng 2: Bộ chọn tháng + Sắp xếp dàn đều 50/50).
+  - **Thẻ công việc (Work Card) phong cách Google Keep**: Tinh chỉnh padding gọn nhẹ (`12px 14px`), tiêu đề `15px`, các chip ngày/địa điểm/phối hợp nhỏ gọn; nút "Hoàn thành" mở rộng flex-1 kèm các nút icon sửa/xóa vuông vức touch-target chuẩn ngón tay cái.
+  - **Nút FAB nổi thông minh**: Thiết lập vị trí nổi cách đáy hợp lý (`bottom: 72px`), không đè lên Bottom Nav.
+  - **Modal Bottom-Sheet di động**: Biến các hộp thoại tạo/sửa/xóa công việc thành Bottom Sheet kéo từ đáy màn hình lên, bo góc `24px 24px 0 0`, tràn viền an toàn và các nút bấm hành động chiếm trọn chiều ngang.
+  - **Chống Auto-Zoom trên iOS Safari**: Đặt font-size chuẩn tối thiểu `16px` cho tất cả các thẻ `input`, `select`, `textarea` trên mobile.
+- **Nhật ký công việc (`/admin/journal/` - `page.tsx`, `journal.css`)**:
+  - **Mobile Card View**: Thay thế bảng dữ liệu nhiều cột (vốn bị ép cụt trên màn hình 375px) bằng danh sách thẻ nhật ký di động chuyên biệt: hiển thị rõ ngày hoàn thành kèm icon, tiêu đề, mô tả và người phối hợp.
+  - **Bộ lọc kỳ co giãn linh hoạt**: Tối ưu bộ chọn năm và tháng xếp đều nhau, thanh tìm kiếm full-width.
+- **Quản lý công việc định kỳ (`/admin/templates/` - `templates.css`)**:
+  - Tối ưu 3 Tab (Định kỳ, Thùng rác, Hướng dẫn) thành 3 cột nhỏ gọn trên mobile.
+  - Tối ưu thanh công cụ thành Grid 2 tầng: Hàng 1 là tìm kiếm, Hàng 2 là Bộ lọc ưu tiên & Sắp xếp, Hàng 3 là nút Tạo mẫu.
+  - Đẩy thanh tác vụ nổi hàng loạt (`.templates-floating-bar`) lên phía trên Bottom Nav an toàn.
+- **Báo cáo tháng (`/admin/report/` - `report.css`)**:
+  - Toolbar 2 tầng co giãn gọn gàng: Tầng 1 gồm nút Tùy chỉnh + Bộ chọn tháng/năm; Tầng 2 gồm nút In báo cáo + Cụm điều khiển Zoom.
+  - Khung Canvas A4 cuộn cảm ứng mượt mà (`-webkit-overflow-scrolling: touch`), chiều cao tương thích với thanh bottom nav.
+  - Drawer tùy chỉnh mở toàn màn hình (100% width) trên di động kèm form nhập liệu chống zoom.
+- **Cài đặt hệ thống (`/admin/settings/` - `settings.css`)**:
+  - **Horizontal Swipe Tabs**: Thanh tab chuyển đổi danh mục (Hệ thống, Liên hệ, Lộ trình, Giới thiệu) có thể vuốt ngang mượt mà, ẩn thanh cuộn, không bị ép co rúm trên màn hình hẹp.
+  - Tối ưu các khối Hero, Feature Card, Contact và Timeline lộ trình chuẩn mobile.
+
+
