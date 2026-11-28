@@ -41,8 +41,8 @@ export default function VideoPage() {
   return (
     <TeamDevPage
       teamName="Team Video & Đa phương tiện"
-      heroTitle="Phân hệ Sản xuất & Hậu kỳ Video Đa phương tiện"
-      heroDesc="Phân hệ chuyên biệt phục vụ công tác tổ chức ghi hình, điều phối trang thiết bị kỹ thuật số, quản lý tiến độ hậu kỳ dựng phim chất lượng cao và kho lưu trữ dữ liệu truyền thông số của Nhà trường."
+      heroTitle="Đang phát triển"
+      heroDesc="Phân hệ Team Video & Đa phương tiện hiện đang trong quá trình phát triển và hoàn thiện."
       features={VIDEO_FEATURES}
       phaseName="Triển khai Phân hệ Team Video & Đa phương tiện"
     />

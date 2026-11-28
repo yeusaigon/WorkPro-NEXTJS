@@ -553,6 +553,14 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - Cập nhật mô tả ngắn gọn: `Phân hệ hỗ trợ theo dõi, thống kê tin tức tự động và tổng hợp trực tiếp vào báo cáo cá nhân định kỳ.`
 - **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm tra build tĩnh thành công và tự động commit Git cục bộ.
 
+#### 36. Cập nhật Mô tả Ngắn gọn Phân hệ Team Video & Đa phương tiện (/admin/video/)
+- **Yêu cầu tinh chỉnh**: Ghi ngắn gọn bên trong trang là Đang phát triển.
+- **Giải pháp xử lý ([app/admin/video/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/video/page.tsx))**:
+  - Tiêu đề: `Đang phát triển`.
+  - Mô tả ngắn gọn: `Phân hệ Team Video & Đa phương tiện hiện đang trong quá trình phát triển và hoàn thiện.`
+- **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm tra build tĩnh thành công 16/16 static pages và tự động commit Git cục bộ.
+
+
 
 
 
