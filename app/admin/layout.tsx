@@ -33,6 +33,12 @@ const navGroups: NavGroup[] = [
     ],
   },
   {
+    title: 'Tác nghiệp ICC',
+    items: [
+      { href: '/admin/schedule/', label: '📸 Lịch nhiếp ảnh', icon: CameraIcon },
+    ],
+  },
+  {
     title: 'Công việc',
     items: [
       { href: '/admin/journal/', label: 'Nhật ký', icon: JournalIcon, badgeKey: 'completed' },
@@ -56,6 +62,16 @@ const navGroups: NavGroup[] = [
 const navItems: NavItem[] = navGroups.flatMap((g) => g.items);
 
 /* ─── Icons ─── */
+
+function CameraIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M14.5 4h-5L7.7 6.5H4.5A2.5 2.5 0 0 0 2 9v9.5A2.5 2.5 0 0 0 4.5 21h15a2.5 2.5 0 0 0 2.5-2.5V9a2.5 2.5 0 0 0-2.5-2.5h-3.2L14.5 4Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+      <circle cx="12" cy="13.5" r="3.75" stroke="currentColor" strokeWidth="1.8" />
+      <circle cx="17.5" cy="10" r="0.75" fill="currentColor" />
+    </svg>
+  );
+}
 
 function DashboardIcon() {
   return (

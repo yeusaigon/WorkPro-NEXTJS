@@ -86,6 +86,32 @@ Stack: **Next.js + React + TypeScript + Firebase**
 - **Module dùng chung**: Tạo file chuẩn `lib/icc.ts` định nghĩa toàn bộ danh mục, hàm ánh xạ nhãn và cấu trúc nhóm báo cáo.
 - **Kiểm thử chất lượng**: TypeScript không có lỗi, Next.js 16.4.6 build thành công 11/11 routes tĩnh.
 
+#### 7. Tích hợp Tab "📸 Lịch nhiếp ảnh" & Bộ đôi giải pháp đồng bộ ICC Online
+- **Tab mới `📸 Lịch nhiếp ảnh` (`/admin/schedule/`)**:
+  - Tích hợp vào thanh điều hướng Sidebar và Mobile Drawer ngay mục `Tác nghiệp ICC`.
+  - Hiển thị theo tuần: Tiêu đề tuần, khoảng ngày bắt đầu - kết thúc, tự động làm nổi bật ngày `Hôm nay`.
+  - Bộ lọc thông minh 1 chạm:
+    - `⭐ Lịch của tôi (A Trí)`: Tự động lọc các sự kiện mà anh Phan Minh Trí được phân công tác nghiệp (chụp ảnh, viết bài).
+    - Bộ lọc buổi: Tất cả, Buổi sáng, Buổi chiều.
+    - Tìm kiếm tức thì theo sự kiện, địa điểm, nhân sự tác nghiệp.
+  - Thẻ sự kiện Media: Hiển thị nổi bật thời gian, hội trường/địa điểm, tên chương trình, nhân sự phân công và sinh viên đăng ký.
+  - **Tính năng 1-Click `+ Nhận việc & Báo cáo`**: Bấm 1 nút là sự kiện được lưu thành Task trong Firebase với Nhóm việc chuẩn `📸 Chụp hình sự kiện & đoàn công tác`, tự điền ngày, địa điểm và người phối hợp. Cuối tháng tự động lên báo cáo.
+  - Tải file `.ics` đồng bộ vào Google Calendar trên iPhone/Android.
+- **API tự động hóa Google Sheet (`/api/icc-schedule`) & Parser (`lib/schedule-parser.ts`)**:
+  - Tự động lấy dữ liệu từ Google Sheet phân công của ICC (ID `1KErvUkgKwXwgfXdabd_-Z05OnbIgh9iw99eDwWVnJbs`, GID `387279232`).
+  - Cache bộ nhớ đệm 5 phút chống nghẽn mạng; có cơ chế bypass cache khi người dùng bấm `⚡ Làm mới lịch`.
+  - Cơ chế Dual-Fallback: nếu API nội bộ gặp sự cố, giao diện tự động kéo trực tiếp từ Google Sheet CSV (đã mở CORS).
+- **Giải pháp 1: API Đồng bộ ngầm ICC Online (`/api/sync-icc-portal`)**:
+  - Giao diện Modal nhập Mã số nhân sự và Mật khẩu.
+  - Gửi request đăng nhập ngầm tới `https://icc.iuh.edu.vn/online/login_process.php`, lấy cookie phiên `ICC_PLATFORM_SESSION`.
+  - Tải trang `https://icc.iuh.edu.vn/online/modules/lichcongtac/` và bóc tách bảng lịch công tác cá nhân/cơ quan thành danh sách sự kiện.
+  - Hỗ trợ 1-click nạp toàn bộ danh sách vừa quét vào WorkPro.
+- **Giải pháp 2: Tiện ích Bookmarklet 1-Click (`⚡ Đẩy sang WorkPro`)**:
+  - Cung cấp nút kéo thả lên thanh Dấu trang của trình duyệt.
+  - Khi đang mở trang `icc.iuh.edu.vn/online/modules/lichcongtac/` (đã đăng nhập sẵn): Bấm bookmarklet 1 phát là script tự động trích xuất bảng lịch trên màn hình và chuyển thẳng sang WorkPro qua query `?import_icc=...`.
+  - Không cần lưu mật khẩu hay gửi tài khoản lên server, an toàn bảo mật tuyệt đối 100%.
+- **Kiểm thử chất lượng**: Đã build thành công 14/14 routes của Next.js (cả tĩnh và động) với 0 lỗi TypeScript.
+
 ---
 
 ### [2026-09-07]
