@@ -343,6 +343,20 @@ export default function SettingsPage() {
         {activeTab === 'contact' && (
           <div className="settings-panel">
             <div className="settings-contact-list">
+              <a href="mailto:vietnam.tri@gmail.com" className="settings-contact-link">
+                <div className="settings-cl-icon-wrap settings-cl-email">
+                  <MailIcon />
+                </div>
+                <div className="settings-cl-body">
+                  <span className="settings-cl-label">Email chuyên viên phụ trách</span>
+                  <span className="settings-cl-value">vietnam.tri@gmail.com</span>
+                  <span className="settings-cl-hint">Phan Minh Trí — Chuyên viên Truyền thông &amp; Media</span>
+                </div>
+                <svg className="settings-cl-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </a>
+
               <a href="mailto:thongtintruyenthong@iuh.edu.vn" className="settings-contact-link">
                 <div className="settings-cl-icon-wrap settings-cl-email">
                   <MailIcon />
@@ -350,12 +364,33 @@ export default function SettingsPage() {
                 <div className="settings-cl-body">
                   <span className="settings-cl-label">Email cơ quan</span>
                   <span className="settings-cl-value">thongtintruyenthong@iuh.edu.vn</span>
-                  <span className="settings-cl-hint">Trung tâm Thông tin - Truyền thông (ICC)</span>
+                  <span className="settings-cl-hint">Trung tâm Thông tin – Truyền thông (ICC)</span>
                 </div>
                 <svg className="settings-cl-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="m9 18 6-6-6-6" />
                 </svg>
               </a>
+
+              <div className="settings-contact-link" style={{ cursor: 'default' }}>
+                <div className="settings-cl-icon-wrap" style={{ background: '#eff6ff', color: '#1d4ed8' }}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                </div>
+                <div className="settings-cl-body">
+                  <span className="settings-cl-label">Địa chỉ làm việc</span>
+                  <span className="settings-cl-value" style={{ fontWeight: 700, color: '#0f172a' }}>
+                    TRUNG TÂM THÔNG TIN – TRUYỀN THÔNG
+                  </span>
+                  <span className="settings-cl-hint" style={{ color: '#334155', marginTop: 2 }}>
+                    Tầng 4, Tòa nhà T, Đại học Công nghiệp Thành phố Hồ Chí Minh
+                  </span>
+                  <span className="settings-cl-hint" style={{ color: '#64748b' }}>
+                    Số 12 Nguyễn Văn Bảo, phường Hạnh Thông, Thành phố Hồ Chí Minh
+                  </span>
+                </div>
+              </div>
 
               <a href="tel:02838940390" className="settings-contact-link">
                 <div className="settings-cl-icon-wrap settings-cl-phone">

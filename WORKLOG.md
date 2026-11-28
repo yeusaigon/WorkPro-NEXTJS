@@ -560,6 +560,19 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - Mô tả ngắn gọn: `Phân hệ Team Video & Đa phương tiện hiện đang trong quá trình phát triển và hoàn thiện.`
 - **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm tra build tĩnh thành công 16/16 static pages và tự động commit Git cục bộ.
 
+#### 37. Cập nhật Thông tin Liên hệ Chuẩn xác (/admin/settings/)
+- **Yêu cầu cập nhật**:
+  - Email cá nhân phụ trách: `vietnam.tri@gmail.com` (Phan Minh Trí).
+  - Địa chỉ cơ quan làm việc:
+    - `TRUNG TÂM THÔNG TIN – TRUYỀN THÔNG`
+    - `Tầng 4, Tòa nhà T, Đại học Công nghiệp Thành phố Hồ Chí Minh`
+    - `Số 12 Nguyễn Văn Bảo, phường Hạnh Thông, Thành phố Hồ Chí Minh`.
+- **Giải pháp xử lý ([app/admin/settings/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/settings/page.tsx))**:
+  - Bổ sung khối liên kết email cá nhân `vietnam.tri@gmail.com`.
+  - Bổ sung khối địa chỉ làm việc cơ quan với icon định vị bản đồ rõ ràng, hiển thị đầy đủ Tầng 4 Tòa nhà T và địa chỉ Nhà trường.
+- **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm tra build tĩnh thành công 16/16 static pages và tự động commit Git cục bộ.
+
+
 
 
 
