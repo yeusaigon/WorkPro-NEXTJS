@@ -483,12 +483,13 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 #### 30. Tinh chỉnh Header Trang Chủ: Nâng kích thước Logo IUH và Bố cục Cân đối Trang trọng
 - **Yêu cầu tinh chỉnh**:
-  - Logo IUH trên Header trang chủ [http://localhost:3000/](http://localhost:3000/) trước đó hơi nhỏ so với thanh điều hướng, chưa tạo được điểm nhấn nhận diện thương hiệu Nhà trường.
+  - Logo IUH trên Header trang chủ [http://localhost:3000/](http://localhost:3000/) cần to rõ, nổi bật và cân đối hoàn hảo cho thanh điều hướng Nhà trường.
 - **Giải pháp xử lý**:
-  - Nâng chiều cao hiển thị của Logo IUH từ `h-8` (32px) lên `h-11 md:h-12` (44px - 48px), chiều rộng co dãn tự nhiên `w-auto object-contain`.
-  - Điều chỉnh chiều cao thanh Navigation Header lên `72px` để không gian thoáng đãng, sang trọng.
-  - Bổ sung đường phân cách tinh tế (`landing-brand-divider`) giữa Logo IUH và định danh `ICC WorkFlow`, tăng khoảng cách `gap: 14px`, tạo sự phân cấp thị giác chuẩn mực hành chính.
+  - Nâng chiều cao hiển thị của Logo IUH lên `h-14 md:h-16` (56px - 64px), chiều rộng co dãn tự nhiên `w-auto object-contain`.
+  - Điều chỉnh chiều cao thanh Navigation Header lên `84px` để ôm trọn logo lớn mà vẫn thoáng đãng, sang trọng.
+  - Tăng chiều cao thanh phân cách `landing-brand-divider` lên `32px` và nhãn `ICC WorkFlow` lên `22px` font đậm, tạo sự tương xứng hoàn hảo với Logo IUH.
 - **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, ghi chép nhật ký công việc đầy đủ, kiểm tra dev server và tự động commit Git cục bộ.
+
 
 
 

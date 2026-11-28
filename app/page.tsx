@@ -26,7 +26,7 @@ export default function HomePage() {
       <header className="landing-header">
         <div className="landing-header-inner">
           <div className="landing-brand">
-            <Image src="/iuh-logo.svg" alt="IUH" width={160} height={56} priority className="h-11 md:h-12 w-auto object-contain" />
+            <Image src="/iuh-logo.svg" alt="IUH" width={220} height={78} priority className="h-14 md:h-16 w-auto object-contain" />
             <span className="landing-brand-divider" />
             <span className="landing-brand-name">ICC WorkFlow</span>
           </div>
