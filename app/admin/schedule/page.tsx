@@ -25,6 +25,11 @@ import {
   type PhotoGroupedItem,
   type PhotoReportConfig,
 } from '@/lib/photo-report-exporter';
+import {
+  type ICCPhotoAlbum,
+  buildPhotoMatchMap,
+  findMatchingAlbum,
+} from '@/lib/photo-matcher';
 
 export default function SchedulePage() {
   const [user, setUser] = useState<any>(null);
@@ -33,6 +38,13 @@ export default function SchedulePage() {
   const [events, setEvents] = useState<ScheduleEvent[]>([]);
   const [duties, setDuties] = useState<DutyItem[]>([]);
   const [people, setPeople] = useState<string[]>([]);
+
+  // Kho hình ảnh ICC & Ghép nối Album thông minh
+  const [photoAlbums, setPhotoAlbums] = useState<ICCPhotoAlbum[]>([]);
+  const [openPhotoLibraryModal, setOpenPhotoLibraryModal] = useState<boolean>(false);
+  const [librarySearch, setLibrarySearch] = useState<string>('');
+  const [libraryYear, setLibraryYear] = useState<string>('');
+  const [libraryCategory, setLibraryCategory] = useState<string>('');
 
   // Week selection (Default to current week: Week 48 for Nov 2026)
   const [selectedGid, setSelectedGid] = useState<string>(DEFAULT_CURRENT_WEEK.gid);
@@ -57,6 +69,7 @@ export default function SchedulePage() {
   const [photoGroupedItems, setPhotoGroupedItems] = useState<PhotoGroupedItem[]>([]);
   const [photoParagraph, setPhotoParagraph] = useState<string>('');
   const [activePhotoTab, setActivePhotoTab] = useState<'events' | 'other' | 'plan' | 'meta'>('events');
+  const [photoReportIncludeLinks, setPhotoReportIncludeLinks] = useState<boolean>(true);
 
   // Content fields for Photo Report (Mặc định để trống theo yêu cầu người dùng, không gán lại nội dung cũ của tháng khác)
   const [photoOtherActivities, setPhotoOtherActivities] = useState<string>('');
@@ -85,6 +98,23 @@ export default function SchedulePage() {
       setUser(u);
     });
   }, [auth]);
+
+  /* ── Tải danh mục 849 Album ảnh ICC ── */
+  useEffect(() => {
+    fetch('/data/icc_photos.json')
+      .then((res) => {
+        if (!res.ok) throw new Error('Không thể tải file icc_photos.json');
+        return res.json();
+      })
+      .then((data) => {
+        if (Array.isArray(data)) {
+          setPhotoAlbums(data);
+        }
+      })
+      .catch((err) => {
+        console.warn('Lỗi tải danh mục hình ảnh ICC:', err);
+      });
+  }, []);
 
   /* ── Check existing tasks in Firebase to mark already added events ── */
   const checkExistingTasks = useCallback(
@@ -287,8 +317,21 @@ export default function SchedulePage() {
             : customStaff;
         const rawEvents = await fetchMonthEventsFromGoogleSheet(targetYear, targetMonth);
         const items = processPhotoEvents(rawEvents, targetYear, targetMonth, staffKeyword);
+
+        // Khớp nối album ảnh ICC cho từng mục báo cáo
+        items.forEach((it) => {
+          const firstDate = it.dates[0] || `${targetYear}-${String(targetMonth).padStart(2, '0')}-01`;
+          const match = findMatchingAlbum(it.title, firstDate, photoAlbums);
+          if (match.matchedAlbum) {
+            it.photo_link = match.matchedAlbum.photo_link;
+            it.web_link = match.matchedAlbum.web_link;
+            it.photo_count = match.matchedAlbum.photo_count;
+            it.matched_album_title = match.matchedAlbum.title;
+          }
+        });
+
         setPhotoGroupedItems(items);
-        const para = buildPhotoReportParagraph(items, targetMonth, targetYear);
+        const para = buildPhotoReportParagraph(items, targetMonth, targetYear, photoReportIncludeLinks);
         setPhotoParagraph(para);
 
         const nextM = targetMonth + 1 > 12 ? 1 : targetMonth + 1;
@@ -311,7 +354,7 @@ export default function SchedulePage() {
         setPhotoLoading(false);
       }
     },
-    [photoMonth, photoYear, photoStaffOption, photoCustomStaff]
+    [photoMonth, photoYear, photoStaffOption, photoCustomStaff, photoAlbums, photoReportIncludeLinks]
   );
 
   // Tự động quét khi mở modal lần đầu
@@ -325,7 +368,7 @@ export default function SchedulePage() {
   const handleTogglePhotoItem = (id: string) => {
     setPhotoGroupedItems((prev) => {
       const updated = prev.map((it) => (it.id === id ? { ...it, selected: !it.selected } : it));
-      const newPara = buildPhotoReportParagraph(updated, photoMonth, photoYear);
+      const newPara = buildPhotoReportParagraph(updated, photoMonth, photoYear, photoReportIncludeLinks);
       setPhotoParagraph(newPara);
       return updated;
     });
@@ -335,7 +378,7 @@ export default function SchedulePage() {
   const handleToggleAllPhotoItems = (selectAll: boolean) => {
     setPhotoGroupedItems((prev) => {
       const updated = prev.map((it) => ({ ...it, selected: selectAll }));
-      const newPara = buildPhotoReportParagraph(updated, photoMonth, photoYear);
+      const newPara = buildPhotoReportParagraph(updated, photoMonth, photoYear, photoReportIncludeLinks);
       setPhotoParagraph(newPara);
       return updated;
     });
@@ -452,6 +495,32 @@ export default function SchedulePage() {
     return list;
   }, [events, periodFilter, searchTerm]);
 
+  /* ── Khớp nối album ảnh ICC cho các sự kiện trong tuần ── */
+  const photoMatchMap = useMemo(() => {
+    return buildPhotoMatchMap(events, photoAlbums);
+  }, [events, photoAlbums]);
+
+  /* ── Lọc danh sách Kho hình ảnh ICC phục vụ tra cứu ── */
+  const filteredLibraryAlbums = useMemo(() => {
+    let list = photoAlbums;
+    if (librarySearch.trim()) {
+      const term = librarySearch.toLowerCase().trim();
+      list = list.filter(
+        (a) =>
+          a.title.toLowerCase().includes(term) ||
+          (a.raw_title && a.raw_title.toLowerCase().includes(term)) ||
+          a.date.includes(term)
+      );
+    }
+    if (libraryYear) {
+      list = list.filter((a) => a.date.startsWith(libraryYear));
+    }
+    if (libraryCategory) {
+      list = list.filter((a) => a.category === libraryCategory);
+    }
+    return list;
+  }, [photoAlbums, librarySearch, libraryYear, libraryCategory]);
+
   /* ── Gom nhóm sự kiện theo ngày (Thứ 2 đến Chủ nhật) ── */
   const groupedByDay = useMemo(() => {
     const now = new Date();
@@ -521,7 +590,6 @@ export default function SchedulePage() {
           {toastMessage}
         </div>
       )}
-
       {/* ─── 1. Header ─── */}
       <header className="sched-header">
         <div className="sched-header-title">
@@ -541,6 +609,19 @@ export default function SchedulePage() {
             </svg>
             Dán lịch ICC (Tổng quan)
           </Link>
+          <button
+            type="button"
+            className="sched-tool-btn sched-tool-btn-album"
+            onClick={() => setOpenPhotoLibraryModal(true)}
+            title="Tra cứu kho 849 album hình ảnh ICC và link Google Photos"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+              <circle cx="9" cy="9" r="2" />
+              <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+            </svg>
+            Kho hình ảnh ICC ({photoAlbums.length > 0 ? photoAlbums.length : '849'})
+          </button>
           <button
             type="button"
             className="sched-tool-btn sched-tool-btn-photo"
@@ -743,6 +824,8 @@ export default function SchedulePage() {
                     group.events.map((ev) => {
                       const isAdded = addedEventIds.has(ev.id);
                       const isAdding = addingId === ev.id;
+                      const matchData = photoMatchMap.get(ev.id);
+                      const matchedAlbum = matchData?.album;
 
                       return (
                         <div key={ev.id} className="sched-event-row">
@@ -797,6 +880,78 @@ export default function SchedulePage() {
                                 <span className="sched-meta-notes">Ghi chú: {ev.notes}</span>
                               )}
                             </div>
+
+                            {/* Album Hình ảnh ICC thông minh */}
+                            {matchedAlbum && (
+                              <div className="sched-album-badge-card">
+                                <div className="sched-album-badge-header">
+                                  <span className="sched-album-tag">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                                      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                                      <circle cx="12" cy="13" r="4" />
+                                    </svg>
+                                    Kho ảnh ICC
+                                  </span>
+                                  <span className="sched-album-title" title={matchedAlbum.title}>
+                                    {matchedAlbum.title}
+                                  </span>
+                                  {typeof matchedAlbum.photo_count === 'number' && matchedAlbum.photo_count > 0 && (
+                                    <span className="sched-album-count-pill">
+                                      {matchedAlbum.photo_count.toLocaleString('vi-VN')} ảnh
+                                    </span>
+                                  )}
+                                </div>
+
+                                <div className="sched-album-actions">
+                                  {matchedAlbum.photo_link && (
+                                    <a
+                                      href={matchedAlbum.photo_link}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="sched-album-btn-primary"
+                                      title="Mở album trên Google Photos"
+                                    >
+                                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                                        <polyline points="15 3 21 3 21 9" />
+                                        <line x1="10" y1="14" x2="21" y2="3" />
+                                      </svg>
+                                      Google Photos
+                                    </a>
+                                  )}
+
+                                  {matchedAlbum.web_link && (
+                                    <a
+                                      href={matchedAlbum.web_link}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="sched-album-btn-secondary"
+                                      title="Mở bài viết chi tiết trên cổng ICC"
+                                    >
+                                      Bài viết ICC
+                                    </a>
+                                  )}
+
+                                  {matchedAlbum.photo_link && (
+                                    <button
+                                      type="button"
+                                      className="sched-album-btn-copy"
+                                      onClick={() => {
+                                        navigator.clipboard.writeText(matchedAlbum.photo_link);
+                                        showToast('Đã sao chép link Google Photos vào bộ nhớ tạm!');
+                                      }}
+                                      title="Sao chép link Google Photos"
+                                    >
+                                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                        <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                                        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                                      </svg>
+                                      Copy link
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
+                            )}
                           </div>
 
                           {/* Action */}
@@ -830,7 +985,6 @@ export default function SchedulePage() {
           })}
         </div>
       )}
-
       {/* ─── Photo Report Modal (Báo cáo Nhiếp ảnh đặc thù ICC) ─── */}
       {openPhotoModal && (
         <div className="photo-modal-overlay" onClick={() => setOpenPhotoModal(false)}>
@@ -925,6 +1079,35 @@ export default function SchedulePage() {
                     style={{ width: 140 }}
                   />
                 )}
+
+                <label
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    fontSize: 12.5,
+                    cursor: 'pointer',
+                    color: '#1e293b',
+                    fontWeight: 500,
+                    background: '#f8fafc',
+                    padding: '4px 10px',
+                    borderRadius: 6,
+                    border: '1px solid #e2e8f0',
+                    marginLeft: 6,
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={photoReportIncludeLinks}
+                    onChange={(e) => {
+                      const val = e.target.checked;
+                      setPhotoReportIncludeLinks(val);
+                      const para = buildPhotoReportParagraph(photoGroupedItems, photoMonth, photoYear, val);
+                      setPhotoParagraph(para);
+                    }}
+                  />
+                  Kèm link Google Photos vào báo cáo
+                </label>
               </div>
 
               <button
@@ -1055,6 +1238,30 @@ export default function SchedulePage() {
                             />
                             <span className="photo-date-badge">{item.dateDisplay}</span>
                             <span className="photo-event-title">{item.title}</span>
+                            {item.photo_link && (
+                              <a
+                                href={item.photo_link}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={(e) => e.stopPropagation()}
+                                style={{
+                                  fontSize: 11,
+                                  fontWeight: 600,
+                                  color: '#0284c7',
+                                  background: '#e0f2fe',
+                                  padding: '2px 7px',
+                                  borderRadius: 4,
+                                  textDecoration: 'none',
+                                  whiteSpace: 'nowrap',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: 4,
+                                }}
+                                title="Mở album trên Google Photos"
+                              >
+                                Google Photos{typeof item.photo_count === 'number' && item.photo_count > 0 ? ` (${item.photo_count} ảnh)` : ''}
+                              </a>
+                            )}
                             {item.assignedText && (
                               <span className="photo-assigned-text" title={item.assignedText}>
                                 {item.assignedText}
@@ -1203,6 +1410,185 @@ export default function SchedulePage() {
                   {isExportingPhotoWord ? 'Đang tạo Word...' : 'Tải file Word (.docx) chuẩn mẫu'}
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ─── Kho Hình ảnh & Album ICC Modal ─── */}
+      {openPhotoLibraryModal && (
+        <div className="library-modal-overlay" onClick={() => setOpenPhotoLibraryModal(false)}>
+          <div className="library-modal-card" onClick={(e) => e.stopPropagation()}>
+            {/* Header */}
+            <div className="library-modal-header">
+              <h2>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#0284c7' }}>
+                  <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+                  <circle cx="9" cy="9" r="2" />
+                  <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+                </svg>
+                Kho hình ảnh ICC ({filteredLibraryAlbums.length}/{photoAlbums.length} album)
+              </h2>
+              <button
+                type="button"
+                className="library-modal-close-btn"
+                onClick={() => setOpenPhotoLibraryModal(false)}
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Filter & Search Bar */}
+            <div className="library-modal-controls">
+              <input
+                type="text"
+                className="library-search-input"
+                placeholder="Tìm kiếm sự kiện, khoa viện, ngày tháng (vd: tốt nghiệp, hội nghị, 2026-11)..."
+                value={librarySearch}
+                onChange={(e) => setLibrarySearch(e.target.value)}
+              />
+
+              <select
+                className="library-filter-select"
+                value={libraryYear}
+                onChange={(e) => setLibraryYear(e.target.value)}
+              >
+                <option value="">Tất cả năm</option>
+                <option value="2026">Năm 2026</option>
+                <option value="2025">Năm 2025</option>
+                <option value="2024">Năm 2024</option>
+                <option value="2023">Năm 2023</option>
+                <option value="2022">Năm 2022</option>
+              </select>
+
+              <select
+                className="library-filter-select"
+                value={libraryCategory}
+                onChange={(e) => setLibraryCategory(e.target.value)}
+              >
+                <option value="">Tất cả danh mục</option>
+                <option value="Lễ Khai giảng & Tốt nghiệp">Lễ Khai giảng & Tốt nghiệp</option>
+                <option value="Hội nghị & Kết nối Doanh nghiệp">Hội nghị & Kết nối Doanh nghiệp</option>
+                <option value="Hội thảo & Khoa học Công nghệ">Hội thảo & KHCN</option>
+                <option value="Đảng bộ & Công đoàn">Đảng bộ & Công đoàn</option>
+                <option value="Đoàn - Hội & Sinh viên">Đoàn - Hội & Sinh viên</option>
+                <option value="Hoạt động Khoa / Viện">Hoạt động Khoa / Viện</option>
+                <option value="Sự kiện & Hoạt động chung">Sự kiện chung</option>
+              </select>
+
+              {(librarySearch || libraryYear || libraryCategory) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLibrarySearch('');
+                    setLibraryYear('');
+                    setLibraryCategory('');
+                  }}
+                  style={{
+                    border: 'none',
+                    background: 'none',
+                    color: '#ef4444',
+                    fontSize: 12.5,
+                    cursor: 'pointer',
+                    fontWeight: 600,
+                  }}
+                >
+                  Xóa bộ lọc
+                </button>
+              )}
+            </div>
+
+            {/* Album Grid */}
+            <div className="library-grid">
+              {filteredLibraryAlbums.length === 0 ? (
+                <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '40px 20px', color: '#64748b' }}>
+                  Không tìm thấy album nào phù hợp với từ khóa tra cứu.
+                </div>
+              ) : (
+                filteredLibraryAlbums.slice(0, 100).map((album) => (
+                  <div key={album.id} className="library-album-card">
+                    <div className="library-album-thumb-wrap">
+                      {album.cover_image || album.thumbnail ? (
+                        <img
+                          src={album.cover_image || album.thumbnail}
+                          alt={album.title}
+                          className="library-album-thumb"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <div className="library-album-thumb-placeholder">
+                          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                            <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+                            <circle cx="9" cy="9" r="2" />
+                            <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+                          </svg>
+                          <span>Album ảnh ICC</span>
+                        </div>
+                      )}
+
+                      {typeof album.photo_count === 'number' && album.photo_count > 0 && (
+                        <span className="library-album-count-badge">
+                          {album.photo_count.toLocaleString('vi-VN')} ảnh
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="library-album-content">
+                      <div className="library-album-date">
+                        {album.display_date || album.date} • {album.category}
+                      </div>
+                      <h4 className="library-album-name" title={album.title}>
+                        {album.title}
+                      </h4>
+
+                      <div className="library-album-actions">
+                        {album.photo_link && (
+                          <a
+                            href={album.photo_link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="library-btn-photos"
+                            title="Xem album trên Google Photos"
+                          >
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                              <polyline points="15 3 21 3 21 9" />
+                              <line x1="10" y1="14" x2="21" y2="3" />
+                            </svg>
+                            Google Photos
+                          </a>
+                        )}
+
+                        {album.web_link && (
+                          <a
+                            href={album.web_link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="library-btn-link"
+                            title="Mở bài viết chi tiết trên cổng ICC"
+                          >
+                            Bài viết
+                          </a>
+                        )}
+
+                        {album.photo_link && (
+                          <button
+                            type="button"
+                            className="library-btn-link"
+                            onClick={() => {
+                              navigator.clipboard.writeText(album.photo_link);
+                              showToast('Đã sao chép link Google Photos!');
+                            }}
+                            title="Copy link Google Photos"
+                          >
+                            Copy
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
           </div>
         </div>

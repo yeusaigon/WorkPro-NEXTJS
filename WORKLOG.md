@@ -747,6 +747,25 @@ Stack: **Next.js + React + TypeScript + Firebase**
 - **Kiểm thử & Đóng gói**:
   - `npm run build` hoàn thành với 0 lỗi, sinh tĩnh thành công 17 routes.
 
+### 52. Tích hợp Dữ liệu Kho hình ảnh ICC & Khớp nối Link Google Photos thông minh (2026-11-28)
+- **Thu thập & Chuẩn hóa Kho hình ảnh ICC ([scripts/crawl-icc-photos.py](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/scripts/crawl-icc-photos.py), [public/data/icc_photos.json](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/public/data/icc_photos.json))**:
+  - Tự động quét và chuẩn hóa toàn bộ 849 album hình ảnh từ cổng `icc.iuh.edu.vn/web/wp-json/wp/v2/posts?categories=68`.
+  - Trích xuất đầy đủ 2 đường dẫn quan trọng cho mỗi sự kiện: Link bài viết Web ICC (`https://icc.iuh.edu.vn/web/...`) và Link album công khai Google Photos (`https://photos.app.goo.gl/...`).
+  - Trích xuất chính xác tổng số lượng ảnh (`photo_count`) từ cấu trúc dữ liệu payload `ds:1` của Google Photos giúp hiển thị trực quan quy mô tác nghiệp.
+  - Bổ sung lệnh tiện ích `"crawl:photos": "python3 scripts/crawl-icc-photos.py"` vào `package.json`.
+- **Thuật toán Khớp nối Album Thông minh ([lib/photo-matcher.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/photo-matcher.ts))**:
+  - Xây dựng mô hình chấm điểm đa tiêu chí: Trọng số ngày (+50 điểm), Thực thể đơn vị Khoa / Viện / Chi bộ (+35 điểm), Độ tương đồng từ khóa Jaccard (+25 điểm).
+  - Phân biệt chính xác các sự kiện diễn ra cùng một ngày (ví dụ 4 hội nghị khác nhau của các Khoa trong cùng ngày 01/11/2026).
+- **Hiển thị trực quan trên Lịch công tác ([app/admin/schedule/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/page.tsx), [app/admin/schedule/schedule.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/schedule.css))**:
+  - Tự động gắn thẻ `Kho ảnh ICC` dưới mỗi hàng sự kiện khi có album tương ứng.
+  - Cung cấp nút mở trực tiếp Google Photos, nút xem bài viết ICC, nút sao chép link 1 chạm và nhãn số lượng ảnh.
+  - Tích hợp modal tra cứu `Kho hình ảnh ICC` (849 album) với bộ lọc tìm kiếm theo từ khóa, năm và danh mục sự kiện.
+- **Tích hợp vào Báo cáo & Xuất file Word ([lib/photo-report-exporter.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/photo-report-exporter.ts))**:
+  - Bổ sung tùy chọn `Kèm link Google Photos vào báo cáo` trong modal Xuất dữ liệu nhiếp ảnh.
+  - Cho phép xuất khẩu danh mục sự kiện kèm link album và số lượng ảnh vào báo cáo tổng hợp.
+- **Kiểm thử & Đóng gói**:
+  - `npm run build` hoàn thành với 0 lỗi, sinh tĩnh 17/17 routes tối ưu.
+
 
 
 
@@ -912,6 +931,25 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - Đổi tên nút công cụ từ `Báo cáo Nhiếp ảnh đặc thù (.docx)` thành `Xuất dữ liệu nhiếp ảnh` ngắn gọn, trực quan, chuyên nghiệp.
 - **Kiểm thử & Đóng gói**:
   - `npm run build` hoàn thành với 0 lỗi, sinh tĩnh thành công 17 routes.
+
+### 52. Tích hợp Dữ liệu Kho hình ảnh ICC & Khớp nối Link Google Photos thông minh (2026-11-28)
+- **Thu thập & Chuẩn hóa Kho hình ảnh ICC ([scripts/crawl-icc-photos.py](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/scripts/crawl-icc-photos.py), [public/data/icc_photos.json](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/public/data/icc_photos.json))**:
+  - Tự động quét và chuẩn hóa toàn bộ 849 album hình ảnh từ cổng `icc.iuh.edu.vn/web/wp-json/wp/v2/posts?categories=68`.
+  - Trích xuất đầy đủ 2 đường dẫn quan trọng cho mỗi sự kiện: Link bài viết Web ICC (`https://icc.iuh.edu.vn/web/...`) và Link album công khai Google Photos (`https://photos.app.goo.gl/...`).
+  - Trích xuất chính xác tổng số lượng ảnh (`photo_count`) từ cấu trúc dữ liệu payload `ds:1` của Google Photos giúp hiển thị trực quan quy mô tác nghiệp.
+  - Bổ sung lệnh tiện ích `"crawl:photos": "python3 scripts/crawl-icc-photos.py"` vào `package.json`.
+- **Thuật toán Khớp nối Album Thông minh ([lib/photo-matcher.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/photo-matcher.ts))**:
+  - Xây dựng mô hình chấm điểm đa tiêu chí: Trọng số ngày (+50 điểm), Thực thể đơn vị Khoa / Viện / Chi bộ (+35 điểm), Độ tương đồng từ khóa Jaccard (+25 điểm).
+  - Phân biệt chính xác các sự kiện diễn ra cùng một ngày (ví dụ 4 hội nghị khác nhau của các Khoa trong cùng ngày 01/11/2026).
+- **Hiển thị trực quan trên Lịch công tác ([app/admin/schedule/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/page.tsx), [app/admin/schedule/schedule.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/schedule.css))**:
+  - Tự động gắn thẻ `Kho ảnh ICC` dưới mỗi hàng sự kiện khi có album tương ứng.
+  - Cung cấp nút mở trực tiếp Google Photos, nút xem bài viết ICC, nút sao chép link 1 chạm và nhãn số lượng ảnh.
+  - Tích hợp modal tra cứu `Kho hình ảnh ICC` (849 album) với bộ lọc tìm kiếm theo từ khóa, năm và danh mục sự kiện.
+- **Tích hợp vào Báo cáo & Xuất file Word ([lib/photo-report-exporter.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/photo-report-exporter.ts))**:
+  - Bổ sung tùy chọn `Kèm link Google Photos vào báo cáo` trong modal Xuất dữ liệu nhiếp ảnh.
+  - Cho phép xuất khẩu danh mục sự kiện kèm link album và số lượng ảnh vào báo cáo tổng hợp.
+- **Kiểm thử & Đóng gói**:
+  - `npm run build` hoàn thành với 0 lỗi, sinh tĩnh 17/17 routes tối ưu.
 
 
 

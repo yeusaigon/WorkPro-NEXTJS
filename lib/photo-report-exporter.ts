@@ -26,6 +26,10 @@ export interface PhotoGroupedItem {
   dateDisplay: string;
   selected: boolean;
   assignedText: string;
+  photo_link?: string;
+  web_link?: string;
+  photo_count?: number;
+  matched_album_title?: string;
 }
 
 export interface PhotoReportConfig {
@@ -240,11 +244,13 @@ export function processPhotoEvents(
 
 /**
  * Tổng hợp chuỗi đoạn văn: - Chụp hình tháng MM/YYYY: [Sự kiện 1] ([ngày]); [Sự kiện 2] ([ngày]); ...
+ * Hỗ trợ tùy chọn kèm link Google Photos và số lượng ảnh nếu có
  */
 export function buildPhotoReportParagraph(
   items: PhotoGroupedItem[],
   month: number,
-  year: number
+  year: number,
+  includeLinks: boolean = false
 ): string {
   const selectedItems = items.filter((it) => it.selected && it.title);
   if (selectedItems.length === 0) {
@@ -252,7 +258,14 @@ export function buildPhotoReportParagraph(
   }
 
   const eventsStr = selectedItems
-    .map((it) => `${it.title} ${it.dateDisplay}`)
+    .map((it) => {
+      let str = `${it.title} ${it.dateDisplay}`;
+      if (includeLinks && it.photo_link) {
+        const countStr = it.photo_count ? ` (${it.photo_count} ảnh)` : '';
+        str += ` [Link ảnh: ${it.photo_link}${countStr}]`;
+      }
+      return str;
+    })
     .join('; ');
 
   return `- Chụp hình tháng ${String(month).padStart(2, '0')}/${year}: ${eventsStr}.`;

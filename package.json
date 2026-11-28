@@ -9,6 +9,7 @@
     "build": "next build",
     "start": "next start",
     "crawl:news": "python3 scripts/crawl-iuh-news.py",
+    "crawl:photos": "python3 scripts/crawl-icc-photos.py",
     "lint": "next lint"
   },
   "dependencies": {
