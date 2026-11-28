@@ -46,6 +46,13 @@ export default function SchedulePage() {
   const [libraryYear, setLibraryYear] = useState<string>('');
   const [libraryCategory, setLibraryCategory] = useState<string>('');
 
+  // Ghim thủ công & Điều chỉnh liên kết ảnh cho từng sự kiện
+  const [manualPins, setManualPins] = useState<Record<string, string>>({});
+  const [activePickerEvent, setActivePickerEvent] = useState<ScheduleEvent | null>(null);
+  const [pickerCustomUrl, setPickerCustomUrl] = useState<string>('');
+  const [isLiveSyncing, setIsLiveSyncing] = useState<boolean>(false);
+  const [lastSyncedTime, setLastSyncedTime] = useState<string>('');
+
   // Week selection (Default to current week: Week 48 for Nov 2026)
   const [selectedGid, setSelectedGid] = useState<string>(DEFAULT_CURRENT_WEEK.gid);
   const [availableWeeks, setAvailableWeeks] = useState<SheetWeekInfo[]>(ICC_WEEKS_CATALOG);
@@ -99,7 +106,94 @@ export default function SchedulePage() {
     });
   }, [auth]);
 
-  /* ── Tải danh mục 849 Album ảnh ICC ── */
+  /* ── Nạp cấu hình Ghim thủ công từ localStorage ── */
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('icc_manual_photo_pins');
+      if (saved) setManualPins(JSON.parse(saved));
+    } catch (e) {
+      console.warn('Lỗi đọc icc_manual_photo_pins:', e);
+    }
+  }, []);
+
+  /* ── Tự động đồng bộ Album mới nhất từ WordPress REST API (icc.iuh.edu.vn) ── */
+  const syncLiveIccPhotos = useCallback(async (notify = false) => {
+    setIsLiveSyncing(true);
+    try {
+      const resp = await fetch('https://icc.iuh.edu.vn/web/wp-json/wp/v2/posts?categories=68&per_page=20&_embed=1');
+      if (!resp.ok) throw new Error('Không thể kết nối đến cổng ICC');
+      const posts = await resp.json();
+
+      const newAlbums: ICCPhotoAlbum[] = [];
+      posts.forEach((p: any) => {
+        const rawTitle = (p.title?.rendered || '').replace(/<.*?>/g, '').trim();
+        const content = p.content?.rendered || '';
+        const photoMatch =
+          content.match(/href=["'](https:\/\/photos\.app\.goo\.gl\/[a-zA-Z0-9_-]+)["']/i) ||
+          content.match(/https?:\/\/photos\.app\.goo\.gl\/[a-zA-Z0-9_-]+/);
+        const photoLink = photoMatch ? (photoMatch[1] || photoMatch[0]) : '';
+        if (!photoLink) return;
+
+        let date = '';
+        let displayDate = '';
+        const dateMatch = rawTitle.match(/\[(\d{1,2})[-/](\d{1,2})[-/](\d{4})\]/);
+        if (dateMatch) {
+          const d = dateMatch[1].padStart(2, '0');
+          const m = dateMatch[2].padStart(2, '0');
+          const y = dateMatch[3];
+          date = `${y}-${m}-${d}`;
+          displayDate = `${d}/${m}/${y}`;
+        } else if (p.date) {
+          const pDate = p.date.slice(0, 10);
+          date = pDate;
+          const [y, m, d] = pDate.split('-');
+          displayDate = `${d}/${m}/${y}`;
+        }
+
+        const cleanTitle = rawTitle.replace(/\[\d{1,2}[-/]\d{1,2}[-/]\d{4}\]\s*/, '').trim() || rawTitle;
+
+        let thumbnail = '';
+        if (p._embedded && p._embedded['wp:featuredmedia'] && p._embedded['wp:featuredmedia'][0]) {
+          thumbnail = p._embedded['wp:featuredmedia'][0].source_url || '';
+        }
+
+        newAlbums.push({
+          id: p.id,
+          title: cleanTitle,
+          raw_title: rawTitle,
+          date,
+          display_date: displayDate,
+          category: 'Hình ảnh sự kiện',
+          photo_link: photoLink,
+          web_link: p.link || '',
+          thumbnail,
+        });
+      });
+
+      setPhotoAlbums((prev) => {
+        const existingLinks = new Set(prev.map((a) => a.photo_link));
+        const added = newAlbums.filter((a) => !existingLinks.has(a.photo_link));
+        if (added.length > 0) {
+          if (notify) showToast(`Đã tự động cập nhật thêm ${added.length} album mới nhất từ cổng ICC!`);
+          return [...added, ...prev];
+        } else if (notify) {
+          showToast('Dữ liệu kho hình ảnh ICC đã là mới nhất!');
+        }
+        return prev;
+      });
+
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      setLastSyncedTime(timeStr);
+    } catch (err) {
+      console.warn('Tự động đồng bộ ảnh ICC thất bại:', err);
+      if (notify) showToast('Không thể kết nối trực tiếp đến ICC để kiểm tra ảnh mới.');
+    } finally {
+      setIsLiveSyncing(false);
+    }
+  }, []);
+
+  /* ── Tải danh mục 894 Album ảnh tĩnh và kích hoạt kiểm tra live tự động ── */
   useEffect(() => {
     fetch('/data/icc_photos.json')
       .then((res) => {
@@ -109,12 +203,42 @@ export default function SchedulePage() {
       .then((data) => {
         if (Array.isArray(data)) {
           setPhotoAlbums(data);
+          // Tự động kiểm tra live sau 1.2 giây để lấy ảnh mới xuất bản trong 1-2 ngày qua
+          setTimeout(() => syncLiveIccPhotos(false), 1200);
         }
       })
       .catch((err) => {
         console.warn('Lỗi tải danh mục hình ảnh ICC:', err);
       });
-  }, []);
+  }, [syncLiveIccPhotos]);
+
+  /* ── Handler Ghim / Điều chỉnh album thủ công cho sự kiện ── */
+  const handlePinAlbum = (eventId: string, link: string) => {
+    if (!link.trim()) return;
+    setManualPins((prev) => {
+      const updated = { ...prev, [eventId]: link.trim() };
+      try {
+        localStorage.setItem('icc_manual_photo_pins', JSON.stringify(updated));
+      } catch (e) {}
+      return updated;
+    });
+    setActivePickerEvent(null);
+    setPickerCustomUrl('');
+    showToast('Đã ghim album chính xác cho sự kiện này!');
+  };
+
+  const handleUnpinAlbum = (eventId: string) => {
+    setManualPins((prev) => {
+      const updated = { ...prev };
+      delete updated[eventId];
+      try {
+        localStorage.setItem('icc_manual_photo_pins', JSON.stringify(updated));
+      } catch (e) {}
+      return updated;
+    });
+    setActivePickerEvent(null);
+    showToast('Đã khôi phục khớp nối tự động cho sự kiện!');
+  };
 
   /* ── Check existing tasks in Firebase to mark already added events ── */
   const checkExistingTasks = useCallback(
@@ -497,8 +621,8 @@ export default function SchedulePage() {
 
   /* ── Khớp nối album ảnh ICC cho các sự kiện trong tuần ── */
   const photoMatchMap = useMemo(() => {
-    return buildPhotoMatchMap(events, photoAlbums);
-  }, [events, photoAlbums]);
+    return buildPhotoMatchMap(events, photoAlbums, manualPins);
+  }, [events, photoAlbums, manualPins]);
 
   /* ── Lọc danh sách Kho hình ảnh ICC phục vụ tra cứu ── */
   const filteredLibraryAlbums = useMemo(() => {
@@ -611,16 +735,41 @@ export default function SchedulePage() {
           </Link>
           <button
             type="button"
+            className="sched-tool-btn"
+            onClick={() => syncLiveIccPhotos(true)}
+            disabled={isLiveSyncing}
+            title={lastSyncedTime ? `Đã đồng bộ lúc ${lastSyncedTime}. Bấm để kiểm tra album mới ngay` : 'Kiểm tra và tải album mới nhất từ cổng ICC'}
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              style={{ animation: isLiveSyncing ? 'spin 1s linear infinite' : 'none', color: '#0284c7' }}
+            >
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+              <path d="M16 16h5v5" />
+            </svg>
+            {isLiveSyncing ? 'Đang cập nhật ảnh...' : 'Đồng bộ ảnh ICC'}
+          </button>
+          <button
+            type="button"
             className="sched-tool-btn sched-tool-btn-album"
             onClick={() => setOpenPhotoLibraryModal(true)}
-            title="Tra cứu kho 849 album hình ảnh ICC và link Google Photos"
+            title="Tra cứu kho 894 album hình ảnh ICC và link Google Photos"
           >
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
               <circle cx="9" cy="9" r="2" />
               <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
             </svg>
-            Kho hình ảnh ICC ({photoAlbums.length > 0 ? photoAlbums.length : '849'})
+            Kho hình ảnh ICC ({photoAlbums.length > 0 ? photoAlbums.length : '894'})
           </button>
           <button
             type="button"
@@ -826,6 +975,14 @@ export default function SchedulePage() {
                       const isAdding = addingId === ev.id;
                       const matchData = photoMatchMap.get(ev.id);
                       const matchedAlbum = matchData?.album;
+                      const confidence = matchData?.confidence;
+                      const isManual = matchData?.isManual;
+
+                      // Tính khoảng cách ngày so với hôm nay
+                      const todayMs = new Date().setHours(0, 0, 0, 0);
+                      const evMs = new Date(ev.date).getTime();
+                      const daysDiff = Math.round((todayMs - evMs) / (1000 * 3600 * 24));
+                      const isRecent = daysDiff >= 0 && daysDiff <= 3;
 
                       return (
                         <div key={ev.id} className="sched-event-row">
@@ -881,8 +1038,8 @@ export default function SchedulePage() {
                               )}
                             </div>
 
-                            {/* Album Hình ảnh ICC thông minh */}
-                            {matchedAlbum && (
+                            {/* Album Hình ảnh ICC chuẩn xác */}
+                            {matchedAlbum ? (
                               <div className="sched-album-badge-card">
                                 <div className="sched-album-badge-header">
                                   <span className="sched-album-tag">
@@ -892,9 +1049,29 @@ export default function SchedulePage() {
                                     </svg>
                                     Kho ảnh ICC
                                   </span>
+
+                                  {isManual ? (
+                                    <span className="sched-album-confidence-pill manual" title="Album đã được chuyên viên xác nhận thủ công">
+                                      Đã ghim thủ công
+                                    </span>
+                                  ) : confidence === 'exact' ? (
+                                    <span className="sched-album-confidence-pill exact" title="Khớp chính xác 100% Ngày + Đơn vị + Buổi tác nghiệp">
+                                      Chính xác 100%
+                                    </span>
+                                  ) : confidence === 'high' ? (
+                                    <span className="sched-album-confidence-pill high" title="Khớp cao theo Ngày và Đơn vị tổ chức">
+                                      Khớp cao (85%)
+                                    </span>
+                                  ) : (
+                                    <span className="sched-album-confidence-pill medium" title="Khớp gần đúng theo từ khóa">
+                                      Khớp gần đúng
+                                    </span>
+                                  )}
+
                                   <span className="sched-album-title" title={matchedAlbum.title}>
                                     {matchedAlbum.title}
                                   </span>
+
                                   {typeof matchedAlbum.photo_count === 'number' && matchedAlbum.photo_count > 0 && (
                                     <span className="sched-album-count-pill">
                                       {matchedAlbum.photo_count.toLocaleString('vi-VN')} ảnh
@@ -949,7 +1126,51 @@ export default function SchedulePage() {
                                       Copy link
                                     </button>
                                   )}
+
+                                  <button
+                                    type="button"
+                                    className="sched-album-btn-edit"
+                                    onClick={() => setActivePickerEvent(ev)}
+                                    title="Đổi hoặc chọn album khác cho sự kiện này"
+                                  >
+                                    Đổi
+                                  </button>
                                 </div>
+                              </div>
+                            ) : isRecent ? (
+                              <div className="sched-album-pending-bar">
+                                <span>Chưa có album ảnh • Thường ICC cập nhật sau 1-2 ngày</span>
+                                <div style={{ display: 'flex', gap: 6 }}>
+                                  <button
+                                    type="button"
+                                    className="sched-album-btn-edit"
+                                    onClick={() => syncLiveIccPhotos(true)}
+                                    disabled={isLiveSyncing}
+                                    title="Kiểm tra xem cổng ICC đã đăng album chưa"
+                                  >
+                                    {isLiveSyncing ? 'Đang kiểm tra...' : 'Kiểm tra ảnh mới'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="sched-album-btn-edit"
+                                    onClick={() => setActivePickerEvent(ev)}
+                                    title="Gắn link Google Photos cho sự kiện này"
+                                  >
+                                    + Gắn album thủ công
+                                  </button>
+                                </div>
+                              </div>
+                            ) : (
+                              <div style={{ marginTop: 6 }}>
+                                <button
+                                  type="button"
+                                  className="sched-album-btn-edit"
+                                  onClick={() => setActivePickerEvent(ev)}
+                                  style={{ fontSize: 11, padding: '2px 8px', color: '#64748b' }}
+                                  title="Gắn album ảnh cho sự kiện này"
+                                >
+                                  + Gắn link ảnh
+                                </button>
                               </div>
                             )}
                           </div>
@@ -1414,7 +1635,6 @@ export default function SchedulePage() {
           </div>
         </div>
       )}
-
       {/* ─── Kho Hình ảnh & Album ICC Modal ─── */}
       {openPhotoLibraryModal && (
         <div className="library-modal-overlay" onClick={() => setOpenPhotoLibraryModal(false)}>
@@ -1589,6 +1809,142 @@ export default function SchedulePage() {
                   </div>
                 ))
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ─── Album Picker & Confirm Modal (Ghim / Điều chỉnh album chính xác) ─── */}
+      {activePickerEvent && (
+        <div className="picker-modal-overlay" onClick={() => setActivePickerEvent(null)}>
+          <div className="picker-modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="picker-modal-header">
+              <h3>Chọn & Ghép nối Album ảnh cho Sự kiện</h3>
+              <button
+                type="button"
+                className="library-modal-close-btn"
+                onClick={() => setActivePickerEvent(null)}
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="picker-modal-body">
+              {/* Thông tin sự kiện */}
+              <div className="picker-event-info">
+                <div style={{ fontWeight: 700, color: '#0f172a', marginBottom: 4, fontSize: 13.5 }}>
+                  {activePickerEvent.title}
+                </div>
+                <div style={{ color: '#475569', fontSize: 12 }}>
+                  Ngày: <b>{activePickerEvent.date.split('-').reverse().join('/')}</b> ({activePickerEvent.weekday})
+                  {activePickerEvent.start && ` • Giờ: ${activePickerEvent.start} - ${activePickerEvent.end || ''}`}
+                  {activePickerEvent.location && ` • Địa điểm: ${activePickerEvent.location}`}
+                </div>
+                {manualPins[activePickerEvent.id] && (
+                  <div style={{ marginTop: 8, padding: '6px 10px', background: '#faf5ff', border: '1px solid #d8b4fe', borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 11.5 }}>
+                    <span style={{ color: '#7e22ce', fontWeight: 600 }}>
+                      Đang ghim link: {manualPins[activePickerEvent.id]}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleUnpinAlbum(activePickerEvent.id)}
+                      style={{ border: 'none', background: 'none', color: '#dc2626', fontWeight: 600, cursor: 'pointer', fontSize: 11.5 }}
+                    >
+                      Khôi phục tự động
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Danh sách album đề xuất */}
+              <div>
+                <div style={{ fontWeight: 700, fontSize: 13, color: '#1e293b', marginBottom: 8 }}>
+                  1. Các album ICC cùng ngày hoặc gần ngày:
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 260, overflowY: 'auto' }}>
+                  {photoAlbums
+                    .filter((a) => {
+                      const evD = new Date(activePickerEvent.date).getTime();
+                      const alD = new Date(a.date).getTime();
+                      return Math.abs(evD - alD) <= 24 * 3600 * 1000 * 2;
+                    })
+                    .slice(0, 10)
+                    .map((candidate) => {
+                      const isCurrent = manualPins[activePickerEvent.id] === candidate.photo_link ||
+                                        photoMatchMap.get(activePickerEvent.id)?.album?.photo_link === candidate.photo_link;
+
+                      return (
+                        <div
+                          key={candidate.id}
+                          className={`picker-candidate-card ${isCurrent ? 'active' : ''}`}
+                        >
+                          <div style={{ minWidth: 0, flex: 1 }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>
+                              <span style={{ fontSize: 11, fontWeight: 700, color: '#0284c7' }}>
+                                {candidate.display_date || candidate.date}
+                              </span>
+                              {candidate.category && (
+                                <span style={{ fontSize: 10.5, color: '#64748b' }}>• {candidate.category}</span>
+                              )}
+                              {typeof candidate.photo_count === 'number' && candidate.photo_count > 0 && (
+                                <span className="sched-album-count-pill" style={{ marginLeft: 'auto' }}>
+                                  {candidate.photo_count} ảnh
+                                </span>
+                              )}
+                            </div>
+                            <div style={{ fontSize: 12.5, fontWeight: 600, color: '#0f172a', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                              {candidate.title}
+                            </div>
+                          </div>
+
+                          <button
+                            type="button"
+                            className="photo-btn-primary"
+                            style={{ height: 28, fontSize: 11.5, padding: '0 10px', flexShrink: 0 }}
+                            onClick={() => handlePinAlbum(activePickerEvent.id, candidate.photo_link)}
+                          >
+                            {isCurrent ? 'Đang chọn' : 'Chọn album này'}
+                          </button>
+                        </div>
+                      );
+                    })}
+
+                  {photoAlbums.filter((a) => {
+                    const evD = new Date(activePickerEvent.date).getTime();
+                    const alD = new Date(a.date).getTime();
+                    return Math.abs(evD - alD) <= 24 * 3600 * 1000 * 2;
+                  }).length === 0 && (
+                    <div style={{ textAlign: 'center', padding: '16px', color: '#64748b', fontSize: 12, background: '#f8fafc', borderRadius: 6 }}>
+                      Chưa có album nào của ICC trong khoảng ngày này. Bạn có thể dán đường link trực tiếp bên dưới.
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Dán link trực tiếp */}
+              <div style={{ borderTop: '1px solid #f1f5f9', paddingTop: 12 }}>
+                <div style={{ fontWeight: 700, fontSize: 13, color: '#1e293b', marginBottom: 6 }}>
+                  2. Hoặc Dán link Google Photos công khai trực tiếp:
+                </div>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <input
+                    type="text"
+                    className="library-search-input"
+                    placeholder="https://photos.app.goo.gl/..."
+                    value={pickerCustomUrl}
+                    onChange={(e) => setPickerCustomUrl(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className="photo-btn-primary"
+                    style={{ flexShrink: 0 }}
+                    onClick={() => handlePinAlbum(activePickerEvent.id, pickerCustomUrl)}
+                    disabled={!pickerCustomUrl.trim()}
+                  >
+                    Lưu liên kết
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>

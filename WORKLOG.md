@@ -766,6 +766,23 @@ Stack: **Next.js + React + TypeScript + Firebase**
 - **Kiểm thử & Đóng gói**:
   - `npm run build` hoàn thành với 0 lỗi, sinh tĩnh 17/17 routes tối ưu.
 
+### 53. Nâng cấp Thuật toán Khớp nối Chuẩn xác Tuyệt đối & Tự động Đồng bộ Live từ ICC Web (2026-11-28)
+- **Thuật toán Khớp nối Chuẩn xác Cao (High-Precision Matcher) ([lib/photo-matcher.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/photo-matcher.ts))**:
+  - Tích hợp tiêu chí nhận diện Buổi tác nghiệp (`Buổi sáng` vs `Buổi chiều` vs `Buổi tối`): Nếu sự kiện buổi sáng và album buổi sáng (+25 điểm); nếu lệch buổi phạt ngay (-100 điểm) để không bao giờ ghép nhầm giữa buổi sáng và buổi chiều.
+  - Cơ chế Phạt loại trừ Đơn vị (-100 điểm): Nếu cả sự kiện và album đều có đơn vị nhưng khác nhau (ví dụ: Viện Tài chính Kế toán vs Khoa Công nghệ Hóa học) sẽ bị loại trừ tuyệt đối, không ghép nhầm khoa này sang khoa khác.
+  - Phân loại rõ ràng cấp độ tin cậy: `Chính xác 100%`, `Khớp cao (85%)`, `Khớp gần đúng` và `Đã ghim thủ công`.
+- **Cơ chế Tự động Cập nhật Live từ Cổng ICC Web ([app/admin/schedule/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/page.tsx))**:
+  - Thường các sự kiện sau 1 - 2 ngày mới được duyệt và đăng link album trên web ICC.
+  - Hệ thống tự động kích hoạt tiến trình kiểm tra live trong nền (`background live check`) trực tiếp từ WordPress REST API Category 68 của cổng `icc.iuh.edu.vn`.
+  - Tự động phát hiện bài viết mới đăng trong 1-2 ngày qua và nạp ngay vào danh mục ảnh hiển thị trên trang lịch mà không cần chạy lại script cào bằng tay.
+  - Bổ sung nút công cụ `Đồng bộ ảnh ICC` trên thanh công cụ để người dùng có thể kích hoạt kiểm tra bài viết mới bất kỳ lúc nào.
+- **Hộp thoại Ghép nối & Điều chỉnh Album Thủ công ([app/admin/schedule/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/page.tsx), [app/admin/schedule/schedule.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/schedule.css))**:
+  - Trên mỗi sự kiện đã ghép: Bổ sung nút `Đổi` cho phép xem các album khác diễn ra cùng ngày (Sáng / Chiều) để chọn lại hoặc dán link Google Photos trực tiếp.
+  - Đối với các sự kiện vừa diễn ra trong 1-3 ngày gần nhất chưa có album: Hiển thị thanh thông báo trạng thái `Chưa có album ảnh • Thường ICC cập nhật sau 1-2 ngày` kèm nút `Kiểm tra ảnh mới` và `+ Gắn album thủ công`.
+  - Lưu trữ vĩnh viễn cấu hình ghim thủ công vào `localStorage` (`icc_manual_photo_pins`), đảm bảo tính chính xác 100% theo đúng ý muốn của người dùng.
+- **Đồng bộ toàn bộ 894 Album**: Đã cập nhật đầy đủ các sự kiện Lễ Tốt nghiệp đợt cuối tháng 11/2026 (Viện TCKT 1,088 ảnh, Khoa CNTT 1,206 ảnh, Khoa Hóa 321 ảnh, An Sương 104 ảnh).
+- **Kiểm thử**: `npm run build` thành công 100%, 17/17 routes tĩnh biên dịch tối ưu.
+
 
 
 
@@ -950,6 +967,23 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - Cho phép xuất khẩu danh mục sự kiện kèm link album và số lượng ảnh vào báo cáo tổng hợp.
 - **Kiểm thử & Đóng gói**:
   - `npm run build` hoàn thành với 0 lỗi, sinh tĩnh 17/17 routes tối ưu.
+
+### 53. Nâng cấp Thuật toán Khớp nối Chuẩn xác Tuyệt đối & Tự động Đồng bộ Live từ ICC Web (2026-11-28)
+- **Thuật toán Khớp nối Chuẩn xác Cao (High-Precision Matcher) ([lib/photo-matcher.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/photo-matcher.ts))**:
+  - Tích hợp tiêu chí nhận diện Buổi tác nghiệp (`Buổi sáng` vs `Buổi chiều` vs `Buổi tối`): Nếu sự kiện buổi sáng và album buổi sáng (+25 điểm); nếu lệch buổi phạt ngay (-100 điểm) để không bao giờ ghép nhầm giữa buổi sáng và buổi chiều.
+  - Cơ chế Phạt loại trừ Đơn vị (-100 điểm): Nếu cả sự kiện và album đều có đơn vị nhưng khác nhau (ví dụ: Viện Tài chính Kế toán vs Khoa Công nghệ Hóa học) sẽ bị loại trừ tuyệt đối, không ghép nhầm khoa này sang khoa khác.
+  - Phân loại rõ ràng cấp độ tin cậy: `Chính xác 100%`, `Khớp cao (85%)`, `Khớp gần đúng` và `Đã ghim thủ công`.
+- **Cơ chế Tự động Cập nhật Live từ Cổng ICC Web ([app/admin/schedule/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/page.tsx))**:
+  - Thường các sự kiện sau 1 - 2 ngày mới được duyệt và đăng link album trên web ICC.
+  - Hệ thống tự động kích hoạt tiến trình kiểm tra live trong nền (`background live check`) trực tiếp từ WordPress REST API Category 68 của cổng `icc.iuh.edu.vn`.
+  - Tự động phát hiện bài viết mới đăng trong 1-2 ngày qua và nạp ngay vào danh mục ảnh hiển thị trên trang lịch mà không cần chạy lại script cào bằng tay.
+  - Bổ sung nút công cụ `Đồng bộ ảnh ICC` trên thanh công cụ để người dùng có thể kích hoạt kiểm tra bài viết mới bất kỳ lúc nào.
+- **Hộp thoại Ghép nối & Điều chỉnh Album Thủ công ([app/admin/schedule/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/page.tsx), [app/admin/schedule/schedule.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/schedule.css))**:
+  - Trên mỗi sự kiện đã ghép: Bổ sung nút `Đổi` cho phép xem các album khác diễn ra cùng ngày (Sáng / Chiều) để chọn lại hoặc dán link Google Photos trực tiếp.
+  - Đối với các sự kiện vừa diễn ra trong 1-3 ngày gần nhất chưa có album: Hiển thị thanh thông báo trạng thái `Chưa có album ảnh • Thường ICC cập nhật sau 1-2 ngày` kèm nút `Kiểm tra ảnh mới` và `+ Gắn album thủ công`.
+  - Lưu trữ vĩnh viễn cấu hình ghim thủ công vào `localStorage` (`icc_manual_photo_pins`), đảm bảo tính chính xác 100% theo đúng ý muốn của người dùng.
+- **Đồng bộ toàn bộ 894 Album**: Đã cập nhật đầy đủ các sự kiện Lễ Tốt nghiệp đợt cuối tháng 11/2026 (Viện TCKT 1,088 ảnh, Khoa CNTT 1,206 ảnh, Khoa Hóa 321 ảnh, An Sương 104 ảnh).
+- **Kiểm thử**: `npm run build` thành công 100%, 17/17 routes tĩnh biên dịch tối ưu.
 
 
 
