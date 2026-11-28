@@ -7,8 +7,8 @@ import SwRegister from './sw-register';
 const inter = Inter({ subsets: ['latin', 'vietnamese'] });
 
 export const metadata: Metadata = {
-  title: 'aWorkPro - Tăng tốc hiệu suất công việc của bạn',
-  description: 'aWorkPro là giải pháp quản lý công việc thông minh, giúp bạn và đội nhóm sắp xếp, theo dõi và hoàn thành công việc hiệu quả. Tăng tốc chuyển đổi số cùng AppsViet Projects.',
+  title: 'WorkPro - Quản lý Công việc & Báo cáo ICC IUH',
+  description: 'Hệ thống quản lý công việc và xuất báo cáo công tác chuẩn hành chính - Trung tâm Thông tin - Truyền thông (ICC), Trường ĐH Công nghiệp TP.HCM.',
   manifest: '/manifest.json',
   icons: {
     icon: '/logo.svg',
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0891B2',
+  themeColor: '#1B365D',
 };
 
 export default function RootLayout({

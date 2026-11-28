@@ -1036,3 +1036,123 @@
     font-size: 16px !important; /* iOS zoom prevention */
   }
 }
+
+
+/* ══════════════════════════════════════════════════════════════════════
+   ICC NARRATIVE PREVIEW & EXPORT STYLES (WorkPro v2)
+   ══════════════════════════════════════════════════════════════════════ */
+
+.rp-view-toggle {
+  display: inline-flex;
+  align-items: center;
+  background: #f1f5f9;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 9px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.rp-view-btn {
+  border: none;
+  background: transparent;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.rp-view-btn.active {
+  background: #fff;
+  color: #1e293b;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.rp-btn-docx-toolbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid rgba(37, 99, 235, 0.3);
+  border-radius: 10px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--duration-fast) ease;
+  box-shadow: 0 1px 2px rgba(37, 99, 235, 0.08);
+}
+
+.rp-btn-docx-toolbar:hover {
+  background: #dbeafe;
+  border-color: #2563eb;
+  transform: translateY(-1px);
+}
+
+.rp-icc-narrative {
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 13pt;
+  line-height: 1.35;
+  color: #000;
+  text-align: justify;
+}
+
+.rp-icc-header-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 16px;
+}
+
+.rp-icc-header-tbl td {
+  border: none !important;
+  padding: 2px 4px;
+  vertical-align: top;
+}
+
+.rp-icc-line {
+  width: 120px;
+  height: 1px;
+  background: #000;
+  margin: 3px auto 4px auto;
+}
+
+.rp-icc-sec-title {
+  font-weight: bold;
+  font-size: 13pt;
+  margin: 12px 0 4px;
+}
+
+.rp-icc-sub-title {
+  font-weight: bold;
+  font-size: 13pt;
+  margin: 8px 0 3px;
+}
+
+.rp-icc-p {
+  margin: 4px 0 6px;
+  text-align: justify;
+  font-size: 13pt;
+  line-height: 1.35;
+}
+
+.rp-icc-indent {
+  padding-left: 24px;
+  margin: 3px 0;
+  font-size: 13pt;
+  line-height: 1.35;
+}
+
+.rp-icc-sig-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 32px;
+  page-break-inside: avoid;
+}
+
+.rp-icc-sig-tbl td {
+  border: none !important;
+  vertical-align: top;
+}

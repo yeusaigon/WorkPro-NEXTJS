@@ -14,6 +14,37 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-11-28] - PHIÊN BẢN 2.0: CHUYỂN ĐỔI TOÀN DIỆN SANG TRUNG TÂM THÔNG TIN - TRUYỀN THÔNG (ICC - IUH)
+#### 1. Xóa bỏ hoàn toàn dấu vết Thư viện cũ, chuyển đổi sang chuẩn ICC
+- **Thông tin đơn vị mặc định**:
+  - Cơ quan: `TRƯỜNG ĐH CÔNG NGHIỆP TP.HCM`
+  - Đơn vị: `TRUNG TÂM THÔNG TIN TRUYỀN THÔNG`
+  - Người lập: `Phan Minh Trí` - `Chuyên viên Truyền thông & Media`
+  - Số hiệu văn bản: `Số:    /BC-  MM /YYYY` (chuẩn ICC)
+  - Nơi nhận: `Ban Giám đốc ICC`, `Chi bộ TT TT-TT`, `Lưu: VT, Hồ sơ cá nhân`
+- **Tự động dọn dẹp Cache trình duyệt**:
+  - Cơ chế tự phát hiện và xóa sạch dữ liệu cũ của Thư viện (`THƯ VIỆN`, `BP NGHIỆP VỤ`, `BC-TV`) trong `localStorage` để tải cấu hình ICC sạch sẽ.
+- **Cập nhật Metadata & Script**:
+  - `app/layout.tsx`: Cập nhật tiêu đề thành `WorkPro - Quản lý Công việc & Báo cáo ICC IUH`.
+  - `start-dev.command`: Cập nhật banner khởi động thành `WorkPro - ICC IUH (Dev Mode)`.
+  - `public/admin/report/index.html`: Cập nhật 100% cấu hình ICC.
+
+#### 2. Nâng cấp Thể thức Báo cáo Tháng (`/admin/report/`)
+- **Bổ sung chế độ hiển thị chuẩn ICC (Hành chính liền mạch)**:
+  - Bố cục văn bản hành chính theo đúng mẫu chính thức `Mau bao cao ca nhan.docx` và báo cáo của anh Hà Hữu Tài:
+    - Bảng đầu trang 1x2 không viền chuẩn thể thức.
+    - Tiêu đề đôi: Báo cáo hoạt động tháng & Kế hoạch tháng tới.
+    - Thân bài dạng văn bản tự nhiên (Narrative), nối chuỗi sự kiện chụp ảnh và đánh gạch đầu dòng tin bài, tốt nghiệp, công tác Đảng.
+    - Không bị bảng biểu chia cắt, vừa vặn 2 trang A4 in 2 mặt.
+- **Hỗ trợ chuyển đổi giao diện linh hoạt**:
+  - Bộ nút chuyển chế độ ngay trên thanh công cụ: `[ Chuẩn ICC (Hành chính) | Dạng Bảng ]`.
+- **Nút "⚡ Khung ICC" (Presets 1-Click)**:
+  - Tự động tạo sẵn 5 khối nhóm nhiệm vụ chuẩn của Media ICC.
+- **Tính năng Xuất File Word (.docx) trực tiếp trên Web**:
+  - Tích hợp thư viện `docx` tạo file `.docx` nguyên bản từ trình duyệt, tải về máy mở ngay bằng Microsoft Word với đầy đủ căn lề và định dạng chuẩn.
+
+---
+
 ### [2026-09-07]
 #### 1. Thiết lập môi trường dự án sau khi clone
 - **Cài đặt thư viện**: Hoàn tất cài đặt toàn bộ dependencies (`node_modules`) từ `package-lock.json`.
