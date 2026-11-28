@@ -439,10 +439,8 @@ export default function TemplatesPage() {
             }}
           >
             <span className="work-tab-label">{tab.label}</span>
-            {tab.key !== 'guide' ? (
+            {tab.key !== 'guide' && (
               <span className="work-tab-count">{tabCounts[tab.key]}</span>
-            ) : (
-              <span className="work-tab-count" style={{ fontSize: '32px' }}>📖</span>
             )}
           </button>
         ))}
@@ -846,22 +844,22 @@ export default function TemplatesPage() {
               Thay vì phải nhập lại cùng một nội dung mỗi tháng, bạn tạo mẫu một lần và dùng tính năng <strong>&ldquo;Thêm vào báo cáo&rdquo;</strong> để sao chép nhanh vào tháng cần báo cáo.
             </p>
 
-            <h4 className="templates-guide-subtitle">🔄 Tạo công việc định kỳ</h4>
+            <h4 className="templates-guide-subtitle">Tạo công việc định kỳ</h4>
             <p className="templates-guide-text">
               Bấm nút <strong>&ldquo;+ Tạo mẫu định kỳ&rdquo;</strong> ngay trên thanh công cụ của trang này, hoặc tạo công việc mới tại trang <strong>Tổng quan</strong> và bật tùy chọn <strong>&ldquo;Định kỳ&rdquo;</strong>.
             </p>
 
-            <h4 className="templates-guide-subtitle">⚡ Thêm hàng loạt vào báo cáo</h4>
+            <h4 className="templates-guide-subtitle">Thêm hàng loạt vào báo cáo</h4>
             <p className="templates-guide-text">
               Bạn có thể đánh dấu <strong>checkbox</strong> ở các công việc muốn thêm, thanh hành động nổi ở cuối màn hình sẽ xuất hiện cho phép bạn thêm tất cả các công việc đã chọn vào báo cáo tháng chỉ với một lần bấm.
             </p>
 
-            <h4 className="templates-guide-subtitle">📑 Nhân bản mẫu dễ dàng</h4>
+            <h4 className="templates-guide-subtitle">Nhân bản mẫu dễ dàng</h4>
             <p className="templates-guide-text">
               Nếu bạn có một công việc định kỳ có cấu trúc tương tự công việc hiện có, hãy dùng nút <strong>&ldquo;Nhân bản&rdquo;</strong> để sao chép nhanh và chỉnh sửa lại nội dung cần thiết.
             </p>
 
-            <h4 className="templates-guide-subtitle">⏱️ Tiết kiệm tối đa thời gian</h4>
+            <h4 className="templates-guide-subtitle">Tiết kiệm tối đa thời gian</h4>
             <p className="templates-guide-text">
               Chỉ cần thiết lập danh sách công việc thường kỳ một lần, mỗi tháng bạn chỉ mất chưa đầy 30 giây để hoàn thiện đầy đủ nội dung báo cáo công việc tháng!
             </p>

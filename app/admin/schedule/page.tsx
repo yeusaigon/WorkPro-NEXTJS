@@ -23,7 +23,7 @@ export default function SchedulePage() {
   const [people, setPeople] = useState<string[]>([]);
 
   // Filters
-  const [onlyMine, setOnlyMine] = useState(true);
+  const [onlyMine, setOnlyMine] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [periodFilter, setPeriodFilter] = useState<'all' | 'morning' | 'afternoon'>('all');
 
@@ -173,7 +173,7 @@ export default function SchedulePage() {
 
       const taskPayload = {
         title: `Chụp hình: ${event.title}`,
-        category: 'chup_hinh', // 📸 Nhóm việc chuẩn ICC
+        category: 'chup_hinh', // Nhóm việc chuẩn ICC
         priority: 'Quan trọng',
         endDate: event.date,
         location: event.location,
@@ -338,7 +338,7 @@ export default function SchedulePage() {
     return list;
   }, [events, onlyMine, periodFilter, searchTerm]);
 
-  /* ── Gom nhóm sự kiện theo ngày (Thứ 2 ➔ Chủ nhật) ── */
+  /* ── Gom nhóm sự kiện theo ngày (Thứ 2 đến Chủ nhật) ── */
   const groupedByDay = useMemo(() => {
     const todayISO = new Date().toISOString().slice(0, 10);
     const dayMap = new Map<string, { weekday: string; date: string; isToday: boolean; events: ScheduleEvent[]; duties: DutyItem[] }>();
@@ -383,7 +383,7 @@ export default function SchedulePage() {
         <div style={{ padding: '16px 20px', background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: 14, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
           <div>
             <h4 style={{ margin: 0, color: '#1e3a8a', fontSize: 16, fontWeight: 700 }}>
-              ⚡ Phát hiện {bookmarkletImportEvents.length} sự kiện từ Lịch ICC Online!
+              Phát hiện {bookmarkletImportEvents.length} sự kiện từ Lịch ICC Online!
             </h4>
             <p style={{ margin: '4px 0 0', color: '#3b82f6', fontSize: 13 }}>
               Dữ liệu được trích xuất trực tiếp từ phiên làm việc trên trình duyệt của bạn.
@@ -394,7 +394,7 @@ export default function SchedulePage() {
               Bỏ qua
             </button>
             <button type="button" className="sched-btn sched-btn-primary" onClick={handleSaveBookmarkletEvents}>
-              ✓ Nạp tất cả vào Báo cáo tháng
+              Nạp tất cả vào Báo cáo tháng
             </button>
           </div>
         </div>
@@ -403,9 +403,7 @@ export default function SchedulePage() {
       {/* ─── Header ─── */}
       <header className="sched-header">
         <div className="sched-title-box">
-          <h1>
-            <span>📸</span> Lịch nhiếp ảnh & tác nghiệp ICC
-          </h1>
+          <h1>Lịch nhiếp ảnh và tác nghiệp ICC</h1>
           <p>Tự động đồng bộ từ Lịch phân công ICC &bull; 1 chạm đưa vào báo cáo tháng</p>
         </div>
 
@@ -416,7 +414,7 @@ export default function SchedulePage() {
             onClick={() => setSyncModalOpen(true)}
             title="Đồng bộ trực tiếp từ website ICC Online"
           >
-            🔄 Đồng bộ ICC Online
+            Đồng bộ ICC Online
           </button>
           <button
             type="button"
@@ -424,7 +422,7 @@ export default function SchedulePage() {
             onClick={() => setBookmarkletModalOpen(true)}
             title="Sử dụng nút Bookmarklet trên thanh Dấu trang"
           >
-            ⚡ Bookmarklet 1-Click
+            Bookmarklet 1-Click
           </button>
           <button
             type="button"
@@ -432,7 +430,7 @@ export default function SchedulePage() {
             onClick={handleDownloadICS}
             title="Tải file .ics để nạp vào Google Calendar"
           >
-            📅 Tải file .ics
+            Tải file .ics
           </button>
           <button
             type="button"
@@ -440,7 +438,7 @@ export default function SchedulePage() {
             onClick={() => fetchSchedule(true)}
             title="Lấy dữ liệu mới nhất từ Google Sheet"
           >
-            ⚡ Làm mới lịch
+            Làm mới lịch
           </button>
         </div>
       </header>
@@ -473,7 +471,7 @@ export default function SchedulePage() {
           onClick={() => setOnlyMine(!onlyMine)}
           title="Bật/tắt chỉ xem những sự kiện anh Trí được phân công"
         >
-          {onlyMine ? '⭐ Đang xem: Lịch của tôi (A Trí)' : 'Tất cả nhân sự'}
+          {onlyMine ? 'Đang lọc: Lịch của tôi' : 'Tất cả nhân sự trong tuần'}
         </button>
 
         <input
@@ -534,7 +532,6 @@ export default function SchedulePage() {
               {/* Ca trực cơ quan nếu có */}
               {group.duties.length > 0 && (
                 <div className="sched-duty-box">
-                  <span>🏢</span>
                   <span>
                     <b>Trực cơ quan:</b>{' '}
                     {group.duties
@@ -558,14 +555,14 @@ export default function SchedulePage() {
                         <div className="sched-card-top">
                           <div className="sched-pill-group">
                             <span className="sched-pill sched-pill-time">
-                              ⏰ {ev.start ? `${ev.start}${ev.end ? ` - ${ev.end}` : ''}` : 'Cả ngày'}
+                              {ev.start ? `${ev.start}${ev.end ? ` - ${ev.end}` : ''}` : 'Cả ngày'}
                             </span>
                             {ev.location && (
-                              <span className="sched-pill sched-pill-loc">📍 {ev.location}</span>
+                              <span className="sched-pill sched-pill-loc">{ev.location}</span>
                             )}
                             {ev.isMyEvent && (
                               <span className="sched-pill" style={{ background: '#0284c7', color: '#fff' }}>
-                                ⭐ Lịch của bạn
+                                Phân công cá nhân
                               </span>
                             )}
                           </div>
@@ -583,12 +580,12 @@ export default function SchedulePage() {
                                 key={idx}
                                 className={`sched-chip-person ${p.toLowerCase().includes('trí') || p.toLowerCase().includes('tri') ? 'sched-chip-me' : ''}`}
                               >
-                                📸 {p}
+                                {p}
                               </span>
                             ))}
                             {ev.registered.map((p, idx) => (
                               <span key={`reg-${idx}`} className="sched-chip-person" style={{ background: '#f1f5f9' }}>
-                                🎓 {p}
+                                {p}
                               </span>
                             ))}
                           </div>
@@ -600,7 +597,7 @@ export default function SchedulePage() {
                             onClick={() => handleAddToTasks(ev)}
                             title="1-Click đưa sự kiện này vào Công việc và Báo cáo tháng chuẩn ICC"
                           >
-                            {isAdding ? 'Đang nạp...' : isAdded ? '✓ Đã đưa vào Báo cáo' : '+ Nhận việc & Báo cáo'}
+                            {isAdding ? 'Đang nạp...' : isAdded ? 'Đã đưa vào Báo cáo' : '+ Nhận việc & Báo cáo'}
                           </button>
                         </div>
                       </div>
@@ -618,7 +615,7 @@ export default function SchedulePage() {
         <div className="dialog-backdrop" onClick={(e) => e.target === e.currentTarget && setSyncModalOpen(false)}>
           <div className="dialog-card" style={{ maxWidth: 540 }}>
             <div className="dialog-head">
-              <h3 className="dialog-title">🔄 Đồng bộ từ ICC Online (icc.iuh.edu.vn)</h3>
+              <h3 className="dialog-title">Đồng bộ từ ICC Online (icc.iuh.edu.vn)</h3>
               <button type="button" className="btn btn-secondary" onClick={() => setSyncModalOpen(false)}>
                 Đóng
               </button>
@@ -680,7 +677,7 @@ export default function SchedulePage() {
                       setSyncModalOpen(false);
                     }}
                   >
-                    ✓ Nạp danh sách này vào Báo cáo tháng
+                    Nạp danh sách này vào Báo cáo tháng
                   </button>
                 </div>
               )}
@@ -694,7 +691,7 @@ export default function SchedulePage() {
         <div className="dialog-backdrop" onClick={(e) => e.target === e.currentTarget && setBookmarkletModalOpen(false)}>
           <div className="dialog-card" style={{ maxWidth: 580 }}>
             <div className="dialog-head">
-              <h3 className="dialog-title">⚡ Tiện ích Bookmarklet 1-Click</h3>
+              <h3 className="dialog-title">Tiện ích Bookmarklet 1-Click</h3>
               <button type="button" className="btn btn-secondary" onClick={() => setBookmarkletModalOpen(false)}>
                 Đóng
               </button>
@@ -707,7 +704,7 @@ export default function SchedulePage() {
 
               <div style={{ padding: '16px', background: '#eff6ff', borderRadius: 12, border: '2px dashed #93c5fd', textAlign: 'center' }}>
                 <p style={{ margin: '0 0 10px', fontSize: 13, color: '#1e40af', fontWeight: 600 }}>
-                  👉 Kéo nút màu xanh này thả lên <b>Thanh Dấu trang (Bookmarks bar)</b> của Chrome:
+                  Kéo nút màu xanh này thả lên <b>Thanh Dấu trang (Bookmarks bar)</b> của Chrome:
                 </p>
                 <a
                   href={bookmarkletCode}
@@ -715,7 +712,7 @@ export default function SchedulePage() {
                   onClick={(e) => e.preventDefault()}
                   style={{ display: 'inline-flex', padding: '10px 20px', fontSize: 14, fontWeight: 700, cursor: 'grab', boxShadow: '0 4px 12px rgba(2, 132, 199, 0.3)' }}
                 >
-                  ⚡ Đẩy sang WorkPro
+                  Đẩy sang WorkPro
                 </a>
               </div>
 
@@ -723,7 +720,7 @@ export default function SchedulePage() {
                 <b>Cách dùng:</b>
                 <ol style={{ margin: '6px 0 0', paddingLeft: 20 }}>
                   <li>Mở trang <code>https://icc.iuh.edu.vn/online/modules/lichcongtac/</code> trên trình duyệt.</li>
-                  <li>Click vào nút bookmark <b>`⚡ Đẩy sang WorkPro`</b> trên thanh dấu trang.</li>
+                  <li>Click vào nút bookmark <b>`Đẩy sang WorkPro`</b> trên thanh dấu trang.</li>
                   <li>Toàn bộ lịch trên màn hình sẽ tự động chuyển thẳng sang WorkPro để làm báo cáo!</li>
                 </ol>
               </div>
@@ -737,7 +734,7 @@ export default function SchedulePage() {
                   showToast('Đã sao chép mã Bookmarklet vào bộ nhớ tạm!');
                 }}
               >
-                📋 Sao chép mã JavaScript thủ công
+                Sao chép mã JavaScript thủ công
               </button>
             </div>
           </div>

@@ -35,7 +35,7 @@ const navGroups: NavGroup[] = [
   {
     title: 'Tác nghiệp ICC',
     items: [
-      { href: '/admin/schedule/', label: '📸 Lịch nhiếp ảnh', icon: CameraIcon },
+      { href: '/admin/schedule/', label: 'Lịch nhiếp ảnh', icon: CameraIcon },
     ],
   },
   {

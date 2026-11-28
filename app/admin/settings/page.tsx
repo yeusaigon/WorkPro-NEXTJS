@@ -252,8 +252,7 @@ export default function SettingsPage() {
             </div>
 
             <div className="settings-feedback-box">
-              <span className="settings-feedback-emoji">💡</span>
-              <span>Góp ý tính năng bạn mong muốn — đội ngũ AppsViet sẽ ưu tiên phát triển.</span>
+              <span>Góp ý tính năng bạn mong muốn — đội ngũ phát triển sẽ ưu tiên cải tiến.</span>
             </div>
           </div>
         )}

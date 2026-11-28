@@ -9,6 +9,7 @@ Stack: **Next.js + React + TypeScript + Firebase**
 1. **Tự động Commit**: Sau khi hoàn thành bất kỳ tính năng, sửa lỗi hoặc thay đổi nào, tiến hành cập nhật nhật ký này và tự động thực hiện commit Git với thông điệp rõ ràng, súc tích.
 2. **Push Git**: **CHỈ thực hiện `git push` khi người dùng yêu cầu trực tiếp**. Tuyệt đối không tự ý push lên remote.
 3. **Bảo mật**: Không bao giờ commit file chứa thông tin nhạy cảm (`.env.local`, file chứng thực riêng tư).
+4. **Tuyệt đối KHÔNG SỬ DỤNG EMOJI**: Giữ vững ngôn ngữ thiết kế nghiêm túc, chuẩn mực hành chính, tối giản, thanh lịch của cơ quan. Tuyệt đối không dùng các biểu tượng cảm xúc (emoji) trong giao diện, tiêu đề, nút bấm, nhãn danh mục hay văn bản báo cáo. Mọi icon chỉ sử dụng SVG đơn sắc tối giản.
 
 ---
 
@@ -38,7 +39,7 @@ Stack: **Next.js + React + TypeScript + Firebase**
     - Không bị bảng biểu chia cắt, vừa vặn 2 trang A4 in 2 mặt.
 - **Hỗ trợ chuyển đổi giao diện linh hoạt**:
   - Bộ nút chuyển chế độ ngay trên thanh công cụ: `[ Chuẩn ICC (Hành chính) | Dạng Bảng ]`.
-- **Nút "⚡ Khung ICC" (Presets 1-Click)**:
+- **Nút "Khung ICC" (Presets 1-Click)**:
   - Tự động tạo sẵn 5 khối nhóm nhiệm vụ chuẩn của Media ICC.
 - **Tính năng Xuất File Word (.docx) trực tiếp trên Web**:
   - Tích hợp thư viện `docx` tạo file `.docx` nguyên bản từ trình duyệt, tải về máy mở ngay bằng Microsoft Word với đầy đủ căn lề và định dạng chuẩn.
@@ -47,9 +48,9 @@ Stack: **Next.js + React + TypeScript + Firebase**
 - **Khắc phục lỗi React Hydration Mismatch**: Tiện ích mở rộng trên Chrome (như CRX Emulator / `bekkpoinfafbjglppgdobfdeckghdhlo`) tự động chèn các thuộc tính `crxemulator-bridged` và `crxemulator` vào thẻ `<html>` trước khi React hydrate. Đã bổ sung thuộc tính `suppressHydrationWarning` vào thẻ `<html>` và `<body>` tại `app/layout.tsx` để triệt tiêu hoàn toàn cảnh báo này.
 
 #### 4. Nâng cấp phiên bản Next.js và React mới nhất
-- Nâng cấp **Next.js**: `16.3.4` ➔ `16.4.6` (Turbopack).
-- Nâng cấp **eslint-config-next**: `16.3.4` ➔ `16.4.6`.
-- Nâng cấp **React / React-DOM**: `19.2.8` ➔ `19.3.1`.
+- Nâng cấp **Next.js**: `16.3.4` -> `16.4.6` (Turbopack).
+- Nâng cấp **eslint-config-next**: `16.3.4` -> `16.4.6`.
+- Nâng cấp **React / React-DOM**: `19.2.8` -> `19.3.1`.
 - Nâng cấp **@types/react** & **@types/react-dom**: `^19.3.3` và `^19.3.0`.
 - Kiểm tra biên dịch & build production: `npm run build` hoàn thành xuất sắc 11/11 routes trong 3.4 giây.
 
@@ -65,52 +66,61 @@ Stack: **Next.js + React + TypeScript + Firebase**
 #### 6. Tích hợp Nhóm công việc chuẩn ICC vào Tạo/Sửa công việc & Tự động gom nhóm Báo cáo tháng
 - **Modal Tạo / Sửa công việc (`/admin`)**:
   - Thêm trường chọn `Nhóm công việc theo khuôn chuẩn ICC (Báo cáo tháng)` với các `<optgroup>` phân loại rõ ràng:
-    - 📸 1. Chụp hình sự kiện & đoàn công tác
-    - ✍️ 1. Bài viết tin tức đăng website trường
-    - 🎯 2. Hoạt động hỗ trợ tuyển sinh
-    - 🎓 3. Chụp hình Lễ tốt nghiệp & Sự kiện trường
-    - 🤝 4. Hoạt động phối hợp với các đơn vị trong trường
-    - 🚩 5. Công tác Đảng viên & Chi bộ
-    - 🛠️ 5. Quản trị thiết bị, Studio & Kỹ thuật
-    - 💡 5. Sáng kiến, giải pháp phát triển
-    - 📅 Kế hoạch công tác tháng tới
-    - 📌 Công việc thường xuyên / Việc khác
+    - 1. Chụp hình sự kiện & đoàn công tác
+    - 1. Bài viết tin tức đăng website trường
+    - 2. Hoạt động hỗ trợ tuyển sinh
+    - 3. Chụp hình Lễ tốt nghiệp & Sự kiện trường
+    - 4. Hoạt động phối hợp với các đơn vị trong trường
+    - 5. Công tác Đảng viên & Chi bộ
+    - 5. Quản trị thiết bị, Studio & Kỹ thuật
+    - 5. Sáng kiến, giải pháp phát triển
+    - Kế hoạch công tác tháng tới
+    - Công việc thường xuyên / Việc khác
 - **Thẻ công việc (Work Card)**:
-  - Bổ sung chip/badge trực quan hiển thị nhóm tác nghiệp (`📸 Chụp hình`, `✍️ Tin bài`, `🎯 Tuyển sinh`, `🎓 Tốt nghiệp`...) trên từng thẻ công việc.
+  - Bổ sung chip/badge trực quan hiển thị nhóm tác nghiệp (`Chụp hình`, `Tin bài`, `Tuyển sinh`, `Tốt nghiệp`...) trên từng thẻ công việc.
 - **Thanh công cụ Toolbar**:
   - Bổ sung bộ lọc theo nhóm ICC, thiết kế co giãn mượt mà responsive (`flex-wrap: wrap`) trên màn hình di động, tablet và desktop.
 - **Trang Báo cáo tháng (`/admin/report`)**:
   - Tự động phân bổ các đầu việc vào đúng 5 mục chuẩn của ICC dựa trên `task.category`.
-  - Nâng cấp nút `⚡ Khung ICC` tự động gom nhóm việc theo category mà không dồn toàn bộ vào mục 1 như phiên bản cũ.
+  - Nâng cấp nút `Khung ICC` tự động gom nhóm việc theo category mà không dồn toàn bộ vào mục 1 như phiên bản cũ.
   - Bổ sung nhãn nhóm ICC bên cạnh tiêu đề công việc trong Drawer sắp xếp nội dung.
 - **Module dùng chung**: Tạo file chuẩn `lib/icc.ts` định nghĩa toàn bộ danh mục, hàm ánh xạ nhãn và cấu trúc nhóm báo cáo.
 - **Kiểm thử chất lượng**: TypeScript không có lỗi, Next.js 16.4.6 build thành công 11/11 routes tĩnh.
 
-#### 7. Tích hợp Tab "📸 Lịch nhiếp ảnh" & Bộ đôi giải pháp đồng bộ ICC Online
-- **Tab mới `📸 Lịch nhiếp ảnh` (`/admin/schedule/`)**:
+#### 7. Tích hợp Tab "Lịch nhiếp ảnh" & Bộ đôi giải pháp đồng bộ ICC Online
+- **Tab mới `Lịch nhiếp ảnh` (`/admin/schedule/`)**:
   - Tích hợp vào thanh điều hướng Sidebar và Mobile Drawer ngay mục `Tác nghiệp ICC`.
   - Hiển thị theo tuần: Tiêu đề tuần, khoảng ngày bắt đầu - kết thúc, tự động làm nổi bật ngày `Hôm nay`.
   - Bộ lọc thông minh 1 chạm:
-    - `⭐ Lịch của tôi (A Trí)`: Tự động lọc các sự kiện mà anh Phan Minh Trí được phân công tác nghiệp (chụp ảnh, viết bài).
+    - `Lịch của tôi`: Lọc các sự kiện mà anh Phan Minh Trí được phân công tác nghiệp (chụp ảnh, viết bài).
     - Bộ lọc buổi: Tất cả, Buổi sáng, Buổi chiều.
     - Tìm kiếm tức thì theo sự kiện, địa điểm, nhân sự tác nghiệp.
   - Thẻ sự kiện Media: Hiển thị nổi bật thời gian, hội trường/địa điểm, tên chương trình, nhân sự phân công và sinh viên đăng ký.
-  - **Tính năng 1-Click `+ Nhận việc & Báo cáo`**: Bấm 1 nút là sự kiện được lưu thành Task trong Firebase với Nhóm việc chuẩn `📸 Chụp hình sự kiện & đoàn công tác`, tự điền ngày, địa điểm và người phối hợp. Cuối tháng tự động lên báo cáo.
+  - **Tính năng 1-Click `+ Nhận việc & Báo cáo`**: Bấm 1 nút là sự kiện được lưu thành Task trong Firebase với Nhóm việc chuẩn `Chụp hình sự kiện & đoàn công tác`, tự điền ngày, địa điểm và người phối hợp. Cuối tháng tự động lên báo cáo.
   - Tải file `.ics` đồng bộ vào Google Calendar trên iPhone/Android.
 - **API tự động hóa Google Sheet (`/api/icc-schedule`) & Parser (`lib/schedule-parser.ts`)**:
   - Tự động lấy dữ liệu từ Google Sheet phân công của ICC (ID `1KErvUkgKwXwgfXdabd_-Z05OnbIgh9iw99eDwWVnJbs`, GID `387279232`).
-  - Cache bộ nhớ đệm 5 phút chống nghẽn mạng; có cơ chế bypass cache khi người dùng bấm `⚡ Làm mới lịch`.
+  - Cache bộ nhớ đệm 5 phút chống nghẽn mạng; có cơ chế bypass cache khi người dùng bấm `Làm mới lịch`.
   - Cơ chế Dual-Fallback: nếu API nội bộ gặp sự cố, giao diện tự động kéo trực tiếp từ Google Sheet CSV (đã mở CORS).
 - **Giải pháp 1: API Đồng bộ ngầm ICC Online (`/api/sync-icc-portal`)**:
   - Giao diện Modal nhập Mã số nhân sự và Mật khẩu.
   - Gửi request đăng nhập ngầm tới `https://icc.iuh.edu.vn/online/login_process.php`, lấy cookie phiên `ICC_PLATFORM_SESSION`.
   - Tải trang `https://icc.iuh.edu.vn/online/modules/lichcongtac/` và bóc tách bảng lịch công tác cá nhân/cơ quan thành danh sách sự kiện.
   - Hỗ trợ 1-click nạp toàn bộ danh sách vừa quét vào WorkPro.
-- **Giải pháp 2: Tiện ích Bookmarklet 1-Click (`⚡ Đẩy sang WorkPro`)**:
+- **Giải pháp 2: Tiện ích Bookmarklet 1-Click (`Đẩy sang WorkPro`)**:
   - Cung cấp nút kéo thả lên thanh Dấu trang của trình duyệt.
   - Khi đang mở trang `icc.iuh.edu.vn/online/modules/lichcongtac/` (đã đăng nhập sẵn): Bấm bookmarklet 1 phát là script tự động trích xuất bảng lịch trên màn hình và chuyển thẳng sang WorkPro qua query `?import_icc=...`.
   - Không cần lưu mật khẩu hay gửi tài khoản lên server, an toàn bảo mật tuyệt đối 100%.
-- **Kiểm thử chất lượng**: Đã build thành công 14/14 routes của Next.js (cả tĩnh và động) với 0 lỗi TypeScript.
+
+#### 8. Thực thi Nguyên tắc 4: Tuyệt đối không dùng Emoji & Tối ưu hiển thị Lịch tuần
+- **Thực thi Nguyên tắc 4 (Zero-Emoji Policy)**:
+  - Loại bỏ triệt để toàn bộ biểu tượng cảm xúc (emoji) khỏi giao diện người dùng, tiêu đề, nhãn tab, nút thao tác và bộ lọc.
+  - Tất cả các tab (`/admin/schedule/`, `/admin/`, `/admin/report/`, `/admin/templates/`, `/admin/settings/`) chỉ sử dụng nhãn chữ tiếng Việt chuẩn mực hành chính và icon SVG tối giản.
+- **Mặc định hiển thị Lịch tuần đầy đủ**:
+  - Chuyển chế độ mặc định của `/admin/schedule/` sang hiển thị toàn bộ lịch công tác trong tuần của toàn thể nhân sự ICC (`onlyMine = false`).
+  - Nguồn dữ liệu tự động đồng bộ từ Google Sheet phân công chính thức của Trung tâm.
+  - Người dùng có thể nhấn nút `Đang lọc: Lịch của tôi` nếu muốn tập trung xem riêng lịch cá nhân bất kỳ lúc nào.
+- **Kiểm thử chất lượng**: TypeScript không phát sinh lỗi, toàn bộ 14 routes Next.js hoàn thành biên dịch chuẩn xác.
 
 ---
 
@@ -122,15 +132,15 @@ Stack: **Next.js + React + TypeScript + Firebase**
 - **Cấu hình môi trường**: Thiết lập file `.env.local` chứa thông tin kết nối Firebase (`aworkpro-appsviet`). Đã xác thực tạo static config cho admin report tự động thành công.
 
 #### 2. Nâng cấp phiên bản Next.js mới nhất
-- Nâng cấp **Next.js**: `^15.4.0` ➔ `^16.3.4` (kích hoạt Turbopack mặc định).
-- Nâng cấp **React / React-DOM**: `^19.1.0` ➔ `^19.2.8`.
+- Nâng cấp **Next.js**: `^15.4.0` -> `^16.3.4` (kích hoạt Turbopack mặc định).
+- Nâng cấp **React / React-DOM**: `^19.1.0` -> `^19.2.8`.
 - Nâng cấp **eslint-config-next**: `^16.3.4`.
 - Tự động đồng bộ cấu hình `tsconfig.json` tương thích với Next.js 16 và TypeScript mới.
 - Kiểm tra chạy dev server: Khởi động thành công, nhận diện `.env.local` và sẵn sàng hoạt động tại `http://localhost:3000`.
 
 #### 3. Tạo quy trình quản lý & nhật ký công việc
 - Tạo file `WORKLOG.md` theo dõi chi tiết toàn bộ tiến trình thay đổi.
-- Thiết lập quy tắc: Hoàn thành tính năng nào ➔ Tự động commit tính năng đó; chỉ push khi có yêu cầu.
+- Thiết lập quy tắc: Hoàn thành tính năng nào -> Tự động commit tính năng đó; chỉ push khi có yêu cầu.
 
 #### 4. Rà soát & sửa lỗi logic toàn bộ dự án
 - **Tính toán trạng thái công việc (Overdue/Doing/Completed)**:
@@ -213,7 +223,7 @@ Stack: **Next.js + React + TypeScript + Firebase**
 - **Tối ưu Drawer Tùy chỉnh (Slide-out Panel)**:
   - Phân cấp rõ rệt thẻ nhóm công việc và các mục công việc trong danh sách kéo thả.
   - Nhóm form cấu hình thông tin hành chính & người ký khoa học, viền focus xanh cyan hiện đại.
-  - Nút `✨ Gợi ý tự động` theo phong cách trợ lý thông minh.
+  - Nút `Gợi ý tự động` theo phong cách trợ lý thông minh.
 - **Khung xem trước trang A4 chân thực**: Nền canvas dịu mắt, tờ giấy A4 có bóng đổ đa tầng (*elevation shadow*), hiệu ứng Shimmer Skeleton Loading mượt mà, giữ nguyên chuẩn thể thức văn bản hành chính theo Nghị định 30/2020/NĐ-CP.
 
 #### 12. Tối ưu hóa tối đa giao diện Mobile toàn bộ khu vực Admin
@@ -221,7 +231,7 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - **Thanh điều hướng đáy (Bottom Navigation Bar)**: Tích hợp thanh Bottom Nav chuẩn app di động (<= 640px) cố định ở đáy với 5 mục chính: *Tổng quan*, *Nhật ký*, *Định kỳ*, *Báo cáo*, *Cài đặt*, tự động active và hiển thị badge đếm số lượng công việc realtime.
   - **Hỗ trợ Safe Area Insets**: Xử lý `env(safe-area-inset-bottom)` cho iPhone (Dynamic Island, Home Indicator) và Android, bổ sung padding-bottom hợp lý cho `.admin-main` tránh bị che khuất nội dung.
   - **Topbar di động thông minh**: Căn chỉnh hợp lý Menu button, Brand title và Page badge; giải quyết triệt để xung đột khoảng cách và tràn màn hình.
-  - **Drawer Sidebar hoàn thiện**: Bổ sung Drawer Header có logo và nút đóng `✕` trực quan, mở/đóng mượt mà bằng cử chỉ hoặc chạm.
+  - **Drawer Sidebar hoàn thiện**: Bổ sung Drawer Header có logo và nút đóng trực quan, mở/đóng mượt mà bằng cử chỉ hoặc chạm.
 - **Tổng quan & Danh sách công việc (`/admin/` - `dashboard.css`, `shared.css`, `page.tsx`)**:
   - **Tabs đếm số lượng compact**: Thu gọn 3 tab trạng thái (Đang làm, Quá hạn, Hoàn thành) thành 3 ô tỉ lệ cân đối trên di động, font chữ số đếm 24px vừa vặn không tràn.
   - **Thanh tìm kiếm & Bộ lọc 2 tầng**: Tách thành 2 hàng khoa học (Hàng 1: Ô tìm kiếm co giãn 100%; Hàng 2: Bộ chọn tháng + Sắp xếp dàn đều 50/50).

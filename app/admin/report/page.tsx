@@ -939,7 +939,7 @@ export default function ReportPage() {
               </span>
               <div style={{ display: "flex", gap: "8px" }}>
                 <button className="rp-link-btn" onClick={applyICCPresets} type="button" title="Thêm các nhóm theo chuẩn ICC">
-                  ⚡ Khung ICC
+                  Khung chuẩn ICC
                 </button>
                 <button className="rp-link-btn" onClick={addGroup} type="button">
                   + Thêm nhóm
@@ -1112,7 +1112,7 @@ export default function ReportPage() {
             <div className="rp-section-header">
               <span className="rp-section-label">Đề xuất / Kiến nghị</span>
               <button className="rp-link-btn" onClick={generateSuggestions} type="button">
-                ✨ Gợi ý tự động
+                Gợi ý tự động
               </button>
             </div>
             <textarea

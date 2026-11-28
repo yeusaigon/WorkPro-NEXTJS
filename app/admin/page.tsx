@@ -775,26 +775,26 @@ export default function AdminPage() {
                 >
                   <option value="">-- Chọn nhóm khuôn chuẩn ICC (Tự động đưa vào báo cáo) --</option>
                   <optgroup label="1. Hoạt động truyền thông">
-                    <option value="chup_hinh">📸 1. Chụp hình sự kiện &amp; đoàn công tác</option>
-                    <option value="tin_bai">✍️ 1. Bài viết tin tức đăng website trường</option>
+                    <option value="chup_hinh">1. Chụp hình sự kiện &amp; đoàn công tác</option>
+                    <option value="tin_bai">1. Bài viết tin tức đăng website trường</option>
                   </optgroup>
                   <optgroup label="2. Hoạt động hỗ trợ tuyển sinh">
-                    <option value="tuyen_sinh">🎯 2. Hoạt động hỗ trợ tuyển sinh</option>
+                    <option value="tuyen_sinh">2. Hoạt động hỗ trợ tuyển sinh</option>
                   </optgroup>
                   <optgroup label="3. Tổ chức sự kiện tại trường">
-                    <option value="tot_nghiep">🎓 3. Chụp hình Lễ tốt nghiệp &amp; Sự kiện trường</option>
+                    <option value="tot_nghiep">3. Chụp hình Lễ tốt nghiệp &amp; Sự kiện trường</option>
                   </optgroup>
                   <optgroup label="4. Phối hợp với các đơn vị">
-                    <option value="phoi_hop">🤝 4. Hoạt động phối hợp với các đơn vị trong trường</option>
+                    <option value="phoi_hop">4. Hoạt động phối hợp với các đơn vị trong trường</option>
                   </optgroup>
                   <optgroup label="5. Đảng viên &amp; Việc khác">
-                    <option value="dang_vien">🚩 5. Công tác Đảng viên &amp; Chi bộ</option>
-                    <option value="thiet_bi">🛠️ 5. Quản trị thiết bị, Studio &amp; Kỹ thuật</option>
-                    <option value="sang_kien">💡 5. Sáng kiến, giải pháp phát triển</option>
+                    <option value="dang_vien">5. Công tác Đảng viên &amp; Chi bộ</option>
+                    <option value="thiet_bi">5. Quản trị thiết bị, Studio &amp; Kỹ thuật</option>
+                    <option value="sang_kien">5. Sáng kiến, giải pháp phát triển</option>
                   </optgroup>
                   <optgroup label="Kế hoạch &amp; Khác">
-                    <option value="ke_hoach">📅 Kế hoạch công tác tháng tới</option>
-                    <option value="khac">📌 Công việc thường xuyên / Việc khác</option>
+                    <option value="ke_hoach">Kế hoạch công tác tháng tới</option>
+                    <option value="khac">Công việc thường xuyên / Việc khác</option>
                   </optgroup>
                 </select>
               </div>
