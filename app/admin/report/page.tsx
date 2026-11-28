@@ -184,6 +184,18 @@ export default function ReportPage() {
   const [drawerTab, setDrawerTab] = useState<"content" | "info" | "signer" | "suggest">("content");
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
   const [panelOpen, setPanelOpen] = useState(false);
+  const [guideModalOpen, setGuideModalOpen] = useState(false);
+  const [toast, setToast] = useState<{ message: string; type: "success" | "error" | "warning" | "info" } | null>(null);
+  const toastTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const showToast = useCallback((message: string, type: "success" | "error" | "warning" | "info" = "info") => {
+    if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
+    setToast({ message, type });
+    toastTimeoutRef.current = setTimeout(() => {
+      setToast(null);
+    }, 3800);
+  }, []);
+
   const [panelFullscreen, setPanelFullscreen] = useState<boolean>(() => {
     if (typeof window === "undefined") return true;
     try {
@@ -413,8 +425,11 @@ export default function ReportPage() {
 
       setReportItems(finalItems);
       setLoading(false);
+      if (forceRefresh) {
+        showToast("Đã tải lại dữ liệu mới nhất từ hệ thống!", "info");
+      }
     },
-    [user, db, selMonth, selYear]
+    [user, db, selMonth, selYear, showToast]
   );
 
   useEffect(() => {
@@ -455,7 +470,8 @@ export default function ReportPage() {
   const toggleAllItems = useCallback((include: boolean) => {
     setReportItems((prev) => prev.map((item) => ({ ...item, reportInclude: include })));
     setTimeout(() => saveLayout(), 50);
-  }, [saveLayout]);
+    showToast(include ? "Đã chọn tất cả công việc vào báo cáo." : "Đã bỏ chọn tất cả công việc khỏi báo cáo.", "info");
+  }, [saveLayout, showToast]);
 
   const toggleGroupExpand = useCallback((groupId: string) => {
     setExpandedGroups((prev) => ({ ...prev, [groupId]: !prev[groupId] }));
@@ -609,7 +625,8 @@ export default function ReportPage() {
       return newItems;
     });
     setTimeout(() => saveLayout(), 50);
-  }, [allTasks, selMonth, selYear, saveLayout]);
+    showToast("Đã áp dụng Khung chuẩn ICC và tự động gom lịch nhiều ngày!", "success");
+  }, [allTasks, selMonth, selYear, saveLayout, showToast]);
 
   const generateSuggestions = useCallback(() => {
     setSuggestions(
@@ -893,16 +910,17 @@ export default function ReportPage() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `Bao_Cao_Thang_${monthLabel}_${selYear}_${config.creatorName.replace(/\s+/g, "_")}.docx`;
+      a.download = `Bao_Cao_Thang_${monthLabel}_${selYear}_${(config.creatorName || "Phan_Minh_Tri").replace(/\s+/g, "_")}.docx`;
       a.click();
       URL.revokeObjectURL(url);
+      showToast("Đã xuất file Word (.docx) chuẩn ICC thành công!", "success");
     } catch (err) {
       console.error("Lỗi xuất Word:", err);
-      alert("Đã xảy ra lỗi khi tạo file Word. Vui lòng thử lại!");
+      showToast("Đã xảy ra lỗi khi tạo file Word. Vui lòng thử lại!", "error");
     } finally {
       setIsExportingWord(false);
     }
-  }, [reportItems, selMonth, selYear, config, suggestions, planNotes]);
+  }, [reportItems, selMonth, selYear, config, suggestions, planNotes, showToast]);
 
   /* ── Print / PDF chuẩn Nghị định 30 ── */
   const handlePrint = useCallback(() => {
@@ -1037,8 +1055,11 @@ export default function ReportPage() {
       printWindow.focus();
       printWindow.onload = () => printWindow.print();
       setTimeout(() => printWindow.print(), 500);
+      showToast("Đang chuẩn bị trang In / Xuất PDF...", "info");
+    } else {
+      showToast("Trình duyệt đang chặn Pop-up. Vui lòng cho phép Pop-up trên thanh địa chỉ URL để In!", "warning");
     }
-  }, [reportItems, selMonth, selYear, config, suggestions, layoutMode, planNotes]);
+  }, [reportItems, selMonth, selYear, config, suggestions, layoutMode, planNotes, showToast]);
 
   /* ── Computed values for preview ── */
   const now = new Date();
@@ -1109,6 +1130,21 @@ export default function ReportPage() {
             <span className="rp-customize-badge" title={`${activeCount} mục đưa vào báo cáo`}>
               {activeCount}
             </span>
+          </button>
+
+          {/* Quick Guide Button */}
+          <button
+            className="rp-btn-icon-toolbar"
+            onClick={() => setGuideModalOpen(true)}
+            type="button"
+            title="Xem hướng dẫn nhanh quy trình lập báo cáo chuẩn ICC"
+            style={{ width: "34px", height: "34px", borderRadius: "8px", border: "1px solid #cbd5e1", background: "#ffffff", color: "#1d4ed8", display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}
+          >
+            <svg width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10" />
+              <path strokeLinecap="round" d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3" />
+              <line x1="12" y1="17" x2="12.01" y2="17" strokeWidth="3" strokeLinecap="round" />
+            </svg>
           </button>
 
           <div className="rp-toolbar-divider" />
@@ -2005,6 +2041,149 @@ export default function ReportPage() {
           </div>
         </div>
       </main>
+      {/* ═══ TOAST NOTIFICATION ═══ */}
+      {toast && (
+        <div
+          style={{
+            position: "fixed",
+            bottom: "24px",
+            right: "24px",
+            zIndex: 10002,
+            display: "flex",
+            alignItems: "center",
+            gap: "10px",
+            padding: "12px 18px",
+            borderRadius: "12px",
+            background:
+              toast.type === "success"
+                ? "linear-gradient(135deg, #15803d 0%, #166534 100%)"
+                : toast.type === "error"
+                ? "linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)"
+                : toast.type === "warning"
+                ? "linear-gradient(135deg, #d97706 0%, #b45309 100%)"
+                : "linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%)",
+            color: "#ffffff",
+            boxShadow: "0 10px 25px rgba(0, 0, 0, 0.22)",
+            fontSize: "13.5px",
+            fontWeight: "600",
+            maxWidth: "420px",
+            animation: "toast-slide-in 0.25s cubic-bezier(0.16, 1, 0.3, 1)",
+          }}
+        >
+          <div style={{ flex: 1 }}>{toast.message}</div>
+          <button
+            onClick={() => setToast(null)}
+            style={{
+              background: "none",
+              border: "none",
+              color: "rgba(255, 255, 255, 0.8)",
+              cursor: "pointer",
+              padding: "0 4px",
+              fontSize: "16px",
+              fontWeight: "700",
+            }}
+            type="button"
+          >
+            ×
+          </button>
+        </div>
+      )}
+
+      {/* ═══ MODAL HƯỚNG DẪN NHANH QUY TRÌNH BÁO CÁO CHUẨN ICC ═══ */}
+      {guideModalOpen && (
+        <div
+          className="rp-panel-overlay rp-panel-open"
+          style={{ zIndex: 10001, display: "flex", alignItems: "center", justifyContent: "center", padding: "16px" }}
+          onClick={() => setGuideModalOpen(false)}
+        >
+          <div
+            style={{
+              background: "#ffffff",
+              borderRadius: "16px",
+              maxWidth: "640px",
+              width: "100%",
+              boxShadow: "0 20px 45px rgba(15, 23, 42, 0.25)",
+              overflow: "hidden",
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                padding: "16px 22px",
+                borderBottom: "1px solid #e2e8f0",
+                background: "#f8fafc",
+              }}
+            >
+              <h3 style={{ margin: 0, fontSize: "16px", fontWeight: "800", color: "#0f172a" }}>
+                Hướng dẫn nhanh Lập Báo cáo Tháng ICC (30 giây)
+              </h3>
+              <button
+                className="rp-panel-close-btn"
+                onClick={() => setGuideModalOpen(false)}
+                type="button"
+              >
+                ×
+              </button>
+            </div>
+
+            <div style={{ padding: "20px 22px", display: "flex", flexDirection: "column", gap: "16px", fontSize: "13.5px", color: "#334155", lineHeight: "1.6" }}>
+              <div style={{ display: "flex", gap: "12px", alignItems: "flex-start" }}>
+                <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "24px", height: "24px", borderRadius: "50%", background: "#dbeafe", color: "#1d4ed8", fontWeight: "800", flexShrink: 0 }}>
+                  1
+                </span>
+                <div>
+                  <strong style={{ color: "#0f172a" }}>Đồng bộ dữ liệu lịch cả tháng</strong>
+                  <p style={{ margin: "2px 0 0", color: "#64748b" }}>
+                    Mở trang Lịch công tác trường, dùng Tiện ích Extension chọn tháng và bấm <i>"Đẩy sang ICC WorkFlow"</i>. Dữ liệu sẽ tự động nạp vào hệ thống.
+                  </p>
+                </div>
+              </div>
+
+              <div style={{ display: "flex", gap: "12px", alignItems: "flex-start" }}>
+                <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "24px", height: "24px", borderRadius: "50%", background: "#dbeafe", color: "#1d4ed8", fontWeight: "800", flexShrink: 0 }}>
+                  2
+                </span>
+                <div>
+                  <strong style={{ color: "#0f172a" }}>Áp dụng Khung chuẩn ICC (1-Click)</strong>
+                  <p style={{ margin: "2px 0 0", color: "#64748b" }}>
+                    Bấm nút <i>"Tùy chỉnh"</i> trên thanh công cụ &rarr; Bấm <i>"Áp dụng khung chuẩn ICC"</i>. Hệ thống sẽ tự động quét 100+ từ khóa xếp vào 5 nhóm chuẩn và tự gom các sự kiện nhiều ngày liên tiếp.
+                  </p>
+                </div>
+              </div>
+
+              <div style={{ display: "flex", gap: "12px", alignItems: "flex-start" }}>
+                <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "24px", height: "24px", borderRadius: "50%", background: "#dbeafe", color: "#1d4ed8", fontWeight: "800", flexShrink: 0 }}>
+                  3
+                </span>
+                <div>
+                  <strong style={{ color: "#0f172a" }}>Kế hoạch tháng tới & Xuất văn bản</strong>
+                  <p style={{ margin: "2px 0 0", color: "#64748b" }}>
+                    Chuyển sang tab <i>"Kế hoạch & Đề xuất"</i> (Mục II) gõ các đầu việc dự kiến (hoặc bấm <i>Gợi ý chuẩn ICC</i>) &rarr; Bấm <strong>Xuất Word (.docx)</strong> hoặc <strong>In / PDF</strong> để hoàn thành.
+                  </p>
+                </div>
+              </div>
+
+              <div style={{ background: "#f1f5f9", padding: "12px 14px", borderRadius: "10px", fontSize: "12.5px", color: "#475569" }}>
+                <strong>Lưu ý in ấn:</strong> Nếu trình duyệt chặn cửa sổ In, hãy bấm vào biểu tượng Pop-up trên thanh địa chỉ URL để cho phép mở cửa sổ in A4.
+              </div>
+            </div>
+
+            <div style={{ padding: "12px 22px", borderTop: "1px solid #e2e8f0", background: "#f8fafc", textAlign: "right" }}>
+              <button
+                className="rp-btn-preset-primary"
+                style={{ width: "auto", padding: "8px 18px" }}
+                onClick={() => setGuideModalOpen(false)}
+                type="button"
+              >
+                Đã hiểu
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

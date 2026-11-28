@@ -271,24 +271,44 @@ export function detectICCCategory(title: string = ''): string {
 export function normalizeEventTitle(title: string = ''): string {
   return title
     .toLowerCase()
+    .replace(/^(sự kiện|hoạt động|công tác|lịch công tác)\s*[:\-–]\s*/i, '')
     .replace(/\s+/g, ' ')
     .replace(/[\.\,\;\:\-]+$/, '')
     .trim();
 }
 
 /**
- * Phân tích chuỗi ngày (hỗ trợ DD/MM/YYYY, YYYY-MM-DD, hoặc timestamp) thành số timestamp
+ * Phân tích chuỗi ngày (hỗ trợ DD/MM/YYYY, DD/MM, YYYY-MM-DD, dải ngày hoặc timestamp) thành số timestamp
  */
 export function parseDateToTimestamp(dateStr?: string): number {
   if (!dateStr) return 0;
-  if (dateStr.includes('/')) {
-    const parts = dateStr.split('/');
+  let cleanStr = String(dateStr).trim();
+  
+  // Nếu là dải ngày "13/11/2026 - 16/11/2026", lấy ngày bắt đầu
+  if (cleanStr.includes(' - ')) {
+    cleanStr = cleanStr.split(' - ')[0].trim();
+  } else if (cleanStr.includes(' – ')) {
+    cleanStr = cleanStr.split(' – ')[0].trim();
+  }
+
+  if (cleanStr.includes('/')) {
+    const parts = cleanStr.split('/');
     if (parts.length >= 3) {
-      const [d, m, y] = parts;
-      return new Date(parseInt(y, 10), parseInt(m, 10) - 1, parseInt(d, 10)).getTime();
+      const d = parseInt(parts[0], 10);
+      const m = parseInt(parts[1], 10);
+      let y = parseInt(parts[2], 10);
+      if (y < 100) y += 2000;
+      return new Date(y, m - 1, d).getTime();
+    } else if (parts.length === 2) {
+      // Dạng DD/MM (tự động lấy năm hiện tại)
+      const d = parseInt(parts[0], 10);
+      const m = parseInt(parts[1], 10);
+      return new Date(new Date().getFullYear(), m - 1, d).getTime();
     }
   }
-  const d = new Date(dateStr);
+
+  // Dạng ISO YYYY-MM-DD
+  const d = new Date(cleanStr);
   return isNaN(d.getTime()) ? 0 : d.getTime();
 }
 

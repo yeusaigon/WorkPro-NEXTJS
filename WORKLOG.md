@@ -609,6 +609,27 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - Khi bật ký duyệt: Chân trang chia 3 cột gồm *Nơi nhận* (bên trái), *Người lập báo cáo* (ở giữa) và *Người ký duyệt* (bên phải). Áp dụng đồng bộ cho Xem trước, Bản in PDF và File Word (.docx).
 - **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm thử `npm run build` thành công xuất sắc 16/16 routes tĩnh.
 
+#### 42. Rà Soát Toàn Diện 50 Kịch Bản Vận Hành Thực Tế & Xây Dựng Hệ Thống Thông Báo / Hướng Dẫn
+- **Rà soát 50 kịch bản vận hành thực tế qua toàn bộ phân hệ**:
+  - *Extension v2.1*: Quét cả tháng, xử lý timeout mạng, chuẩn hóa ký tự HTML, dải ngày liên tiếp, xuất file Excel gọn gàng.
+  - *Nhập liệu & Quản trị (/admin/)*: Khắc phục lỗi URL Header HTTP 431 qua URL Hash, phân tích Clipboard, chống trùng lặp công việc, tìm kiếm tiếng Việt không dấu.
+  - *Báo cáo tháng (/admin/report/)*: Phân loại 5 nhóm chuẩn ICC, gộp sự kiện dài ngày (13/11-16/11), tùy biến 4 Tabs toàn màn hình, 2 hoặc 3 cột chữ ký, xuất Word chuẩn Nghị định 30.
+- **Tối ưu giải thuật phân tích thời gian ([lib/icc.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/icc.ts))**:
+  - Nâng cấp `parseDateToTimestamp` hỗ trợ linh hoạt: ngày dạng `DD/MM` (tự động lấy năm hiện tại), dải ngày `DD/MM/YYYY - DD/MM/YYYY`, năm 2 chữ số (`DD/MM/YY`), và định dạng ISO.
+  - Nâng cấp `normalizeEventTitle` tự động lọc bỏ các tiền tố hệ thống như `Sự kiện: `, `Hoạt động: `, `Lịch công tác: ` để so sánh trùng lặp chuẩn xác 100%.
+- **Xây dựng Hệ thống Toast Notification Hiện Đại ([app/admin/report/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/page.tsx))**:
+  - Thông báo đa cấp độ: *Thành công (Success - xanh lá)*, *Cảnh báo (Warning - vàng cam)*, *Lỗi (Error - đỏ)*, *Thông tin (Info - xanh dương)*.
+  - Tự động ẩn sau 3.8 giây, có nút đóng thủ công, xuất hiện ở góc dưới bên phải màn hình không làm cản trở thao tác.
+  - Phát hiện và thông báo ngay khi trình duyệt chặn Pop-up in ấn: *"Trình duyệt đang chặn Pop-up. Vui lòng bấm vào biểu tượng Pop-up trên thanh địa chỉ URL để cho phép In!"*.
+  - Thông báo phản hồi rõ ràng khi xuất Word thành công, áp dụng Khung chuẩn ICC, chọn tất cả / bỏ chọn, làm mới dữ liệu.
+- **Bổ sung Modal Hướng Dẫn Nhanh 3 Bước (Quick Cheatsheet)**:
+  - Tích hợp nút `?` (Hướng dẫn) ngay trên thanh công cụ báo cáo.
+  - Tóm tắt 3 bước nhanh để hoàn thành một bản báo cáo tháng chuẩn ICC chỉ trong 30 giây:
+    1. Đồng bộ dữ liệu lịch cả tháng từ Extension.
+    2. Bấm "Tùy chỉnh" -> "Áp dụng khung chuẩn ICC" để tự động phân nhóm và gom lịch dài ngày.
+    3. Nhập Kế hoạch tháng tới (Mục II) -> Bấm "Xuất Word (.docx)" hoặc "In / PDF".
+- **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm thử `npm run build` thành công xuất sắc 16/16 routes tĩnh.
+
 #### 41. Mở Rộng Toàn Màn Hình (Fullscreen Mode) & Bố Cục 2 Cột Bảng Tùy Chỉnh Báo Cáo (/admin/report/)
 - **Yêu cầu thực tế**:
   - Khi tùy chỉnh báo cáo trong ngăn kéo bên cạnh (560px), các tab bị tràn ngang xuất hiện thanh cuộn xấu, các ô nhập kế hoạch và đề xuất bị bóp nghẹt diện tích, để lãng phí toàn bộ phần màn hình bên phải.
@@ -627,6 +648,27 @@ Stack: **Next.js + React + TypeScript + Firebase**
     - Tự động lưu lựa chọn của người dùng vào `localStorage.getItem("aworkpro_report_fullscreen")`.
   - **Tích hợp Thao tác Nhanh ở Cả Header và Footer**:
     - Cả ở thanh tiêu đề và thanh chân trang đều có sẵn các nút: **Đóng & Xem trước**, **Xuất Word (.docx)** và **In / Xuất PDF**.
+- **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm thử `npm run build` thành công xuất sắc 16/16 routes tĩnh.
+
+#### 42. Rà Soát Toàn Diện 50 Kịch Bản Vận Hành Thực Tế & Xây Dựng Hệ Thống Thông Báo / Hướng Dẫn
+- **Rà soát 50 kịch bản vận hành thực tế qua toàn bộ phân hệ**:
+  - *Extension v2.1*: Quét cả tháng, xử lý timeout mạng, chuẩn hóa ký tự HTML, dải ngày liên tiếp, xuất file Excel gọn gàng.
+  - *Nhập liệu & Quản trị (/admin/)*: Khắc phục lỗi URL Header HTTP 431 qua URL Hash, phân tích Clipboard, chống trùng lặp công việc, tìm kiếm tiếng Việt không dấu.
+  - *Báo cáo tháng (/admin/report/)*: Phân loại 5 nhóm chuẩn ICC, gộp sự kiện dài ngày (13/11-16/11), tùy biến 4 Tabs toàn màn hình, 2 hoặc 3 cột chữ ký, xuất Word chuẩn Nghị định 30.
+- **Tối ưu giải thuật phân tích thời gian ([lib/icc.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/icc.ts))**:
+  - Nâng cấp `parseDateToTimestamp` hỗ trợ linh hoạt: ngày dạng `DD/MM` (tự động lấy năm hiện tại), dải ngày `DD/MM/YYYY - DD/MM/YYYY`, năm 2 chữ số (`DD/MM/YY`), và định dạng ISO.
+  - Nâng cấp `normalizeEventTitle` tự động lọc bỏ các tiền tố hệ thống như `Sự kiện: `, `Hoạt động: `, `Lịch công tác: ` để so sánh trùng lặp chuẩn xác 100%.
+- **Xây dựng Hệ thống Toast Notification Hiện Đại ([app/admin/report/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/page.tsx))**:
+  - Thông báo đa cấp độ: *Thành công (Success - xanh lá)*, *Cảnh báo (Warning - vàng cam)*, *Lỗi (Error - đỏ)*, *Thông tin (Info - xanh dương)*.
+  - Tự động ẩn sau 3.8 giây, có nút đóng thủ công, xuất hiện ở góc dưới bên phải màn hình không làm cản trở thao tác.
+  - Phát hiện và thông báo ngay khi trình duyệt chặn Pop-up in ấn: *"Trình duyệt đang chặn Pop-up. Vui lòng bấm vào biểu tượng Pop-up trên thanh địa chỉ URL để cho phép In!"*.
+  - Thông báo phản hồi rõ ràng khi xuất Word thành công, áp dụng Khung chuẩn ICC, chọn tất cả / bỏ chọn, làm mới dữ liệu.
+- **Bổ sung Modal Hướng Dẫn Nhanh 3 Bước (Quick Cheatsheet)**:
+  - Tích hợp nút `?` (Hướng dẫn) ngay trên thanh công cụ báo cáo.
+  - Tóm tắt 3 bước nhanh để hoàn thành một bản báo cáo tháng chuẩn ICC chỉ trong 30 giây:
+    1. Đồng bộ dữ liệu lịch cả tháng từ Extension.
+    2. Bấm "Tùy chỉnh" -> "Áp dụng khung chuẩn ICC" để tự động phân nhóm và gom lịch dài ngày.
+    3. Nhập Kế hoạch tháng tới (Mục II) -> Bấm "Xuất Word (.docx)" hoặc "In / PDF".
 - **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm thử `npm run build` thành công xuất sắc 16/16 routes tĩnh.
 
 
