@@ -413,6 +413,21 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - Giúp thanh công cụ điều khiển trên desktop trở nên thoáng đãng, đồng bộ và gọn gàng, tập trung luồng thao tác vào tính năng **"Dán lịch ICC"** chuẩn hóa của Trung tâm Thông tin - Truyền thông (ICC).
 - **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm thử build thành công, duy trì commit Git cục bộ và không git push.
 
+#### 22. Nâng cấp Giao diện Thanh điều hướng Sidebar theo phong cách 3D Cobalt Studio (pic.jpeg)
+- **Tích hợp hình nền và màu sắc từ thiết kế ảnh mẫu (`pic.jpeg`)**:
+  - Sao chép tệp ảnh mẫu vào thư mục tĩnh [public/sidebar-bg.jpg](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/public/sidebar-bg.jpg).
+  - Tái thiết kế toàn bộ kiểu dáng thanh Sidebar tại [app/admin/sidebar.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/sidebar.css) theo tông xanh cobalt hoàng gia hiện đại kết hợp vệt sáng xiên chiều sâu 3D Studio:
+    - **Nền thanh Sidebar**: Kết hợp ảnh nền thực tế cùng lớp phủ gradient đa tầng `linear-gradient(180deg, rgba(3, 70, 175, 0.4) 0%, rgba(2, 86, 199, 0.15) 50%, rgba(1, 55, 145, 0.55) 100%)`.
+    - **Tiêu đề thương hiệu & Logo**: Chữ trắng sắc nét kèm bóng mờ nhẹ, biểu trưng IUH đặt trên nền thẻ bo góc trắng nổi bật.
+    - **Phân nhóm chức năng**: Tiêu đề nhóm mang sắc xanh băng thanh lịch (`rgba(224, 242, 254, 0.85)`).
+    - **Các mục điều hướng (`.admin-nav-item`)**:
+      - Trạng thái thường: Chữ và biểu tượng trắng ngà mềm mại, hiệu ứng làm mờ khi di chuột (`backdrop-filter: blur(8px)`).
+      - Trạng thái kích hoạt (`active`): Chuyển thành thẻ nổi màu trắng tinh khiết sang trọng với chữ và biểu tượng màu xanh cobalt `#0256c7`, tạo độ tương phản thị giác cao cấp.
+    - **Khối thông tin người dùng & Đăng xuất**: Thiết kế hộp kính mờ (Glassmorphism) hòa quyện vào vệt sáng của ảnh nền.
+  - Tương thích và đồng bộ giao diện trên cả màn hình máy tính và ngăn kéo di động (Mobile Drawer).
+- **Tuân thủ quy chuẩn dự án**: Không sử dụng emoji, kiểm tra biên dịch build thành công, chỉ commit local và không git push.
+
+
 
 
 
