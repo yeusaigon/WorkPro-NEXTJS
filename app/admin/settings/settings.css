@@ -597,4 +597,112 @@
   }
 }
 
+/* ─── Extension & Data Management Styles ─── */
+
+.settings-card {
+  padding: 24px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+}
+
+.settings-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.settings-card-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+}
+
+.settings-card-desc {
+  font-size: 14px;
+  color: #64748b;
+  margin: 0 0 16px;
+  line-height: 1.6;
+}
+
+.settings-steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 16px 0 20px;
+}
+
+.settings-step-item {
+  display: flex;
+  gap: 14px;
+  padding: 14px 16px;
+  background: #f8fafc;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+}
+
+.settings-step-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #0284c7;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 13px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.settings-step-content {
+  font-size: 13.5px;
+  color: #334155;
+  line-height: 1.5;
+}
+
+.settings-danger-card {
+  padding: 24px;
+  border-radius: 16px;
+  background: #fff5f5;
+  border: 1px solid #fecaca;
+  box-shadow: 0 4px 16px rgba(239, 68, 68, 0.06);
+}
+
+.settings-danger-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #b91c1c;
+  margin: 0 0 6px;
+}
+
+.settings-danger-desc {
+  font-size: 13.5px;
+  color: #7f1d1d;
+  margin: 0 0 16px;
+  line-height: 1.5;
+}
+
+.settings-btn-danger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  background: #dc2626;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 14px;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.settings-btn-danger:hover {
+  background: #b91c1c;
+}
+
+
 

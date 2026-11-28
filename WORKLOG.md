@@ -364,6 +364,28 @@ Stack: **Next.js + React + TypeScript + Firebase**
       - Nút **"Xuất file Excel"**: Tải về file `.csv` chuẩn Excel tiếng Việt UTF-8 BOM.
     - Kèm tài liệu hướng dẫn cài đặt 3 bước [README.md](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/icc-workflow-extension/README.md).
 
+#### 19. Đưa tính năng Dán lịch ICC về trang Tổng quan kèm Bảng xem lại, Tích hợp Tải Extension và Reset Dữ liệu trong Cài đặt
+- **Đưa tính năng Dán lịch ICC sang trang Tổng quan ([app/admin/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/page.tsx))**:
+  - Nút **"Dán lịch ICC"** nổi bật trên thanh công cụ bàn làm việc Tổng quan.
+  - Modal bóc tách thông minh hỗ trợ 1-click đọc clipboard hoặc dán trực tiếp (`Ctrl+V`), kèm nút "Dán 5 lịch mẫu (Tuần 48)" để kiểm thử tức thì.
+  - **Bảng xem lại (Review Table) trước khi nạp**:
+    - Hiển thị danh sách sự kiện sau khi bóc tách: Ngày, Giờ, Nội dung, Địa điểm, Nhân sự.
+    - Checkbox chọn từng mục cần nạp hoặc bỏ qua các mục không liên quan.
+    - Dropdown chọn lại Nhóm công việc chuẩn ICC trực tiếp trên từng hàng.
+  - **Khắc phục triệt để vấn đề "nhập vào nhưng không thấy hiển thị"**:
+    - Khi dán lịch các tuần đã qua (ví dụ Tuần 48 ngày 23/11, 24/11 so với ngày hiện tại 28/11), logic hệ thống đánh giá các sự kiện có `endDate < today` là `overdue` (Quá hạn). Do tab mặc định là `doing` (Đang làm), danh sách bị ẩn khỏi tầm nhìn.
+    - Cung cấp tùy chọn trạng thái nạp: "Đánh dấu Hoàn thành ngay (Để làm Báo cáo tháng & Nhật ký)" hoặc "Đang làm".
+    - Tự động chuyển tab `activeFilter` sang tab tương ứng (`completed` hoặc `overdue`) ngay sau khi nạp kèm Toast thông báo rõ ràng để người dùng thấy ngay công việc vừa nạp.
+- **Đóng gói Chrome Extension & Tích hợp vào Cài đặt ([app/admin/settings/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/settings/page.tsx))**:
+  - Đóng gói toàn bộ extension thành file nén tĩnh tại [public/downloads/icc-workflow-extension.zip](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/public/downloads/icc-workflow-extension.zip).
+  - Bổ sung Tab **"Tiện ích Chrome"** trong Cài đặt kèm nút "Tải Tiện ích mở rộng (.ZIP)" và hướng dẫn 4 bước cài đặt vào Chrome Developer Mode trực quan.
+- **Tính năng Xóa tất cả dữ liệu & Reset hệ thống ([app/admin/settings/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/settings/page.tsx))**:
+  - Thêm Tab **"Quản lý Dữ liệu"** trong Cài đặt với khu vực nguy hiểm.
+  - Nút "Xóa tất cả dữ liệu & Reset hệ thống" mở modal bảo vệ an toàn: yêu cầu người dùng gõ chính xác cụm từ `XÓA TẤT CẢ` mới kích hoạt xóa hàng loạt toàn bộ `tasks` của tài khoản trên Firestore, đưa hệ thống về trạng thái ban đầu sạch sẽ.
+  - Bổ sung các lớp CSS chuyên dụng trong [app/admin/settings/settings.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/settings/settings.css).
+- **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, giao diện tinh giản hiện đại, giữ cam kết chỉ commit local.
+
+
 
 
 

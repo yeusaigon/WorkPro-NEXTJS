@@ -14,7 +14,7 @@ import {
 } from 'firebase/firestore';
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase';
-import { ICC_CATEGORIES, getICCCategoryShortLabel, getICCSectionTitle } from '@/lib/icc';
+import { ICC_CATEGORIES, detectICCCategory, getICCCategoryShortLabel, getICCSectionTitle } from '@/lib/icc';
 
 type Task = {
   id: string;
@@ -69,6 +69,59 @@ const priorityOrder: Record<string, number> = {
   'Quan trọng': 1,
   Thường: 0,
 };
+
+const SAMPLE_ICC_EVENTS = [
+  {
+    date: '23/11/2026',
+    day: 'Thứ Hai',
+    time: '09:00',
+    title: 'Chụp hình khoảnh khắc (vinh danh, cảm xúc, dấu ấn) tại Lễ Bế giảng và Trao bằng Tốt nghiệp IUH năm 2026 Khoa Luật và Khoa học Chính trị',
+    loc: 'Sân trường',
+    assignee: 'Phan Minh Trí',
+    category: 'tot_nghiep',
+    checked: true,
+  },
+  {
+    date: '23/11/2026',
+    day: 'Thứ Hai',
+    time: '14:00',
+    title: 'Chụp hình khoảnh khắc (vinh danh, cảm xúc, dấu ấn) tại Lễ Bế giảng và Trao bằng Tốt nghiệp IUH năm 2026 Khoa Công nghệ Hoá học',
+    loc: 'Sân trường',
+    assignee: 'Phan Minh Trí',
+    category: 'tot_nghiep',
+    checked: true,
+  },
+  {
+    date: '24/11/2026',
+    day: 'Thứ Ba',
+    time: 'Cả ngày',
+    title: 'Nghỉ lễ ngày Văn hóa Việt Nam 24/11',
+    loc: '',
+    assignee: 'Phan Minh Trí',
+    category: 'khac',
+    checked: true,
+  },
+  {
+    date: '24/11/2026',
+    day: 'Thứ Ba',
+    time: '08:00',
+    title: 'Thực hiện cập nhật mua sắm thiết bị, tài sản năm 2027 cá nhân',
+    loc: 'Văn phòng',
+    assignee: 'Phan Minh Trí',
+    category: 'thiet_bi',
+    checked: true,
+  },
+  {
+    date: '24/11/2026',
+    day: 'Thứ Ba',
+    time: '09:00',
+    title: 'Chụp hình khoảnh khắc (vinh danh, cảm xúc, dấu ấn) tại Lễ Bế giảng và Trao bằng Tốt nghiệp IUH năm 2026',
+    loc: 'Sân trường',
+    assignee: 'Phan Minh Trí',
+    category: 'tot_nghiep',
+    checked: true,
+  },
+];
 
 const toLocalDateKey = (date = new Date()) =>
   [
@@ -163,6 +216,18 @@ export default function AdminPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+
+  // Paste / Import Modal States
+  const [pasteModalOpen, setPasteModalOpen] = useState(false);
+  const [pasteInputText, setPasteInputText] = useState('');
+  const [parsedEvents, setParsedEvents] = useState<any[]>([]);
+  const [importStatus, setImportStatus] = useState<'completed' | 'doing'>('completed');
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 4000);
+  };
 
   const auth = useMemo(() => getFirebaseAuth(), []);
   const db = useMemo(() => getFirebaseDb(), []);
@@ -358,6 +423,169 @@ export default function AdminPage() {
     });
     return result;
   }, [tasks, filterMonth]);
+
+  /* ── Phân tích dữ liệu lịch từ Clipboard / Text dán vào ── */
+  const parseClipboardSchedule = (rawText: string) => {
+    const text = rawText.trim();
+    if (!text) return [];
+
+    // 1. Thử parse nếu là JSON
+    if (text.startsWith('[') && text.endsWith(']')) {
+      try {
+        const parsed = JSON.parse(text);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed.map((e) => ({
+            ...e,
+            checked: true,
+            category: e.category || detectICCCategory(e.title),
+          }));
+        }
+      } catch (e) {}
+    }
+
+    // 2. Parse text bảng sao chép trực tiếp từ web ICC
+    const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
+    const result: any[] = [];
+    let curDate = '';
+    let curDay = '';
+
+    for (const line of lines) {
+      if (
+        line.toUpperCase().includes('THỜI GIAN') &&
+        line.toUpperCase().includes('NỘI DUNG')
+      ) {
+        continue;
+      }
+
+      const dateMatch = line.match(/(\d{1,2}\/\d{1,2}\/\d{4})/);
+      if (dateMatch) {
+        curDate = dateMatch[1];
+        const dayMatch = line.match(/(Thứ\s*[^\(\n\+]+|CN|Chủ\s*nhật)/i);
+        if (dayMatch) curDay = dayMatch[1].trim();
+      }
+
+      const timeMatch = line.match(/(\b\d{1,2}:\d{2}\b|Cả ngày)/i);
+      const timeStr = timeMatch ? timeMatch[1] : '';
+
+      const parts = line.split(/\t+|\s{3,}/).map((p) => p.trim()).filter(Boolean);
+      let title = '';
+      let loc = '';
+
+      for (const p of parts) {
+        if (p === curDate || p === curDay || p === timeStr || p === `(${curDate})`) continue;
+        if (['(null)', 'Sân trường', 'Văn phòng', 'Hội trường A', 'Hội trường E'].includes(p)) {
+          loc = p === '(null)' ? '' : p;
+        } else if (p.length > title.length && !p.match(/^\d{1,2}:\d{2}$/)) {
+          title = p;
+        }
+      }
+
+      if (title && title.length > 3 && title.toUpperCase() !== 'NỘI DUNG') {
+        result.push({
+          date: curDate,
+          day: curDay,
+          time: timeStr || 'Cả ngày',
+          title,
+          loc,
+          assignee: 'Phan Minh Trí',
+          category: detectICCCategory(title),
+          checked: true,
+        });
+      }
+    }
+
+    return result;
+  };
+
+  const handleReadClipboard = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text) {
+        setPasteInputText(text);
+        const parsed = parseClipboardSchedule(text);
+        if (parsed.length > 0) {
+          setParsedEvents(parsed);
+          showToast(`Đã nhận diện thành công ${parsed.length} sự kiện từ bộ nhớ tạm!`);
+        } else {
+          showToast('Chưa tìm thấy dòng sự kiện nào trong bộ nhớ tạm.');
+        }
+      }
+    } catch (err) {
+      showToast('Vui lòng dán trực tiếp nội dung vào ô bên dưới.');
+    }
+  };
+
+  const handleConfirmImport = async () => {
+    const user = auth.currentUser;
+    if (!user) return;
+    const selected = parsedEvents.filter((e) => e.checked);
+    if (!selected.length) {
+      showToast('Vui lòng chọn ít nhất 1 công việc để nhập.');
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      const batch = writeBatch(db);
+      const tasksCol = collection(db, 'users', user.uid, 'tasks');
+      const nowIso = new Date().toISOString();
+
+      for (const ev of selected) {
+        let formattedDate = nowIso.slice(0, 10);
+        if (ev.date && ev.date.includes('/')) {
+          const [d, m, y] = ev.date.split('/');
+          formattedDate = `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+        }
+
+        const taskRef = doc(tasksCol);
+        batch.set(taskRef, {
+          title: ev.title,
+          category: ev.category || 'khac',
+          priority: 'Quan trọng',
+          endDate: formattedDate,
+          location: ev.loc || '',
+          collaborator: ev.assignee || 'Phan Minh Trí',
+          description: `Trích xuất từ Lịch công tác ICC Online (${ev.time || 'Cả ngày'})`,
+          status: importStatus,
+          isRecurring: false,
+          createdAt: nowIso,
+          updatedAt: nowIso,
+          completedAt: importStatus === 'completed' ? nowIso : null,
+        });
+      }
+
+      await batch.commit();
+
+      setPasteModalOpen(false);
+      setParsedEvents([]);
+      setPasteInputText('');
+
+      if (importStatus === 'completed') {
+        setActiveFilter('completed');
+      } else {
+        const todayKey = toLocalDateKey();
+        const hasOverdue = selected.some((e) => {
+          if (e.date && e.date.includes('/')) {
+            const [d, m, y] = e.date.split('/');
+            return `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}` < todayKey;
+          }
+          return false;
+        });
+        if (hasOverdue) {
+          setActiveFilter('overdue');
+        } else {
+          setActiveFilter('doing');
+        }
+      }
+
+      showToast(`Đã nạp thành công ${selected.length} công việc vào ICC WorkFlow!`);
+    } catch (err: any) {
+      console.error('[AdminPage] Error importing tasks:', err);
+      showToast('Lỗi khi lưu danh sách công việc.');
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
   const openForm = (task?: Task) => {
     setFormError(null);
@@ -580,6 +808,37 @@ export default function AdminPage() {
             <option value="name_asc">Tên A-Z</option>
           </select>
         </div>
+
+        <button
+          type="button"
+          className="btn btn-secondary"
+          onClick={() => {
+            setPasteInputText('');
+            setParsedEvents([]);
+            setPasteModalOpen(true);
+          }}
+          title="Dán lịch công tác bôi đen từ ICC Online (Ctrl+V)"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 6,
+            fontWeight: 700,
+            fontSize: 13,
+            height: 44,
+            padding: '0 14px',
+            borderRadius: 12,
+            border: '1px solid #bfdbfe',
+            background: '#eff6ff',
+            color: '#1d4ed8',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+            <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+          </svg>
+          <span>Dán lịch ICC</span>
+        </button>
 
         <button
           type="button"
@@ -1036,6 +1295,196 @@ export default function AdminPage() {
           </div>
         </div>
       ) : null}
+
+      {/* Toast Notification */}
+      {toastMessage && (
+        <div style={{ position: 'fixed', top: 20, right: 20, zIndex: 9999, background: '#0284c7', color: '#fff', padding: '10px 18px', borderRadius: 10, fontWeight: 700, boxShadow: '0 4px 14px rgba(2, 132, 199, 0.4)' }}>
+          {toastMessage}
+        </div>
+      )}
+
+      {/* ═══ MODAL DÁN & NHẬP LỊCH ICC ONLINE ═══ */}
+      {pasteModalOpen && (
+        <div className="dialog-backdrop" onClick={(e) => e.target === e.currentTarget && setPasteModalOpen(false)}>
+          <div className="dialog-card" style={{ maxWidth: 660, maxHeight: '90vh', overflowY: 'auto' }}>
+            <div className="dialog-head">
+              <h3 className="dialog-title">Dán &amp; Nhập lịch ICC Online</h3>
+              <button type="button" className="btn btn-secondary" onClick={() => setPasteModalOpen(false)}>
+                Đóng
+              </button>
+            </div>
+
+            <div style={{ fontSize: 14, color: '#334155', lineHeight: 1.6, display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <p style={{ margin: 0, color: '#475569' }}>
+                Trên trang ICC Online (<code>icc.iuh.edu.vn</code>), bạn chỉ cần bôi đen bảng lịch rồi bấm <b>Ctrl+C (hoặc Cmd+C)</b>, sau đó bấm nút bên dưới:
+              </p>
+
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={handleReadClipboard}
+                  style={{ flex: 1, justifyContent: 'center' }}
+                >
+                  Dán nhanh từ Bộ nhớ tạm (Clipboard)
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => {
+                    setParsedEvents(SAMPLE_ICC_EVENTS);
+                    showToast('Đã nạp 5 lịch mẫu (Tuần 48) từ ảnh chụp ICC để bạn kiểm tra!');
+                  }}
+                  style={{ borderColor: '#bfdbfe', background: '#eff6ff', color: '#1e40af' }}
+                >
+                  Dán 5 lịch mẫu (Tuần 48)
+                </button>
+              </div>
+
+              <textarea
+                className="input"
+                rows={4}
+                placeholder="Hoặc dán trực tiếp (Ctrl+V) nội dung bảng hoặc chuỗi JSON từ ICC vào đây..."
+                value={pasteInputText}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setPasteInputText(val);
+                  const parsed = parseClipboardSchedule(val);
+                  if (parsed.length > 0) setParsedEvents(parsed);
+                }}
+                style={{ width: '100%', fontFamily: 'monospace', fontSize: 12, padding: 10 }}
+              />
+
+              {/* Danh sách xem trước chi tiết (Review List) */}
+              {parsedEvents.length > 0 && (
+                <div style={{ padding: 14, background: '#f8fafc', borderRadius: 12, border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ fontWeight: 700, fontSize: 14, color: '#0f172a' }}>
+                      Đã nhận diện {parsedEvents.length} công việc:
+                    </span>
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      style={{ padding: '2px 8px', fontSize: 11, height: 'auto' }}
+                      onClick={() => {
+                        const allChecked = parsedEvents.every((e) => e.checked);
+                        setParsedEvents(parsedEvents.map((e) => ({ ...e, checked: !allChecked })));
+                      }}
+                    >
+                      {parsedEvents.every((e) => e.checked) ? 'Bỏ chọn tất cả' : 'Chọn tất cả'}
+                    </button>
+                  </div>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 220, overflowY: 'auto' }}>
+                    {parsedEvents.map((ev, idx) => (
+                      <div
+                        key={idx}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 10,
+                          padding: '8px 12px',
+                          background: '#ffffff',
+                          borderRadius: 8,
+                          border: '1px solid #e2e8f0',
+                          fontSize: 13,
+                        }}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={ev.checked}
+                          onChange={(e) => {
+                            const updated = [...parsedEvents];
+                            updated[idx].checked = e.target.checked;
+                            setParsedEvents(updated);
+                          }}
+                          style={{ width: 16, height: 16, cursor: 'pointer' }}
+                        />
+                        <span style={{ fontWeight: 700, color: '#1d4ed8', whiteSpace: 'nowrap' }}>
+                          {ev.date}
+                        </span>
+                        <span style={{ padding: '2px 6px', borderRadius: 4, background: '#f1f5f9', fontWeight: 600, fontSize: 11, whiteSpace: 'nowrap' }}>
+                          {ev.time}
+                        </span>
+                        <span style={{ color: '#1e293b', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {ev.title}
+                        </span>
+                        <select
+                          className="work-control"
+                          value={ev.category || 'khac'}
+                          onChange={(e) => {
+                            const updated = [...parsedEvents];
+                            updated[idx].category = e.target.value;
+                            setParsedEvents(updated);
+                          }}
+                          style={{ padding: '2px 6px', fontSize: 11, height: 26, width: 130 }}
+                          title="Chọn nhóm chuẩn ICC"
+                        >
+                          {ICC_CATEGORIES.map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.shortLabel}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Lựa chọn trạng thái nạp */}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingTop: 8, borderTop: '1px dashed #cbd5e1' }}>
+                    <span style={{ fontWeight: 600, fontSize: 13, color: '#1e293b' }}>
+                      Trạng thái khi nhập vào hệ thống:
+                    </span>
+                    <div style={{ display: 'flex', gap: 16 }}>
+                      <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, cursor: 'pointer', fontWeight: importStatus === 'completed' ? 700 : 400, color: '#1e3a8a' }}>
+                        <input
+                          type="radio"
+                          name="importStatus"
+                          value="completed"
+                          checked={importStatus === 'completed'}
+                          onChange={() => setImportStatus('completed')}
+                        />
+                        Đánh dấu Hoàn thành ngay (Để làm Báo cáo tháng &amp; Nhật ký)
+                      </label>
+                      <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, cursor: 'pointer', fontWeight: importStatus === 'doing' ? 700 : 400, color: '#0f172a' }}>
+                        <input
+                          type="radio"
+                          name="importStatus"
+                          value="doing"
+                          checked={importStatus === 'doing'}
+                          onChange={() => setImportStatus('doing')}
+                        />
+                        Đang làm (Để theo dõi tiến độ)
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 4 }}>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => setPasteModalOpen(false)}
+                >
+                  Hủy
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  disabled={isSaving || parsedEvents.filter((e) => e.checked).length === 0}
+                  onClick={handleConfirmImport}
+                  style={{ minWidth: 150, justifyContent: 'center' }}
+                >
+                  {isSaving
+                    ? 'Đang nhập...'
+                    : `Xác nhận nhập (${parsedEvents.filter((e) => e.checked).length} việc)`}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Mobile FAB */}
       <button

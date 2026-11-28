@@ -1,13 +1,36 @@
 'use client';
 
 import './settings.css';
-import { useState } from 'react';
+import { onAuthStateChanged } from 'firebase/auth';
+import { collection, getDocs, writeBatch } from 'firebase/firestore';
+import { useEffect, useMemo, useState } from 'react';
+import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase';
 
 const tabs = [
+  { key: 'extension', label: 'Tiện ích Chrome', icon: PuzzleIcon },
+  { key: 'data', label: 'Quản lý Dữ liệu', icon: DatabaseIcon },
   { key: 'overview', label: 'Tổng quan', icon: ClockIcon },
   { key: 'contact', label: 'Liên hệ', icon: MailIcon },
-  { key: 'roadmap', label: 'Roadmap', icon: RocketIcon },
+  { key: 'roadmap', label: 'Lộ trình', icon: RocketIcon },
 ];
+
+function PuzzleIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M19.439 7.85c-.049-.322.059-.648.289-.878l1.568-1.568a1.5 1.5 0 0 0-2.121-2.121l-1.568 1.568a1.002 1.002 0 0 1-.878.29c-.993-.145-2.09.42-2.4 1.442l-.33 1.09a1 1 0 0 1-.95.717H11a1 1 0 0 1-.95-.717l-.33-1.09C9.4 5.56 8.303 4.995 7.31 5.14c-.322.049-.648-.059-.878-.289L4.864 3.283a1.5 1.5 0 0 0-2.121 2.121l1.568 1.568c.23.23.338.556.29.878-.146.993.42 2.09 1.441 2.4l1.09.33a1 1 0 0 1 .718.95V13a1 1 0 0 1-.718.95l-1.09.33c-1.022.31-1.587 1.407-1.441 2.4.048.322-.06.648-.29.878l-1.568 1.568a1.5 1.5 0 0 0 2.121 2.121l1.568-1.568c.23-.23.556-.338.878-.29.993.146 2.09-.419 2.4-1.441l.33-1.09a1 1 0 0 1 .95-.718H13a1 1 0 0 1 .95.718l.33 1.09c.31 1.022 1.407 1.587 2.4 1.441.322-.048.648.06.878.29l1.568 1.568a1.5 1.5 0 0 0 2.121-2.121l-1.568-1.568a1.002 1.002 0 0 1-.29-.878c.146-.993-.419-2.09-1.441-2.4l-1.09-.33a1 1 0 0 1-.718-.95V11a1 1 0 0 1 .718-.95l1.09-.33c1.022-.31 1.587-1.407 1.441-2.4Z" />
+    </svg>
+  );
+}
+
+function DatabaseIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <ellipse cx="12" cy="5" rx="9" ry="3" />
+      <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
+      <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+    </svg>
+  );
+}
 
 function ClockIcon() {
   return (
@@ -38,10 +61,69 @@ function RocketIcon() {
 }
 
 export default function SettingsPage() {
-  const [activeTab, setActiveTab] = useState('overview');
+  const [activeTab, setActiveTab] = useState('extension');
+  const [user, setUser] = useState<any>(null);
+
+  // Danger Zone / Reset states
+  const [resetModalOpen, setResetModalOpen] = useState(false);
+  const [confirmDeleteText, setConfirmDeleteText] = useState('');
+  const [isResetting, setIsResetting] = useState(false);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const auth = useMemo(() => getFirebaseAuth(), []);
+  const db = useMemo(() => getFirebaseDb(), []);
+
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+    });
+    return () => unsub();
+  }, [auth]);
+
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 4000);
+  };
+
+  const handleResetAllData = async () => {
+    if (!user) return;
+    if (confirmDeleteText.trim() !== 'XÓA TẤT CẢ') {
+      showToast('Vui lòng nhập chính xác chữ "XÓA TẤT CẢ" để xác nhận.');
+      return;
+    }
+
+    setIsResetting(true);
+    try {
+      const tasksCol = collection(db, 'users', user.uid, 'tasks');
+      const snaps = await getDocs(tasksCol);
+      const batch = writeBatch(db);
+
+      snaps.docs.forEach((d) => {
+        batch.delete(d.ref);
+      });
+
+      await batch.commit();
+
+      setResetModalOpen(false);
+      setConfirmDeleteText('');
+      showToast('Đã xóa toàn bộ dữ liệu thành công. Hệ thống đã trống hoàn toàn!');
+    } catch (err: any) {
+      console.error('[Settings] Error resetting data:', err);
+      showToast('Lỗi khi xóa dữ liệu.');
+    } finally {
+      setIsResetting(false);
+    }
+  };
 
   return (
     <div className="settings-page">
+      {/* Toast Notification */}
+      {toastMessage && (
+        <div style={{ position: 'fixed', top: 20, right: 20, zIndex: 9999, background: '#0284c7', color: '#fff', padding: '10px 18px', borderRadius: 10, fontWeight: 700, boxShadow: '0 4px 14px rgba(2, 132, 199, 0.4)' }}>
+          {toastMessage}
+        </div>
+      )}
+
       {/* Hero banner */}
       <div className="settings-hero">
         <div className="settings-hero-icon">
@@ -53,7 +135,7 @@ export default function SettingsPage() {
         <div className="settings-hero-text">
           <h1 className="settings-hero-title">Cài đặt hệ thống</h1>
           <p className="settings-hero-sub">
-            Quản lý tài khoản, tùy chỉnh ứng dụng và khám phá các tính năng sắp ra mắt.
+            Quản lý tài khoản, tải tiện ích mở rộng Chrome và quản trị cơ sở dữ liệu tác nghiệp ICC.
           </p>
         </div>
       </div>
@@ -75,9 +157,122 @@ export default function SettingsPage() {
 
       {/* Tab panels */}
       <div className="settings-panels">
+        {/* ═══ TAB 1: TIỆN ÍCH CHROME EXTENSION ═══ */}
+        {activeTab === 'extension' && (
+          <div className="settings-panel">
+            <div className="settings-card">
+              <div className="settings-card-head">
+                <div style={{ width: 40, height: 40, borderRadius: 10, background: '#eff6ff', display: 'grid', placeItems: 'center', color: '#0284c7' }}>
+                  <PuzzleIcon />
+                </div>
+                <div>
+                  <h3 className="settings-card-title">Tiện ích mở rộng Chrome: ICC WorkFlow Extension</h3>
+                  <span style={{ fontSize: 13, color: '#64748b' }}>Phiên bản v1.0.0 — Dành riêng cho cổng thông tin icc.iuh.edu.vn</span>
+                </div>
+              </div>
+
+              <p className="settings-card-desc">
+                Tiện ích này sẽ tự động nhúng 2 nút bấm trực tiếp vào trang Lịch công tác của ICC: <b>"Đẩy sang ICC WorkFlow"</b> (nạp lịch 1-click vào báo cáo) và <b>"Xuất file Excel"</b> (tải file .csv chuẩn tiếng Việt UTF-8 BOM).
+              </p>
+
+              <div style={{ padding: '16px', background: '#f8fafc', borderRadius: 12, border: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginBottom: 20 }}>
+                <div>
+                  <div style={{ fontWeight: 700, color: '#0f172a', fontSize: 14 }}>
+                    Gói cài đặt tiện ích Chrome (File .zip)
+                  </div>
+                  <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>
+                    Kích thước: 5.8 KB — Bao gồm manifest.json, content.js và icon
+                  </div>
+                </div>
+                <a
+                  href="/downloads/icc-workflow-extension.zip"
+                  download="icc-workflow-extension.zip"
+                  className="btn btn-primary"
+                  style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 8, padding: '10px 20px', fontWeight: 700 }}
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                  Tải tiện ích về máy (.zip)
+                </a>
+              </div>
+
+              <h4 style={{ margin: '0 0 12px', fontSize: 15, fontWeight: 700, color: '#1e293b' }}>
+                Hướng dẫn cài đặt vào trình duyệt Google Chrome (Chỉ mất 30 giây):
+              </h4>
+
+              <div className="settings-steps-list">
+                <div className="settings-step-item">
+                  <span className="settings-step-num">1</span>
+                  <div className="settings-step-content">
+                    Bấm nút màu xanh <b>"Tải tiện ích về máy (.zip)"</b> ở trên, sau đó giải nén file <code>icc-workflow-extension.zip</code> ra thư mục trên máy tính của bạn.
+                  </div>
+                </div>
+
+                <div className="settings-step-item">
+                  <span className="settings-step-num">2</span>
+                  <div className="settings-step-content">
+                    Trên Google Chrome, truy cập vào đường dẫn: <code>chrome://extensions</code> (hoặc bấm vào biểu tượng 3 chấm ở góc phải trình duyệt &gt; Tiện ích mở rộng &gt; Quản lý tiện ích mở rộng).
+                  </div>
+                </div>
+
+                <div className="settings-step-item">
+                  <span className="settings-step-num">3</span>
+                  <div className="settings-step-content">
+                    Bật công tắc <b>"Chế độ dành cho nhà phát triển" (Developer mode)</b> ở góc trên bên phải màn hình.
+                  </div>
+                </div>
+
+                <div className="settings-step-item">
+                  <span className="settings-step-num">4</span>
+                  <div className="settings-step-content">
+                    Nhấp nút <b>"Tải tiện ích đã giải nén" (Load unpacked)</b> ở góc trên bên trái, và chọn thư mục <code>icc-workflow-extension</code> vừa giải nén.
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ padding: '12px 16px', background: '#ecfdf5', borderRadius: 10, border: '1px solid #a7f3d0', color: '#065f46', fontSize: 13 }}>
+                <b>Kết quả:</b> Ngay khi bạn mở lại trang <code>https://icc.iuh.edu.vn/online/modules/lichcongtac/</code>, 2 nút bấm mới màu xanh sẽ xuất hiện trực tiếp ngay cạnh nút "Đăng ký lịch" để bạn sử dụng bất cứ lúc nào!
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ═══ TAB 2: QUẢN LÝ DỮ LIỆU & RESET HỆ THỐNG ═══ */}
+        {activeTab === 'data' && (
+          <div className="settings-panel">
+            <div className="settings-danger-card">
+              <h3 className="settings-danger-title">Vùng nguy hiểm: Xóa toàn bộ dữ liệu &amp; Đặt lại hệ thống</h3>
+              <p className="settings-danger-desc">
+                Hành động này sẽ xóa vĩnh viễn toàn bộ các công việc, nhật ký tác nghiệp và dữ liệu đã lưu trữ trong tài khoản của bạn. Sau khi xóa, hệ thống sẽ trở về trạng thái ban đầu trống hoàn toàn.
+              </p>
+
+              <button
+                type="button"
+                className="settings-btn-danger"
+                onClick={() => {
+                  setConfirmDeleteText('');
+                  setResetModalOpen(true);
+                }}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3 6h18" />
+                  <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                  <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                  <line x1="10" y1="11" x2="10" y2="17" />
+                  <line x1="14" y1="11" x2="14" y2="17" />
+                </svg>
+                Xóa tất cả dữ liệu &amp; Reset hệ thống
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* ═══ TAB 3: TỔNG QUAN ═══ */}
         {activeTab === 'overview' && (
           <div className="settings-panel">
-            {/* Dev notice */}
             <div className="settings-dev-notice">
               <div className="settings-dev-clock">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -87,15 +282,14 @@ export default function SettingsPage() {
               </div>
               <div>
                 <p className="settings-dev-text">
-                  Tính năng <strong>Cài đặt</strong> đang trong quá trình phát triển
+                  Hệ thống <strong>ICC WorkFlow</strong> phiên bản 2.0
                 </p>
                 <p className="settings-dev-sub">
-                  Đội ngũ AppsViet đang hoàn thiện các tính năng cá nhân hóa. Vui lòng quay lại sau.
+                  Phát triển chuyên biệt cho Trung tâm Thông tin - Truyền thông (ICC) — Trường Đại học Công nghiệp TP.HCM (IUH).
                 </p>
               </div>
             </div>
 
-            {/* Feature preview cards */}
             <div className="settings-feature-grid">
               <div className="settings-feature-card">
                 <div className="settings-feature-icon settings-fi-theme">
@@ -107,7 +301,7 @@ export default function SettingsPage() {
                 </div>
                 <div className="settings-feature-body">
                   <span className="settings-feature-title">Giao diện</span>
-                  <span className="settings-feature-desc">Dark Mode, bảng màu tùy chỉnh</span>
+                  <span className="settings-feature-desc">Phong cách Google Workspace, Less is more</span>
                 </div>
                 <span className="settings-badge settings-badge-ready">Sẵn sàng</span>
               </div>
@@ -122,141 +316,67 @@ export default function SettingsPage() {
                   </svg>
                 </div>
                 <div className="settings-feature-body">
-                  <span className="settings-feature-title">Danh mục</span>
-                  <span className="settings-feature-desc">Phân loại công việc thông minh</span>
+                  <span className="settings-feature-title">Khuôn chuẩn ICC</span>
+                  <span className="settings-feature-desc">Phân loại 5 nhóm việc chuẩn Nghị định 30</span>
                 </div>
                 <span className="settings-badge settings-badge-ready">Sẵn sàng</span>
               </div>
 
               <div className="settings-feature-card">
-                <div className="settings-feature-icon settings-fi-sync">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M21 2v6h-6" />
-                    <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
-                    <path d="M3 22v-6h6" />
-                    <path d="M21 12a9 9 0 0 1-15 6.7L3 16" />
-                  </svg>
-                </div>
-                <div className="settings-feature-body">
-                  <span className="settings-feature-title">Đồng bộ</span>
-                  <span className="settings-feature-desc">Đa thiết bị, real-time</span>
-                </div>
-                <span className="settings-badge settings-badge-dev">Phát triển</span>
-              </div>
-
-              <div className="settings-feature-card">
-                <div className="settings-feature-icon settings-fi-export">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                    <polyline points="7 10 12 15 17 10" />
-                    <line x1="12" y1="15" x2="12" y2="3" />
-                  </svg>
-                </div>
-                <div className="settings-feature-body">
-                  <span className="settings-feature-title">Xuất báo cáo</span>
-                  <span className="settings-feature-desc">PDF, Excel chuyên nghiệp</span>
-                </div>
-                <span className="settings-badge settings-badge-dev">Phát triển</span>
-              </div>
-
-              <div className="settings-feature-card">
-                <div className="settings-feature-icon settings-fi-notif">
+                <div className="settings-feature-icon settings-fi-noti">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
                     <path d="M13.73 21a2 2 0 0 1-3.46 0" />
                   </svg>
                 </div>
                 <div className="settings-feature-body">
-                  <span className="settings-feature-title">Thông báo</span>
-                  <span className="settings-feature-desc">Nhắc việc qua email, Zalo</span>
+                  <span className="settings-feature-title">Đồng bộ Lịch ICC</span>
+                  <span className="settings-feature-desc">Trích xuất tự động qua Extension &amp; Clipboard</span>
                 </div>
-                <span className="settings-badge settings-badge-dev">Phát triển</span>
-              </div>
-
-              <div className="settings-feature-card">
-                <div className="settings-feature-icon settings-fi-api">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="16 18 22 12 16 6" />
-                    <polyline points="8 6 2 12 8 18" />
-                  </svg>
-                </div>
-                <div className="settings-feature-body">
-                  <span className="settings-feature-title">API tích hợp</span>
-                  <span className="settings-feature-desc">Webhook, Google Calendar</span>
-                </div>
-                <span className="settings-badge settings-badge-dev">Phát triển</span>
+                <span className="settings-badge settings-badge-ready">Sẵn sàng</span>
               </div>
             </div>
           </div>
         )}
 
+        {/* ═══ TAB 4: LIÊN HỆ ═══ */}
         {activeTab === 'contact' && (
           <div className="settings-panel">
-            <div className="settings-contact-hero">
-              <div className="settings-contact-hero-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-                </svg>
-              </div>
-              <div>
-                <h2 className="settings-contact-hero-title">Bạn cần hỗ trợ?</h2>
-                <p className="settings-contact-hero-sub">
-                  Đội ngũ AppsViet luôn sẵn sàng lắng nghe và phát triển theo nhu cầu của bạn.
-                </p>
-              </div>
-            </div>
-
-            <div className="settings-contact-2col">
-              <a
-                href="mailto:vietnam.tri@gmail.com"
-                className="settings-contact-card-large"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+            <div className="settings-contact-list">
+              <a href="mailto:thongtintruyenthong@iuh.edu.vn" className="settings-contact-link">
                 <div className="settings-cl-icon-wrap settings-cl-email">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                    <rect x="2" y="4" width="20" height="16" rx="2" />
-                    <path d="m22 4-10 7.5L2 4" />
-                  </svg>
+                  <MailIcon />
                 </div>
                 <div className="settings-cl-body">
-                  <span className="settings-cl-label">Email hỗ trợ</span>
-                  <span className="settings-cl-value">vietnam.tri@gmail.com</span>
-                  <span className="settings-cl-hint">Phản hồi trong 24h</span>
+                  <span className="settings-cl-label">Email cơ quan</span>
+                  <span className="settings-cl-value">thongtintruyenthong@iuh.edu.vn</span>
+                  <span className="settings-cl-hint">Trung tâm Thông tin - Truyền thông (ICC)</span>
                 </div>
                 <svg className="settings-cl-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="m9 18 6-6-6-6" />
                 </svg>
               </a>
 
-              <a
-                href="https://zalo.me/0919898933"
-                className="settings-contact-card-large"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <div className="settings-cl-icon-wrap settings-cl-zalo">
+              <a href="tel:02838940390" className="settings-contact-link">
+                <div className="settings-cl-icon-wrap settings-cl-phone">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
                   </svg>
                 </div>
                 <div className="settings-cl-body">
-                  <span className="settings-cl-label">Zalo</span>
-                  <span className="settings-cl-value">0919 898 933</span>
-                  <span className="settings-cl-hint">Nhắn tin trực tiếp</span>
+                  <span className="settings-cl-label">Điện thoại nội bộ</span>
+                  <span className="settings-cl-value">(028) 38940 390 - Nội bộ 145</span>
+                  <span className="settings-cl-hint">Trường ĐH Công nghiệp TP.HCM</span>
                 </div>
                 <svg className="settings-cl-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="m9 18 6-6-6-6" />
                 </svg>
               </a>
             </div>
-
-            <div className="settings-feedback-box">
-              <span>Góp ý tính năng bạn mong muốn — đội ngũ phát triển sẽ ưu tiên cải tiến.</span>
-            </div>
           </div>
         )}
 
+        {/* ═══ TAB 5: LỘ TRÌNH ═══ */}
         {activeTab === 'roadmap' && (
           <div className="settings-panel">
             <div className="settings-roadmap-timeline">
@@ -264,59 +384,76 @@ export default function SettingsPage() {
                 <div className="settings-timeline-dot" />
                 <div className="settings-timeline-content">
                   <span className="settings-timeline-phase">v1.0 — Đã hoàn thành</span>
-                  <h3 className="settings-timeline-title">Giao diện người dùng</h3>
-                  <p className="settings-timeline-desc">Dark Mode, bảng màu tùy chỉnh, responsive hoàn chỉnh.</p>
+                  <h3 className="settings-timeline-title">Quản lý tác nghiệp &amp; Báo cáo tháng</h3>
+                  <p className="settings-timeline-desc">Xuất văn bản A4 chuẩn Nghị định 30/2020/NĐ-CP và khuôn mẫu ICC.</p>
                 </div>
               </div>
 
               <div className="settings-timeline-item done">
                 <div className="settings-timeline-dot" />
                 <div className="settings-timeline-content">
-                  <span className="settings-timeline-phase">v1.0 — Đã hoàn thành</span>
-                  <h3 className="settings-timeline-title">Quản lý danh mục</h3>
-                  <p className="settings-timeline-desc">Phân loại công việc theo danh mục, tag, ưu tiên thông minh.</p>
-                </div>
-              </div>
-
-              <div className="settings-timeline-item progress">
-                <div className="settings-timeline-dot" />
-                <div className="settings-timeline-content">
-                  <span className="settings-timeline-phase">v1.5 — Đang phát triển</span>
-                  <h3 className="settings-timeline-title">Đồng bộ đa thiết bị</h3>
-                  <p className="settings-timeline-desc">Dữ liệu real-time trên web, mobile, tablet qua Firestore.</p>
-                </div>
-              </div>
-
-              <div className="settings-timeline-item planned">
-                <div className="settings-timeline-dot" />
-                <div className="settings-timeline-content">
-                  <span className="settings-timeline-phase">v2.0 — Kế hoạch</span>
-                  <h3 className="settings-timeline-title">Xuất báo cáo PDF/Excel</h3>
-                  <p className="settings-timeline-desc">Tạo báo cáo chuyên nghiệp, biểu đồ trực quan, tải xuống 1 chạm.</p>
-                </div>
-              </div>
-
-              <div className="settings-timeline-item planned">
-                <div className="settings-timeline-dot" />
-                <div className="settings-timeline-content">
-                  <span className="settings-timeline-phase">v2.0 — Kế hoạch</span>
-                  <h3 className="settings-timeline-title">Thông báo thông minh</h3>
-                  <p className="settings-timeline-desc">Nhắc việc qua email, Zalo; cảnh báo deadline; nhắc định kỳ.</p>
-                </div>
-              </div>
-
-              <div className="settings-timeline-item planned">
-                <div className="settings-timeline-dot" />
-                <div className="settings-timeline-content">
-                  <span className="settings-timeline-phase">v2.5 — Kế hoạch</span>
-                  <h3 className="settings-timeline-title">API & Tích hợp</h3>
-                  <p className="settings-timeline-desc">Webhook, Google Calendar, Slack, Telegram — kết nối mọi nơi.</p>
+                  <span className="settings-timeline-phase">v2.0 — Đã hoàn thành</span>
+                  <h3 className="settings-timeline-title">Đồng bộ Lịch tác nghiệp &amp; Extension</h3>
+                  <p className="settings-timeline-desc">Tự động nhận diện 50 tuần Google Sheet, tiện ích mở rộng Chrome và nạp lịch ICC Online.</p>
                 </div>
               </div>
             </div>
           </div>
         )}
       </div>
+
+      {/* ═══ MODAL XÁC NHẬN XÓA TOÀN BỘ DỮ LIỆU ═══ */}
+      {resetModalOpen && (
+        <div className="dialog-backdrop" onClick={(e) => e.target === e.currentTarget && !isResetting && setResetModalOpen(false)}>
+          <div className="dialog-card" style={{ maxWidth: 480, border: '2px solid #ef4444' }}>
+            <div className="dialog-head">
+              <h3 className="dialog-title" style={{ color: '#b91c1c' }}>Xác nhận xóa toàn bộ dữ liệu?</h3>
+              <button type="button" className="btn btn-secondary" disabled={isResetting} onClick={() => setResetModalOpen(false)}>
+                Đóng
+              </button>
+            </div>
+
+            <div style={{ fontSize: 14, color: '#334155', lineHeight: 1.6, display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <div style={{ padding: 12, background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 10, color: '#991b1b', fontSize: 13 }}>
+                <b>CẢNH BÁO:</b> Hành động này sẽ xóa vĩnh viễn toàn bộ công việc, nhật ký và báo cáo đã lưu. Dữ liệu sau khi xóa sẽ <b>KHÔNG THỂ PHỤC HỒI</b>.
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontWeight: 600, marginBottom: 6, fontSize: 13, color: '#0f172a' }}>
+                  Vui lòng gõ chữ <b>XÓA TẤT CẢ</b> vào ô dưới đây để xác nhận:
+                </label>
+                <input
+                  type="text"
+                  className="input"
+                  placeholder="Gõ XÓA TẤT CẢ"
+                  value={confirmDeleteText}
+                  onChange={(e) => setConfirmDeleteText(e.target.value)}
+                  style={{ width: '100%', borderColor: '#fca5a5' }}
+                />
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 6 }}>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  disabled={isResetting}
+                  onClick={() => setResetModalOpen(false)}
+                >
+                  Hủy
+                </button>
+                <button
+                  type="button"
+                  className="settings-btn-danger"
+                  disabled={isResetting || confirmDeleteText.trim() !== 'XÓA TẤT CẢ'}
+                  onClick={handleResetAllData}
+                >
+                  {isResetting ? 'Đang xóa...' : 'Xác nhận xóa vĩnh viễn'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
