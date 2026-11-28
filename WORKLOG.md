@@ -46,6 +46,13 @@ Stack: **Next.js + React + TypeScript + Firebase**
 #### 3. Sửa lỗi Hydration Mismatch do tiện ích trình duyệt
 - **Khắc phục lỗi React Hydration Mismatch**: Tiện ích mở rộng trên Chrome (như CRX Emulator / `bekkpoinfafbjglppgdobfdeckghdhlo`) tự động chèn các thuộc tính `crxemulator-bridged` và `crxemulator` vào thẻ `<html>` trước khi React hydrate. Đã bổ sung thuộc tính `suppressHydrationWarning` vào thẻ `<html>` và `<body>` tại `app/layout.tsx` để triệt tiêu hoàn toàn cảnh báo này.
 
+#### 4. Nâng cấp phiên bản Next.js và React mới nhất
+- Nâng cấp **Next.js**: `16.3.4` ➔ `16.4.6` (Turbopack).
+- Nâng cấp **eslint-config-next**: `16.3.4` ➔ `16.4.6`.
+- Nâng cấp **React / React-DOM**: `19.2.8` ➔ `19.3.1`.
+- Nâng cấp **@types/react** & **@types/react-dom**: `^19.3.3` và `^19.3.0`.
+- Kiểm tra biên dịch & build production: `npm run build` hoàn thành xuất sắc 11/11 routes trong 3.4 giây.
+
 ---
 
 ### [2026-09-07]
