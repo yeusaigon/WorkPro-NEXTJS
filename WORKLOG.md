@@ -322,6 +322,28 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - **Nút kiểm tra dữ liệu mẫu (Tuần 48)**: Tích hợp ngay trong hộp thoại Bookmarklet giúp kiểm tra luồng nạp dữ liệu tức thì.
   - **Tuân thủ triệt để nguyên tắc không sử dụng emoji** và **không tự ý git push**.
 
+#### 17. Tái cấu trúc Menu Sidebar 3 nhóm, Tích hợp Logo chính thức IUH và Bổ sung tính năng Dán dữ liệu lịch nhanh
+- **Tái cấu trúc Sidebar Menu theo nhóm chức năng khoa học**:
+  - **Nhóm 1: Tác nghiệp**:
+    - `Tổng quan` (`/admin/`): Bàn làm việc chính, công việc đang tiến hành.
+    - `Lịch tác nghiệp` (`/admin/schedule/`): Lịch chụp ảnh, quay phim, phân công truyền thông ICC.
+  - **Nhóm 2: Quản lý công việc**:
+    - `Nhật ký` (`/admin/journal/`): Lịch sử công việc đã hoàn thành.
+    - `Định kỳ` (`/admin/templates/`): Các mẫu công việc thường kỳ lặp lại.
+  - **Nhóm 3: Báo cáo & Hệ thống**:
+    - `Báo cáo tháng` (`/admin/report/`): Xuất văn bản báo cáo tháng chuẩn ICC - IUH.
+    - `Cài đặt` (`/admin/settings/`): Thiết lập hệ thống cá nhân và tài khoản.
+  - Bổ sung tiêu đề nhóm `.admin-nav-group-title` chữ hoa nhỏ màu xám thanh lịch, phân tách rõ ràng luồng công việc.
+- **Tích hợp Logo chính thức Trường ĐH Công nghiệp TP.HCM (IUH)**:
+  - Tải file SVG gốc từ hệ thống trường (`https://iuh.edu.vn/assets/images/icons/logo.svg?v=51`) lưu tại [public/iuh-logo.svg](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/public/iuh-logo.svg).
+  - Trích xuất biểu trưng chuẩn hình vuông ngọn lửa & cuốn sách truyền thống IUH lưu tại [public/logo.svg](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/public/logo.svg) và [public/iuh-icon.svg](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/public/iuh-icon.svg).
+  - Thay thế toàn bộ biểu tượng phần mềm trên Sidebar Header và Mobile Topbar.
+- **Nâng cấp tính năng đồng bộ lịch ICC Online**:
+  - **Bộ Bookmarklet có HUD nổi trực tiếp trên trang ICC**: Tự động bóc tách tất cả bảng/iframe, tự động sao chép JSON vào clipboard, và hiển thị thẻ thông báo nổi trực tiếp với 2 nút "Mở WorkPro để nạp" và "Sao chép JSON" (không bao giờ bị trình duyệt chặn pop-up).
+  - **Bổ sung tính năng "Dán dữ liệu lịch (Clipboard / Nhập nhanh)"**: Nút bấm trực tiếp trên thanh công cụ `/admin/schedule/`. Hỗ trợ người dùng bôi đen bảng trên ICC rồi bấm Ctrl+C và Ctrl+V vào WorkPro; hệ thống tự động nhận diện cả định dạng JSON lẫn text bảng sao chép.
+  - **Cải thiện API Đồng bộ ngầm**: Bổ sung cơ chế bắt tay khởi tạo cookie từ `login.php` và thông báo lỗi rõ ràng khi gặp tường lửa phiên làm việc LiteSpeed.
+
+
 
 
 

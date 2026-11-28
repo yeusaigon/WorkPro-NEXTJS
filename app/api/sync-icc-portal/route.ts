@@ -22,31 +22,55 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const initialUrl = 'https://icc.iuh.edu.vn/online/login.php';
     const loginUrl = 'https://icc.iuh.edu.vn/online/login_process.php';
+
+    // 1. Bước 1: Khởi tạo phiên làm việc ban đầu từ trang login.php
+    let initialCookie = '';
+    try {
+      const initRes = await fetch(initialUrl, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+          'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        },
+      });
+
+      const rawInitCookies = typeof (initRes.headers as any).getSetCookie === 'function'
+        ? (initRes.headers as any).getSetCookie()
+        : [initRes.headers.get('set-cookie')].filter(Boolean);
+
+      for (const c of rawInitCookies) {
+        const m = c.match(/ICC_PLATFORM_SESSION=([^;]+)/);
+        if (m) {
+          initialCookie = `ICC_PLATFORM_SESSION=${m[1]}`;
+          break;
+        }
+      }
+    } catch (e) {
+      console.warn('[API /api/sync-icc-portal] Lỗi khởi tạo cookie ban đầu:', e);
+    }
+
+    // 2. Bước 2: Gửi request đăng nhập kèm cookie phiên
     const formParams = new URLSearchParams();
     formParams.append('username', username.trim());
     formParams.append('password', password);
 
-    // 1. Gửi request đăng nhập
     const loginRes = await fetch(loginUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
-        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 WorkPro-ICC',
+        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        'Referer': initialUrl,
+        'Origin': 'https://icc.iuh.edu.vn',
+        ...(initialCookie ? { 'Cookie': initialCookie } : {}),
       },
       body: formParams.toString(),
       redirect: 'manual', // Để bắt Set-Cookie từ HTTP 302
     });
 
-    const setCookie = loginRes.headers.get('set-cookie');
-    let sessionCookie = '';
-    if (setCookie) {
-      const match = setCookie.match(/ICC_PLATFORM_SESSION=([^;]+)/);
-      if (match) sessionCookie = `ICC_PLATFORM_SESSION=${match[1]}`;
-    }
-
-    // Nếu không lấy được cookie hoặc bị redirect lỗi
     const locationHeader = loginRes.headers.get('location') || '';
+
+    // Kiểm tra nếu sai mật khẩu
     if (locationHeader.includes('error') || loginRes.status === 401) {
       return NextResponse.json(
         { success: false, error: 'Đăng nhập không thành công. Sai mã số nhân sự hoặc mật khẩu.' },
@@ -54,12 +78,21 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (!sessionCookie) {
-      // Có thể cookie đã được set ở bước trước
-      sessionCookie = setCookie ? setCookie.split(';')[0] : '';
+    // Lấy cookie sau khi đăng nhập
+    let sessionCookie = initialCookie;
+    const rawSetCookies = typeof (loginRes.headers as any).getSetCookie === 'function'
+      ? (loginRes.headers as any).getSetCookie()
+      : [loginRes.headers.get('set-cookie')].filter(Boolean);
+
+    for (const cookieStr of rawSetCookies) {
+      const match = cookieStr.match(/ICC_PLATFORM_SESSION=([^;]+)/);
+      if (match) {
+        sessionCookie = `ICC_PLATFORM_SESSION=${match[1]}`;
+        break;
+      }
     }
 
-    // 2. Tải trang Lịch công tác
+    // 3. Bước 3: Tải trang Lịch công tác
     let scheduleUrl = 'https://icc.iuh.edu.vn/online/modules/lichcongtac/';
     if (week) {
       scheduleUrl += `?week=${encodeURIComponent(week)}`;
@@ -67,44 +100,43 @@ export async function POST(req: NextRequest) {
 
     const pageRes = await fetch(scheduleUrl, {
       headers: {
-        Cookie: sessionCookie,
-        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 WorkPro-ICC',
+        'Cookie': sessionCookie,
+        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        'Referer': 'https://icc.iuh.edu.vn/online/index.php',
       },
+      redirect: 'manual',
     });
 
-    if (!pageRes.ok) {
+    // Kiểm tra nếu bị máy chủ chuyển hướng ngược về login.php
+    const pageLocation = pageRes.headers.get('location') || '';
+    if (pageRes.status === 302 && pageLocation.includes('login.php')) {
       return NextResponse.json(
-        { success: false, error: `Không thể tải trang lịch công tác (HTTP ${pageRes.status})` },
-        { status: 502 }
+        {
+          success: false,
+          error: 'Máy chủ ICC bảo vệ phiên bằng LiteSpeed Session Guard (yêu cầu xác thực trực tiếp trên trình duyệt). Bạn hãy dùng tính năng "Bookmarklet" hoặc "Dán lịch nhanh" để trích xuất trực tiếp 100% thành công!',
+        },
+        { status: 403 }
       );
     }
 
     const html = await pageRes.text();
 
-    // 3. Phân tích HTML bóc tách bảng lịch
-    // Bóc tách các dòng <tr> có chứa thời gian và nội dung
+    // 4. Bước 4: Phân tích HTML bóc tách bảng lịch
     const events: ICCPortalEvent[] = [];
-    
-    // Tìm các dòng trong bảng table-responsive
     const rowMatches = html.match(/<tr[\s\S]*?<\/tr>/gi) || [];
 
     let currentWeekday = '';
     let currentDate = '';
 
     for (const rowHtml of rowMatches) {
-      // Bỏ qua hàng header (th)
       if (rowHtml.includes('<th') || !rowHtml.includes('<td')) continue;
 
-      // Trích xuất các ô <td>
       const tdMatches = [...rowHtml.matchAll(/<td[\s\S]*?>([\s\S]*?)<\/td>/gi)].map((m) =>
         m[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
       );
 
       if (tdMatches.length < 3) continue;
 
-      // Cấu trúc bảng theo ảnh chụp hệ thống ICC:
-      // Hàng có ngày: THỜI GIAN (Thứ, ngày) | GIỜ | NỘI DUNG | ĐỊA ĐIỂM | THÀNH PHẦN | THAO TÁC
-      // Hàng con (rowspan): GIỜ | NỘI DUNG | ĐỊA ĐIỂM | THÀNH PHẦN | THAO TÁC
       let time = '';
       let title = '';
       let location = '';
@@ -131,7 +163,7 @@ export async function POST(req: NextRequest) {
         assignee = tdMatches[3] || '';
       }
 
-      if (title && title !== 'NỘI DUNG') {
+      if (title && title !== 'NỘI DUNG' && title !== '---') {
         const id = `icc_portal_${currentDate.replace(/\//g, '-')}_${time || 'allday'}_${Math.abs(
           title.split('').reduce((acc, c) => (acc * 31 + c.charCodeAt(0)) | 0, 0)
         )}`;
@@ -148,6 +180,13 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    if (events.length === 0) {
+      return NextResponse.json({
+        success: false,
+        error: 'Đăng nhập thành công nhưng bảng lịch chưa có dữ liệu hoặc được nạp động bằng JavaScript. Bạn hãy dùng tính năng "Bookmarklet" hoặc "Dán lịch nhanh" để trích xuất ngay!',
+      });
+    }
+
     return NextResponse.json({
       success: true,
       count: events.length,
@@ -161,3 +200,4 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+

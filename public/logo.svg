@@ -1,12 +1,9 @@
-<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="aWorkPro Logo">
-  <defs>
-    <linearGradient id="g" x1="40" y1="32" x2="216" y2="224" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#22D3EE"/>
-      <stop offset="1" stop-color="#0284C7"/>
-    </linearGradient>
-  </defs>
-  <circle cx="128" cy="128" r="128" fill="url(#g)"/>
-  <circle cx="128" cy="128" r="112" fill="white" fill-opacity="0.12"/>
-  <path d="M84 166L108.5 90H123.5L148 166H133.8L128.4 147.6H103.6L98.2 166H84ZM107.2 136.2H124.8L116.1 105.8L107.2 136.2Z" fill="white"/>
-  <path d="M154 166V90H168.8V150.2H202V166H154Z" fill="white"/>
+<svg width="80" height="80" viewBox="5 15 75 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M74.4907 52.4254L63.7351 47.6165L52.9902 52.4254V71.9684L63.7351 67.1594L74.4907 71.9684V52.4254Z" fill="#153898"/>
+<path d="M74.4905 23.1374L63.735 18.3285L52.9901 23.1374V42.6804L63.735 37.8715L74.4905 42.6804V23.1374Z" fill="#153898"/>
+<path d="M10 23.1375V42.6804L18.8506 18.3391L10 23.1375Z" fill="#153898"/>
+<path d="M22.6498 18.3391L31.5004 42.6804V23.1375L22.6498 18.3391Z" fill="#153898"/>
+<path d="M18.9255 18.3285V37.8715L10 42.6804L18.8506 18.3391L18.9255 18.3285Z" fill="#F9B200"/>
+<path d="M31.5005 42.6804L22.575 37.8715V18.3285L22.6498 18.3391L31.5005 42.6804Z" fill="#F9B200"/>
+<path d="M31.5004 69.3307V51.6202H10V72.0742C10 83.7682 19.5783 93.2377 31.3827 93.2377H52.9901V71.9576H34.1545C32.6776 71.9576 31.4897 70.7819 31.4897 69.3201L31.5004 69.3307Z" fill="#153898"/>
 </svg>

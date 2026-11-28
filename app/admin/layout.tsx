@@ -27,33 +27,23 @@ type NavGroup = {
 
 const navGroups: NavGroup[] = [
   {
-    title: 'Điều hướng',
+    title: 'Tác nghiệp',
     items: [
       { href: '/admin/', label: 'Tổng quan', icon: DashboardIcon, badgeKey: 'doing' },
+      { href: '/admin/schedule/', label: 'Lịch tác nghiệp', icon: CameraIcon },
     ],
   },
   {
-    title: 'Tác nghiệp ICC',
-    items: [
-      { href: '/admin/schedule/', label: 'Lịch nhiếp ảnh', icon: CameraIcon },
-    ],
-  },
-  {
-    title: 'Công việc',
+    title: 'Quản lý công việc',
     items: [
       { href: '/admin/journal/', label: 'Nhật ký', icon: JournalIcon, badgeKey: 'completed' },
       { href: '/admin/templates/', label: 'Định kỳ', icon: RepeatIcon, badgeKey: 'templates' },
     ],
   },
   {
-    title: 'Phân tích',
+    title: 'Báo cáo & Hệ thống',
     items: [
       { href: '/admin/report/', label: 'Báo cáo tháng', icon: ReportIcon },
-    ],
-  },
-  {
-    title: 'Hệ thống',
-    items: [
       { href: '/admin/settings/', label: 'Cài đặt', icon: SettingsIcon },
     ],
   },
@@ -308,6 +298,7 @@ export default function AdminLayout({
           <nav className="admin-nav">
             {navGroups.map((group) => (
               <div key={group.title} className="admin-nav-group">
+                <span className="admin-nav-group-title">{group.title}</span>
                 {group.items.map((item) => {
                   const Icon = item.icon;
                   const active = isActive(item.href);

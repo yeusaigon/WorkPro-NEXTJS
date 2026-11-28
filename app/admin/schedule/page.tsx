@@ -81,6 +81,8 @@ export default function SchedulePage() {
   // Sync / Modal states
   const [syncModalOpen, setSyncModalOpen] = useState(false);
   const [bookmarkletModalOpen, setBookmarkletModalOpen] = useState(false);
+  const [pasteModalOpen, setPasteModalOpen] = useState(false);
+  const [pasteInputText, setPasteInputText] = useState('');
   const [portalUsername, setPortalUsername] = useState(() => {
     if (typeof window !== 'undefined') return localStorage.getItem('icc_portal_user') || '';
     return '';
@@ -352,6 +354,90 @@ export default function SchedulePage() {
     }
   };
 
+  /* ── Phân tích dữ liệu lịch từ Clipboard / Text dán vào ── */
+  const parseClipboardSchedule = (rawText: string) => {
+    const text = rawText.trim();
+    if (!text) return [];
+
+    // 1. Thử parse nếu là JSON
+    if (text.startsWith('[') && text.endsWith(']')) {
+      try {
+        const parsed = JSON.parse(text);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      } catch (e) {}
+    }
+
+    // 2. Parse text bảng sao chép trực tiếp từ web ICC
+    const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
+    const result: any[] = [];
+    let curDate = '';
+    let curDay = '';
+
+    for (const line of lines) {
+      if (
+        line.toUpperCase().includes('THỜI GIAN') &&
+        line.toUpperCase().includes('NỘI DUNG')
+      ) {
+        continue;
+      }
+
+      const dateMatch = line.match(/(\d{1,2}\/\d{1,2}\/\d{4})/);
+      if (dateMatch) {
+        curDate = dateMatch[1];
+        const dayMatch = line.match(/(Thứ\s*[^\(\n\+]+|CN|Chủ\s*nhật)/i);
+        if (dayMatch) curDay = dayMatch[1].trim();
+      }
+
+      const timeMatch = line.match(/(\b\d{1,2}:\d{2}\b|Cả ngày)/i);
+      const timeStr = timeMatch ? timeMatch[1] : '';
+
+      const parts = line.split(/\t+|\s{3,}/).map((p) => p.trim()).filter(Boolean);
+      let title = '';
+      let loc = '';
+
+      for (const p of parts) {
+        if (p === curDate || p === curDay || p === timeStr || p === `(${curDate})`) continue;
+        if (['(null)', 'Sân trường', 'Văn phòng', 'Hội trường A', 'Hội trường E'].includes(p)) {
+          loc = p === '(null)' ? '' : p;
+        } else if (p.length > title.length && !p.match(/^\d{1,2}:\d{2}$/)) {
+          title = p;
+        }
+      }
+
+      if (title && title.length > 3 && title.toUpperCase() !== 'NỘI DUNG') {
+        result.push({
+          date: curDate,
+          day: curDay,
+          time: timeStr || 'Cả ngày',
+          title,
+          loc,
+          assignee: 'Phan Minh Trí',
+        });
+      }
+    }
+
+    return result;
+  };
+
+  const handleReadClipboard = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text) {
+        setPasteInputText(text);
+        const parsed = parseClipboardSchedule(text);
+        if (parsed.length > 0) {
+          setBookmarkletImportEvents(parsed);
+          setPasteModalOpen(false);
+          showToast(`Đã nhận diện thành công ${parsed.length} sự kiện từ bộ nhớ tạm!`);
+        } else {
+          showToast('Chưa tìm thấy dòng sự kiện nào trong bộ nhớ tạm.');
+        }
+      }
+    } catch (err) {
+      showToast('Vui lòng dán trực tiếp nội dung vào ô bên dưới.');
+    }
+  };
+
   /* ── Tải file lịch .ics cho Google Calendar / Apple Calendar ── */
   const handleDownloadICS = () => {
     if (events.length === 0) return;
@@ -450,7 +536,7 @@ export default function SchedulePage() {
     return Array.from(dayMap.values()).sort((a, b) => a.date.localeCompare(b.date));
   }, [filteredEvents, duties]);
 
-  const bookmarkletCode = `javascript:(function(){try{const rows=document.querySelectorAll('table tr');const events=[];let curDay='',curDate='';rows.forEach(r=>{const tds=Array.from(r.querySelectorAll('td'));if(!tds.length)return;let time='',title='',loc='',assignee='';const firstText=tds[0].innerText.trim();const dateMatch=firstText.match(/(\\d{1,2}\\/\\d{1,2}\\/\\d{4})/);if(dateMatch){curDate=dateMatch[1];const dayMatch=firstText.match(/(Th\\u1ee9\\s*[^\\(\\n\\+]+|CN|Ch\\u1ee7\\s*nh\\u1eadt)/i);if(dayMatch)curDay=dayMatch[1].trim();time=(tds[1]?.innerText||'').trim();title=(tds[2]?.innerText||'').trim();loc=(tds[3]?.innerText||'').trim().replace(/\\(null\\)/gi,'').trim();assignee=(tds[4]?.innerText||'').trim();}else{time=firstText;title=(tds[1]?.innerText||'').trim();loc=(tds[2]?.innerText||'').trim().replace(/\\(null\\)/gi,'').trim();assignee=(tds[3]?.innerText||'').trim();}if(!title||title.toUpperCase()==='N\\u1ed8I DUNG'||title==='---')return;events.push({date:curDate,day:curDay,time:time||'C\\u1ea3 ng\\u00e0y',title,loc,assignee:assignee||'Phan Minh Tr\\u00ed'});});if(!events.length){alert('Kh\\u00f4ng t\\u00ecm th\\u1ea5y d\\u00f2ng l\\u1ecbch c\\u00f4ng t\\u00e1c n\\u00e0o!');return;}const jsonStr=encodeURIComponent(JSON.stringify(events));window.open('http://localhost:3000/admin/schedule/?import_icc='+jsonStr,'_blank');}catch(e){alert('L\\u1ed7i b\\u00f3c t\\u00e1ch: '+e.message);}})();`;
+  const bookmarkletCode = `javascript:(function(){try{var allTables=[document];document.querySelectorAll('iframe').forEach(function(f){try{if(f.contentDocument)allTables.push(f.contentDocument);}catch(e){}});var events=[];var curDay='',curDate='';allTables.forEach(function(d){d.querySelectorAll('table tr').forEach(function(r){var tds=Array.from(r.querySelectorAll('td'));if(!tds.length)return;var time='',title='',loc='',assignee='';var firstText=tds[0].innerText.trim();var dateMatch=firstText.match(/(\\d{1,2}\\/\\d{1,2}\\/\\d{4})/);if(dateMatch){curDate=dateMatch[1];var dm=firstText.match(/(Th\\u1ee9\\s*[^\\(\\n\\+]+|CN|Ch\\u1ee7\\s*nh\\u1eadt)/i);if(dm)curDay=dm[1].trim();time=(tds[1]?tds[1].innerText:'').trim();title=(tds[2]?tds[2].innerText:'').trim();loc=(tds[3]?tds[3].innerText:'').trim().replace(/\\(null\\)/gi,'').trim();assignee=(tds[4]?tds[4].innerText:'').trim();}else{time=firstText;title=(tds[1]?tds[1].innerText:'').trim();loc=(tds[2]?tds[2].innerText:'').trim().replace(/\\(null\\)/gi,'').trim();assignee=(tds[3]?tds[3].innerText:'').trim();}if(!title||title.toUpperCase()==='N\\u1ed8I DUNG'||title==='---'||title.length<3)return;events.push({date:curDate,day:curDay,time:time||'C\\u1ea3 ng\\u00e0y',title:title,loc:loc,assignee:assignee||'Phan Minh Tr\\u00ed'});});});if(!events.length){alert('Kh\\u00f4ng t\\u00ecm th\\u1ea5y b\\u1ea3ng l\\u1ecbch c\\u00f4ng t\\u00e1c n\\u00e0o tr\\u00ean trang n\\u00e0y!');return;}var jsonStr=JSON.stringify(events);try{navigator.clipboard.writeText(jsonStr);}catch(e){}var old=document.getElementById('wp-hud');if(old)old.remove();var box=document.createElement('div');box.id='wp-hud';box.style.cssText='position:fixed;bottom:20px;right:20px;z-index:9999999;width:360px;background:#fff;border:2px solid #0284c7;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,0.25);font-family:sans-serif;padding:16px;color:#0f172a;';box.innerHTML='<div style=\"display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;\"><b style=\"color:#0369a1;font-size:15px;\">WorkPro: \u0110\u00e3 b\u00f3c t\u00e1ch '+events.length+' l\u1ecbch!</b><button id=\"wp-x\" style=\"border:none;background:#f1f5f9;border-radius:50%;width:22px;height:22px;cursor:pointer;\">\u2715</button></div><p style=\"font-size:12px;color:#475569;margin:0 0 10px;\">\u0110\u00e3 t\u1ef1 \u0111\u1ed9ng sao ch\u00e9p v\u00e0o b\u1ed9 nh\u1edb t\u1ea1m. B\u1ea1n h\u00e3y b\u1ea5m n\u00fat b\u00ean d\u01b0\u1edbi \u0111\u1ec3 n\u1ea1p:</p><div style=\"display:flex;gap:6px;\"><button id=\"wp-go\" style=\"flex:1;padding:8px;background:#0284c7;color:#fff;border:none;border-radius:6px;font-weight:700;font-size:12px;cursor:pointer;\">M\u1edf WorkPro \u0111\u1ec3 n\u1ea1p</button><button id=\"wp-cp\" style=\"flex:1;padding:8px;background:#f8fafc;color:#0369a1;border:1px solid #bae6fd;border-radius:6px;font-weight:600;font-size:12px;cursor:pointer;\">Sao ch\u00e9p JSON</button></div>';document.body.appendChild(box);document.getElementById('wp-x').onclick=function(){box.remove();};document.getElementById('wp-cp').onclick=function(){navigator.clipboard.writeText(jsonStr);alert('\u0110\u00e3 sao ch\u00e9p JSON! V\u00e0o WorkPro b\u1ea5m D\u00e1n d\u1eef li\u1ec7u.');};document.getElementById('wp-go').onclick=function(){window.open('http://localhost:3000/admin/schedule/?import_icc='+encodeURIComponent(jsonStr),'_blank');};try{window.open('http://localhost:3000/admin/schedule/?import_icc='+encodeURIComponent(jsonStr),'_blank');}catch(e){}}catch(e){alert('L\\u1ed7i b\\u00f3c t\\u00e1ch: '+e.message);}})();`;
 
   return (
     <section className="sched-container">
@@ -571,6 +657,18 @@ export default function SchedulePage() {
               <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
             </svg>
             Bookmarklet
+          </button>
+          <button
+            type="button"
+            className="sched-tool-btn"
+            onClick={() => setPasteModalOpen(true)}
+            title="Dán dữ liệu từ ICC (Clipboard hoặc Text)"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+              <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+            </svg>
+            Dán dữ liệu
           </button>
           <button
             type="button"
@@ -1024,6 +1122,85 @@ export default function SchedulePage() {
                   }}
                 >
                   Thử nạp 5 lịch mẫu (Tuần 48)
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ═══ MODAL DÁN DỮ LIỆU LỊCH NHANH (GIẢI PHÁP 3) ═══ */}
+      {pasteModalOpen && (
+        <div className="dialog-backdrop" onClick={(e) => e.target === e.currentTarget && setPasteModalOpen(false)}>
+          <div className="dialog-card" style={{ maxWidth: 620 }}>
+            <div className="dialog-head">
+              <h3 className="dialog-title">Dán dữ liệu lịch từ ICC (Nhập nhanh)</h3>
+              <button type="button" className="btn btn-secondary" onClick={() => setPasteModalOpen(false)}>
+                Đóng
+              </button>
+            </div>
+
+            <div style={{ fontSize: 14, color: '#334155', lineHeight: 1.6, display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <p style={{ margin: 0 }}>
+                Bạn chỉ cần bôi đen bảng lịch trên trang ICC rồi bấm <b>Ctrl+C (hoặc Cmd+C)</b>, sau đó bấm nút bên dưới hoặc dán vào ô nhập:
+              </p>
+
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={handleReadClipboard}
+                  style={{ flex: 1, justifyContent: 'center' }}
+                >
+                  Dán nhanh từ Bộ nhớ tạm (Clipboard)
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => {
+                    setBookmarkletImportEvents(SAMPLE_ICC_EVENTS);
+                    setPasteModalOpen(false);
+                    showToast('Đã nạp 5 lịch mẫu (Tuần 48) từ ảnh chụp ICC!');
+                  }}
+                  style={{ borderColor: '#bfdbfe', background: '#eff6ff', color: '#1e40af' }}
+                >
+                  Dán 5 lịch mẫu (Tuần 48)
+                </button>
+              </div>
+
+              <textarea
+                className="input"
+                rows={6}
+                placeholder="Hoặc dán trực tiếp (Ctrl+V) nội dung bảng hoặc chuỗi JSON từ ICC vào đây..."
+                value={pasteInputText}
+                onChange={(e) => setPasteInputText(e.target.value)}
+                style={{ width: '100%', fontFamily: 'monospace', fontSize: 12, padding: 10 }}
+              />
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => setPasteModalOpen(false)}
+                >
+                  Hủy
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  disabled={!pasteInputText.trim()}
+                  onClick={() => {
+                    const parsed = parseClipboardSchedule(pasteInputText);
+                    if (parsed.length > 0) {
+                      setBookmarkletImportEvents(parsed);
+                      setPasteModalOpen(false);
+                      showToast(`Đã nhận diện thành công ${parsed.length} sự kiện!`);
+                    } else {
+                      showToast('Không tìm thấy sự kiện nào trong nội dung đã dán.');
+                    }
+                  }}
+                >
+                  Nhận diện &amp; Nạp vào Báo cáo
                 </button>
               </div>
             </div>
