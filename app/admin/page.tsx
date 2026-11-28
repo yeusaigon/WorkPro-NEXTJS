@@ -265,8 +265,22 @@ export default function AdminPage() {
         });
       }
 
-      // Handle import_icc payload or paste trigger
-      const rawImport = params.get('import_icc');
+      // Handle import_icc payload or paste trigger (hỗ trợ cả URL Search Query, URL Hash và window.name để tránh lỗi HTTP 431)
+      let rawImport = params.get('import_icc');
+      if (!rawImport && typeof window !== 'undefined') {
+        // Kiểm tra trong URL Hash (#import_icc=... hoặc #import_data=...)
+        if (window.location.hash) {
+          const hashClean = window.location.hash.replace(/^#/, '');
+          const hashParams = new URLSearchParams(hashClean);
+          rawImport = hashParams.get('import_icc') || hashParams.get('import_data');
+        }
+        // Kiểm tra thêm trong window.name nếu có truyền
+        if (!rawImport && window.name && window.name.startsWith('ICC_IMPORT:')) {
+          rawImport = window.name.replace('ICC_IMPORT:', '');
+          window.name = ''; // Reset sau khi đọc
+        }
+      }
+
       const openPaste = params.get('paste');
       if (rawImport) {
         try {
@@ -282,6 +296,7 @@ export default function AdminPage() {
             setPasteModalOpen(true);
             showToast(`Đã nhận ${parsed.length} sự kiện từ Lịch ICC Online!`);
           }
+          // Dọn sạch URL, xóa query và hash để bảo mật và giữ URL gọn đẹp
           window.history.replaceState(null, '', window.location.pathname);
         } catch (e) {
           console.error('Lỗi đọc dữ liệu import_icc:', e);

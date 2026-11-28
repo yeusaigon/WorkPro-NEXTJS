@@ -146,13 +146,18 @@ export default function SchedulePage() {
     handleSelectWeek(currentWeekGid);
   };
 
-  /* ── Check URL parameter (import_icc) ── */
+  /* ── Check URL parameter or Hash (import_icc) ── */
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
-      const rawImport = params.get('import_icc');
+      let rawImport = params.get('import_icc');
+      if (!rawImport && window.location.hash) {
+        const hashClean = window.location.hash.replace(/^#/, '');
+        const hashParams = new URLSearchParams(hashClean);
+        rawImport = hashParams.get('import_icc') || hashParams.get('import_data');
+      }
       if (rawImport) {
-        window.location.href = `/admin/?import_icc=${encodeURIComponent(rawImport)}`;
+        window.location.href = `/admin/#import_icc=${encodeURIComponent(rawImport)}`;
       }
     }
   }, []);

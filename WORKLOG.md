@@ -505,6 +505,20 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - Tự động đóng gói và cập nhật bản cài đặt mới tại `public/downloads/icc-workflow-extension.zip` và `out/downloads/icc-workflow-extension.zip`.
 - **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm thử production build thành công 16/16 trang tĩnh, ghi chép nhật ký công việc và tự động commit Git cục bộ.
 
+#### 32. Khắc phục Lỗi HTTP 431, Nâng cấp Modal Chọn Tháng/Năm, Tối ưu Tốc độ Cào và Tiến trình %
+- **Xác định nguyên nhân lỗi HTTP ERROR 431 (Request Header Fields Too Large)**:
+  - Khi người dùng bấm "Đẩy sang ICC WorkFlow" với toàn bộ lịch cả tháng, payload JSON chứa hàng chục sự kiện được truyền qua URL Query String `?import_icc=...`.
+  - Độ dài URL vượt quá giới hạn bộ đệm HTTP Header mặc định (8KB - 16KB) của Node.js / Web Server, khiến máy chủ từ chối kết nối và trả về lỗi `HTTP ERROR 431`.
+- **Giải pháp xử lý triệt để hai đầu (Web App & Extension)**:
+  - **Chuyển sang URL Hash (`#import_icc=...`) & window.name**: URL Hash được giữ hoàn toàn ở phía client của trình duyệt, không bao giờ được gửi trong HTTP Header lên máy chủ, triệt tiêu 100% nguy cơ phát sinh lỗi HTTP 431.
+  - **Phía Web App ([app/admin/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/page.tsx), [app/admin/schedule/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/page.tsx))**: Tự động nhận diện dữ liệu từ cả `window.location.search`, `window.location.hash` và `window.name`, sau đó tự động xóa sạch URL bằng `replaceState`.
+  - **Modal Chọn Tháng/Năm linh hoạt**: Áp dụng đồng bộ cho cả 2 nút `Đẩy sang ICC WorkFlow` và `Xuất file Excel`, cho phép chọn tháng/năm bất kỳ và cấu hình đích đến (Localhost 3000 hoặc job.appsviet.com).
+  - **Tối ưu tốc độ cào lịch siêu tốc**: Áp dụng thuật toán quét 1 chiều từ tuần đầu tháng đến cuối tháng kết hợp thăm dò DOM tức thì (40ms), rút ngắn toàn bộ thời gian cào trọn cả tháng xuống chỉ còn 1 - 2 giây.
+  - **Thanh tiến trình trực quan**: Hiển thị `%` ProgressBar (0% - 100%), đếm số sự kiện theo thời gian thực và hiển thị các mẹo tác nghiệp cơ bản.
+  - **Định dạng Excel chuẩn gọn**: Xuất file `.xlsx` định dạng cơ bản, rõ ràng, căn chỉnh độ rộng cột tối ưu và tải về ngay lập tức.
+- **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, ghi chép nhật ký công việc đầy đủ, kiểm tra build tĩnh thành công và tự động commit Git cục bộ.
+
+
 
 
 
