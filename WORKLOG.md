@@ -472,6 +472,16 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - Kiểm thử `npm run build` thành công rực rỡ, sinh ra đầy đủ 100% tài nguyên tĩnh, HTML và assets trong thư mục `out/`.
 - **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, ghi chép nhật ký công việc đầy đủ, duy trì commit Git cục bộ và chuẩn bị push khi người dùng xác nhận.
 
+#### 29. Chuẩn hóa Quy cách Nhận diện Thương hiệu: Khôi phục Logo IUH Nguyên bản trên Trang Đăng nhập và Landing Page
+- **Vấn đề nhận diện**:
+  - Tại trang Đăng nhập ([app/login/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/login/page.tsx)), biểu tượng trước đó bị bao bọc trong khung bo tròn `rounded-full` và sử dụng file cắt xén làm mất đi phần ngọn lửa và cắt lẹm tỉ lệ của biểu tượng Nhà trường, sai lệch quy chuẩn nhận diện thương hiệu IUH.
+- **Giải pháp xử lý**:
+  - Thay thế toàn bộ biểu tượng bị cắt cúp bằng Logo IUH nguyên bản chính thức [public/iuh-logo.svg](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/public/iuh-logo.svg).
+  - Loại bỏ hoàn toàn lớp bo tròn `rounded-full`, giữ tỷ lệ khung hình tự nhiên với `object-contain`, giúp logo hiển thị đầy đủ, trang trọng và sắc nét trên cả màn hình chờ tải (`#loader`) và khung đăng nhập (`#login-view`).
+  - Đồng bộ cập nhật hiển thị Logo IUH chuẩn mực trên thanh điều hướng đầu trang và chân trang của Landing Page ([app/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.tsx)).
+- **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, ghi chép nhật ký công việc đầy đủ, kiểm tra build tĩnh thành công và tự động commit Git cục bộ.
+
+
 
 
 

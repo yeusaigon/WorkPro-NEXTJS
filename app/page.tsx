@@ -26,7 +26,7 @@ export default function HomePage() {
       <header className="landing-header">
         <div className="landing-header-inner">
           <div className="landing-brand">
-            <Image src="/logo.svg" alt="ICC WorkFlow" width={36} height={36} priority className="landing-logo" />
+            <Image src="/iuh-logo.svg" alt="IUH" width={110} height={40} priority className="h-8 w-auto object-contain" />
             <span className="landing-brand-name">ICC WorkFlow</span>
           </div>
 
@@ -146,7 +146,7 @@ export default function HomePage() {
       <footer className="landing-footer">
         <div className="landing-footer-inner">
           <div className="landing-footer-brand">
-            <Image src="/logo.svg" alt="ICC WorkFlow" width={28} height={28} className="landing-logo" />
+            <Image src="/iuh-logo.svg" alt="IUH" width={90} height={32} className="h-6 w-auto object-contain" />
             <span className="landing-footer-brand-name">ICC WorkFlow</span>
           </div>
           <p className="landing-footer-copy">
