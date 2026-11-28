@@ -526,41 +526,85 @@ export default function ReportPage() {
       reportItems.forEach((item) => {
         if (!item.reportInclude) return;
         if (item.isGroup) {
+          // Bỏ qua nhóm "Kế hoạch công tác tháng tới" nếu có trong phần I, vì kế hoạch đã nằm riêng ở Phần II
+          if (item.title.toLowerCase().includes("kế hoạch công tác tháng tới") || item.title.toLowerCase().includes("kế hoạch tháng tới")) {
+            return;
+          }
           bodyParagraphs.push(
             new Paragraph({
+              spacing: { before: 160, after: 80 },
               children: [new TextRun({ text: item.title, bold: true, font: "Times New Roman", size: 26 })],
             })
           );
         } else {
+          // Nếu việc thuộc kế hoạch tương lai, sẽ được gom riêng vào phần II
+          if (item.category === "ke_hoach") return;
+
           const dStr = item.startDate ? ` (${new Date(item.startDate).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" })})` : "";
+          
+          // Làm sạch mô tả: Bỏ các câu tiền tố hệ thống rườm rà như "Trích xuất từ Lịch công tác ICC Online"
+          let cleanDesc = (item.description || "").trim();
+          cleanDesc = cleanDesc.replace(/Trích xuất từ Lịch công tác ICC Online\s*/gi, "").trim();
+          cleanDesc = cleanDesc.replace(/^\((Cả ngày|\d{1,2}:\d{2})\)$/i, "").trim(); // Nếu chỉ còn lại giờ trong ngoặc thì bỏ để không thừa
+
+          const runs: TextRun[] = [
+            new TextRun({ text: `+ ${item.title}${dStr}`, font: "Times New Roman", size: 26 }),
+          ];
+          if (cleanDesc) {
+            runs.push(new TextRun({ text: `: ${cleanDesc}`, font: "Times New Roman", size: 26 }));
+          }
+
           bodyParagraphs.push(
             new Paragraph({
               indent: { left: 400 },
-              children: [
-                new TextRun({ text: `+ ${item.title}${dStr}`, font: "Times New Roman", size: 26 }),
-                item.description ? new TextRun({ text: `: ${item.description}`, font: "Times New Roman", size: 26 }) : new TextRun(""),
-              ],
+              spacing: { after: 60, line: 276 },
+              children: runs,
             })
           );
         }
       });
 
+      // Lấy danh sách nhiệm vụ kế hoạch tháng tới (nếu người dùng có nhập/tạo)
+      const plannedTasks = reportItems.filter((item) => item.reportInclude && !item.isGroup && item.category === "ke_hoach");
+
       // Phần II: Kế hoạch
       bodyParagraphs.push(
         new Paragraph({ children: [] }),
         new Paragraph({
+          spacing: { before: 200, after: 100 },
           children: [new TextRun({ text: `II. KẾ HOẠCH CÔNG TÁC THÁNG ${nextMonthLabel} NĂM ${nextYear}`, bold: true, font: "Times New Roman", size: 26 })],
-        }),
-        new Paragraph({
-          children: [new TextRun({ text: "1. Tác nghiệp chụp ảnh các sự kiện định kỳ và đoàn công tác theo sự phân công của Lãnh đạo.", font: "Times New Roman", size: 26 })],
-        }),
-        new Paragraph({
-          children: [new TextRun({ text: "2. Sản xuất tin bài tuyên truyền hoạt động đào tạo, NCKH đăng tải trên website Trường.", font: "Times New Roman", size: 26 })],
-        }),
-        new Paragraph({
-          children: [new TextRun({ text: "3. Tham gia sinh hoạt Chi bộ định kỳ và hoàn thành tốt nhiệm vụ của người Đảng viên.", font: "Times New Roman", size: 26 })],
         })
       );
+
+      if (plannedTasks.length > 0) {
+        plannedTasks.forEach((pTask, idx) => {
+          bodyParagraphs.push(
+            new Paragraph({
+              indent: { left: 400 },
+              spacing: { after: 60, line: 276 },
+              children: [new TextRun({ text: `${idx + 1}. ${pTask.title}`, font: "Times New Roman", size: 26 })],
+            })
+          );
+        });
+      } else {
+        bodyParagraphs.push(
+          new Paragraph({
+            indent: { left: 400 },
+            spacing: { after: 60, line: 276 },
+            children: [new TextRun({ text: "1. Tác nghiệp chụp ảnh các sự kiện định kỳ và đoàn công tác theo sự phân công của Lãnh đạo.", font: "Times New Roman", size: 26 })],
+          }),
+          new Paragraph({
+            indent: { left: 400 },
+            spacing: { after: 60, line: 276 },
+            children: [new TextRun({ text: "2. Sản xuất tin bài tuyên truyền hoạt động đào tạo, NCKH đăng tải trên website Trường.", font: "Times New Roman", size: 26 })],
+          }),
+          new Paragraph({
+            indent: { left: 400 },
+            spacing: { after: 60, line: 276 },
+            children: [new TextRun({ text: "3. Tham gia sinh hoạt Chi bộ định kỳ và hoàn thành tốt nhiệm vụ của người Đảng viên.", font: "Times New Roman", size: 26 })],
+          })
+        );
+      }
 
       // Phần III: Kiến nghị
       bodyParagraphs.push(

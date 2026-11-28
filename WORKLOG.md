@@ -490,6 +490,22 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - Tăng chiều cao thanh phân cách `landing-brand-divider` lên `32px` và nhãn `ICC WorkFlow` lên `22px` font đậm, tạo sự tương xứng hoàn hảo với Logo IUH.
 - **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, ghi chép nhật ký công việc đầy đủ, kiểm tra dev server và tự động commit Git cục bộ.
 
+#### 31. Nâng cấp Toàn diện Xuất Báo Cáo Word (.docx) và Tiện ích Cào Lịch Cả Tháng - Xuất Excel JS
+- **Phân tích File Word thực tế ([Bao_Cao_Thang_11_2026_Phan_Minh_Trí (2).docx](file:///Users/a8512/Downloads/Bao_Cao_Thang_11_2026_Phan_Minh_Tr%C3%AD%20(2).docx))**:
+  - Phát hiện nội dung mỗi dòng công việc bị dính chuỗi mô tả thô `Trích xuất từ Lịch công tác ICC Online (giờ)` làm văn bản rườm rà, mất đi tính trang trọng của báo cáo cơ quan.
+  - Phát hiện mục "Kế hoạch công tác tháng tới" bị lẫn lộn vào Phần I (Báo cáo kết quả hoạt động), trong khi kế hoạch tương lai cần tách riêng vào Phần II.
+- **Cải tiến logic xuất Word docx ([app/admin/report/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/page.tsx))**:
+  - Tự động làm sạch mô tả: Loại bỏ hoàn toàn tiền tố hệ thống `Trích xuất từ Lịch công tác ICC Online`.
+  - Chuẩn hóa phân loại: Các nhiệm vụ thuộc kế hoạch tương lai (`category: 'ke_hoach'`) tự động được tách ra khỏi Phần I và đưa vào danh sách đánh số thứ tự chuẩn mực ở `Phần II. KẾ HOẠCH CÔNG TÁC THÁNG...`.
+  - Tối ưu khoảng cách dòng (`line: 276`), ngắt đoạn và canh lề chuẩn hành chính theo mẫu `Mau bao cao ca nhan.docx`.
+- **Cải tiến Tiện ích Chrome Extension v2.0 ([icc-workflow-extension/content.js](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/icc-workflow-extension/content.js))**:
+  - **Tự động cào dữ liệu trọn vẹn cả tháng**: Tự động nhận diện tháng/năm đang xem, bấm lùi và tiến các tuần trước/sau trong tháng, gom trọn vẹn 100% hoạt động mà không lo bị sót tuần. Tự động phục hồi vị trí lịch sau khi quét xong.
+  - **Hiển thị Modal tiến độ trực quan**: Có thông báo và vòng xoay tiến độ khi đang quét các tuần trong tháng.
+  - **Xuất file Excel (.xlsx) chuẩn SheetJS**: Thay thế định dạng CSV thô bằng file Excel `.xlsx` chính cống được định dạng tiêu đề in hoa, có thống kê số lượng hoạt động, căn chỉnh độ rộng cột (`wch`) vừa vặn cho từng trường dữ liệu (STT, Ngày, Thứ, Giờ, Nội dung, Địa điểm, Phân công, Nhóm việc ICC).
+  - Tự động đóng gói và cập nhật bản cài đặt mới tại `public/downloads/icc-workflow-extension.zip` và `out/downloads/icc-workflow-extension.zip`.
+- **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm thử production build thành công 16/16 trang tĩnh, ghi chép nhật ký công việc và tự động commit Git cục bộ.
+
+
 
 
 

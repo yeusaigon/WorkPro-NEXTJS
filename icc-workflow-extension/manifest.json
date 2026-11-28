@@ -12,7 +12,7 @@
         "https://icc.iuh.edu.vn/online/modules/lichcongtac/*",
         "https://icc.iuh.edu.vn/online/modules/lichcongtac/"
       ],
-      "js": ["content.js"],
+      "js": ["xlsx.full.min.js", "content.js"],
       "run_at": "document_idle"
     }
   ]
