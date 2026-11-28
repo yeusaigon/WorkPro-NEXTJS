@@ -86,47 +86,28 @@ export default function SchedulePage() {
     [db]
   );
 
-  /* ── Fetch Schedule from API ── */
+  /* ── Fetch Schedule directly from Google Sheet ── */
   const fetchSchedule = useCallback(
     async (targetGid = selectedGid, force = false) => {
       setLoading(true);
       try {
-        let data: any = null;
-        try {
-          const res = await fetch(`/api/icc-schedule/?gid=${targetGid}${force ? '&force=true' : ''}`);
-          if (res.ok) {
-            data = await res.json();
-          }
-        } catch {
-          /* fallback to direct sheet fetch */
-        }
+        const sheetCsvUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${targetGid}${force ? `&_t=${Date.now()}` : ''}`;
+        const res = await fetch(sheetCsvUrl);
+        if (!res.ok) throw new Error('Không thể tải dữ liệu từ Google Sheet.');
+        const text = await res.text();
+        const data = { success: true, ...parseScheduleCSV(text, targetGid) };
 
-        // Fallback trực tiếp tới Google Sheet nếu API nội bộ chưa sẵn sàng
-        if (!data || !data.success) {
-          const sheetCsvUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${targetGid}`;
-          const res = await fetch(sheetCsvUrl);
-          if (!res.ok) throw new Error('Không thể tải dữ liệu từ Google Sheet.');
-          const text = await res.text();
-          data = { success: true, ...parseScheduleCSV(text, targetGid) };
-        }
+        setMeta(data.meta);
+        setEvents(data.events || []);
+        setDuties(data.duties || []);
+        setPeople(data.people || []);
 
-        if (data.success) {
-          setMeta(data.meta);
-          setEvents(data.events || []);
-          setDuties(data.duties || []);
-          setPeople(data.people || []);
-          if (data.availableWeeks) {
-            setAvailableWeeks(data.availableWeeks);
-          }
-
-          if (user) {
-            checkExistingTasks(user.uid, data.events || []);
-          }
-        } else {
-          showToast(`Lỗi: ${data.error}`);
+        if (user) {
+          checkExistingTasks(user.uid, data.events || []);
         }
       } catch (err: any) {
-        showToast('Không thể tải lịch công tác.');
+        console.error('Lỗi tải lịch công tác:', err);
+        showToast('Không thể tải lịch công tác từ Google Sheet.');
       } finally {
         setLoading(false);
       }

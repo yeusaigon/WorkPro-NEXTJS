@@ -460,6 +460,19 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - Thêm mục `Team Sự kiện Doanh nghiệp` vào nhóm menu Tác nghiệp, đảm bảo hiển thị hài hòa, thanh lịch và nhận diện active tức thì.
 - **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm thử production build thành công 18/18 static pages, ghi chép nhật ký công việc đầy đủ, duy trì commit Git cục bộ và không tự ý git push.
 
+#### 28. Khắc phục Triệt để Lỗi Deploy Cloudflare Pages: Kích hoạt output export và Xuất bản thư mục out
+- **Nguyên nhân sự cố**:
+  - Cloudflare Pages được cấu hình đường dẫn thư mục xuất bản (Build output directory) là `out`.
+  - Tuy nhiên trong [next.config.mjs](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/next.config.mjs) bị thiếu cấu hình `output: 'export'` khiến Next.js chỉ build ra thư mục `.next` mà không sinh ra thư mục `out/`.
+  - Dẫn đến việc Cloudflare Pages báo lỗi: `Error: Output directory "out" not found -> Failed: build output directory not found` và giữ lại bản build cũ trên tên miền [https://job.appsviet.com/](https://job.appsviet.com/).
+- **Giải pháp xử lý**:
+  - Khôi phục cấu hình `output: 'export'` trong [next.config.mjs](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/next.config.mjs).
+  - Tối ưu hàm `fetchSchedule` trong [app/admin/schedule/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/page.tsx) kết nối trực tiếp đến Google Sheet CSV công khai của ICC IUH, loại bỏ các API route trung gian không tương thích với Static Export.
+  - Dọn dẹp các thư mục API server cũ (`app/api/icc-schedule`, `app/api/sync-icc-portal`).
+  - Kiểm thử `npm run build` thành công rực rỡ, sinh ra đầy đủ 100% tài nguyên tĩnh, HTML và assets trong thư mục `out/`.
+- **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, ghi chép nhật ký công việc đầy đủ, duy trì commit Git cục bộ và chuẩn bị push khi người dùng xác nhận.
+
+
 
 
 
