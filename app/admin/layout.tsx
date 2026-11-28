@@ -16,8 +16,6 @@ type NavItem = {
   label: string;
   icon: () => React.JSX.Element;
   badgeKey?: string;
-  teamKey?: string;
-  badgeText?: string;
 };
 
 type NavGroup = {
@@ -32,10 +30,10 @@ const navGroups: NavGroup[] = [
     title: 'Tác nghiệp',
     items: [
       { href: '/admin/', label: 'Tổng quan', icon: DashboardIcon, badgeKey: 'doing' },
-      { href: '/admin/schedule/?team=photo', label: 'Team Nhiếp ảnh', icon: CameraIcon, teamKey: 'photo' },
-      { href: '/admin/schedule/?team=news', label: 'Team Tin tức - TT', icon: NewsIcon, teamKey: 'news' },
-      { href: '/admin/schedule/?team=video', label: 'Team Video', icon: VideoIcon, teamKey: 'video' },
-      { href: '/admin/schedule/?team=ctv', label: 'Team Cộng tác viên', icon: UsersIcon, teamKey: 'ctv' },
+      { href: '/admin/schedule/', label: 'Team Nhiếp ảnh', icon: CameraIcon },
+      { href: '/admin/news/', label: 'Team Tin tức - TT', icon: NewsIcon },
+      { href: '/admin/video/', label: 'Team Video', icon: VideoIcon },
+      { href: '/admin/ctv/', label: 'Team Cộng tác viên', icon: UsersIcon },
     ],
   },
   {
@@ -157,22 +155,8 @@ export default function AdminLayout({
   const pathname = usePathname();
   const router = useRouter();
   const currentPath = pathname.replace(/\/+$/, '') || '/';
-  const [currentSearch, setCurrentSearch] = useState('');
   const [userLabel, setUserLabel] = useState('Đang tải...');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-
-  useEffect(() => {
-    const updateSearch = () => {
-      if (typeof window !== 'undefined') {
-        setCurrentSearch(window.location.search);
-      }
-    };
-    updateSearch();
-    window.addEventListener('popstate', updateSearch);
-    return () => {
-      window.removeEventListener('popstate', updateSearch);
-    };
-  }, [pathname]);
 
   /* ─── Auth guard ─── */
 
@@ -253,33 +237,20 @@ export default function AdminLayout({
   /* ─── Active check ─── */
 
   const isActive = useCallback(
-    (item: NavItem) => {
-      const targetPath = item.href.split('?')[0].replace(/\/+$/, '') || '/';
-      const isPathMatch =
-        targetPath === '/admin'
-          ? currentPath === targetPath
-          : currentPath === targetPath || currentPath.startsWith(`${targetPath}/`);
-
-      if (!isPathMatch) return false;
-
-      // Phân biệt các team khi ở trang schedule
-      if (targetPath === '/admin/schedule') {
-        const params = new URLSearchParams(currentSearch);
-        const activeTeam = params.get('team') || 'photo';
-        return item.teamKey === activeTeam;
-      }
-
-      return true;
+    (href: string) => {
+      const target = href.replace(/\/+$/, '') || '/';
+      if (target === '/admin') return currentPath === target;
+      return currentPath === target || currentPath.startsWith(`${target}/`);
     },
-    [currentPath, currentSearch],
+    [currentPath],
   );
 
   /* ─── Page title ─── */
 
   const pageTitle = useMemo(() => {
-    const item = navItems.find((n) => isActive(n));
+    const item = navItems.find((n) => isActive(n.href));
     return item?.label || '';
-  }, [isActive]);
+  }, [currentPath, isActive]);
 
   /* ─── User label ─── */
 
@@ -359,7 +330,7 @@ export default function AdminLayout({
                 <span className="admin-nav-group-title">{group.title}</span>
                 {group.items.map((item) => {
                   const Icon = item.icon;
-                  const active = isActive(item);
+                  const active = isActive(item.href);
                   const badgeCount = item.badgeKey ? badgeCounts[item.badgeKey] : undefined;
                   const showBadge = badgeCount !== undefined && badgeCount > 0;
 
@@ -369,11 +340,7 @@ export default function AdminLayout({
                       href={item.href}
                       className={`admin-nav-item${active ? ' active' : ''}`}
                       aria-current={active ? 'page' : undefined}
-                      onClick={() => {
-                        setMobileNavOpen(false);
-                        const searchPart = item.href.includes('?') ? item.href.slice(item.href.indexOf('?')) : '';
-                        setCurrentSearch(searchPart);
-                      }}
+                      onClick={() => setMobileNavOpen(false)}
                     >
                       <span className="admin-nav-item-icon">
                         <Icon />

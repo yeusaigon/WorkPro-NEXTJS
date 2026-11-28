@@ -427,23 +427,23 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - Tương thích và đồng bộ giao diện trên cả màn hình máy tính và ngăn kéo di động (Mobile Drawer).
 - **Tuân thủ quy chuẩn dự án**: Không sử dụng emoji, kiểm tra biên dịch build thành công, chỉ commit local và không git push.
 
-#### 25. Tinh giản Menu Sidebar, Xây dựng Trang Thông báo & Hoạch định Tính năng Chuyên sâu cho các Team ICC
-- **Cập nhật Quy tắc Phát triển Dự án ([AGENTS.md](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/AGENTS.md))**:
-  - Bổ sung quy định bắt buộc: **Luôn luôn cập nhật nhật ký công việc `WORKLOG.md`** ngay sau khi hoàn thành bất kỳ tính năng, cập nhật, tinh chỉnh giao diện hay sửa lỗi nào.
-  - Tái khẳng định quy chuẩn không dùng emoji, phong cách tối giản chuẩn Google/Apple và nguyên tắc chỉ push git khi người dùng yêu cầu.
-- **Giải phóng không gian hiển thị trên Thanh điều hướng Sidebar ([app/admin/layout.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/layout.tsx))**:
-  - Loại bỏ hoàn toàn nhãn/badge `Đang phát triển` khỏi các mục menu `Team Tin tức - TT`, `Team Video`, `Team Cộng tác viên` trên Sidebar.
-  - Giúp tên từng mục hiển thị trọn vẹn, thanh thoát, không bị che khuất hay chèn ép, giữ phong cách 3D Cobalt Studio đồng bộ và thoáng đãng.
-- **Xây dựng Trang Thông báo & Hoạch định Tính năng Chuyên sâu ([app/admin/schedule/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/page.tsx), [app/admin/schedule/schedule.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/schedule.css))**:
-  - Chuyển toàn bộ thông tin trạng thái phát triển vào trang nội dung riêng biệt khi người dùng bấm chọn từng team.
-  - **Khối Hero Banner**: Hiển thị thẻ trạng thái `Đang phát triển · Lộ trình Quý 1/2027` với chấm xanh xung nhịp, tiêu đề trang trọng và mô tả sứ mệnh nghiệp vụ rõ ràng.
-  - **Hoạch định 5 Cụm Tính năng Nghiệp vụ Thực tế theo tiêu chuẩn ICC IUH**:
-    - **Team Tin tức - TT**: (1) Hộp thư đề tài & đặt hàng tin bài từ các đơn vị; (2) Quy trình biên tập & duyệt bài 3 bước; (3) Xuất bản đa kênh tự động (Website iuh.edu.vn, Fanpage, Zalo OA); (4) Thư viện tài liệu báo chí Press Kit; (5) Bảng chỉ số tương tác & độ phủ truyền thông.
-    - **Team Video**: (1) Lịch sản xuất & phân bổ kíp quay (Đạo diễn, Cameraman, Flycam, Audio); (2) Quản lý kiểm kê máy quay, ống kính, gimbal và đèn studio; (3) Quy trình hậu kỳ dựng thô, chỉnh màu điện ảnh và âm thanh; (4) Kho lưu trữ tư liệu số MAM phân loại theo năm học; (5) Kế hoạch video ngắn đa nền tảng Shorts/Reels.
-    - **Team Cộng tác viên**: (1) Hồ sơ năng khiếu CTV sinh viên; (2) Phân ca trực sự kiện & điểm danh tự động; (3) Chấm công tác nghiệp & xuất phiếu đề xuất thù lao chuẩn; (4) Tích lũy điểm cống hiến, cấp chứng chỉ và cộng điểm rèn luyện; (5) Cẩm nang tác nghiệp & khóa workshop đào tạo nội bộ.
-  - **Lộ trình 3 Mốc Thời gian**: Trình bày rõ ràng tiến độ từ Giai đoạn 1 (Đã hoàn thành) đến Giai đoạn 2 (Q1/2027) và Giai đoạn 3 (Q2/2027).
-  - **Công cụ Điều hướng Thuận tiện**: Nút chuyển nhanh sang xem lịch Team Nhiếp ảnh hoặc quay về Bàn làm việc Tổng quan.
-- **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm thử production build thành công 100%, duy trì commit Git cục bộ và không git push.
+#### 26. Tách biệt Toàn diện mỗi Team thành một Trang Route Vật lý Độc lập
+- **Vấn đề khắc phục**:
+  - Việc sử dụng chung route `/admin/schedule/` kèm cú pháp query URL `?team=photo|news|video|ctv` trước đây gây ra hiện tượng lưu vết bộ nhớ đệm (client cache), khiến điều hướng và trạng thái kích hoạt trên thanh menu không tức thì hoặc thiếu chuẩn xác.
+- **Giải pháp Kiến trúc Route Độc lập (Clean Routes)**:
+  - Tách bạch 4 phân hệ thành các trang vật lý độc lập 100% trong Next.js App Router:
+    1. **Team Nhiếp ảnh**: `http://localhost:3000/admin/schedule/` ([app/admin/schedule/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/page.tsx)).
+    2. **Team Tin tức - TT**: `http://localhost:3000/admin/news/` ([app/admin/news/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/news/page.tsx)).
+    3. **Team Video**: `http://localhost:3000/admin/video/` ([app/admin/video/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/video/page.tsx)).
+    4. **Team Cộng tác viên**: `http://localhost:3000/admin/ctv/` ([app/admin/ctv/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/ctv/page.tsx)).
+  - Xây dựng component tái sử dụng chuẩn hóa [app/admin/_components/TeamDevPage.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/_components/TeamDevPage.tsx) phục vụ hiển thị kế hoạch và lộ trình phát triển chuyên sâu cho các phân hệ tương lai.
+- **Tinh giản Layout và Điều hướng Sidebar ([app/admin/layout.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/layout.tsx))**:
+  - Gỡ bỏ hoàn toàn việc theo dõi query parameter và sự kiện `popstate`.
+  - Logic `isActive` hoạt động trực tiếp theo đường dẫn `currentPath` chuẩn (`pathname`), giúp chuyển trang nhanh tức thì, thanh điều hướng nhạy bén 100%.
+- **Hoàn trả Trang Nhiếp ảnh về Trọng tâm Cốt lõi**:
+  - Loại bỏ hoàn toàn các điều kiện rẽ nhánh `activeTeam` trong [app/admin/schedule/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/page.tsx), tập trung tối đa vào dữ liệu Lịch công tác Google Sheet của ICC IUH.
+- **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm thử production build thành công 17/17 static pages, ghi chép nhật ký công việc đầy đủ, duy trì commit Git cục bộ và không tự ý git push.
+
 
 
 
