@@ -43,6 +43,8 @@ interface TaskItem {
   startDate?: string;
   endDate?: string;
   dueDate?: string;
+  location?: string;
+  time?: string;
   isRecurring?: boolean;
   instanceDate?: string;
 }
@@ -57,6 +59,8 @@ interface ReportItem {
   collaborator?: string;
   startDate?: string;
   endDate?: string;
+  location?: string;
+  time?: string;
   status?: string;
 }
 
@@ -200,6 +204,8 @@ export default function ReportPage() {
                   collaborator: t.collaborator,
                   startDate: t.startDate,
                   endDate: t.endDate,
+                  location: t.location || i.location,
+                  time: t.time || i.time,
                   status: t.status,
                   reportInclude: i.reportInclude !== false,
                 }
@@ -230,6 +236,8 @@ export default function ReportPage() {
                 collaborator: t.collaborator,
                 startDate: t.startDate,
                 endDate: t.endDate,
+                location: t.location,
+                time: t.time,
                 status: t.status,
               }))
             );
@@ -266,6 +274,8 @@ export default function ReportPage() {
           collaborator: t.collaborator,
           startDate: t.startDate,
           endDate: t.endDate,
+          location: t.location,
+          time: t.time,
           status: t.status,
         });
 
@@ -540,17 +550,59 @@ export default function ReportPage() {
           // Nếu việc thuộc kế hoạch tương lai, sẽ được gom riêng vào phần II
           if (item.category === "ke_hoach") return;
 
-          const dStr = item.startDate ? ` (${new Date(item.startDate).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" })})` : "";
-          
+          // Bóc tách ngày tháng
+          const dateVal = item.startDate || item.endDate;
+          let dateStr = "";
+          if (dateVal) {
+            if (dateVal.includes("/")) {
+              const [d, m] = dateVal.split("/");
+              dateStr = `${d.padStart(2, "0")}/${m.padStart(2, "0")}`;
+            } else {
+              const dObj = new Date(dateVal);
+              if (!isNaN(dObj.getTime())) {
+                dateStr = dObj.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" });
+              }
+            }
+          }
+
+          // Bóc tách thời gian giờ từ description hoặc trường time
+          let timeStr = item.time || "";
+          if (!timeStr && item.description) {
+            const timeMatch = item.description.match(/\b(\d{1,2}:\d{2})\b/);
+            if (timeMatch) timeStr = timeMatch[1];
+          }
+
+          // Bóc tách địa điểm
+          const locStr = item.location && item.location.trim() && item.location.trim() !== "-" ? item.location.trim() : "";
+
+          // Tổng hợp thông tin bổ trợ: (Thời gian - Ngày | Địa điểm)
+          const metaParts: string[] = [];
+          if (timeStr && timeStr !== "Cả ngày") metaParts.push(timeStr);
+          if (dateStr) metaParts.push(dateStr);
+          const timeDateInfo = metaParts.length ? metaParts.join(", ") : dateStr;
+
+          let fullMeta = "";
+          if (timeDateInfo && locStr) {
+            fullMeta = ` (${timeDateInfo} - tại ${locStr})`;
+          } else if (timeDateInfo) {
+            fullMeta = ` (${timeDateInfo})`;
+          } else if (locStr) {
+            fullMeta = ` (tại ${locStr})`;
+          }
+
           // Làm sạch mô tả: Bỏ các câu tiền tố hệ thống rườm rà như "Trích xuất từ Lịch công tác ICC Online"
           let cleanDesc = (item.description || "").trim();
           cleanDesc = cleanDesc.replace(/Trích xuất từ Lịch công tác ICC Online\s*/gi, "").trim();
-          cleanDesc = cleanDesc.replace(/^\((Cả ngày|\d{1,2}:\d{2})\)$/i, "").trim(); // Nếu chỉ còn lại giờ trong ngoặc thì bỏ để không thừa
+          cleanDesc = cleanDesc.replace(/^\((Cả ngày|\d{1,2}:\d{2})\)$/i, "").trim();
+          cleanDesc = cleanDesc.replace(/^:\s*/, "").trim();
 
           const runs: TextRun[] = [
-            new TextRun({ text: `+ ${item.title}${dStr}`, font: "Times New Roman", size: 26 }),
+            new TextRun({ text: `+ ${item.title}`, font: "Times New Roman", size: 26 }),
           ];
-          if (cleanDesc) {
+          if (fullMeta) {
+            runs.push(new TextRun({ text: fullMeta, font: "Times New Roman", bold: true, size: 26 }));
+          }
+          if (cleanDesc && cleanDesc !== item.title) {
             runs.push(new TextRun({ text: `: ${cleanDesc}`, font: "Times New Roman", size: 26 }));
           }
 
@@ -703,18 +755,74 @@ export default function ReportPage() {
       reportItems.forEach((item) => {
         if (!item.reportInclude) return;
         if (item.isGroup) {
+          if (item.title.toLowerCase().includes("kế hoạch công tác tháng tới") || item.title.toLowerCase().includes("kế hoạch tháng tới")) {
+            return;
+          }
           bodyHtml += `<div class="group-title">${item.title}</div>`;
         } else {
-          const d1 = item.startDate ? ` (${new Date(item.startDate).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" })})` : "";
-          const desc = item.description ? `: ${item.description}` : "";
-          bodyHtml += `<p class="item-line">+ <b>${item.title}</b>${d1}${desc}</p>`;
+          if (item.category === "ke_hoach") return;
+
+          // Bóc tách ngày tháng
+          const dateVal = item.startDate || item.endDate;
+          let dateStr = "";
+          if (dateVal) {
+            if (dateVal.includes("/")) {
+              const [d, m] = dateVal.split("/");
+              dateStr = `${d.padStart(2, "0")}/${m.padStart(2, "0")}`;
+            } else {
+              const dObj = new Date(dateVal);
+              if (!isNaN(dObj.getTime())) {
+                dateStr = dObj.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" });
+              }
+            }
+          }
+
+          // Bóc tách giờ
+          let timeStr = item.time || "";
+          if (!timeStr && item.description) {
+            const timeMatch = item.description.match(/\b(\d{1,2}:\d{2})\b/);
+            if (timeMatch) timeStr = timeMatch[1];
+          }
+
+          // Bóc tách địa điểm
+          const locStr = item.location && item.location.trim() && item.location.trim() !== "-" ? item.location.trim() : "";
+
+          const metaParts: string[] = [];
+          if (timeStr && timeStr !== "Cả ngày") metaParts.push(timeStr);
+          if (dateStr) metaParts.push(dateStr);
+          const timeDateInfo = metaParts.length ? metaParts.join(", ") : dateStr;
+
+          let fullMeta = "";
+          if (timeDateInfo && locStr) {
+            fullMeta = ` <span style="font-weight:600;color:#1e293b;">(${timeDateInfo} - tại ${locStr})</span>`;
+          } else if (timeDateInfo) {
+            fullMeta = ` <span style="font-weight:600;color:#1e293b;">(${timeDateInfo})</span>`;
+          } else if (locStr) {
+            fullMeta = ` <span style="font-weight:600;color:#1e293b;">(tại ${locStr})</span>`;
+          }
+
+          let cleanDesc = (item.description || "").trim();
+          cleanDesc = cleanDesc.replace(/Trích xuất từ Lịch công tác ICC Online\s*/gi, "").trim();
+          cleanDesc = cleanDesc.replace(/^\((Cả ngày|\d{1,2}:\d{2})\)$/i, "").trim();
+          cleanDesc = cleanDesc.replace(/^:\s*/, "").trim();
+
+          const descText = cleanDesc && cleanDesc !== item.title ? `: ${cleanDesc}` : "";
+          bodyHtml += `<p class="item-line">+ <b>${item.title}</b>${fullMeta}${descText}</p>`;
         }
       });
 
+      const plannedTasks = reportItems.filter((item) => item.reportInclude && !item.isGroup && item.category === "ke_hoach");
+
       bodyHtml += `<div class="sec-title" style="margin-top:16px;">II. KẾ HOẠCH CÔNG TÁC THÁNG ${nextMonthLabel} NĂM ${nextYear}</div>`;
-      bodyHtml += `<p class="item-line">1. Tác nghiệp chụp ảnh các sự kiện định kỳ và đoàn công tác theo sự phân công của Lãnh đạo.</p>`;
-      bodyHtml += `<p class="item-line">2. Sản xuất tin bài tuyên truyền hoạt động đào tạo, NCKH đăng tải trên website Trường.</p>`;
-      bodyHtml += `<p class="item-line">3. Tham gia sinh hoạt Chi bộ định kỳ và hoàn thành tốt nhiệm vụ của người Đảng viên.</p>`;
+      if (plannedTasks.length > 0) {
+        plannedTasks.forEach((pTask, idx) => {
+          bodyHtml += `<p class="item-line">${idx + 1}. ${pTask.title}</p>`;
+        });
+      } else {
+        bodyHtml += `<p class="item-line">1. Tác nghiệp chụp ảnh các sự kiện định kỳ và đoàn công tác theo sự phân công của Lãnh đạo.</p>`;
+        bodyHtml += `<p class="item-line">2. Sản xuất tin bài tuyên truyền hoạt động đào tạo, NCKH đăng tải trên website Trường.</p>`;
+        bodyHtml += `<p class="item-line">3. Tham gia sinh hoạt Chi bộ định kỳ và hoàn thành tốt nhiệm vụ của người Đảng viên.</p>`;
+      }
 
       bodyHtml += `<div class="sec-title" style="margin-top:16px;">III. MỘT SỐ KIẾN NGHỊ - ĐỀ XUẤT</div>`;
       bodyHtml += `<p class="item-line">${suggestions || "- Kính đề nghị Ban Giám đốc tiếp tục tạo điều kiện thuận lợi để bản thân hoàn thành tốt nhiệm vụ."}</p>`;
@@ -1240,17 +1348,68 @@ export default function ReportPage() {
                 {reportItems.map((item, idx) => {
                   if (!item.reportInclude) return null;
                   if (item.isGroup) {
+                    if (item.title.toLowerCase().includes("kế hoạch công tác tháng tới") || item.title.toLowerCase().includes("kế hoạch tháng tới")) {
+                      return null;
+                    }
                     return (
                       <div key={item.id} className="rp-icc-sub-title">
                         {item.title}
                       </div>
                     );
                   }
-                  const d1 = item.startDate ? ` (${new Date(item.startDate).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" })})` : "";
+
+                  if (item.category === "ke_hoach") return null;
+
+                  // Bóc tách ngày tháng
+                  const dateVal = item.startDate || item.endDate;
+                  let dateStr = "";
+                  if (dateVal) {
+                    if (dateVal.includes("/")) {
+                      const [d, m] = dateVal.split("/");
+                      dateStr = `${d.padStart(2, "0")}/${m.padStart(2, "0")}`;
+                    } else {
+                      const dObj = new Date(dateVal);
+                      if (!isNaN(dObj.getTime())) {
+                        dateStr = dObj.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" });
+                      }
+                    }
+                  }
+
+                  // Bóc tách giờ
+                  let timeStr = item.time || "";
+                  if (!timeStr && item.description) {
+                    const timeMatch = item.description.match(/\b(\d{1,2}:\d{2})\b/);
+                    if (timeMatch) timeStr = timeMatch[1];
+                  }
+
+                  // Bóc tách địa điểm
+                  const locStr = item.location && item.location.trim() && item.location.trim() !== "-" ? item.location.trim() : "";
+
+                  const metaParts: string[] = [];
+                  if (timeStr && timeStr !== "Cả ngày") metaParts.push(timeStr);
+                  if (dateStr) metaParts.push(dateStr);
+                  const timeDateInfo = metaParts.length ? metaParts.join(", ") : dateStr;
+
+                  let fullMeta = "";
+                  if (timeDateInfo && locStr) {
+                    fullMeta = ` (${timeDateInfo} - tại ${locStr})`;
+                  } else if (timeDateInfo) {
+                    fullMeta = ` (${timeDateInfo})`;
+                  } else if (locStr) {
+                    fullMeta = ` (tại ${locStr})`;
+                  }
+
+                  // Làm sạch mô tả
+                  let cleanDesc = (item.description || "").trim();
+                  cleanDesc = cleanDesc.replace(/Trích xuất từ Lịch công tác ICC Online\s*/gi, "").trim();
+                  cleanDesc = cleanDesc.replace(/^\((Cả ngày|\d{1,2}:\d{2})\)$/i, "").trim();
+                  cleanDesc = cleanDesc.replace(/^:\s*/, "").trim();
+
                   return (
                     <div key={item.id} className="rp-icc-indent">
-                      + <b>{item.title}</b>{d1}
-                      {item.description ? `: ${item.description}` : ""}
+                      + <b>{item.title}</b>
+                      {fullMeta && <span style={{ fontWeight: 600, color: "#1e293b" }}>{fullMeta}</span>}
+                      {cleanDesc && cleanDesc !== item.title ? `: ${cleanDesc}` : ""}
                     </div>
                   );
                 })}
@@ -1258,9 +1417,22 @@ export default function ReportPage() {
                 <div className="rp-icc-sec-title" style={{ marginTop: "16px" }}>
                   II. KẾ HOẠCH CÔNG TÁC THÁNG {nextMonthLabel} NĂM {nextYear}
                 </div>
-                <div className="rp-icc-p">1. Tác nghiệp chụp ảnh các sự kiện định kỳ và đoàn công tác theo sự phân công của Lãnh đạo.</div>
-                <div className="rp-icc-p">2. Sản xuất tin bài tuyên truyền hoạt động đào tạo, NCKH đăng tải trên website Trường.</div>
-                <div className="rp-icc-p">3. Tham gia sinh hoạt Chi bộ định kỳ và hoàn thành tốt nhiệm vụ của người Đảng viên.</div>
+
+                {reportItems.some((i) => i.reportInclude && !i.isGroup && i.category === "ke_hoach") ? (
+                  reportItems
+                    .filter((i) => i.reportInclude && !i.isGroup && i.category === "ke_hoach")
+                    .map((pTask, idx) => (
+                      <div key={pTask.id} className="rp-icc-p">
+                        {idx + 1}. {pTask.title}
+                      </div>
+                    ))
+                ) : (
+                  <>
+                    <div className="rp-icc-p">1. Tác nghiệp chụp ảnh các sự kiện định kỳ và đoàn công tác theo sự phân công của Lãnh đạo.</div>
+                    <div className="rp-icc-p">2. Sản xuất tin bài tuyên truyền hoạt động đào tạo, NCKH đăng tải trên website Trường.</div>
+                    <div className="rp-icc-p">3. Tham gia sinh hoạt Chi bộ định kỳ và hoàn thành tốt nhiệm vụ của người Đảng viên.</div>
+                  </>
+                )}
 
                 <div className="rp-icc-sec-title" style={{ marginTop: "16px" }}>
                   III. MỘT SỐ KIẾN NGHỊ - ĐỀ XUẤT

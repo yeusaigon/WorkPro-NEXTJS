@@ -25,25 +25,99 @@
     localStorage.setItem(STORAGE_KEY_DEST, url);
   }
 
+  // Bộ 100+ kịch bản từ khóa phân loại chuẩn ICC
+  const ICC_RULES = [
+    {
+      cat: '3. Tổ chức sự kiện tại trường (Chụp hình tốt nghiệp)',
+      keywords: [
+        'tốt nghiệp', 'lễ tốt nghiệp', 'trao bằng', 'bế giảng', 'nhận bằng',
+        'khoa may - tt', 'khoa may - thời trang', 'chấm áo cưới', 'áo cưới',
+        'khai giảng', 'lễ khai giảng', 'năm học mới',
+        'kỷ niệm thành lập trường', '70 năm iuh', 'kỷ niệm 70 năm', 'ngày truyền thống',
+        'ngày nhà giáo', 'ngày nhà giáo việt nam', '20/11', 'tri ân thầy cô',
+        'họp btc', 'ban tổ chức lễ', 'ban tổ chức sự kiện', 'tổng duyệt lễ',
+        'backdrop nhà e', 'sảnh nhà h', 'sân trường toàn cảnh',
+        'khoảnh khắc (vinh danh', 'khoảnh khắc tốt nghiệp', 'chụp hình cử nhân',
+        'hội nghị viên chức', 'hội nghị người lao động', 'đại hội đoàn',
+        'đại hội hội sinh viên', 'đại hội công đoàn',
+      ],
+    },
+    {
+      cat: '2. Hoạt động hỗ trợ tuyển sinh',
+      keywords: [
+        'tuyển sinh', 'tư vấn tuyển sinh', 'ngày hội tuyển sinh', 'open day',
+        'hướng nghiệp', 'tư vấn hướng nghiệp', 'thpt tham quan', 'học sinh tham quan',
+        'tiếp đoàn thpt', 'đón trường thpt', 'đoàn học sinh',
+        'cẩm nang tuyển sinh', 'quảng bá tuyển sinh', 'livestream tuyển sinh',
+        'giới thiệu ngành', 'chương trình đào tạo iuh', 'đề án tuyển sinh',
+        'xét tuyển', 'ngày hội việc làm',
+      ],
+    },
+    {
+      cat: 'Kế hoạch công tác tháng tới',
+      keywords: [
+        'kế hoạch công tác tháng tới', 'kế hoạch tháng tới', 'kế hoạch công việc tháng',
+        'làm báo cáo tháng', 'dự thảo kế hoạch', 'phương hướng công tác',
+      ],
+    },
+    {
+      cat: '5. Công tác Đảng viên & các hoạt động khác',
+      keywords: [
+        'chi bộ', 'chi bộ 1', 'chi bộ 2', 'chi bộ 3', 'đảng viên', 'đảng ủy',
+        'họp chi bộ', 'sinh hoạt chi bộ', 'kiểm điểm đảng viên', 'báo cáo kiểm điểm',
+        'học tập nghị quyết', 'kết nạp đảng', 'chuyển đảng chính thức',
+        'màn hình led', 'cấu hình thiết bị', 'bảo trì máy ảnh', 'thiết bị media',
+        'mua sắm thiết bị', 'tài sản năm', 'studio', 'phòng thu', 'thiết bị esec',
+        'thẻ nhớ', 'pin máy ảnh', 'ống kính', 'camera', 'micro', 'chân máy',
+        'nghỉ lễ', 'nghỉ bù', 'ngày văn hóa việt nam', 'tham quan học tập',
+        'dã ngoại', 'đà lạt', 'khánh thành công trình', 'lễ trao tặng xe',
+        'thể dục thể thao', 'hội thao', 'văn nghệ', 'hiến máu', 'trực văn phòng',
+        'trực cơ quan', 'họp giao ban', 'điểm danh nhân sự', 'sáng kiến',
+      ],
+    },
+    {
+      cat: '4. Hoạt động phối hợp với các đơn vị trong trường',
+      keywords: [
+        'phối hợp', 'hỗ trợ khoa', 'hỗ trợ viện', 'hỗ trợ phòng',
+        'viện khoa học công nghệ', 'khoa khoa học sức khoẻ', 'khoa công nghệ thông tin',
+        'khoa công nghệ hoá học', 'viện tài chính kế toán', 'khoa công nghệ điện',
+        'khoa công nghệ động lực', 'viện sinh học', 'khoa luật', 'khoa cơ khí',
+        'khoa thương mại du lịch', 'khoa quản trị kinh doanh', 'khoa ngoại ngữ',
+        'phòng đào tạo', 'phòng ctsv', 'phòng qlkh', 'phòng qlcl', 'phòng tchc',
+        'đoàn trường', 'hội sinh viên', 'công đoàn trường',
+        'đoàn kiểm định', 'kiểm định aun-qa', 'kiểm định abet', 'kiểm định moet',
+        'ký kết mou', 'ký kết hợp tác', 'tiếp đoàn doanh nghiệp', 'học bổng doanh nghiệp',
+        'hội thảo khoa học', 'tọa đàm khoa học', 'hội nghị khoa học',
+        'đơn vị bên ngoài thăm', 'chúc mừng iuh', 'đối tác thăm',
+      ],
+    },
+    {
+      cat: '1. Hoạt động truyền thông (Chụp hình & Tin bài)',
+      keywords: [
+        'cập nhật tin tức', 'tin tức trên website', 'viết bài', 'tin bài',
+        'website iuh', 'cổng thông tin', 'bản tin nội bộ', 'thông cáo báo chí',
+        'bài viết tuyên truyền', 'đưa tin', 'biên tập tin tức',
+        'chụp hình', 'chụp ảnh', 'nhiếp ảnh', 'quay phim', 'ghi hình',
+        'dựng video', 'recap video', 'clip tuyên truyền', 'trailer', 'teaser',
+        'livestream', 'phát sóng trực tiếp', 'thiết kế poster', 'thiết kế banner',
+        'thiết kế backdrop', 'standee', 'infographic', 'chọn hình ảnh',
+        'chụp đón khách', 'chụp lãnh đạo', 'chụp toàn cảnh', 'bộ ảnh sự kiện',
+        'xử lý ảnh', 'retouch', 'flycam', 'media', 'phóng sự ảnh',
+      ],
+    },
+  ];
+
   // Tự động phân loại nhóm việc chuẩn ICC
   function detectICCCategory(title = '') {
     const t = title.toLowerCase();
-    if (t.includes('tốt nghiệp') || t.includes('bế giảng') || t.includes('trao bằng') || t.includes('khai giảng')) {
-      return '3. Tổ chức sự kiện tại trường (Chụp hình tốt nghiệp)';
+    for (const rule of ICC_RULES) {
+      for (const kw of rule.keywords) {
+        if (t.includes(kw)) {
+          return rule.cat;
+        }
+      }
     }
-    if (t.includes('thiết bị') || t.includes('tài sản') || t.includes('mua sắm') || t.includes('studio') || t.includes('kỹ thuật')) {
-      return '5. Công tác Đảng viên & các hoạt động khác (Thiết bị & Studio)';
-    }
-    if (t.includes('tin bài') || t.includes('bài viết') || t.includes('bản tin') || t.includes('website')) {
-      return '1. Hoạt động truyền thông (Chụp hình & Tin bài)';
-    }
-    if (t.includes('tuyển sinh') || t.includes('tư vấn') || t.includes('hướng nghiệp')) {
-      return '2. Hoạt động hỗ trợ tuyển sinh';
-    }
-    if (t.includes('chi bộ') || t.includes('đảng') || t.includes('đảng viên')) {
-      return '5. Công tác Đảng viên & các hoạt động khác';
-    }
-    if (t.includes('chụp hình') || t.includes('nhiếp ảnh') || t.includes('media') || t.includes('quay phim')) {
+    if (t.includes('ảnh') || t.includes('hình') || t.includes('video') || t.includes('bài')) {
       return '1. Hoạt động truyền thông (Chụp hình & Tin bài)';
     }
     return '5. Công tác Đảng viên & các hoạt động khác';

@@ -518,6 +518,25 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - **Định dạng Excel chuẩn gọn**: Xuất file `.xlsx` định dạng cơ bản, rõ ràng, căn chỉnh độ rộng cột tối ưu và tải về ngay lập tức.
 - **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, ghi chép nhật ký công việc đầy đủ, kiểm tra build tĩnh thành công và tự động commit Git cục bộ.
 
+#### 33. Chuẩn hóa Báo cáo Tháng (Bổ sung Ngày/Giờ/Địa điểm) và Thiết lập 100+ Kịch bản Phân loại Tác nghiệp ICC
+- **Xử lý thiếu sót thông tin Thời gian và Địa điểm**:
+  - Trước đó, các dòng công việc chỉ hiển thị tiêu đề và ngày sơ sài, thiếu giờ tác nghiệp và địa điểm thực hiện (sân trường, hội trường, phòng ban).
+  - Cập nhật đồng bộ trên cả 3 giao diện: **Xem trước (Preview)**, **Bản In / Xuất PDF** và **Tệp Word (.docx)**:
+    - Bóc tách tự động Ngày (DD/MM), Giờ (HH:mm) và Địa điểm (`location`).
+    - Hiển thị trang trọng theo chuẩn văn bản hành chính: `+ Tiêu đề công việc (Giờ, Ngày - tại Địa điểm): Nội dung ghi chú`.
+    - Loại bỏ triệt để các chuỗi thừa hệ thống như `: Trích xuất từ Lịch công tác ICC Online (Cả ngày)`.
+    - Tách riêng mục kế hoạch tương lai vào `Phần II. KẾ HOẠCH CÔNG TÁC THÁNG...`.
+- **Thiết lập Bộ 100+ Kịch bản Từ khóa Phân loại Tác nghiệp ICC ([lib/icc.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/icc.ts))**:
+  - Xây dựng mạng lưới từ khóa toàn diện bao quát 100% các sự kiện và nhiệm vụ thực tế của đơn vị ICC IUH:
+    - *Nhóm 1 (Truyền thông & Tin bài)*: Chụp ảnh sự kiện, tin tức website, thông cáo báo chí, quay phim, dựng video recap, teaser, livestream, thiết kế backdrop, poster, standee, LED.
+    - *Nhóm 2 (Tuyển sinh & Hướng nghiệp)*: Tư vấn tuyển sinh, Open Day, đón đoàn THPT tham quan trường, cẩm nang tuyển sinh, livestream hướng nghiệp.
+    - *Nhóm 3 (Sự kiện trường & Tốt nghiệp)*: Lễ tốt nghiệp các khoa/viện, chấm áo cưới, khai giảng, kỷ niệm 70 năm IUH, ngày 20/11, hội nghị viên chức, đại hội đoàn thể.
+    - *Nhóm 4 (Phối hợp đơn vị)*: Hỗ trợ các Khoa, Viện, Phòng ban (Đào tạo, CTSV, TCHC, QLKH), đón đoàn kiểm định AUN-QA/ABET, lễ ký kết MOU, đón đối tác doanh nghiệp.
+    - *Nhóm 5 (Đảng & Khác)*: Sinh hoạt chi bộ, kiểm điểm đảng viên, thiết bị media, studio, màn hình LED, nghỉ lễ văn hóa, dã ngoại, xe agribank tài trợ.
+  - Đồng bộ bộ kịch bản này vào cả Tiện ích Chrome Extension ([icc-workflow-extension/content.js](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/icc-workflow-extension/content.js)).
+- **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm thử production build thành công 16/16 trang tĩnh, đóng gói tiện ích cập nhật và tự động commit Git cục bộ.
+
+
 
 
 
