@@ -26,8 +26,8 @@ export default function HomePage() {
       <header className="landing-header">
         <div className="landing-header-inner">
           <div className="landing-brand">
-            <Image src="/logo.svg" alt="aWorkPro" width={36} height={36} priority className="landing-logo" />
-            <span className="landing-brand-name">aWorkPro</span>
+            <Image src="/logo.svg" alt="ICC WorkFlow" width={36} height={36} priority className="landing-logo" />
+            <span className="landing-brand-name">ICC WorkFlow</span>
           </div>
 
           <div className="landing-header-actions">
@@ -65,7 +65,7 @@ export default function HomePage() {
             <span className="landing-hero-title-accent">không vất vả hơn.</span>
           </h1>
           <p className="landing-hero-sub">
-            aWorkPro giúp bạn và đội nhóm sắp xếp công việc, theo dõi tiến độ và hoàn thành mục tiêu — tất cả trong một không gian làm việc tinh gọn, trực quan.
+            ICC WorkFlow giúp bạn và đội ngũ Trung tâm TT-TT sắp xếp công việc, theo dõi tiến độ và hoàn thành mục tiêu — tất cả trong một không gian làm việc tinh gọn, trực quan.
           </p>
           <div className="landing-hero-cta-group">
             <a href={user ? '/admin/dashboard/' : '/login/'} className="landing-btn-primary">
@@ -146,8 +146,8 @@ export default function HomePage() {
       <footer className="landing-footer">
         <div className="landing-footer-inner">
           <div className="landing-footer-brand">
-            <Image src="/logo.svg" alt="aWorkPro" width={28} height={28} className="landing-logo" />
-            <span className="landing-footer-brand-name">aWorkPro</span>
+            <Image src="/logo.svg" alt="ICC WorkFlow" width={28} height={28} className="landing-logo" />
+            <span className="landing-footer-brand-name">ICC WorkFlow</span>
           </div>
           <p className="landing-footer-copy">
             &copy; {year} Bản quyền thuộc về Phan Minh Trí. All Rights Reserved.

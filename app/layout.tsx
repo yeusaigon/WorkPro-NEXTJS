@@ -7,8 +7,8 @@ import SwRegister from './sw-register';
 const inter = Inter({ subsets: ['latin', 'vietnamese'] });
 
 export const metadata: Metadata = {
-  title: 'WorkPro - Quản lý Công việc & Báo cáo ICC IUH',
-  description: 'Hệ thống quản lý công việc và xuất báo cáo công tác chuẩn hành chính - Trung tâm Thông tin - Truyền thông (ICC), Trường ĐH Công nghiệp TP.HCM.',
+  title: 'ICC WorkFlow - Quản trị Tác nghiệp & Báo cáo số ICC IUH',
+  description: 'Hệ thống quản trị tác nghiệp, lịch công tác và xuất báo cáo tự động chuẩn hành chính - Trung tâm Thông tin - Truyền thông (ICC), Trường ĐH Công nghiệp TP.HCM.',
   manifest: '/manifest.json',
   icons: {
     icon: '/logo.svg',

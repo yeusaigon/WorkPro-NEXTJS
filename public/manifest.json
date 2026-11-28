@@ -1,6 +1,6 @@
 {
-  "name": "aWorkPro - Quản lý công việc chuyên nghiệp",
-  "short_name": "aWorkPro",
+  "name": "ICC WorkFlow - Quản trị Tác nghiệp & Báo cáo số ICC IUH",
+  "short_name": "ICC WorkFlow",
   "description": "Quản lý công việc chuyên nghiệp, hiệu quả và trực quan.",
   "start_url": "/",
   "display": "standalone",

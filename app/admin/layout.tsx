@@ -281,7 +281,7 @@ export default function AdminLayout({
                 <Image src="/logo.svg" alt="" width={22} height={22} priority />
               </span>
               <span className="admin-sidebar-brand-copy">
-                <span className="admin-sidebar-brand-title">aWorkPro</span>
+                <span className="admin-sidebar-brand-title">ICC WorkFlow</span>
               </span>
             </Link>
             <button
@@ -374,7 +374,7 @@ export default function AdminLayout({
               <Image src="/logo.svg" alt="" width={20} height={20} priority />
             </span>
             <span className="admin-mobile-brand-copy">
-              <span className="admin-mobile-brand-title">aWorkPro</span>
+              <span className="admin-mobile-brand-title">ICC WorkFlow</span>
             </span>
           </Link>
 

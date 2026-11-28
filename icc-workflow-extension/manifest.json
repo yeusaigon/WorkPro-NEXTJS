@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "ICC WorkFlow - Đồng bộ Lịch Công tác",
+  "version": "1.0.0",
+  "description": "Tiện ích 1-Click trích xuất Lịch công tác từ icc.iuh.edu.vn và xuất file Excel / đồng bộ về ICC WorkFlow.",
+  "icons": {
+    "128": "icon.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://icc.iuh.edu.vn/online/modules/lichcongtac/*",
+        "https://icc.iuh.edu.vn/online/modules/lichcongtac/"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

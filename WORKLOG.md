@@ -343,6 +343,28 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - **Bổ sung tính năng "Dán dữ liệu lịch (Clipboard / Nhập nhanh)"**: Nút bấm trực tiếp trên thanh công cụ `/admin/schedule/`. Hỗ trợ người dùng bôi đen bảng trên ICC rồi bấm Ctrl+C và Ctrl+V vào WorkPro; hệ thống tự động nhận diện cả định dạng JSON lẫn text bảng sao chép.
   - **Cải thiện API Đồng bộ ngầm**: Bổ sung cơ chế bắt tay khởi tạo cookie từ `login.php` và thông báo lỗi rõ ràng khi gặp tường lửa phiên làm việc LiteSpeed.
 
+#### 18. Chính thức đổi tên thương hiệu thành ICC WorkFlow và Hoàn thiện 2 giải pháp trích xuất lịch ICC Online
+- **Chính thức đổi tên phần mềm thành ICC WorkFlow**:
+  - Người dùng lựa chọn phương án tên gọi chuyên nghiệp **ICC WorkFlow** thay thế cho `aWorkPro`.
+  - Cập nhật đồng bộ tại:
+    - Sidebar Header desktop và Mobile Topbar ([app/admin/layout.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/layout.tsx)).
+    - Tiêu đề và Metadata ứng dụng ([app/layout.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/layout.tsx)).
+    - Trang chủ và Chân trang Landing Page ([app/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.tsx)).
+    - Màn hình Đăng nhập ([app/login/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/login/page.tsx)).
+    - File cấu hình PWA ([public/manifest.json](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/public/manifest.json)).
+- **So sánh và triển khai 2 giải pháp trích xuất lịch từ `icc.iuh.edu.vn`**:
+  - **Giải pháp 1: Sao chép - Dán tự động nhận diện (Khả thi 100% sử dụng ngay lập tức)**:
+    - Người dùng chỉ cần bôi đen bảng lịch trên trang ICC và bấm `Ctrl+C` (hoặc `Cmd+C`).
+    - Sang tab ICC WorkFlow bấm **"Dán dữ liệu"** -> **"Dán nhanh từ Bộ nhớ tạm"**.
+    - Thuật toán regex tự động phân tách ngày, giờ, địa điểm, thành phần và tự động nhận diện nhóm việc chuẩn ICC vào báo cáo tháng.
+  - **Giải pháp 2: Xây dựng Tiện ích mở rộng Chrome chuyên dụng (`icc-workflow-extension`)**:
+    - Xây dựng trọn bộ Extension theo chuẩn Chrome Manifest V3 tại thư mục [icc-workflow-extension](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/icc-workflow-extension).
+    - Tự động nhúng 2 nút bấm trực tiếp vào giao diện trang ICC Online:
+      - Nút **"Đẩy sang ICC WorkFlow"**: 1-click tự động bóc tách và mở WorkFlow nạp việc.
+      - Nút **"Xuất file Excel"**: Tải về file `.csv` chuẩn Excel tiếng Việt UTF-8 BOM.
+    - Kèm tài liệu hướng dẫn cài đặt 3 bước [README.md](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/icc-workflow-extension/README.md).
+
+
 
 
 

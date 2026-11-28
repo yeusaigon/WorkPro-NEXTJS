@@ -122,7 +122,7 @@ export default function LoginPage() {
         {loading ? (
           <div id="loader" className="fixed inset-0 flex items-center justify-center bg-a-light z-50">
             <div className="flex flex-col items-center">
-              <Image src="/logo.svg" alt="aWorkPro Logo" width={80} height={80} priority className="rounded-full animate-pulse" />
+              <Image src="/logo.svg" alt="ICC WorkFlow Logo" width={80} height={80} priority className="rounded-full animate-pulse" />
               <p className="mt-4 text-a-primary-dark font-semibold">Đang tải...</p>
             </div>
           </div>
@@ -131,9 +131,9 @@ export default function LoginPage() {
             <div className="content-wrapper w-full max-w-sm">
               <div className="bg-white/80 backdrop-blur-xl p-8 rounded-2xl shadow-2xl border border-white/20 animate-fadeInUp">
                 <div className="flex flex-col items-center text-center">
-                  <Image src="/logo.svg" alt="aWorkPro Logo" width={80} height={80} priority className="rounded-full" />
-                  <h1 className="text-3xl font-bold text-a-primary-dark mt-4">aWorkPro</h1>
-                  <p className="text-a-secondary mt-1 mb-8">Đăng nhập để bắt đầu quản lý công việc của bạn.</p>
+                  <Image src="/logo.svg" alt="ICC WorkFlow Logo" width={80} height={80} priority className="rounded-full" />
+                  <h1 className="text-3xl font-bold text-a-primary-dark mt-4">ICC WorkFlow</h1>
+                  <p className="text-a-secondary mt-1 mb-8">Hệ thống Quản trị Tác nghiệp &amp; Báo cáo số ICC IUH</p>
 
                   <button
                     id="google-login-btn"
