@@ -481,6 +481,16 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - Đồng bộ cập nhật hiển thị Logo IUH chuẩn mực trên thanh điều hướng đầu trang và chân trang của Landing Page ([app/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.tsx)).
 - **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, ghi chép nhật ký công việc đầy đủ, kiểm tra build tĩnh thành công và tự động commit Git cục bộ.
 
+#### 30. Tinh chỉnh Header Trang Chủ: Nâng kích thước Logo IUH và Bố cục Cân đối Trang trọng
+- **Yêu cầu tinh chỉnh**:
+  - Logo IUH trên Header trang chủ [http://localhost:3000/](http://localhost:3000/) trước đó hơi nhỏ so với thanh điều hướng, chưa tạo được điểm nhấn nhận diện thương hiệu Nhà trường.
+- **Giải pháp xử lý**:
+  - Nâng chiều cao hiển thị của Logo IUH từ `h-8` (32px) lên `h-11 md:h-12` (44px - 48px), chiều rộng co dãn tự nhiên `w-auto object-contain`.
+  - Điều chỉnh chiều cao thanh Navigation Header lên `72px` để không gian thoáng đãng, sang trọng.
+  - Bổ sung đường phân cách tinh tế (`landing-brand-divider`) giữa Logo IUH và định danh `ICC WorkFlow`, tăng khoảng cách `gap: 14px`, tạo sự phân cấp thị giác chuẩn mực hành chính.
+- **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, ghi chép nhật ký công việc đầy đủ, kiểm tra dev server và tự động commit Git cục bộ.
+
+
 
 
 
