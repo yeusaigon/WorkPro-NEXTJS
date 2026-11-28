@@ -39,7 +39,6 @@ export default function SchedulePage() {
   const [availableWeeks, setAvailableWeeks] = useState<SheetWeekInfo[]>(ICC_WEEKS_CATALOG);
 
   // Filters
-  const [onlyMine, setOnlyMine] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [periodFilter, setPeriodFilter] = useState<'all' | 'morning' | 'afternoon'>('all');
 
@@ -434,10 +433,6 @@ export default function SchedulePage() {
   const filteredEvents = useMemo(() => {
     let list = [...events];
 
-    if (onlyMine) {
-      list = list.filter((e) => e.isMyEvent);
-    }
-
     if (periodFilter === 'morning') {
       list = list.filter((e) => !e.start || parseInt(e.start.split(':')[0], 10) < 12);
     } else if (periodFilter === 'afternoon') {
@@ -455,7 +450,7 @@ export default function SchedulePage() {
     }
 
     return list;
-  }, [events, onlyMine, periodFilter, searchTerm]);
+  }, [events, periodFilter, searchTerm]);
 
   /* ── Gom nhóm sự kiện theo ngày (Thứ 2 đến Chủ nhật) ── */
   const groupedByDay = useMemo(() => {
@@ -627,30 +622,11 @@ export default function SchedulePage() {
           </div>
 
           <span style={{ fontSize: 12, color: '#64748b' }}>
-            {events.length} sự kiện
-            {onlyMine ? ' (đang lọc lịch của bạn)' : ''}
+            {filteredEvents.length} sự kiện trong tuần
           </span>
         </div>
 
         <div className="sched-control-right">
-          {/* Segmented Switcher */}
-          <div className="sched-segmented">
-            <button
-              type="button"
-              className={`sched-segmented-btn ${!onlyMine ? 'active' : ''}`}
-              onClick={() => setOnlyMine(false)}
-            >
-              Tất cả nhân sự
-            </button>
-            <button
-              type="button"
-              className={`sched-segmented-btn ${onlyMine ? 'active' : ''}`}
-              onClick={() => setOnlyMine(true)}
-            >
-              Lịch của tôi
-            </button>
-          </div>
-
           {/* Session filter */}
           <select
             className="sched-filter-select"
@@ -683,16 +659,6 @@ export default function SchedulePage() {
           <p style={{ margin: 0, color: '#64748b', fontSize: 14 }}>
             Không tìm thấy sự kiện nào phù hợp với bộ lọc hiện tại.
           </p>
-          {onlyMine && (
-            <button
-              type="button"
-              className="sched-tool-btn sched-tool-btn-primary"
-              style={{ marginTop: 14 }}
-              onClick={() => setOnlyMine(false)}
-            >
-              Xem tất cả sự kiện trong tuần
-            </button>
-          )}
         </div>
       ) : (
         <div className="sched-agenda-card">
@@ -749,7 +715,7 @@ export default function SchedulePage() {
                       const isAdding = addingId === ev.id;
 
                       return (
-                        <div key={ev.id} className={`sched-event-row ${ev.isMyEvent ? 'mine' : ''}`}>
+                        <div key={ev.id} className="sched-event-row">
                           {/* Time */}
                           <div className="sched-event-time-col">
                             <span className="sched-event-time">
@@ -762,9 +728,6 @@ export default function SchedulePage() {
                           <div className="sched-event-details">
                             <div className="sched-event-title-line">
                               <h3 className="sched-event-title">{ev.title}</h3>
-                              {ev.isMyEvent && (
-                                <span className="sched-tag-mine">Lịch của bạn</span>
-                              )}
                             </div>
 
                             <div className="sched-event-meta-line">
@@ -788,10 +751,7 @@ export default function SchedulePage() {
                                   {ev.assigned.map((p, idx) => (
                                     <span
                                       key={idx}
-                                      style={{
-                                        fontWeight: p.toLowerCase().includes('trí') || p.toLowerCase().includes('tri') ? 700 : 500,
-                                        color: p.toLowerCase().includes('trí') || p.toLowerCase().includes('tri') ? '#0284c7' : 'inherit',
-                                      }}
+                                      style={{ fontWeight: 600, color: '#334155' }}
                                     >
                                       {idx > 0 ? ', ' : ''}
                                       {p}

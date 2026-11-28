@@ -724,6 +724,19 @@ Stack: **Next.js + React + TypeScript + Firebase**
 - **Kiểm thử**:
   - `npm run build` hoàn thành với 0 lỗi, kiểm tra TypeScript và sinh tĩnh toàn bộ 17 routes thành công.
 
+### 50. Loại bỏ phần Lịch của tôi trên trang Team Nhiếp ảnh ([app/admin/schedule/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/page.tsx)) (2026-11-28)
+- **Mục tiêu & Tinh giản giao diện**:
+  - Trang Lịch công tác (`/admin/schedule/`) phục vụ chung cho toàn bộ chuyên viên trong Team Nhiếp ảnh (chụp hình sự kiện, tốt nghiệp, phóng sự...).
+  - Việc có nút chuyển đổi "Lịch của tôi" gắn cứng với tên riêng gây nhầm lẫn khi các nhân sự khác trong đơn vị cùng sử dụng trang này để theo dõi và xuất báo cáo.
+- **Các thay đổi đã thực hiện**:
+  - Loại bỏ hoàn toàn khối chuyển đổi Segmented Control `[ Tất cả nhân sự | Lịch của tôi ]`.
+  - Loại bỏ nhãn thẻ `Lịch của bạn` (`sched-tag-mine`) và đường viền riêng biệt trên từng hàng sự kiện.
+  - Chuẩn hóa định dạng hiển thị tên nhân sự tác nghiệp đồng nhất, trang nhã cho tất cả mọi người.
+  - Giữ nguyên và tối ưu ô tìm kiếm đa năng tức thì `Tìm sự kiện, địa điểm, nhân sự...` cùng bộ lọc buổi `Cả ngày | Buổi sáng | Buổi chiều`.
+- **Kiểm thử & Đóng gói**:
+  - `npm run build` thành công 100%, sinh tĩnh đầy đủ 17 routes mà không phát sinh lỗi.
+
+
 
 
 
@@ -864,6 +877,19 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - Hiển thị chấm tròn chỉ báo màu xanh (`admin-nav-group-dot`) trên tiêu đề nhóm khi nhóm đó đang đóng nhưng có chứa trang đang hoạt động.
 - **Kiểm thử**:
   - `npm run build` hoàn thành với 0 lỗi, kiểm tra TypeScript và sinh tĩnh toàn bộ 17 routes thành công.
+
+### 50. Loại bỏ phần Lịch của tôi trên trang Team Nhiếp ảnh ([app/admin/schedule/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/page.tsx)) (2026-11-28)
+- **Mục tiêu & Tinh giản giao diện**:
+  - Trang Lịch công tác (`/admin/schedule/`) phục vụ chung cho toàn bộ chuyên viên trong Team Nhiếp ảnh (chụp hình sự kiện, tốt nghiệp, phóng sự...).
+  - Việc có nút chuyển đổi "Lịch của tôi" gắn cứng với tên riêng gây nhầm lẫn khi các nhân sự khác trong đơn vị cùng sử dụng trang này để theo dõi và xuất báo cáo.
+- **Các thay đổi đã thực hiện**:
+  - Loại bỏ hoàn toàn khối chuyển đổi Segmented Control `[ Tất cả nhân sự | Lịch của tôi ]`.
+  - Loại bỏ nhãn thẻ `Lịch của bạn` (`sched-tag-mine`) và đường viền riêng biệt trên từng hàng sự kiện.
+  - Chuẩn hóa định dạng hiển thị tên nhân sự tác nghiệp đồng nhất, trang nhã cho tất cả mọi người.
+  - Giữ nguyên và tối ưu ô tìm kiếm đa năng tức thì `Tìm sự kiện, địa điểm, nhân sự...` cùng bộ lọc buổi `Cả ngày | Buổi sáng | Buổi chiều`.
+- **Kiểm thử & Đóng gói**:
+  - `npm run build` thành công 100%, sinh tĩnh đầy đủ 17 routes mà không phát sinh lỗi.
+
 
 
 
