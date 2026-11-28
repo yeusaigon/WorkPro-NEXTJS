@@ -680,6 +680,31 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - `npm run build` vượt qua 100% kiểm tra TypeScript và sinh tĩnh toàn bộ 16 routes, bao gồm `/admin/news`.
   - Tuân thủ nghiêm ngặt quy tắc không sử dụng emoji, định dạng liên kết `file://` chuẩn mực.
 
+### 48. Xây dựng Module Tổ Công đoàn và Tích hợp nạp Báo cáo tháng Mục I.5 (2026-11-28)
+- **Mục tiêu & Nghiệp vụ Tổ Công đoàn cơ sở**:
+  - Xây dựng phân hệ nghiệp vụ chuyên biệt cho **Tổ Công đoàn Trung tâm Thông tin & Truyền thông (ICC - IUH)** tại `/admin/union/`.
+  - Quản lý toàn diện 4 mặt công tác đặc thù của tổ chức Công đoàn cơ sở tại trường đại học:
+    1. *Sinh hoạt định kỳ & Thu nộp công đoàn phí*: Theo dõi danh sách 8 đoàn viên, đánh dấu nộp phí tháng 100%, ghi nhận họp tổ định kỳ.
+    2. *Chăm lo đời sống & Phúc lợi*: Tự động lọc đoàn viên có ngày sinh trong tháng (ví dụ: tháng 11 có 3 đoàn viên), thăm hỏi ốm đau, hiếu hỉ, trợ cấp khó khăn, quản lý quỹ tương trợ.
+    3. *Phong trào thi đua & Thiện nguyện*: Tham gia Hội thao CBVC IUH (Cầu lông, Kéo co), phong trào chào mừng 20/11, 8/3, 20/10, Tết thiếu nhi 1/6, hiến máu tình nguyện, đóng góp Quỹ vì người nghèo.
+    4. *Bồi dưỡng đoàn viên & Khen thưởng*: Giới thiệu đoàn viên ưu tú cho Chi bộ bồi dưỡng kết nạp Đảng, chấm điểm thi đua Tổ Công đoàn vững mạnh xuất sắc.
+- **Tích hợp Tự động vào Báo cáo tháng ([lib/icc.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/icc.ts))**:
+  - Bổ sung danh mục `cong_doan` ("Công tác Tổ Công đoàn & Đoàn thể") với ánh xạ trực tiếp vào `5. Công tác Đảng viên & các hoạt động khác`.
+  - Mở rộng bộ kịch bản từ khóa nhận diện tự động (`công đoàn`, `tổ công đoàn`, `công đoàn viên`, `sinh hoạt công đoàn`, `công đoàn phí`, `thăm hỏi ốm đau`, `hiếu hỉ`, `hội thao cbvc`, `đoàn viên ưu tú`...).
+  - Trang bị nút 1-Click `+ Đưa vào Báo cáo` và thanh công cụ thao tác hàng loạt (`Nạp vào Báo cáo tháng`, `Xem trước chuỗi`, `Sao chép`) để dữ liệu tự động đổ về **Mục I.5** trang Lập Báo cáo tháng (`/admin/report/`).
+- **Xuất Báo cáo Tổ Công đoàn (.docx) chuẩn thể thức ([lib/union-report-exporter.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/union-report-exporter.ts))**:
+  - Hỗ trợ xuất file Word chuẩn văn bản hành chính nộp Ban Chấp hành Công đoàn Trường ĐH Công nghiệp TP.HCM:
+    - Tiêu ngữ, số hiệu công văn, quốc hiệu.
+    - Phần I: Tình hình đoàn viên và người lao động.
+    - Phần II: Kết quả hoạt động 4 mặt công tác trong tháng.
+    - Phần III: Kế hoạch hoạt động tháng tới.
+    - Nơi nhận và chữ ký Tổ trưởng Tổ Công đoàn.
+- **Cập nhật Điều hướng ([app/admin/layout.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/layout.tsx))**:
+  - Thêm menu `Tổ Công đoàn` cùng biểu tượng đoàn thể `UnionIcon` vào nhóm Tác nghiệp trên Sidebar.
+- **Kiểm thử & Đóng gói**:
+  - Next.js build (`npm run build`) hoàn tất xuất sắc, sinh tĩnh thành công 17/17 routes (bao gồm `/admin/union`).
+
+
 
 
 
@@ -774,6 +799,31 @@ Stack: **Next.js + React + TypeScript + Firebase**
 - **Kiểm thử & Tương thích Static Export**:
   - `npm run build` vượt qua 100% kiểm tra TypeScript và sinh tĩnh toàn bộ 16 routes, bao gồm `/admin/news`.
   - Tuân thủ nghiêm ngặt quy tắc không sử dụng emoji, định dạng liên kết `file://` chuẩn mực.
+
+### 48. Xây dựng Module Tổ Công đoàn và Tích hợp nạp Báo cáo tháng Mục I.5 (2026-11-28)
+- **Mục tiêu & Nghiệp vụ Tổ Công đoàn cơ sở**:
+  - Xây dựng phân hệ nghiệp vụ chuyên biệt cho **Tổ Công đoàn Trung tâm Thông tin & Truyền thông (ICC - IUH)** tại `/admin/union/`.
+  - Quản lý toàn diện 4 mặt công tác đặc thù của tổ chức Công đoàn cơ sở tại trường đại học:
+    1. *Sinh hoạt định kỳ & Thu nộp công đoàn phí*: Theo dõi danh sách 8 đoàn viên, đánh dấu nộp phí tháng 100%, ghi nhận họp tổ định kỳ.
+    2. *Chăm lo đời sống & Phúc lợi*: Tự động lọc đoàn viên có ngày sinh trong tháng (ví dụ: tháng 11 có 3 đoàn viên), thăm hỏi ốm đau, hiếu hỉ, trợ cấp khó khăn, quản lý quỹ tương trợ.
+    3. *Phong trào thi đua & Thiện nguyện*: Tham gia Hội thao CBVC IUH (Cầu lông, Kéo co), phong trào chào mừng 20/11, 8/3, 20/10, Tết thiếu nhi 1/6, hiến máu tình nguyện, đóng góp Quỹ vì người nghèo.
+    4. *Bồi dưỡng đoàn viên & Khen thưởng*: Giới thiệu đoàn viên ưu tú cho Chi bộ bồi dưỡng kết nạp Đảng, chấm điểm thi đua Tổ Công đoàn vững mạnh xuất sắc.
+- **Tích hợp Tự động vào Báo cáo tháng ([lib/icc.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/icc.ts))**:
+  - Bổ sung danh mục `cong_doan` ("Công tác Tổ Công đoàn & Đoàn thể") với ánh xạ trực tiếp vào `5. Công tác Đảng viên & các hoạt động khác`.
+  - Mở rộng bộ kịch bản từ khóa nhận diện tự động (`công đoàn`, `tổ công đoàn`, `công đoàn viên`, `sinh hoạt công đoàn`, `công đoàn phí`, `thăm hỏi ốm đau`, `hiếu hỉ`, `hội thao cbvc`, `đoàn viên ưu tú`...).
+  - Trang bị nút 1-Click `+ Đưa vào Báo cáo` và thanh công cụ thao tác hàng loạt (`Nạp vào Báo cáo tháng`, `Xem trước chuỗi`, `Sao chép`) để dữ liệu tự động đổ về **Mục I.5** trang Lập Báo cáo tháng (`/admin/report/`).
+- **Xuất Báo cáo Tổ Công đoàn (.docx) chuẩn thể thức ([lib/union-report-exporter.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/union-report-exporter.ts))**:
+  - Hỗ trợ xuất file Word chuẩn văn bản hành chính nộp Ban Chấp hành Công đoàn Trường ĐH Công nghiệp TP.HCM:
+    - Tiêu ngữ, số hiệu công văn, quốc hiệu.
+    - Phần I: Tình hình đoàn viên và người lao động.
+    - Phần II: Kết quả hoạt động 4 mặt công tác trong tháng.
+    - Phần III: Kế hoạch hoạt động tháng tới.
+    - Nơi nhận và chữ ký Tổ trưởng Tổ Công đoàn.
+- **Cập nhật Điều hướng ([app/admin/layout.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/layout.tsx))**:
+  - Thêm menu `Tổ Công đoàn` cùng biểu tượng đoàn thể `UnionIcon` vào nhóm Tác nghiệp trên Sidebar.
+- **Kiểm thử & Đóng gói**:
+  - Next.js build (`npm run build`) hoàn tất xuất sắc, sinh tĩnh thành công 17/17 routes (bao gồm `/admin/union`).
+
 
 
 

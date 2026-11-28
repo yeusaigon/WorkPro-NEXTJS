@@ -35,6 +35,7 @@ const navGroups: NavGroup[] = [
       { href: '/admin/video/', label: 'Team Video', icon: VideoIcon },
       { href: '/admin/ctv/', label: 'Team Cộng tác viên', icon: UsersIcon },
       { href: '/admin/business/', label: 'Team Sự kiện Doanh nghiệp', icon: BusinessIcon },
+      { href: '/admin/union/', label: 'Tổ Công đoàn', icon: UnionIcon },
     ],
   },
   {
@@ -99,6 +100,16 @@ function BusinessIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path d="M3 21h18M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16M9 9h1M9 13h1M9 17h1M14 9h1M14 13h1M14 17h1" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function UnionIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1v12Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M4 22v-7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <circle cx="12" cy="7.5" r="1.5" stroke="currentColor" strokeWidth="1.5" />
     </svg>
   );
 }

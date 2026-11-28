@@ -70,6 +70,14 @@ export const ICC_CATEGORIES: ICCCategory[] = [
     order: 7,
   },
   {
+    id: 'cong_doan',
+    label: 'Công tác Tổ Công đoàn & Đoàn thể',
+    shortLabel: 'Công đoàn',
+    optgroup: 'Công tác đoàn thể',
+    sectionTitle: '5. Công tác Đảng viên & các hoạt động khác',
+    order: 7.5,
+  },
+  {
     id: 'sang_kien',
     label: 'Sáng kiến, giải pháp phát triển',
     shortLabel: 'Sáng kiến',
@@ -183,6 +191,22 @@ export const ICC_CLASSIFICATION_RULES = [
       'học tập nghị quyết', 'nghị quyết trung ương', 'kết nạp đảng', 'chuyển đảng chính thức',
       'đánh giá đảng viên', 'phân loại đảng viên', 'hồ sơ đảng viên', 'lý luận chính trị', 'bồi dưỡng lý luận',
       'đảng viên mới', 'công tác đảng', 'đảng phí',
+    ],
+  },
+
+  // ─── 3B. NHÓM 5A: CÔNG TÁC TỔ CÔNG ĐOÀN & ĐOÀN THỂ (cong_doan) ───
+  {
+    category: 'cong_doan',
+    keywords: [
+      'công đoàn', 'tổ công đoàn', 'công đoàn viên', 'đoàn viên công đoàn', 'sinh hoạt công đoàn', 'họp công đoàn', 'họp tổ công đoàn',
+      'công đoàn phí', 'đóng phí công đoàn', 'thu phí công đoàn', 'quỹ công đoàn', 'quỹ tương trợ',
+      'thăm hỏi ốm đau', 'thăm hỏi thai sản', 'hiếu hỉ', 'trợ cấp khó khăn', 'chúc mừng sinh nhật', 'sinh nhật đoàn viên',
+      'ngày 8/3', 'quốc tế phụ nữ', 'ngày 20/10', 'phụ nữ việt nam', 'ngày 20/11', 'ngày nhà giáo',
+      'hội thao cbvc', 'hội thao cán bộ', 'giải bóng đá cbvc', 'giải cầu lông cbvc', 'giải bóng bàn cbvc',
+      'tết thiếu nhi', '1/6', 'trung thu con em', 'tết trung thu', 'khen thưởng học sinh giỏi',
+      'hiến máu tình nguyện', 'hiến máu nhân đạo', 'quỹ vì người nghèo', 'quỹ đền ơn đáp nghĩa', 'cứu trợ bão lũ',
+      'đoàn viên ưu tú', 'giới thiệu đoàn viên ưu tú', 'thi đua công đoàn', 'xếp loại tổ công đoàn',
+      'văn hóa công sở', 'văn phòng xanh', 'tiết kiệm điện nước',
     ],
   },
 
