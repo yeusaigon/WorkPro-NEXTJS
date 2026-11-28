@@ -110,21 +110,48 @@ export default function NewsPage() {
     [db]
   );
 
-  /* ── 3. Load News Data from local JSON ── */
+  /* ── 3. Load News Data from local JSON + Firestore Cloud Collection ── */
   const loadNewsData = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch('/data/iuh_news.json?_t=' + Date.now());
-      if (!res.ok) throw new Error('Không thể tải dữ liệu tin tức');
-      const data: IUHNewsItem[] = await res.json();
-      setAllItems(data);
+      // 1. Fetch static base dataset
+      let mergedData: IUHNewsItem[] = [];
+      try {
+        const res = await fetch('/data/iuh_news.json?_t=' + Date.now());
+        if (res.ok) {
+          mergedData = await res.json();
+        }
+      } catch (err) {
+        console.warn('Không thể đọc iuh_news.json:', err);
+      }
+
+      // 2. Query Firestore iuh_news collection (cloud sync across all devices)
+      if (db) {
+        try {
+          const liveCol = collection(db, 'iuh_news');
+          const liveSnap = await getDocs(liveCol);
+          if (!liveSnap.empty) {
+            const map = new Map<string, IUHNewsItem>();
+            mergedData.forEach((it) => map.set(it.id || it.link, it));
+            liveSnap.docs.forEach((doc) => {
+              const liveItem = doc.data() as IUHNewsItem;
+              map.set(liveItem.id || liveItem.link, liveItem);
+            });
+            mergedData = Array.from(map.values()).sort((a, b) => b.date.localeCompare(a.date));
+          }
+        } catch (dbErr) {
+          console.warn('Không tải được tin tức đám mây Firestore:', dbErr);
+        }
+      }
+
+      setAllItems(mergedData);
     } catch (err) {
       console.error('Lỗi nạp tin tức:', err);
       showToast('Không thể tải dữ liệu tin tức IUH.');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [db]);
 
   useEffect(() => {
     loadNewsData();

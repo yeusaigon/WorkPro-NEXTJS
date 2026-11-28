@@ -1,0 +1,34 @@
+name: Tu dong cao tin tuc IUH moi nhat
+
+on:
+  schedule:
+    # Chay tu dong moi ngay vao luc 00:00 UTC (07:00 sang gio Viet Nam)
+    - cron: '0 0 * * *'
+  workflow_dispatch: # Cho phep bam nut chay thu cong tren GitHub bat cu luc nao
+
+jobs:
+  crawl-and-update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install requests
+
+      - name: Crawl IUH News and Announcements
+        run: |
+          python3 scripts/crawl-iuh-news.py
+
+      - name: Commit and push if changed
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add public/data/iuh_news.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "chore(news): tu dong cap nhat tin tuc iuh moi nhat [skip ci]" && git push)
