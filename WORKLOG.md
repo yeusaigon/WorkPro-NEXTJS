@@ -53,6 +53,15 @@ Stack: **Next.js + React + TypeScript + Firebase**
 - Nâng cấp **@types/react** & **@types/react-dom**: `^19.3.3` và `^19.3.0`.
 - Kiểm tra biên dịch & build production: `npm run build` hoàn thành xuất sắc 11/11 routes trong 3.4 giây.
 
+#### 5. Điều chỉnh Nơi nhận trong Báo cáo Tháng
+- Theo yêu cầu thực tế, lược bỏ dòng `- Chi bộ TT TT-TT (để b/c);` khỏi mục **Nơi nhận** ở cả 3 chế độ:
+  - Bản xem trước Canvas trực tiếp trên web (`A4 Preview`).
+  - Bản in trực tiếp / Xuất PDF (`handlePrint`).
+  - Bản tải file Word (.docx) native (`handleExportWord`).
+- Nơi nhận chuẩn hiện tại:
+  - `- Ban Giám đốc ICC (để b/c);`
+  - `- Lưu: VT, Hồ sơ cá nhân.`
+
 ---
 
 ### [2026-09-07]
