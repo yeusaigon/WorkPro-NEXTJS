@@ -623,6 +623,37 @@ Stack: **Next.js + React + TypeScript + Firebase**
     5. **CSS [app/admin/report/report.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/report.css)**: Bổ sung thuộc tính `font-weight: normal;` cho class `.rp-icc-indent`.
 - **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm thử `npm run build` thành công xuất sắc 16/16 routes tĩnh.
 
+#### 46. Phát Triển Công Cụ Báo Cáo Nhiếp Ảnh Đặc Thù (.docx) Trích Xuất Dữ Liệu Tự Động Từ Google Sheet
+- **Bối cảnh & Nhu cầu nghiệp vụ thực tế**:
+  - Phân tích file báo cáo mẫu của chuyên viên Nhiếp ảnh ICC (Hà Hữu Tài) tại tệp: [Tài_Bao cao thang 06 _KH thang 07 2026 (1).doc](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/T%C3%A0i_Bao%20cao%20thang%2006%20_KH%20thang%2007%202026%20(1).doc).
+  - Khảo sát đặc thù báo cáo của chuyên viên Nhiếp ảnh: Toàn bộ các buổi tác nghiệp chụp ảnh sự kiện trong tháng không trình bày rời rạc từng dòng như các bộ phận khác mà được gom nhóm lại thành **MỘT ĐOẠN VĂN DUY NHẤT** tại Mục I.1 (Hoạt động truyền thông) theo cấu trúc:
+    `- Chụp hình tháng MM/YYYY: [Sự kiện 1] ([ngày/tháng]); [Sự kiện 2] ([ngày/tháng]); [Sự kiện 3] ([ngày/tháng]); ...`
+  - Kèm quy tắc gom ngày thông minh: Nếu một sự kiện diễn ra nhiều ngày (như xét tuyển nghiên cứu sinh, chụp ảnh đồng phục, đón đoàn AUN-QA), chuỗi ngày được gộp tự động thành `(01,02/06)` hoặc `(21,23,27/06)` hoặc `(30/06 - 02/07)`.
+  - Thay vì chuyên viên phải ngồi đọc thủ công 4-5 tab tuần của Google Sheet và tổng hợp bằng tay từng sự kiện, hệ thống cần tự động quét toàn bộ lịch của tháng và xuất thẳng ra file Word chuẩn mẫu.
+- **Xây dựng module logic trích xuất & tạo file Word ([lib/photo-report-exporter.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/photo-report-exporter.ts))**:
+  - `getWeeksForMonth(year, month)`: Tự động lọc ra toàn bộ các tuần trong danh mục `ICC_WEEKS_CATALOG` có chứa các ngày thuộc tháng được chọn (ví dụ: Tháng 6 gồm tuần 23, 24, 25, 26, 27; Tháng 11 gồm tuần 44, 45, 46, 47, 48, 49).
+  - `fetchMonthEventsFromGoogleSheet(year, month)`: Tải dữ liệu CSV từ Google Sheet của tất cả các tuần trong tháng song song bằng `Promise.all` giúp tối ưu tốc độ.
+  - `processPhotoEvents(events, year, month, staffKeyword)`:
+    - Lọc bỏ các công việc nội bộ như 5S văn phòng.
+    - Lọc sự kiện theo chuyên viên (Hà Hữu Tài, Phan Minh Trí) hoặc trích xuất toàn bộ sự kiện truyền thông cả tháng.
+    - Làm sạch tiêu đề (loại bỏ xuống dòng, khoảng trắng thừa, tiền tố trùng lặp).
+    - Gom nhóm các sự kiện có cùng tên và tạo nhãn ngày theo đúng chuẩn đặc thù: `(DD/MM)`, `(DD1,DD2/MM)` hoặc `(D1/M1 - D2/M2)`.
+  - `buildPhotoReportParagraph(items, month, year)`: Tự động lắp ghép đoạn văn `- Chụp hình tháng MM/YYYY: ...` nối các sự kiện bằng dấu chấm phẩy `; `.
+  - `exportPhotoReportDocx(...)`: Khởi tạo file Word `.docx` chuẩn 100% thể thức văn bản hành chính: Quốc hiệu, Tiêu ngữ, Tiêu đề tháng báo cáo và tháng kế hoạch, Phần I (với Mục 1 có tiền tố in đậm + danh sách sự kiện chữ thường; Mục 2, 3, 4; Mục 5 Hoạt động khác), Phần II Kế hoạch tháng tới (VR Tour, Nhận diện thương hiệu, Tập huấn, Tuyển sinh, Hoạt động khác) và Phần III Kiến nghị, kèm bảng chữ ký người làm báo cáo.
+- **Tích hợp Giao diện Modal trên Trang Lịch Công Tác ([app/admin/schedule/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/page.tsx), [app/admin/schedule/schedule.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/schedule.css))**:
+  - Nút công cụ nổi bật trên Header: `Báo cáo Nhiếp ảnh đặc thù (.docx)` với tông màu tím chàm trang trọng.
+  - Modal thông minh đa chức năng:
+    - Thanh điều khiển: Chọn Tháng (1-12), Năm (2026, 2027), Nhân sự (Thái Tài, Phan Minh Trí, Toàn bộ lịch cả tháng, Tùy chỉnh tên) và nút Quét dữ liệu Google Sheet.
+    - Tab 1 (Chụp hình tháng): Xem trước và chỉnh sửa trực tiếp đoạn văn tổng hợp; bảng danh sách từng sự kiện với checkbox chọn/bỏ chọn theo thời gian thực (tự động cập nhật đoạn văn tương ứng).
+    - Tab 2 (Hoạt động khác): Tùy chỉnh các đầu việc như chụp ảnh Human of IUH, đồng phục...
+    - Tab 3 (Kế hoạch tháng tới): Điền sẵn mẫu chuẩn của team Nhiếp ảnh ICC.
+    - Tab 4 (Kiến nghị & Ký duyệt): Họ tên người báo cáo, chức danh, ngày lập và nội dung đề xuất.
+    - Các nút hành động: **Tải file Word (.docx) chuẩn mẫu**, **Sao chép đoạn văn** vào clipboard, và **Nạp vào Công việc** cá nhân trên hệ thống.
+- **Kiểm thử & Đóng gói**:
+  - Build tĩnh Next.js (`npm run build`) vượt qua kiểm tra TypeScript và sinh thành công 16/16 routes tĩnh mà không có bất kỳ cảnh báo lỗi nào.
+  - Tuân thủ nghiêm ngặt quy chuẩn: Không dùng emoji trong mã nguồn và giao diện, tạo link liên kết markdown chuẩn `file://`, duy trì commit Git cục bộ.
+
+
 
 
 
@@ -659,6 +690,37 @@ Stack: **Next.js + React + TypeScript + Firebase**
     4. **Thể thức Bảng chi tiết**: Gỡ bỏ thẻ `<b>` quanh tên công việc ở cột nội dung của cả HTML in và JSX xem trước.
     5. **CSS [app/admin/report/report.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/report.css)**: Bổ sung thuộc tính `font-weight: normal;` cho class `.rp-icc-indent`.
 - **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm thử `npm run build` thành công xuất sắc 16/16 routes tĩnh.
+
+#### 46. Phát Triển Công Cụ Báo Cáo Nhiếp Ảnh Đặc Thù (.docx) Trích Xuất Dữ Liệu Tự Động Từ Google Sheet
+- **Bối cảnh & Nhu cầu nghiệp vụ thực tế**:
+  - Phân tích file báo cáo mẫu của chuyên viên Nhiếp ảnh ICC (Hà Hữu Tài) tại tệp: [Tài_Bao cao thang 06 _KH thang 07 2026 (1).doc](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/T%C3%A0i_Bao%20cao%20thang%2006%20_KH%20thang%2007%202026%20(1).doc).
+  - Khảo sát đặc thù báo cáo của chuyên viên Nhiếp ảnh: Toàn bộ các buổi tác nghiệp chụp ảnh sự kiện trong tháng không trình bày rời rạc từng dòng như các bộ phận khác mà được gom nhóm lại thành **MỘT ĐOẠN VĂN DUY NHẤT** tại Mục I.1 (Hoạt động truyền thông) theo cấu trúc:
+    `- Chụp hình tháng MM/YYYY: [Sự kiện 1] ([ngày/tháng]); [Sự kiện 2] ([ngày/tháng]); [Sự kiện 3] ([ngày/tháng]); ...`
+  - Kèm quy tắc gom ngày thông minh: Nếu một sự kiện diễn ra nhiều ngày (như xét tuyển nghiên cứu sinh, chụp ảnh đồng phục, đón đoàn AUN-QA), chuỗi ngày được gộp tự động thành `(01,02/06)` hoặc `(21,23,27/06)` hoặc `(30/06 - 02/07)`.
+  - Thay vì chuyên viên phải ngồi đọc thủ công 4-5 tab tuần của Google Sheet và tổng hợp bằng tay từng sự kiện, hệ thống cần tự động quét toàn bộ lịch của tháng và xuất thẳng ra file Word chuẩn mẫu.
+- **Xây dựng module logic trích xuất & tạo file Word ([lib/photo-report-exporter.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/photo-report-exporter.ts))**:
+  - `getWeeksForMonth(year, month)`: Tự động lọc ra toàn bộ các tuần trong danh mục `ICC_WEEKS_CATALOG` có chứa các ngày thuộc tháng được chọn (ví dụ: Tháng 6 gồm tuần 23, 24, 25, 26, 27; Tháng 11 gồm tuần 44, 45, 46, 47, 48, 49).
+  - `fetchMonthEventsFromGoogleSheet(year, month)`: Tải dữ liệu CSV từ Google Sheet của tất cả các tuần trong tháng song song bằng `Promise.all` giúp tối ưu tốc độ.
+  - `processPhotoEvents(events, year, month, staffKeyword)`:
+    - Lọc bỏ các công việc nội bộ như 5S văn phòng.
+    - Lọc sự kiện theo chuyên viên (Hà Hữu Tài, Phan Minh Trí) hoặc trích xuất toàn bộ sự kiện truyền thông cả tháng.
+    - Làm sạch tiêu đề (loại bỏ xuống dòng, khoảng trắng thừa, tiền tố trùng lặp).
+    - Gom nhóm các sự kiện có cùng tên và tạo nhãn ngày theo đúng chuẩn đặc thù: `(DD/MM)`, `(DD1,DD2/MM)` hoặc `(D1/M1 - D2/M2)`.
+  - `buildPhotoReportParagraph(items, month, year)`: Tự động lắp ghép đoạn văn `- Chụp hình tháng MM/YYYY: ...` nối các sự kiện bằng dấu chấm phẩy `; `.
+  - `exportPhotoReportDocx(...)`: Khởi tạo file Word `.docx` chuẩn 100% thể thức văn bản hành chính: Quốc hiệu, Tiêu ngữ, Tiêu đề tháng báo cáo và tháng kế hoạch, Phần I (với Mục 1 có tiền tố in đậm + danh sách sự kiện chữ thường; Mục 2, 3, 4; Mục 5 Hoạt động khác), Phần II Kế hoạch tháng tới (VR Tour, Nhận diện thương hiệu, Tập huấn, Tuyển sinh, Hoạt động khác) và Phần III Kiến nghị, kèm bảng chữ ký người làm báo cáo.
+- **Tích hợp Giao diện Modal trên Trang Lịch Công Tác ([app/admin/schedule/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/page.tsx), [app/admin/schedule/schedule.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/schedule.css))**:
+  - Nút công cụ nổi bật trên Header: `Báo cáo Nhiếp ảnh đặc thù (.docx)` với tông màu tím chàm trang trọng.
+  - Modal thông minh đa chức năng:
+    - Thanh điều khiển: Chọn Tháng (1-12), Năm (2026, 2027), Nhân sự (Thái Tài, Phan Minh Trí, Toàn bộ lịch cả tháng, Tùy chỉnh tên) và nút Quét dữ liệu Google Sheet.
+    - Tab 1 (Chụp hình tháng): Xem trước và chỉnh sửa trực tiếp đoạn văn tổng hợp; bảng danh sách từng sự kiện với checkbox chọn/bỏ chọn theo thời gian thực (tự động cập nhật đoạn văn tương ứng).
+    - Tab 2 (Hoạt động khác): Tùy chỉnh các đầu việc như chụp ảnh Human of IUH, đồng phục...
+    - Tab 3 (Kế hoạch tháng tới): Điền sẵn mẫu chuẩn của team Nhiếp ảnh ICC.
+    - Tab 4 (Kiến nghị & Ký duyệt): Họ tên người báo cáo, chức danh, ngày lập và nội dung đề xuất.
+    - Các nút hành động: **Tải file Word (.docx) chuẩn mẫu**, **Sao chép đoạn văn** vào clipboard, và **Nạp vào Công việc** cá nhân trên hệ thống.
+- **Kiểm thử & Đóng gói**:
+  - Build tĩnh Next.js (`npm run build`) vượt qua kiểm tra TypeScript và sinh thành công 16/16 routes tĩnh mà không có bất kỳ cảnh báo lỗi nào.
+  - Tuân thủ nghiêm ngặt quy chuẩn: Không dùng emoji trong mã nguồn và giao diện, tạo link liên kết markdown chuẩn `file://`, duy trì commit Git cục bộ.
+
 
 
 

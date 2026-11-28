@@ -17,6 +17,14 @@ import {
   type ScheduleMeta,
   type SheetWeekInfo,
 } from '@/lib/schedule-parser';
+import {
+  fetchMonthEventsFromGoogleSheet,
+  processPhotoEvents,
+  buildPhotoReportParagraph,
+  exportPhotoReportDocx,
+  type PhotoGroupedItem,
+  type PhotoReportConfig,
+} from '@/lib/photo-report-exporter';
 
 export default function SchedulePage() {
   const [user, setUser] = useState<any>(null);
@@ -39,6 +47,30 @@ export default function SchedulePage() {
   const [addedEventIds, setAddedEventIds] = useState<Set<string>>(new Set());
   const [addingId, setAddingId] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  /* ── Photo Report Modal States ── */
+  const [openPhotoModal, setOpenPhotoModal] = useState(false);
+  const [photoYear, setPhotoYear] = useState<number>(2026);
+  const [photoMonth, setPhotoMonth] = useState<number>(new Date().getMonth() + 1); // 1-12
+  const [photoStaffOption, setPhotoStaffOption] = useState<'tai' | 'tri' | 'all' | 'custom'>('tai');
+  const [photoCustomStaff, setPhotoCustomStaff] = useState<string>('');
+  const [photoLoading, setPhotoLoading] = useState(false);
+  const [photoGroupedItems, setPhotoGroupedItems] = useState<PhotoGroupedItem[]>([]);
+  const [photoParagraph, setPhotoParagraph] = useState<string>('');
+  const [activePhotoTab, setActivePhotoTab] = useState<'events' | 'other' | 'plan' | 'meta'>('events');
+
+  // Content fields for Photo Report
+  const [photoOtherActivities, setPhotoOtherActivities] = useState<string>(
+    '- Chụp ảnh, thiết kế cho tuyến bài Human of IUH.\n- Chụp ảnh quảng bá cho đồng phục mới.'
+  );
+  const [photoNextMonthPlan, setPhotoNextMonthPlan] = useState<string>(
+    '- Cải tổ, định hướng xây dựng team Sáng tạo theo định hướng phát triển mới. Tuyển Cộng tác viên mới theo tiêu chí phù hợp với định hướng. Tuyển mẫu ảnh phục vụ cho các hoạt động quảng bá, chụp ảnh, quay clip cho trường.\n- Tập huấn kỹ năng chụp ảnh, sửa ảnh, thiết kế cho Cộng tác viên Team Sáng tạo.\n- Làm đề xuất sửa chữa thay mới thiết bị chụp ảnh bị hư hỏng, để đảm bảo thiết bị khi công tác và chất lượng hình ảnh.\n- Tiếp tục thực hiện tuyến bài chào mừng 70 năm - Human of IUH.\n- Các công việc thường xuyên khác theo lịch công tác.'
+  );
+  const [photoSuggestions, setPhotoSuggestions] = useState<string>('');
+  const [photoAuthorName, setPhotoAuthorName] = useState<string>('Hà Hữu Tài');
+  const [photoAuthorTitle, setPhotoAuthorTitle] = useState<string>('Chuyên viên Nhiếp ảnh');
+  const [photoDocDate, setPhotoDocDate] = useState<string>('');
+  const [isExportingPhotoWord, setIsExportingPhotoWord] = useState<boolean>(false);
 
   const auth = useMemo(() => getFirebaseAuth(), []);
   const db = useMemo(() => getFirebaseDb(), []);
@@ -240,6 +272,168 @@ export default function SchedulePage() {
     showToast('Đã tải file .ics đồng bộ Google Calendar!');
   };
 
+  /* ── Handler Quét dữ liệu Báo cáo Nhiếp ảnh đặc thù cả tháng từ Google Sheet ── */
+  const handleScanPhotoMonth = useCallback(
+    async (
+      targetMonth = photoMonth,
+      targetYear = photoYear,
+      staffOpt = photoStaffOption,
+      customStaff = photoCustomStaff
+    ) => {
+      setPhotoLoading(true);
+      try {
+        const staffKeyword =
+          staffOpt === 'tai'
+            ? 'Tài'
+            : staffOpt === 'tri'
+            ? 'Trí'
+            : staffOpt === 'all'
+            ? 'all'
+            : customStaff;
+        const rawEvents = await fetchMonthEventsFromGoogleSheet(targetYear, targetMonth);
+        const items = processPhotoEvents(rawEvents, targetYear, targetMonth, staffKeyword);
+        setPhotoGroupedItems(items);
+        const para = buildPhotoReportParagraph(items, targetMonth, targetYear);
+        setPhotoParagraph(para);
+
+        const nextM = targetMonth + 1 > 12 ? 1 : targetMonth + 1;
+        const nextY = targetMonth + 1 > 12 ? targetYear + 1 : targetYear;
+        setPhotoDocDate(`TP. Hồ Chí Minh, ngày 02 tháng ${String(nextM).padStart(2, '0')} năm ${nextY}`);
+
+        if (staffOpt === 'tai') {
+          setPhotoAuthorName('Hà Hữu Tài');
+          setPhotoAuthorTitle('Chuyên viên Nhiếp ảnh');
+        } else if (staffOpt === 'tri') {
+          setPhotoAuthorName('Phan Minh Trí');
+          setPhotoAuthorTitle('Chuyên viên Truyền thông & Media');
+        }
+
+        showToast(`Đã nhận diện ${items.length} đầu việc chụp hình trong Tháng ${targetMonth}/${targetYear}!`);
+      } catch (err) {
+        console.error('Lỗi quét lịch chụp ảnh Google Sheet:', err);
+        showToast('Không thể quét lịch từ Google Sheet. Vui lòng thử lại!');
+      } finally {
+        setPhotoLoading(false);
+      }
+    },
+    [photoMonth, photoYear, photoStaffOption, photoCustomStaff]
+  );
+
+  // Tự động quét khi mở modal lần đầu
+  useEffect(() => {
+    if (openPhotoModal && photoGroupedItems.length === 0) {
+      handleScanPhotoMonth(photoMonth, photoYear, photoStaffOption, photoCustomStaff);
+    }
+  }, [openPhotoModal, photoGroupedItems.length, handleScanPhotoMonth, photoMonth, photoYear, photoStaffOption, photoCustomStaff]);
+
+  // Toggle single item
+  const handleTogglePhotoItem = (id: string) => {
+    setPhotoGroupedItems((prev) => {
+      const updated = prev.map((it) => (it.id === id ? { ...it, selected: !it.selected } : it));
+      const newPara = buildPhotoReportParagraph(updated, photoMonth, photoYear);
+      setPhotoParagraph(newPara);
+      return updated;
+    });
+  };
+
+  // Toggle all items
+  const handleToggleAllPhotoItems = (selectAll: boolean) => {
+    setPhotoGroupedItems((prev) => {
+      const updated = prev.map((it) => ({ ...it, selected: selectAll }));
+      const newPara = buildPhotoReportParagraph(updated, photoMonth, photoYear);
+      setPhotoParagraph(newPara);
+      return updated;
+    });
+  };
+
+  // Copy paragraph to clipboard
+  const handleCopyPhotoParagraph = () => {
+    if (!photoParagraph) return;
+    navigator.clipboard.writeText(photoParagraph);
+    showToast('Đã sao chép đoạn văn chụp hình vào bộ nhớ tạm!');
+  };
+
+  // Export DOCX
+  const handleExportPhotoDocx = async () => {
+    setIsExportingPhotoWord(true);
+    try {
+      const blob = await exportPhotoReportDocx({
+        month: photoMonth,
+        year: photoYear,
+        photoParagraph,
+        config: {
+          year: photoYear,
+          month: photoMonth,
+          staffKeyword: photoStaffOption,
+          authorName: photoAuthorName,
+          authorTitle: photoAuthorTitle,
+          docDate: photoDocDate,
+          includeOtherActivities: photoOtherActivities
+            .split('\n')
+            .map((l) => l.trim())
+            .filter(Boolean),
+          nextMonthPlan: photoNextMonthPlan
+            .split('\n')
+            .map((l) => l.trim())
+            .filter(Boolean),
+          suggestions: photoSuggestions,
+        },
+      });
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const mStr = String(photoMonth).padStart(2, '0');
+      const authorSlug = (photoAuthorName || 'Chuyen_Vien_Nhiep_Anh').replace(/\s+/g, '_');
+      a.download = `Bao_Cao_Nhiep_Anh_Thang_${mStr}_${photoYear}_${authorSlug}.docx`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Đã xuất file Word Báo cáo Nhiếp ảnh đặc thù thành công!');
+    } catch (err) {
+      console.error('Lỗi xuất file Word:', err);
+      showToast('Đã xảy ra lỗi khi tạo file Word. Vui lòng thử lại!');
+    } finally {
+      setIsExportingPhotoWord(false);
+    }
+  };
+
+  // Import photo items into user Firebase tasks
+  const handleImportPhotoItemsToTasks = async () => {
+    if (!user) {
+      showToast('Vui lòng đăng nhập để nạp vào danh sách công việc cá nhân!');
+      return;
+    }
+    const selected = photoGroupedItems.filter((it) => it.selected);
+    if (selected.length === 0) {
+      showToast('Vui lòng chọn ít nhất một sự kiện để nạp!');
+      return;
+    }
+
+    try {
+      const tasksCol = collection(db, 'users', user.uid, 'tasks');
+      let count = 0;
+      for (const it of selected) {
+        const firstDate = it.dates[0] || `${photoYear}-${String(photoMonth).padStart(2, '0')}-01`;
+        await addDoc(tasksCol, {
+          title: `Chụp hình: ${it.title}`,
+          category: 'chup_hinh',
+          priority: 'Quan trọng',
+          endDate: firstDate,
+          description: `Tác nghiệp chụp ảnh sự kiện theo lịch công tác ICC. Ngày: ${it.dateDisplay}. Phân công: ${it.assignedText || ''}`.trim(),
+          status: 'done',
+          isRecurring: false,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        });
+        count++;
+      }
+      showToast(`Đã nạp ${count} công việc chụp hình vào danh sách cá nhân thành công!`);
+    } catch (err) {
+      console.error('Lỗi nạp công việc:', err);
+      showToast('Lỗi khi nạp công việc. Vui lòng thử lại!');
+    }
+  };
+
   /* ── Lọc danh sách sự kiện ── */
   const filteredEvents = useMemo(() => {
     let list = [...events];
@@ -324,6 +518,19 @@ export default function SchedulePage() {
             </svg>
             Dán lịch ICC (Tổng quan)
           </Link>
+          <button
+            type="button"
+            className="sched-tool-btn sched-tool-btn-photo"
+            onClick={() => setOpenPhotoModal(true)}
+            title="Xuất Báo cáo Nhiếp ảnh đặc thù chuẩn file Word (.docx) từ Google Sheet"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <circle cx="12" cy="14" r="3"/>
+            </svg>
+            Báo cáo Nhiếp ảnh đặc thù (.docx)
+          </button>
           <button
             type="button"
             className="sched-tool-btn"
@@ -635,6 +842,383 @@ export default function SchedulePage() {
               </div>
             );
           })}
+        </div>
+      )}
+
+      {/* ─── Photo Report Modal (Báo cáo Nhiếp ảnh đặc thù ICC) ─── */}
+      {openPhotoModal && (
+        <div className="photo-modal-overlay" onClick={() => setOpenPhotoModal(false)}>
+          <div className="photo-modal-card" onClick={(e) => e.stopPropagation()}>
+            {/* Header */}
+            <div className="photo-modal-header">
+              <div className="photo-modal-header-info">
+                <h2>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#4f46e5' }}>
+                    <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <circle cx="12" cy="14" r="3"/>
+                  </svg>
+                  Xuất dữ liệu & Báo cáo Nhiếp ảnh đặc thù (.docx)
+                </h2>
+                <p>Tự động quét toàn bộ Google Sheet cả tháng, gom dải ngày thông minh và xuất file Word chuẩn mẫu chuyên viên Nhiếp ảnh ICC</p>
+              </div>
+              <button
+                type="button"
+                className="photo-modal-close-btn"
+                onClick={() => setOpenPhotoModal(false)}
+                title="Đóng cửa sổ"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18"/>
+                  <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              </button>
+            </div>
+
+            {/* Quick Config Bar */}
+            <div className="photo-config-bar">
+              <div className="photo-config-group">
+                <span className="photo-config-label">Tháng báo cáo:</span>
+                <select
+                  className="photo-select"
+                  value={photoMonth}
+                  onChange={(e) => {
+                    const m = Number(e.target.value);
+                    setPhotoMonth(m);
+                    handleScanPhotoMonth(m, photoYear, photoStaffOption, photoCustomStaff);
+                  }}
+                >
+                  {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
+                    <option key={m} value={m}>
+                      Tháng {m < 10 ? `0${m}` : m}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  className="photo-select"
+                  value={photoYear}
+                  onChange={(e) => {
+                    const y = Number(e.target.value);
+                    setPhotoYear(y);
+                    handleScanPhotoMonth(photoMonth, y, photoStaffOption, photoCustomStaff);
+                  }}
+                >
+                  <option value={2026}>Năm 2026</option>
+                  <option value={2027}>Năm 2027</option>
+                </select>
+
+                <span className="photo-config-label" style={{ marginLeft: 6 }}>Chuyên viên:</span>
+                <select
+                  className="photo-select"
+                  value={photoStaffOption}
+                  onChange={(e) => {
+                    const opt = e.target.value as any;
+                    setPhotoStaffOption(opt);
+                    handleScanPhotoMonth(photoMonth, photoYear, opt, photoCustomStaff);
+                  }}
+                >
+                  <option value="tai">Thái Tài (Hà Hữu Tài - Nhiếp ảnh)</option>
+                  <option value="tri">Phan Minh Trí (Media & TT)</option>
+                  <option value="all">Toàn bộ sự kiện trong tháng (Tất cả)</option>
+                  <option value="custom">Nhập tên tùy chọn...</option>
+                </select>
+
+                {photoStaffOption === 'custom' && (
+                  <input
+                    type="text"
+                    className="photo-select"
+                    placeholder="Nhập tên nhân sự..."
+                    value={photoCustomStaff}
+                    onChange={(e) => setPhotoCustomStaff(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        handleScanPhotoMonth(photoMonth, photoYear, 'custom', photoCustomStaff);
+                      }
+                    }}
+                    style={{ width: 140 }}
+                  />
+                )}
+              </div>
+
+              <button
+                type="button"
+                className="photo-scan-btn"
+                onClick={() => handleScanPhotoMonth(photoMonth, photoYear, photoStaffOption, photoCustomStaff)}
+                disabled={photoLoading}
+                title="Quét lại Google Sheet của tháng này"
+              >
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  style={{ animation: photoLoading ? 'spin 1s linear infinite' : 'none' }}
+                >
+                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path d="M3 3v5h5" />
+                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                  <path d="M16 16h5v5" />
+                </svg>
+                {photoLoading ? 'Đang quét...' : 'Quét Google Sheet'}
+              </button>
+            </div>
+
+            {/* Navigation Tabs */}
+            <div className="photo-tabs-bar">
+              <button
+                type="button"
+                className={`photo-tab-btn ${activePhotoTab === 'events' ? 'active' : ''}`}
+                onClick={() => setActivePhotoTab('events')}
+              >
+                1. Chụp hình tháng ({photoGroupedItems.filter((i) => i.selected).length}/{photoGroupedItems.length})
+              </button>
+              <button
+                type="button"
+                className={`photo-tab-btn ${activePhotoTab === 'other' ? 'active' : ''}`}
+                onClick={() => setActivePhotoTab('other')}
+              >
+                2. Các hoạt động khác (Mục I.5)
+              </button>
+              <button
+                type="button"
+                className={`photo-tab-btn ${activePhotoTab === 'plan' ? 'active' : ''}`}
+                onClick={() => setActivePhotoTab('plan')}
+              >
+                3. Kế hoạch tháng tới (Mục II)
+              </button>
+              <button
+                type="button"
+                className={`photo-tab-btn ${activePhotoTab === 'meta' ? 'active' : ''}`}
+                onClick={() => setActivePhotoTab('meta')}
+              >
+                4. Kiến nghị & Ký duyệt (Mục III)
+              </button>
+            </div>
+
+            {/* Tab Body */}
+            <div className="photo-modal-body">
+              {activePhotoTab === 'events' && (
+                <>
+                  {/* Live Paragraph Preview */}
+                  <div className="photo-preview-box">
+                    <div className="photo-preview-header">
+                      <span>Đoạn văn tổng hợp xuất hiện tại Mục I.1 (Báo cáo tháng):</span>
+                      <button
+                        type="button"
+                        onClick={handleCopyPhotoParagraph}
+                        style={{ border: 'none', background: 'none', color: '#4f46e5', fontWeight: 600, fontSize: 12, cursor: 'pointer' }}
+                      >
+                        Sao chép đoạn văn
+                      </button>
+                    </div>
+                    <textarea
+                      className="photo-preview-textarea"
+                      value={photoParagraph}
+                      onChange={(e) => setPhotoParagraph(e.target.value)}
+                      placeholder="Nội dung chuỗi chụp hình tổng hợp..."
+                      rows={4}
+                    />
+                  </div>
+
+                  {/* Events Checklist */}
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+                      <span style={{ fontSize: 13, fontWeight: 700, color: '#1e293b' }}>
+                        Danh sách sự kiện đã quét từ Google Sheet ({photoGroupedItems.length}):
+                      </span>
+                      <div style={{ display: 'flex', gap: 8 }}>
+                        <button
+                          type="button"
+                          onClick={() => handleToggleAllPhotoItems(true)}
+                          style={{ border: 'none', background: 'none', color: '#0284c7', fontSize: 12, cursor: 'pointer', fontWeight: 600 }}
+                        >
+                          Chọn tất cả
+                        </button>
+                        <span style={{ color: '#cbd5e1' }}>|</span>
+                        <button
+                          type="button"
+                          onClick={() => handleToggleAllPhotoItems(false)}
+                          style={{ border: 'none', background: 'none', color: '#64748b', fontSize: 12, cursor: 'pointer', fontWeight: 600 }}
+                        >
+                          Bỏ chọn tất cả
+                        </button>
+                      </div>
+                    </div>
+
+                    {photoLoading ? (
+                      <div style={{ textAlign: 'center', padding: '30px', color: '#64748b', fontSize: 13 }}>
+                        Đang quét và phân tích dữ liệu Google Sheet của cả tháng...
+                      </div>
+                    ) : photoGroupedItems.length === 0 ? (
+                      <div style={{ textAlign: 'center', padding: '30px', color: '#64748b', fontSize: 13, background: '#f8fafc', borderRadius: 8 }}>
+                        Chưa tìm thấy sự kiện nào cho nhân sự đã chọn. Bạn có thể chọn "Toàn bộ sự kiện trong tháng" hoặc bấm "Quét Google Sheet" lại.
+                      </div>
+                    ) : (
+                      <div className="photo-events-list">
+                        {photoGroupedItems.map((item) => (
+                          <label key={item.id} className="photo-event-item">
+                            <input
+                              type="checkbox"
+                              checked={item.selected}
+                              onChange={() => handleTogglePhotoItem(item.id)}
+                            />
+                            <span className="photo-date-badge">{item.dateDisplay}</span>
+                            <span className="photo-event-title">{item.title}</span>
+                            {item.assignedText && (
+                              <span className="photo-assigned-text" title={item.assignedText}>
+                                {item.assignedText}
+                              </span>
+                            )}
+                          </label>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
+
+              {activePhotoTab === 'other' && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  <label style={{ fontSize: 13, fontWeight: 700, color: '#1e293b' }}>
+                    Mục I.5: Các hoạt động khác trong tháng (mỗi dòng một việc):
+                  </label>
+                  <p style={{ margin: 0, fontSize: 12, color: '#64748b' }}>
+                    Chuẩn mẫu chuyên viên Nhiếp ảnh ICC thường bao gồm: chụp ảnh cho tuyến bài Human of IUH, chụp quảng bá đồng phục mới, thiết kế media...
+                  </p>
+                  <textarea
+                    className="photo-preview-textarea"
+                    rows={6}
+                    value={photoOtherActivities}
+                    onChange={(e) => setPhotoOtherActivities(e.target.value)}
+                    placeholder="- Chụp ảnh, thiết kế cho tuyến bài Human of IUH.&#10;- Chụp ảnh quảng bá cho đồng phục mới."
+                  />
+                </div>
+              )}
+
+              {activePhotoTab === 'plan' && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  <label style={{ fontSize: 13, fontWeight: 700, color: '#1e293b' }}>
+                    Mục II: Kế hoạch công tác tháng tới (các công việc thuộc Mục II.5):
+                  </label>
+                  <p style={{ margin: 0, fontSize: 12, color: '#64748b' }}>
+                    File Word xuất ra sẽ tự động chứa đầy đủ các đầu mục chuẩn: 1. VR Tour; 2. Nhận diện thương hiệu; 3. Tập huấn nghiệp vụ; 4. Tuyển sinh; 5. Các hoạt động khác:
+                  </p>
+                  <textarea
+                    className="photo-preview-textarea"
+                    rows={8}
+                    value={photoNextMonthPlan}
+                    onChange={(e) => setPhotoNextMonthPlan(e.target.value)}
+                    placeholder="Nhập kế hoạch chi tiết cho tháng tới..."
+                  />
+                </div>
+              )}
+
+              {activePhotoTab === 'meta' && (
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 16 }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    <label style={{ fontSize: 12.5, fontWeight: 600, color: '#334155' }}>
+                      Họ và tên người làm báo cáo:
+                    </label>
+                    <input
+                      type="text"
+                      className="photo-select"
+                      value={photoAuthorName}
+                      onChange={(e) => setPhotoAuthorName(e.target.value)}
+                      placeholder="Ví dụ: Hà Hữu Tài"
+                    />
+                  </div>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    <label style={{ fontSize: 12.5, fontWeight: 600, color: '#334155' }}>
+                      Chức danh người báo cáo:
+                    </label>
+                    <input
+                      type="text"
+                      className="photo-select"
+                      value={photoAuthorTitle}
+                      onChange={(e) => setPhotoAuthorTitle(e.target.value)}
+                      placeholder="Chuyên viên Nhiếp ảnh"
+                    />
+                  </div>
+
+                  <div style={{ gridColumn: 'span 2', display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    <label style={{ fontSize: 12.5, fontWeight: 600, color: '#334155' }}>
+                      Dòng ngày tháng ký báo cáo (trên cùng bên phải):
+                    </label>
+                    <input
+                      type="text"
+                      className="photo-select"
+                      value={photoDocDate}
+                      onChange={(e) => setPhotoDocDate(e.target.value)}
+                      placeholder="TP. Hồ Chí Minh, ngày 02 tháng 07 năm 2026"
+                    />
+                  </div>
+
+                  <div style={{ gridColumn: 'span 2', display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    <label style={{ fontSize: 12.5, fontWeight: 600, color: '#334155' }}>
+                      Mục III: Một số kiến nghị - đề xuất (để trống nếu không có):
+                    </label>
+                    <textarea
+                      className="photo-preview-textarea"
+                      rows={4}
+                      value={photoSuggestions}
+                      onChange={(e) => setPhotoSuggestions(e.target.value)}
+                      placeholder="- Đề xuất kiểm tra, bảo dưỡng định kỳ các ống kính và thân máy ảnh canon/sony.&#10;- Đề xuất trang bị thêm thẻ nhớ tốc độ cao..."
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Footer */}
+            <div className="photo-modal-footer">
+              <div className="photo-footer-left">
+                <span>
+                  Đã chọn <b>{photoGroupedItems.filter((i) => i.selected).length}</b> sự kiện tác nghiệp chụp hình
+                </span>
+              </div>
+
+              <div className="photo-footer-actions">
+                <button
+                  type="button"
+                  className="photo-btn-secondary"
+                  onClick={handleCopyPhotoParagraph}
+                  title="Sao chép chuỗi - Chụp hình tháng..."
+                >
+                  Sao chép đoạn văn
+                </button>
+
+                <button
+                  type="button"
+                  className="photo-btn-secondary"
+                  onClick={handleImportPhotoItemsToTasks}
+                  title="Nạp tất cả các sự kiện này vào danh sách Công việc cá nhân trên hệ thống"
+                >
+                  Nạp vào Công việc
+                </button>
+
+                <button
+                  type="button"
+                  className="photo-btn-primary"
+                  onClick={handleExportPhotoDocx}
+                  disabled={isExportingPhotoWord}
+                  title="Tải file Word (.docx) chuẩn mẫu của chuyên viên Nhiếp ảnh ICC"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                  {isExportingPhotoWord ? 'Đang tạo Word...' : 'Tải file Word (.docx) chuẩn mẫu'}
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </section>
