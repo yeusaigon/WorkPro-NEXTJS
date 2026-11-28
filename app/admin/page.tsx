@@ -914,7 +914,7 @@ export default function AdminPage() {
               <article key={task.id || `task-${index}`} className={`work-card ${cardStatusClass(task)}`}>
                 <div className="work-card-top">
                   <div className="work-card-title-wrap">
-                    <span className="work-card-kicker">{task.priority || 'Thường'}</span>
+                    <span className="work-card-kicker">{getICCCategoryShortLabel(task.category) || 'Công việc'}</span>
                     <h3 className="work-card-title">{task.title}</h3>
                   </div>
                 </div>
@@ -1108,10 +1108,10 @@ export default function AdminPage() {
                 </div>
               </div>
 
-              {/* Hạn hoàn thành & Mức độ ưu tiên */}
+              {/* Hạn hoàn thành & Địa điểm */}
               <div className="dialog-two-col">
                 <div className="task-form-section">
-                  <label className="task-form-label">Hạn hoàn thành</label>
+                  <label className="task-form-label">Hạn hoàn thành (Ngày)</label>
                   <input
                     className="input"
                     type="date"
@@ -1121,42 +1121,27 @@ export default function AdminPage() {
                   />
                 </div>
                 <div className="task-form-section">
-                  <label className="task-form-label">Mức độ ưu tiên</label>
-                  <select
-                    className="input"
-                    value={form.priority}
-                    disabled={isSaving}
-                    onChange={(e) => setForm((prev) => ({ ...prev, priority: e.target.value }))}
-                  >
-                    <option>Thường</option>
-                    <option>Quan trọng</option>
-                    <option>Khẩn cấp</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Địa điểm & Người phối hợp */}
-              <div className="dialog-two-col">
-                <div className="task-form-section">
-                  <label className="task-form-label">Địa điểm</label>
+                  <label className="task-form-label">Địa điểm diễn ra</label>
                   <input
                     className="input"
-                    placeholder="Hội trường E2, NC3, Sân trường..."
+                    placeholder="Hội trường E2, NC3, Sân trường nhà A..."
                     value={form.location}
                     disabled={isSaving}
                     onChange={(e) => setForm((prev) => ({ ...prev, location: e.target.value }))}
                   />
                 </div>
-                <div className="task-form-section">
-                  <label className="task-form-label">Người phối hợp</label>
-                  <input
-                    className="input"
-                    placeholder="Phan Minh Trí, CTV..."
-                    value={form.collaborator}
-                    disabled={isSaving}
-                    onChange={(e) => setForm((prev) => ({ ...prev, collaborator: e.target.value }))}
-                  />
-                </div>
+              </div>
+
+              {/* Người phối hợp */}
+              <div className="task-form-section">
+                <label className="task-form-label">Người phối hợp / Đơn vị phối hợp</label>
+                <input
+                  className="input"
+                  placeholder="Phan Minh Trí, CTV, Khoa/Viện..."
+                  value={form.collaborator}
+                  disabled={isSaving}
+                  onChange={(e) => setForm((prev) => ({ ...prev, collaborator: e.target.value }))}
+                />
               </div>
 
               {/* Mô tả chi tiết */}

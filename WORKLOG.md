@@ -536,6 +536,17 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - Đồng bộ bộ kịch bản này vào cả Tiện ích Chrome Extension ([icc-workflow-extension/content.js](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/icc-workflow-extension/content.js)).
 - **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm thử production build thành công 16/16 trang tĩnh, đóng gói tiện ích cập nhật và tự động commit Git cục bộ.
 
+#### 34. Tối ưu Giao diện Quản trị Tác nghiệp: Loại bỏ hoàn toàn trường Mức độ ưu tiên
+- **Định hướng phần mềm**:
+  - Phần mềm hiện tại chuyển hướng tập trung vào **Thu thập dữ liệu, Quản trị tác nghiệp & Tự động xuất báo cáo tháng** cho đơn vị ICC IUH, không còn mục đích nhắc việc cá nhân đơn thuần.
+  - Trường "Mức độ ưu tiên" (Thường / Quan trọng / Khẩn cấp) trở nên dư thừa và gây rối giao diện nhập liệu.
+- **Giải pháp xử lý ([app/admin/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/page.tsx))**:
+  - Loại bỏ hoàn toàn trường chọn "Mức độ ưu tiên" trong Modal Tạo công việc mới và Chỉnh sửa công việc.
+  - Bố cục lại form nhập liệu cân đối: Cột 1 là `Hạn hoàn thành (Ngày)`, Cột 2 là `Địa điểm diễn ra`, giúp tập trung đúng vào các thông tin phục vụ xuất báo cáo.
+  - Thay thế nhãn hiển thị ưu tiên trên thẻ công việc thành **Nhãn nhóm việc chuẩn ICC** (`work-card-kicker`), giúp người dùng nhận biết ngay nhóm việc phân loại.
+- **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, ghi chép nhật ký công việc đầy đủ, kiểm tra build tĩnh thành công và tự động commit Git cục bộ.
+
+
 
 
 
