@@ -116,6 +116,46 @@
   color: rgba(71, 85, 105, 0.5);
 }
 
+/* ─── Dán lịch ICC Button (Unified Toolbar Action) ─── */
+.work-paste-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  height: 52px;
+  padding: 0 20px;
+  border-radius: 14px;
+  border: none;
+  background: #0284c7;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.28);
+  transition: all var(--duration-fast) var(--ease-out-expo);
+  flex-shrink: 0;
+}
+
+.work-paste-btn:hover {
+  background: #0369a1;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(2, 132, 199, 0.36);
+}
+
+.work-paste-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.work-paste-btn svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-width: 2.2;
+}
+
 .work-create-button {
   display: inline-flex;
   align-items: center;
@@ -505,6 +545,15 @@
     padding: 0 8px;
     font-size: 13px;
     border-radius: 10px;
+  }
+
+  .work-paste-btn {
+    min-height: 44px;
+    height: 44px;
+    padding: 0 14px;
+    font-size: 13px;
+    border-radius: 10px;
+    width: 100%;
   }
 
   /* Hide desktop create button since mobile has floating FAB */

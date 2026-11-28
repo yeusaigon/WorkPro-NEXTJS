@@ -427,6 +427,17 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - Tương thích và đồng bộ giao diện trên cả màn hình máy tính và ngăn kéo di động (Mobile Drawer).
 - **Tuân thủ quy chuẩn dự án**: Không sử dụng emoji, kiểm tra biên dịch build thành công, chỉ commit local và không git push.
 
+#### 23. Thiết kế Đồng nhất Nút "Dán lịch ICC" trên Thanh công cụ Bàn làm việc
+- **Chuẩn hóa kích thước & phong cách thiết kế**:
+  - Loại bỏ hoàn toàn các thông số inline style cũ (chiều cao 44px, bo góc 12px, nền xanh nhạt) gây lệch hàng so với các ô nhập liệu bên cạnh.
+  - Xây dựng lớp kiểu dáng chuyên dụng `.work-paste-btn` trong [app/admin/dashboard/dashboard.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/dashboard/dashboard.css) và áp dụng tại [app/admin/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/page.tsx):
+    - **Khớp nối hình khối chuẩn 100%**: Chiều cao `52px` và bo góc `14px` đồng bộ tuyệt đối với ô tìm kiếm (`.work-search`) và các dropdown chọn tháng, nhóm việc, sắp xếp (`.work-control`).
+    - **Phong cách Nút hành động chính (Primary CTA)**: Mang sắc xanh cobalt `#0284c7`, chữ trắng nổi bật, biểu tượng 18px sắc nét và bóng đổ mềm mại `box-shadow: 0 4px 14px rgba(2, 132, 199, 0.28)`.
+    - **Hiệu ứng chuyển động mượt mà**: Hiệu ứng hover nâng nhẹ `translateY(-1px)`, tăng độ sâu chiều không gian, mang lại cảm giác phản hồi cao cấp.
+    - **Tương thích hoàn hảo trên di động**: Tự động co giãn theo chiều rộng màn hình nhỏ (`height: 44px`, `border-radius: 10px`, `width: 100%`).
+- **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm thử production build thành công, duy trì commit Git cục bộ và không git push.
+
+
 
 
 
