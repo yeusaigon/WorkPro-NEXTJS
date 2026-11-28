@@ -400,114 +400,154 @@ export default function SchedulePage() {
         </div>
       )}
 
-      {/* ─── Header ─── */}
+      {/* ─── 1. Header ─── */}
       <header className="sched-header">
-        <div className="sched-title-box">
-          <h1>Lịch nhiếp ảnh và tác nghiệp ICC</h1>
-          <p>Tự động đồng bộ từ Lịch phân công ICC &bull; 1 chạm đưa vào báo cáo tháng</p>
+        <div className="sched-header-title">
+          <h1>Lịch tác nghiệp &amp; Nhiếp ảnh</h1>
+          <span className="sched-badge-unit">ICC - IUH</span>
         </div>
 
-        <div className="sched-header-actions">
+        <div className="sched-header-tools">
           <button
             type="button"
-            className="sched-btn"
+            className="sched-tool-btn"
             onClick={() => setSyncModalOpen(true)}
             title="Đồng bộ trực tiếp từ website ICC Online"
           >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+              <path d="M16 16h5v5" />
+            </svg>
             Đồng bộ ICC Online
           </button>
           <button
             type="button"
-            className="sched-btn"
+            className="sched-tool-btn"
             onClick={() => setBookmarkletModalOpen(true)}
-            title="Sử dụng nút Bookmarklet trên thanh Dấu trang"
+            title="Sử dụng tiện ích Bookmarklet trên trình duyệt"
           >
-            Bookmarklet 1-Click
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
+            </svg>
+            Bookmarklet
           </button>
           <button
             type="button"
-            className="sched-btn"
+            className="sched-tool-btn"
             onClick={handleDownloadICS}
             title="Tải file .ics để nạp vào Google Calendar"
           >
-            Tải file .ics
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+            Tải .ics
           </button>
           <button
             type="button"
-            className="sched-btn sched-btn-primary"
+            className="sched-tool-btn sched-tool-btn-primary"
             onClick={() => fetchSchedule(true)}
-            title="Lấy dữ liệu mới nhất từ Google Sheet"
+            disabled={loading}
+            title="Cập nhật dữ liệu mới nhất từ Google Sheet"
           >
-            Làm mới lịch
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              style={{ animation: loading ? 'spin 1s linear infinite' : 'none' }}
+            >
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+              <path d="M16 16h5v5" />
+            </svg>
+            Làm mới
           </button>
         </div>
       </header>
 
-      {/* ─── Week Bar ─── */}
-      <div className="sched-week-bar">
-        <div className="sched-week-nav">
-          <span className="sched-week-title">
-            {meta?.week ? `Tuần ${meta.week}` : 'Lịch tuần hiện tại'}
+      {/* ─── 2. Google-Style Unified Control Bar ─── */}
+      <div className="sched-control-bar">
+        <div className="sched-control-left">
+          <div className="sched-week-label">
+            <span>{meta?.week ? `Tuần ${meta.week}` : 'Lịch tuần'}</span>
+            {meta?.start && meta?.end && (
+              <span className="sched-week-range">
+                ({meta.start.slice(8, 10)}/{meta.start.slice(5, 7)} - {meta.end.slice(8, 10)}/{meta.end.slice(5, 7)}/{meta.end.slice(0, 4)})
+              </span>
+            )}
+          </div>
+          <span style={{ fontSize: 12, color: '#64748b' }}>
+            {events.length} sự kiện
+            {onlyMine ? ' (đang lọc lịch của bạn)' : ''}
           </span>
-          {meta?.start && meta?.end && (
-            <span className="sched-week-dates">
-              ({meta.start.slice(8, 10)}/{meta.start.slice(5, 7)} - {meta.end.slice(8, 10)}/{meta.end.slice(5, 7)}/{meta.end.slice(0, 4)})
-            </span>
-          )}
         </div>
 
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <span style={{ fontSize: 13, color: '#64748b' }}>
-            Tổng: <b>{events.length}</b> sự kiện | Của bạn: <b>{events.filter((e) => e.isMyEvent).length}</b>
-          </span>
+        <div className="sched-control-right">
+          {/* Segmented Switcher */}
+          <div className="sched-segmented">
+            <button
+              type="button"
+              className={`sched-segmented-btn ${!onlyMine ? 'active' : ''}`}
+              onClick={() => setOnlyMine(false)}
+            >
+              Tất cả nhân sự
+            </button>
+            <button
+              type="button"
+              className={`sched-segmented-btn ${onlyMine ? 'active' : ''}`}
+              onClick={() => setOnlyMine(true)}
+            >
+              Lịch của tôi
+            </button>
+          </div>
+
+          {/* Session filter */}
+          <select
+            className="sched-filter-select"
+            value={periodFilter}
+            onChange={(e: any) => setPeriodFilter(e.target.value)}
+          >
+            <option value="all">Cả ngày</option>
+            <option value="morning">Buổi sáng</option>
+            <option value="afternoon">Buổi chiều</option>
+          </select>
+
+          {/* Search box */}
+          <input
+            type="search"
+            className="sched-filter-input"
+            placeholder="Tìm sự kiện, địa điểm, nhân sự..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
         </div>
       </div>
 
-      {/* ─── Filter Bar ─── */}
-      <div className="sched-filter-bar">
-        <button
-          type="button"
-          className={`sched-btn ${onlyMine ? 'sched-btn-active' : ''}`}
-          onClick={() => setOnlyMine(!onlyMine)}
-          title="Bật/tắt chỉ xem những sự kiện anh Trí được phân công"
-        >
-          {onlyMine ? 'Đang lọc: Lịch của tôi' : 'Tất cả nhân sự trong tuần'}
-        </button>
-
-        <input
-          type="search"
-          className="sched-filter-search"
-          placeholder="Tìm theo sự kiện, địa điểm (E2, NC3...), nhân sự..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-        />
-
-        <select
-          className="sched-filter-select"
-          value={periodFilter}
-          onChange={(e: any) => setPeriodFilter(e.target.value)}
-        >
-          <option value="all">Tất cả các buổi</option>
-          <option value="morning">Buổi sáng</option>
-          <option value="afternoon">Buổi chiều</option>
-        </select>
-      </div>
-
-      {/* ─── Days Timeline / Grid ─── */}
+      {/* ─── 3. Google Calendar Agenda Surface ─── */}
       {loading ? (
-        <div style={{ textAlign: 'center', padding: '40px 0', color: '#64748b', fontSize: 14 }}>
+        <div style={{ textAlign: 'center', padding: '60px 0', background: '#fff', borderRadius: 14, border: '1px solid #e2e8f0', color: '#64748b', fontSize: 14 }}>
           Đang tải dữ liệu lịch công tác từ Google Sheet ICC...
         </div>
       ) : groupedByDay.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '40px 0', background: '#fff', borderRadius: 14, border: '1px solid #e2e8f0' }}>
+        <div style={{ textAlign: 'center', padding: '50px 20px', background: '#fff', borderRadius: 14, border: '1px solid #e2e8f0' }}>
           <p style={{ margin: 0, color: '#64748b', fontSize: 14 }}>
             Không tìm thấy sự kiện nào phù hợp với bộ lọc hiện tại.
           </p>
           {onlyMine && (
             <button
               type="button"
-              className="sched-btn sched-btn-primary"
-              style={{ marginTop: 12 }}
+              className="sched-tool-btn sched-tool-btn-primary"
+              style={{ marginTop: 14 }}
               onClick={() => setOnlyMine(false)}
             >
               Xem tất cả sự kiện trong tuần
@@ -515,98 +555,145 @@ export default function SchedulePage() {
           )}
         </div>
       ) : (
-        <div className="sched-days-wrap">
-          {groupedByDay.map((group) => (
-            <article key={group.date} className="sched-day-section">
-              <div className="sched-day-header">
-                <div className="sched-day-title-wrap">
-                  <span className="sched-day-name">{group.weekday}</span>
-                  <span className="sched-day-date">({group.date.split('-').reverse().join('/')})</span>
-                  {group.isToday && <span className="sched-today-badge">Hôm nay</span>}
+        <div className="sched-agenda-card">
+          {groupedByDay.map((group) => {
+            const dayNum = group.date.split('-')[2] || '';
+
+            return (
+              <div key={group.date} className="sched-day-block">
+                {/* Day Header Bar */}
+                <div className="sched-day-bar">
+                  <div className="sched-day-date-wrap">
+                    <div className={`sched-date-circle ${group.isToday ? 'today' : ''}`}>
+                      {dayNum}
+                    </div>
+                    <div>
+                      <span className="sched-weekday-name">{group.weekday}</span>
+                      <span className="sched-date-sub"> ({group.date.split('-').reverse().join('/')})</span>
+                      {group.isToday && (
+                        <span style={{ marginLeft: 8, fontSize: 11, fontWeight: 700, color: '#0284c7', background: '#e0f2fe', padding: '1px 6px', borderRadius: 4 }}>
+                          Hôm nay
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Duty shift if any */}
+                  {group.duties.length > 0 && (
+                    <div className="sched-duty-text" title="Phân công trực cơ quan ICC">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                        <rect x="4" y="2" width="16" height="20" rx="2" ry="2" />
+                        <path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01" />
+                      </svg>
+                      <span>
+                        <b>Trực cơ quan:</b>{' '}
+                        {group.duties
+                          .map((d) => `${d.period}: ${[...d.assigned, ...d.registered].join(', ')}`)
+                          .join(' | ')}
+                      </span>
+                    </div>
+                  )}
                 </div>
-                <span style={{ fontSize: 12, color: '#64748b', fontWeight: 600 }}>
-                  {group.events.length} sự kiện
-                </span>
-              </div>
 
-              {/* Ca trực cơ quan nếu có */}
-              {group.duties.length > 0 && (
-                <div className="sched-duty-box">
-                  <span>
-                    <b>Trực cơ quan:</b>{' '}
-                    {group.duties
-                      .map((d) => `${d.period}: ${[...d.assigned, ...d.registered].join(', ')}`)
-                      .join(' | ')}
-                  </span>
-                </div>
-              )}
+                {/* Events list */}
+                <div className="sched-events-group">
+                  {group.events.length === 0 ? (
+                    <div className="sched-empty-day-notice">Không có lịch tác nghiệp trong ngày này.</div>
+                  ) : (
+                    group.events.map((ev) => {
+                      const isAdded = addedEventIds.has(ev.id);
+                      const isAdding = addingId === ev.id;
 
-              {/* Danh sách sự kiện */}
-              <div className="sched-events-list">
-                {group.events.length === 0 ? (
-                  <div className="sched-empty-day">Không có ca chụp nào trong ngày này.</div>
-                ) : (
-                  group.events.map((ev) => {
-                    const isAdded = addedEventIds.has(ev.id);
-                    const isAdding = addingId === ev.id;
-
-                    return (
-                      <div key={ev.id} className={`sched-card ${ev.isMyEvent ? 'sched-card-mine' : ''}`}>
-                        <div className="sched-card-top">
-                          <div className="sched-pill-group">
-                            <span className="sched-pill sched-pill-time">
-                              {ev.start ? `${ev.start}${ev.end ? ` - ${ev.end}` : ''}` : 'Cả ngày'}
+                      return (
+                        <div key={ev.id} className={`sched-event-row ${ev.isMyEvent ? 'mine' : ''}`}>
+                          {/* Time */}
+                          <div className="sched-event-time-col">
+                            <span className="sched-event-time">
+                              {ev.start ? ev.start : 'Cả ngày'}
+                              {ev.end ? ` - ${ev.end}` : ''}
                             </span>
-                            {ev.location && (
-                              <span className="sched-pill sched-pill-loc">{ev.location}</span>
-                            )}
-                            {ev.isMyEvent && (
-                              <span className="sched-pill" style={{ background: '#0284c7', color: '#fff' }}>
-                                Phân công cá nhân
-                              </span>
-                            )}
                           </div>
-                        </div>
 
-                        <h3 className="sched-card-title">{ev.title}</h3>
+                          {/* Details */}
+                          <div className="sched-event-details">
+                            <div className="sched-event-title-line">
+                              <h3 className="sched-event-title">{ev.title}</h3>
+                              {ev.isMyEvent && (
+                                <span className="sched-tag-mine">Lịch của bạn</span>
+                              )}
+                            </div>
 
-                        {ev.notes && <p className="sched-card-notes">Ghi chú: {ev.notes}</p>}
+                            <div className="sched-event-meta-line">
+                              {ev.location && (
+                                <span className="sched-meta-item">
+                                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#0284c7' }}>
+                                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                                    <circle cx="12" cy="10" r="3" />
+                                  </svg>
+                                  <b>{ev.location}</b>
+                                </span>
+                              )}
 
-                        <div className="sched-card-bottom">
-                          <div className="sched-people-chips">
-                            <span style={{ fontSize: 12, color: '#64748b', fontWeight: 600 }}>Tác nghiệp:</span>
-                            {ev.assigned.map((p, idx) => (
-                              <span
-                                key={idx}
-                                className={`sched-chip-person ${p.toLowerCase().includes('trí') || p.toLowerCase().includes('tri') ? 'sched-chip-me' : ''}`}
+                              <span className="sched-meta-item">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#64748b' }}>
+                                  <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                                  <circle cx="12" cy="7" r="4" />
+                                </svg>
+                                <span>
+                                  Tác nghiệp:{' '}
+                                  {ev.assigned.map((p, idx) => (
+                                    <span
+                                      key={idx}
+                                      style={{
+                                        fontWeight: p.toLowerCase().includes('trí') || p.toLowerCase().includes('tri') ? 700 : 500,
+                                        color: p.toLowerCase().includes('trí') || p.toLowerCase().includes('tri') ? '#0284c7' : 'inherit',
+                                      }}
+                                    >
+                                      {idx > 0 ? ', ' : ''}
+                                      {p}
+                                    </span>
+                                  ))}
+                                  {ev.registered.length > 0 && (
+                                    <span style={{ color: '#64748b' }}> (CTV: {ev.registered.join(', ')})</span>
+                                  )}
+                                </span>
+                              </span>
+
+                              {ev.notes && (
+                                <span className="sched-meta-notes">Ghi chú: {ev.notes}</span>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Action */}
+                          <div className="sched-event-action-col">
+                            {isAdded ? (
+                              <span className="sched-badge-claimed">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                  <path d="M20 6 9 17l-5-5" />
+                                </svg>
+                                Đã vào báo cáo
+                              </span>
+                            ) : (
+                              <button
+                                type="button"
+                                className="sched-btn-claim"
+                                disabled={isAdding}
+                                onClick={() => handleAddToTasks(ev)}
+                                title="Đưa sự kiện này vào Công việc và Báo cáo tháng chuẩn ICC"
                               >
-                                {p}
-                              </span>
-                            ))}
-                            {ev.registered.map((p, idx) => (
-                              <span key={`reg-${idx}`} className="sched-chip-person" style={{ background: '#f1f5f9' }}>
-                                {p}
-                              </span>
-                            ))}
+                                {isAdding ? 'Đang nạp...' : '+ Nhận việc & Báo cáo'}
+                              </button>
+                            )}
                           </div>
-
-                          <button
-                            type="button"
-                            className={`sched-btn-add ${isAdded ? 'sched-btn-added' : ''}`}
-                            disabled={isAdded || isAdding}
-                            onClick={() => handleAddToTasks(ev)}
-                            title="1-Click đưa sự kiện này vào Công việc và Báo cáo tháng chuẩn ICC"
-                          >
-                            {isAdding ? 'Đang nạp...' : isAdded ? 'Đã đưa vào Báo cáo' : '+ Nhận việc & Báo cáo'}
-                          </button>
                         </div>
-                      </div>
-                    );
-                  })
-                )}
+                      );
+                    })
+                  )}
+                </div>
               </div>
-            </article>
-          ))}
+            );
+          })}
         </div>
       )}
 

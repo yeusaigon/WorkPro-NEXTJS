@@ -132,6 +132,17 @@ Stack: **Next.js + React + TypeScript + Firebase**
 - **Hiện đại hóa toàn diện giao diện Modal**:
   - Tái cấu trúc phân khu rõ ràng: Thông tin tiêu đề, Nhóm phân loại, Thời hạn & Độ ưu tiên (2 cột cân đối), Địa điểm & Người phối hợp, Ghi chú chi tiết, Danh sách bước thực hiện (kèm đếm tiến độ) và tùy chọn lặp lại định kỳ.
   - Nút bấm bo góc nhẹ nhàng, hiệu ứng focus xanh cyan thanh lịch, chuẩn mực hành chính của cơ quan.
+
+#### 10. Tinh giản giao diện Lịch nhiếp ảnh & tác nghiệp theo phong cách Google (Less is more)
+- **Triết lý thiết kế tối giản, hiệu quả cao**:
+  - Học hỏi phong cách Google Calendar Schedule/Agenda & Google Workspace: Chuyển đổi từ mô hình nhiều hộp viền lồng nhau (Box-in-Box) sang một Bảng bề mặt thống nhất (Single Agenda Surface), giảm tải 100% cảm giác nặng nề, rối mắt.
+- **Tích hợp thanh điều khiển thống nhất (Unified Executive Control Bar)**:
+  - Gộp thông tin tuần, khoảng ngày và số lượng sự kiện cùng bộ lọc phân đoạn (`[ Tất cả nhân sự | Lịch của tôi ]`), chọn buổi và ô tìm kiếm thông minh vào chung 1 thanh điều khiển ngang gọn gàng.
+- **Tối ưu hiển thị sự kiện theo hàng tinh gọn (Google Agenda Row)**:
+  - Header ngày: Vòng tròn ngày (Date Circle) phong cách Google Calendar với màu xanh nổi bật cho ngày hôm nay, hiển thị trực cơ quan kín đáo, lịch thiệp.
+  - Hàng sự kiện: Chia 3 cột tự nhiên: Cột 1 (Thời gian tác nghiệp rõ ràng) - Cột 2 (Tiêu đề, Địa điểm với icon pin, Danh sách nhân sự tác nghiệp, ghi chú) - Cột 3 (Nút 1-chạm `+ Nhận việc & Báo cáo` hoặc badge `Đã vào báo cáo`).
+  - Viền trái xanh nhẹ nhàng làm nổi bật lịch của người dùng (`isMyEvent`) mà không làm rối mắt tổng thể.
+- **Kiểm thử chất lượng**: TypeScript không phát sinh lỗi, toàn bộ 14 routes Next.js biên dịch thành công.
 - **Kiểm thử chất lượng**: TypeScript không phát sinh lỗi, toàn bộ 14 routes Next.js hoàn thành biên dịch chuẩn xác.
 
 ---
