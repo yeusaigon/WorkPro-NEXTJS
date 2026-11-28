@@ -26,8 +26,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="vi" data-scroll-behavior="smooth">
-      <body className={inter.className}>
+    <html lang="vi" data-scroll-behavior="smooth" suppressHydrationWarning>
+      <body className={inter.className} suppressHydrationWarning>
         <SwRegister />
         {children}
       </body>

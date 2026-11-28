@@ -43,6 +43,9 @@ Stack: **Next.js + React + TypeScript + Firebase**
 - **Tính năng Xuất File Word (.docx) trực tiếp trên Web**:
   - Tích hợp thư viện `docx` tạo file `.docx` nguyên bản từ trình duyệt, tải về máy mở ngay bằng Microsoft Word với đầy đủ căn lề và định dạng chuẩn.
 
+#### 3. Sửa lỗi Hydration Mismatch do tiện ích trình duyệt
+- **Khắc phục lỗi React Hydration Mismatch**: Tiện ích mở rộng trên Chrome (như CRX Emulator / `bekkpoinfafbjglppgdobfdeckghdhlo`) tự động chèn các thuộc tính `crxemulator-bridged` và `crxemulator` vào thẻ `<html>` trước khi React hydrate. Đã bổ sung thuộc tính `suppressHydrationWarning` vào thẻ `<html>` và `<body>` tại `app/layout.tsx` để triệt tiêu hoàn toàn cảnh báo này.
+
 ---
 
 ### [2026-09-07]
