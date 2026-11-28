@@ -609,6 +609,26 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - Khi bật ký duyệt: Chân trang chia 3 cột gồm *Nơi nhận* (bên trái), *Người lập báo cáo* (ở giữa) và *Người ký duyệt* (bên phải). Áp dụng đồng bộ cho Xem trước, Bản in PDF và File Word (.docx).
 - **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm thử `npm run build` thành công xuất sắc 16/16 routes tĩnh.
 
+#### 41. Mở Rộng Toàn Màn Hình (Fullscreen Mode) & Bố Cục 2 Cột Bảng Tùy Chỉnh Báo Cáo (/admin/report/)
+- **Yêu cầu thực tế**:
+  - Khi tùy chỉnh báo cáo trong ngăn kéo bên cạnh (560px), các tab bị tràn ngang xuất hiện thanh cuộn xấu, các ô nhập kế hoạch và đề xuất bị bóp nghẹt diện tích, để lãng phí toàn bộ phần màn hình bên phải.
+  - Người dùng yêu cầu mở rộng toàn màn hình phần Tùy chỉnh báo cáo để thao tác thuận tiện, rộng rãi.
+- **Giải pháp xử lý ([app/admin/report/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/page.tsx), [app/admin/report/report.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/report.css))**:
+  - **Mặc định Mở rộng Toàn màn hình (`panelFullscreen: true`)**:
+    - Khi bấm "Tùy chỉnh", bảng mở bung toàn màn hình (`100vw x 100vh`, `position: fixed`, `z-index: 9999`) với nền `#f8fafc` sạch sẽ, thanh thoát.
+    - Giao diện 4 Tabs trải dài cân đối ở giữa màn hình, loại bỏ 100% tình trạng thanh cuộn ngang bị thừa.
+  - **Thiết kế Bố cục 2 Cột (2-Column Grid) cân xứng cho cả 4 Tab**:
+    - *Tab 1 (Nội dung & Nhóm việc)*: Cột trái chứa Banner Khung chuẩn ICC, bộ nút thao tác nhanh (chọn tất cả, bỏ chọn, thêm nhóm, tải lại); Cột phải là danh sách công việc kéo thả cao rộng (`max-height: calc(100vh - 360px)`).
+    - *Tab 2 (Thông tin & Nơi nhận)*: Cột trái là Thể thức văn bản hành chính; Cột phải là Nơi nhận với Textarea 9 dòng rộng rãi, dễ dàng gõ từng gạch đầu dòng.
+    - *Tab 3 (Người ký duyệt)*: Cột trái là thông tin Người lập báo cáo (Phan Minh Trí); Cột phải là Phê duyệt của Lãnh đạo đơn vị kèm Toggle switch bật/tắt trực quan.
+    - *Tab 4 (Kế hoạch & Đề xuất)*: Cột trái là Kế hoạch công tác tháng tới (Mục II) với Textarea 11 dòng; Cột phải là Đề xuất / Kiến nghị (Mục III) với Textarea 11 dòng.
+  - **Nút Chuyển đổi Linh hoạt (Toàn màn hình <-> Thu nhỏ ngăn kéo)**:
+    - Bổ sung nút toggle trên Header để người dùng có thể linh hoạt thu nhỏ về dạng ngăn kéo (drawer) nếu muốn vừa tùy chỉnh vừa nhìn bản in bên dưới.
+    - Tự động lưu lựa chọn của người dùng vào `localStorage.getItem("aworkpro_report_fullscreen")`.
+  - **Tích hợp Thao tác Nhanh ở Cả Header và Footer**:
+    - Cả ở thanh tiêu đề và thanh chân trang đều có sẵn các nút: **Đóng & Xem trước**, **Xuất Word (.docx)** và **In / Xuất PDF**.
+- **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm thử `npm run build` thành công xuất sắc 16/16 routes tĩnh.
+
 
 
 

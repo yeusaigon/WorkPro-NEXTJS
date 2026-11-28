@@ -184,6 +184,27 @@ export default function ReportPage() {
   const [drawerTab, setDrawerTab] = useState<"content" | "info" | "signer" | "suggest">("content");
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
   const [panelOpen, setPanelOpen] = useState(false);
+  const [panelFullscreen, setPanelFullscreen] = useState<boolean>(() => {
+    if (typeof window === "undefined") return true;
+    try {
+      return localStorage.getItem("aworkpro_report_fullscreen") !== "false";
+    } catch {
+      return true;
+    }
+  });
+
+  const togglePanelFullscreen = useCallback(() => {
+    setPanelFullscreen((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("aworkpro_report_fullscreen", String(next));
+      } catch {
+        /* ignore */
+      }
+      return next;
+    });
+  }, []);
+
   const [loading, setLoading] = useState(true);
   const [isExportingWord, setIsExportingWord] = useState(false);
   const [layoutMode, setLayoutMode] = useState<"icc" | "table">("icc");
@@ -1224,22 +1245,79 @@ export default function ReportPage() {
         onClick={() => setPanelOpen(false)}
       />
 
-      <aside className={`rp-panel${panelOpen ? " rp-panel-open" : ""}`}>
+      <aside className={`rp-panel${panelOpen ? " rp-panel-open" : ""}${panelFullscreen ? " rp-panel-fullscreen" : ""}`}>
         <div className="rp-panel-header">
-          <h2 className="rp-panel-header-title">Tùy chỉnh báo cáo</h2>
-          <button
-            className="rp-panel-close-btn"
-            onClick={() => setPanelOpen(false)}
-            type="button"
-            title="Đóng bảng tùy chỉnh"
-          >
-            <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
+          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+            <h2 className="rp-panel-header-title">Tùy chỉnh báo cáo</h2>
+            <span style={{ fontSize: "12px", background: "#e0e7ff", color: "#3730a3", padding: "3px 10px", borderRadius: "999px", fontWeight: "700" }}>
+              Tháng {monthLabel}/{selYear}
+            </span>
+          </div>
+
+          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            {/* Toggle Fullscreen button */}
+            <button
+              className="rp-btn-secondary"
+              onClick={togglePanelFullscreen}
+              type="button"
+              title={panelFullscreen ? "Thu nhỏ về dạng ngăn kéo bên cạnh" : "Mở rộng toàn màn hình"}
+              style={{ padding: "6px 12px", fontSize: "12.5px" }}
+            >
+              {panelFullscreen ? (
+                <>
+                  <svg width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 9L4 4m0 0l5 0m-5 0l0 5m11 2l5 5m0 0l-5 0m5 0l0-5M9 15l-5 5m0 0l5 0m-5 0l0-5m11-6l5-5m0 0l-5 0m5 0l0 5" />
+                  </svg>
+                  <span>Thu nhỏ</span>
+                </>
+              ) : (
+                <>
+                  <svg width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                  </svg>
+                  <span>Toàn màn hình</span>
+                </>
+              )}
+            </button>
+
+            {/* Quick Word export button */}
+            <button
+              className="rp-btn-docx-toolbar"
+              style={{ padding: "6px 12px", fontSize: "12.5px" }}
+              onClick={handleExportWord}
+              disabled={isExportingWord}
+              type="button"
+              title="Xuất file Word (.docx) chuẩn mẫu ICC"
+            >
+              <span>{isExportingWord ? "Đang xuất..." : "Xuất Word"}</span>
+            </button>
+
+            {/* Quick Print button */}
+            <button
+              className="rp-btn-print-toolbar"
+              style={{ padding: "6px 12px", fontSize: "12.5px" }}
+              onClick={handlePrint}
+              type="button"
+              title="In hoặc xuất PDF theo thể thức Nghị định 30"
+            >
+              <span>In / PDF</span>
+            </button>
+
+            {/* Close button */}
+            <button
+              className="rp-panel-close-btn"
+              onClick={() => setPanelOpen(false)}
+              type="button"
+              title="Đóng bảng tùy chỉnh và xem trước báo cáo"
+            >
+              <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
         </div>
 
-        {/* ─── 4 TABS NAVIGATION (Khắc phục triệt để lỗi cuộn) ─── */}
+        {/* ─── 4 TABS NAVIGATION ─── */}
         <div className="rp-drawer-tabs">
           <button
             type="button"
@@ -1278,236 +1356,208 @@ export default function ReportPage() {
         <div className="rp-panel-body">
           {/* ════ TAB 1: NỘI DUNG & NHÓM VIỆC ════ */}
           {drawerTab === "content" && (
-            <div className="rp-section-box">
-              {/* Banner Khung chuẩn ICC 1-Click */}
-              <div className="rp-banner-icc">
-                <div className="rp-banner-title">
-                  <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clipRule="evenodd" />
-                  </svg>
-                  <span>Khung chuẩn ICC (1-Click)</span>
-                </div>
-                <p className="rp-banner-desc">
-                  Tự động phân loại 100+ từ khóa công việc vào 5 nhóm chuẩn hành chính ICC và tự động gộp các lịch trình dài ngày.
-                </p>
-                <button className="rp-btn-preset-primary" onClick={applyICCPresets} type="button">
-                  Áp dụng khung chuẩn ICC
-                </button>
-              </div>
-
-              <div className="rp-section-header">
-                <span className="rp-section-label">
-                  Danh sách công việc & nhóm ({activeCount} mục)
-                </span>
-                <div style={{ display: "flex", gap: "8px" }}>
-                  <button className="rp-link-btn" onClick={() => toggleAllItems(true)} type="button">
-                    Chọn hết
-                  </button>
-                  <span style={{ color: "#cbd5e1" }}>|</span>
-                  <button className="rp-link-btn" onClick={() => toggleAllItems(false)} type="button">
-                    Bỏ chọn
-                  </button>
-                  <span style={{ color: "#cbd5e1" }}>|</span>
-                  <button className="rp-link-btn" onClick={addGroup} type="button">
-                    + Thêm nhóm
+            <div className={panelFullscreen ? "rp-fullscreen-2col" : "rp-section-box"}>
+              {/* Left Column in Fullscreen / Top banner in drawer */}
+              <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+                <div className="rp-banner-icc">
+                  <div className="rp-banner-title">
+                    <svg width="18" height="18" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clipRule="evenodd" />
+                    </svg>
+                    <span>Khung chuẩn ICC (1-Click)</span>
+                  </div>
+                  <p className="rp-banner-desc">
+                    Tự động phân loại 100+ từ khóa công việc vào 5 nhóm chuyên môn chuẩn ICC, tự động dọn dẹp các nhóm rác và tự động gộp các lịch trình dài ngày.
+                  </p>
+                  <button className="rp-btn-preset-primary" onClick={applyICCPresets} type="button">
+                    Áp dụng khung chuẩn ICC
                   </button>
                 </div>
+
+                <div className="rp-field-card" style={{ gap: "10px" }}>
+                  <h4 style={{ margin: 0, fontSize: "13px", fontWeight: "700", color: "#1e293b" }}>Thao tác nhanh công việc</h4>
+                  <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                    <button className="rp-btn-secondary" onClick={() => toggleAllItems(true)} type="button">
+                      Chọn tất cả ({reportItems.filter((i) => !i.isGroup).length})
+                    </button>
+                    <button className="rp-btn-secondary" onClick={() => toggleAllItems(false)} type="button">
+                      Bỏ chọn tất cả
+                    </button>
+                    <button className="rp-btn-secondary" onClick={addGroup} type="button">
+                      + Thêm nhóm mới
+                    </button>
+                    <button className="rp-btn-secondary" onClick={() => fetchData(true)} type="button">
+                      Tải lại từ Firestore
+                    </button>
+                  </div>
+                  <p className="rp-hint" style={{ margin: "4px 0 0" }}>
+                    Kéo thả các thanh công việc bên phải để sắp xếp thứ tự hiển thị trong báo cáo. Bỏ chọn để ẩn công việc khỏi văn bản.
+                  </p>
+                </div>
               </div>
 
-              <div className="rp-sort-container">
-                <div className="rp-sort-list">
-                  {loading ? (
-                    <div className="rp-empty-msg">Đang tải danh sách...</div>
-                  ) : reportItems.length === 0 ? (
-                    <div className="rp-empty-msg">Không có dữ liệu cho tháng này.</div>
-                  ) : (
-                    reportItems.map((item, idx) => (
-                      <div
-                        key={`${item.id}-${idx}`}
-                        className={`rp-sort-item ${item.isGroup ? "rp-sort-group" : ""} ${!item.reportInclude ? "rp-sort-excluded" : ""}`}
-                        draggable
-                        onDragStart={(e) => handleDragStart(e, idx)}
-                        onDragEnd={handleDragEnd}
-                        onDragOver={handleDragOver}
-                        onDragLeave={handleDragLeave}
-                        onDrop={(e) => handleDrop(e, idx)}
-                      >
-                        <svg className="rp-grip-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 8h16M4 16h16" />
-                        </svg>
-                        <input
-                          type="checkbox"
-                          className="rp-checkbox"
-                          checked={item.reportInclude}
-                          onChange={() => toggleItem(idx)}
-                          aria-label={`Bật/tắt ${item.title}`}
-                        />
-                        <span
-                          className={`rp-item-title ${!item.reportInclude ? "rp-line-through" : ""}`}
-                          onClick={item.isGroup ? () => renameGroup(idx, item.title) : undefined}
-                          style={item.isGroup ? { cursor: "pointer", fontWeight: 700 } : undefined}
-                          title={item.isGroup ? "Nhấp để đổi tên nhóm" : item.title}
+              {/* Right Column in Fullscreen: Task list */}
+              <div className="rp-section-box" style={{ background: "#ffffff", flex: 1 }}>
+                <div className="rp-section-header">
+                  <span className="rp-section-label">
+                    Danh sách công việc & nhóm ({activeCount}/{reportItems.filter((i) => !i.isGroup).length} mục được chọn)
+                  </span>
+                </div>
+                <div className="rp-sort-container" style={{ border: "1px solid #e2e8f0" }}>
+                  <div className="rp-sort-list" style={panelFullscreen ? { maxHeight: "calc(100vh - 360px)", minHeight: "420px" } : undefined}>
+                    {loading ? (
+                      <div className="rp-empty-msg">Đang tải danh sách...</div>
+                    ) : reportItems.length === 0 ? (
+                      <div className="rp-empty-msg">Không có dữ liệu cho tháng này.</div>
+                    ) : (
+                      reportItems.map((item, idx) => (
+                        <div
+                          key={`${item.id}-${idx}`}
+                          className={`rp-sort-item ${item.isGroup ? "rp-sort-group" : ""} ${!item.reportInclude ? "rp-sort-excluded" : ""}`}
+                          draggable
+                          onDragStart={(e) => handleDragStart(e, idx)}
+                          onDragEnd={handleDragEnd}
+                          onDragOver={handleDragOver}
+                          onDragLeave={handleDragLeave}
+                          onDrop={(e) => handleDrop(e, idx)}
                         >
-                          {item.title}
-                        </span>
-                        {item.category && !item.isGroup ? (
-                          <span style={{ fontSize: 11, padding: "1px 6px", borderRadius: 4, background: "#f0f9ff", color: "#0369a1", fontWeight: 600, border: "1px solid #bae6fd", whiteSpace: "nowrap" }}>
-                            {getICCCategoryShortLabel(item.category)}
-                          </span>
-                        ) : null}
-                        {item.isGroup && (
-                          <button
-                            className="rp-delete-btn"
-                            onClick={() => deleteGroup(idx)}
-                            type="button"
-                            title="Xóa nhóm này"
+                          <svg className="rp-grip-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 8h16M4 16h16" />
+                          </svg>
+                          <input
+                            type="checkbox"
+                            className="rp-checkbox"
+                            checked={item.reportInclude}
+                            onChange={() => toggleItem(idx)}
+                            aria-label={`Bật/tắt ${item.title}`}
+                          />
+                          <span
+                            className={`rp-item-title ${!item.reportInclude ? "rp-line-through" : ""}`}
+                            onClick={item.isGroup ? () => renameGroup(idx, item.title) : undefined}
+                            style={item.isGroup ? { cursor: "pointer", fontWeight: 700 } : undefined}
+                            title={item.isGroup ? "Nhấp để đổi tên nhóm" : item.title}
                           >
-                            ×
-                          </button>
-                        )}
-                      </div>
-                    ))
-                  )}
+                            {item.title}
+                          </span>
+                          {item.category && !item.isGroup ? (
+                            <span style={{ fontSize: 11, padding: "1px 6px", borderRadius: 4, background: "#f0f9ff", color: "#0369a1", fontWeight: 600, border: "1px solid #bae6fd", whiteSpace: "nowrap" }}>
+                              {getICCCategoryShortLabel(item.category)}
+                            </span>
+                          ) : null}
+                          {item.isGroup && (
+                            <button
+                              className="rp-delete-btn"
+                              onClick={() => deleteGroup(idx)}
+                              type="button"
+                              title="Xóa nhóm này"
+                            >
+                              ×
+                            </button>
+                          )}
+                        </div>
+                      ))
+                    )}
+                  </div>
                 </div>
+                <p className="rp-hint">Kéo thả để sắp xếp thứ tự. Bỏ chọn để ẩn khỏi báo cáo.</p>
               </div>
-              <p className="rp-hint">Kéo thả để sắp xếp thứ tự. Bỏ chọn để ẩn khỏi báo cáo.</p>
             </div>
           )}
 
           {/* ════ TAB 2: THÔNG TIN VĂN BẢN & NƠI NHẬN ════ */}
           {drawerTab === "info" && (
-            <div className="rp-field-card">
-              <h3 className="rp-field-card-title">Thể thức văn bản & Nơi nhận</h3>
-              
-              <div className="rp-form-group">
-                <label className="rp-form-label">Tên cơ quan chủ quản (dòng 1)</label>
-                <input
-                  className="rp-input"
-                  placeholder="TRƯỜNG ĐH CÔNG NGHIỆP TP.HCM"
-                  value={config.unit}
-                  onChange={(e) => updateConfig("unit", e.target.value)}
-                />
-              </div>
-
-              <div className="rp-form-group">
-                <label className="rp-form-label">Tên đơn vị báo cáo (dòng 2)</label>
-                <input
-                  className="rp-input"
-                  placeholder="TRUNG TÂM THÔNG TIN TRUYỀN THÔNG"
-                  value={config.dept}
-                  onChange={(e) => updateConfig("dept", e.target.value)}
-                />
-              </div>
-
-              <div className="rp-field-grid">
+            <div className={panelFullscreen ? "rp-fullscreen-2col" : "rp-field-card"}>
+              {/* Left Column: Form general info */}
+              <div className="rp-field-card">
+                <h3 className="rp-field-card-title">Thể thức văn bản hành chính</h3>
+                
                 <div className="rp-form-group">
-                  <label className="rp-form-label">Số hiệu văn bản</label>
+                  <label className="rp-form-label">Tên cơ quan chủ quản (dòng 1)</label>
                   <input
                     className="rp-input"
-                    placeholder={`Số:       /BC-  ${monthLabel} /${selYear}`}
-                    value={config.customDocNumber || ""}
-                    onChange={(e) => updateConfig("customDocNumber", e.target.value)}
+                    placeholder="TRƯỜNG ĐH CÔNG NGHIỆP TP.HCM"
+                    value={config.unit}
+                    onChange={(e) => updateConfig("unit", e.target.value)}
                   />
                 </div>
+
                 <div className="rp-form-group">
-                  <label className="rp-form-label">Địa danh, ngày tháng năm</label>
+                  <label className="rp-form-label">Tên đơn vị báo cáo (dòng 2)</label>
                   <input
                     className="rp-input"
-                    placeholder={`TP. Hồ Chí Minh, ngày ${now.getDate()} tháng ${now.getMonth() + 1} năm ${now.getFullYear()}`}
-                    value={config.customDate || ""}
-                    onChange={(e) => updateConfig("customDate", e.target.value)}
+                    placeholder="TRUNG TÂM THÔNG TIN TRUYỀN THÔNG"
+                    value={config.dept}
+                    onChange={(e) => updateConfig("dept", e.target.value)}
+                  />
+                </div>
+
+                <div className="rp-field-grid">
+                  <div className="rp-form-group">
+                    <label className="rp-form-label">Số hiệu văn bản</label>
+                    <input
+                      className="rp-input"
+                      placeholder={`Số:       /BC-  ${monthLabel} /${selYear}`}
+                      value={config.customDocNumber || ""}
+                      onChange={(e) => updateConfig("customDocNumber", e.target.value)}
+                    />
+                  </div>
+                  <div className="rp-form-group">
+                    <label className="rp-form-label">Địa danh, ngày tháng năm</label>
+                    <input
+                      className="rp-input"
+                      placeholder={`TP. Hồ Chí Minh, ngày ${now.getDate()} tháng ${now.getMonth() + 1} năm ${now.getFullYear()}`}
+                      value={config.customDate || ""}
+                      onChange={(e) => updateConfig("customDate", e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                <div className="rp-form-group">
+                  <label className="rp-form-label">Tiêu đề chính văn bản (Tùy biến)</label>
+                  <input
+                    className="rp-input"
+                    placeholder={`BÁO CÁO HOẠT ĐỘNG THÁNG ${monthLabel}/${selYear}`}
+                    value={config.customTitle || ""}
+                    onChange={(e) => updateConfig("customTitle", e.target.value)}
                   />
                 </div>
               </div>
 
-              <div className="rp-form-group">
-                <label className="rp-form-label">Tiêu đề chính văn bản (Tùy biến)</label>
-                <input
-                  className="rp-input"
-                  placeholder={`BÁO CÁO HOẠT ĐỘNG THÁNG ${monthLabel}/${selYear}`}
-                  value={config.customTitle || ""}
-                  onChange={(e) => updateConfig("customTitle", e.target.value)}
-                />
-              </div>
-
-              <div className="rp-form-group">
+              {/* Right Column: Nơi nhận */}
+              <div className="rp-field-card" style={{ display: "flex", flexDirection: "column" }}>
                 <div className="rp-section-header">
-                  <label className="rp-form-label" style={{ margin: 0 }}>Nơi nhận văn bản (chân trang)</label>
+                  <h3 className="rp-field-card-title">Nơi nhận văn bản (Chân trang)</h3>
                   <button
                     className="rp-link-btn"
                     onClick={() => updateConfig("recipients", "- Ban Giám đốc ICC (để b/c);\n- Lưu: VT, Hồ sơ cá nhân.")}
                     type="button"
                   >
-                    Mẫu chuẩn
+                    Mẫu chuẩn Nghị định 30
                   </button>
                 </div>
-                <textarea
-                  className="rp-textarea"
-                  rows={3}
-                  placeholder="- Ban Giám đốc ICC (để b/c);\n- Lưu: VT, Hồ sơ cá nhân."
-                  value={config.recipients || "- Ban Giám đốc ICC (để b/c);\n- Lưu: VT, Hồ sơ cá nhân."}
-                  onChange={(e) => updateConfig("recipients", e.target.value)}
-                />
-                <p className="rp-hint">Mỗi dòng là một nơi nhận, sẽ hiển thị ở góc trái chân trang.</p>
+                <div className="rp-form-group" style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+                  <textarea
+                    className="rp-textarea"
+                    style={{ flex: 1, minHeight: panelFullscreen ? "220px" : "100px", fontSize: "14px", lineHeight: "1.6" }}
+                    rows={panelFullscreen ? 9 : 4}
+                    placeholder="- Ban Giám đốc ICC (để b/c);\n- Lưu: VT, Hồ sơ cá nhân."
+                    value={config.recipients || "- Ban Giám đốc ICC (để b/c);\n- Lưu: VT, Hồ sơ cá nhân."}
+                    onChange={(e) => updateConfig("recipients", e.target.value)}
+                  />
+                  <p className="rp-hint" style={{ marginTop: "8px" }}>
+                    Mỗi dòng là một nơi nhận riêng biệt. Khi in hoặc xuất file Word, hệ thống tự động căn chỉnh vào góc dưới bên trái đúng thể thức Nghị định 30/2020/NĐ-CP.
+                  </p>
+                </div>
               </div>
             </div>
           )}
 
           {/* ════ TAB 3: NGƯỜI KÝ DUYỆT ════ */}
           {drawerTab === "signer" && (
-            <div className="rp-field-card">
-              <h3 className="rp-field-card-title">Chữ ký & Phê duyệt</h3>
-
-              <div className="rp-toggle-container">
-                <div>
-                  <p className="rp-toggle-label">Hiển thị chữ ký người duyệt</p>
-                  <p className="rp-toggle-desc">Bật nếu cần thêm cột ký duyệt của Lãnh đạo đơn vị</p>
-                </div>
-                <input
-                  type="checkbox"
-                  style={{ width: 18, height: 18, cursor: "pointer" }}
-                  checked={config.showApprover}
-                  onChange={(e) => updateConfig("showApprover", e.target.checked)}
-                />
-              </div>
-
-              {config.showApprover && (
-                <div style={{ padding: 12, background: "#f8fafc", borderRadius: 8, border: "1px solid #e2e8f0", display: "flex", flexDirection: "column", gap: 10 }}>
-                  <p style={{ margin: 0, fontSize: 12, fontWeight: 700, color: "#1e293b" }}>Thông tin người duyệt</p>
-                  <div className="rp-field-grid">
-                    <div className="rp-form-group">
-                      <label className="rp-form-label">Chức danh duyệt</label>
-                      <input
-                        className="rp-input"
-                        placeholder="GIÁM ĐỐC"
-                        value={config.approverTitle}
-                        onChange={(e) => updateConfig("approverTitle", e.target.value)}
-                      />
-                    </div>
-                    <div className="rp-form-group">
-                      <label className="rp-form-label">Tên người duyệt</label>
-                      <input
-                        className="rp-input"
-                        placeholder="Họ và tên người duyệt"
-                        value={config.approverName}
-                        onChange={(e) => updateConfig("approverName", e.target.value)}
-                      />
-                    </div>
-                  </div>
-                  <div className="rp-form-group">
-                    <label className="rp-form-label">Ghi chú ký duyệt</label>
-                    <input
-                      className="rp-input"
-                      placeholder="(Ký và ghi rõ họ tên)"
-                      value={config.approverSignNote || "(Ký và ghi rõ họ tên)"}
-                      onChange={(e) => updateConfig("approverSignNote", e.target.value)}
-                    />
-                  </div>
-                </div>
-              )}
-
-              <div style={{ padding: 12, background: "#f8fafc", borderRadius: 8, border: "1px solid #e2e8f0", display: "flex", flexDirection: "column", gap: 10 }}>
-                <p style={{ margin: 0, fontSize: 12, fontWeight: 700, color: "#1e293b" }}>Thông tin người lập báo cáo</p>
+            <div className={panelFullscreen ? "rp-fullscreen-2col" : "rp-field-card"}>
+              {/* Left Column: Người lập báo cáo */}
+              <div className="rp-field-card">
+                <h3 className="rp-field-card-title">Thông tin Người lập báo cáo</h3>
                 <div className="rp-field-grid">
                   <div className="rp-form-group">
                     <label className="rp-form-label">Tiêu đề người lập</label>
@@ -1548,21 +1598,77 @@ export default function ReportPage() {
                     />
                   </div>
                 </div>
+                <p className="rp-hint">
+                  Thông tin này sẽ hiển thị ở cột người thực hiện ký tên ở chân trang báo cáo.
+                </p>
+              </div>
+
+              {/* Right Column: Người ký duyệt */}
+              <div className="rp-field-card">
+                <div className="rp-toggle-container">
+                  <div>
+                    <p className="rp-toggle-label">Hiển thị chữ ký người duyệt</p>
+                    <p className="rp-toggle-desc">Bật nếu cần thêm cột ký duyệt của Lãnh đạo đơn vị</p>
+                  </div>
+                  <input
+                    type="checkbox"
+                    style={{ width: 20, height: 20, cursor: "pointer" }}
+                    checked={config.showApprover}
+                    onChange={(e) => updateConfig("showApprover", e.target.checked)}
+                  />
+                </div>
+
+                {config.showApprover ? (
+                  <div style={{ padding: 16, background: "#f8fafc", borderRadius: 10, border: "1px solid #e2e8f0", display: "flex", flexDirection: "column", gap: 12 }}>
+                    <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "#1e293b" }}>Thông tin người duyệt</p>
+                    <div className="rp-field-grid">
+                      <div className="rp-form-group">
+                        <label className="rp-form-label">Chức danh duyệt</label>
+                        <input
+                          className="rp-input"
+                          placeholder="GIÁM ĐỐC"
+                          value={config.approverTitle}
+                          onChange={(e) => updateConfig("approverTitle", e.target.value)}
+                        />
+                      </div>
+                      <div className="rp-form-group">
+                        <label className="rp-form-label">Tên người duyệt</label>
+                        <input
+                          className="rp-input"
+                          placeholder="Họ và tên người duyệt"
+                          value={config.approverName}
+                          onChange={(e) => updateConfig("approverName", e.target.value)}
+                        />
+                      </div>
+                    </div>
+                    <div className="rp-form-group">
+                      <label className="rp-form-label">Ghi chú ký duyệt</label>
+                      <input
+                        className="rp-input"
+                        placeholder="(Ký và ghi rõ họ tên)"
+                        value={config.approverSignNote || "(Ký và ghi rõ họ tên)"}
+                        onChange={(e) => updateConfig("approverSignNote", e.target.value)}
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  <div style={{ padding: "28px 16px", textAlign: "center", color: "#64748b", background: "#f8fafc", borderRadius: "10px", border: "1px dashed #cbd5e1", fontSize: "13px" }}>
+                    Chữ ký duyệt của Lãnh đạo đang tắt. Chân trang báo cáo sẽ chia 2 cột gồm Nơi nhận (trái) và Người lập báo cáo (phải).
+                  </div>
+                )}
               </div>
             </div>
           )}
 
           {/* ════ TAB 4: KẾ HOẠCH & ĐỀ XUẤT ════ */}
           {drawerTab === "suggest" && (
-            <div className="rp-field-card">
-              <h3 className="rp-field-card-title">Kế hoạch công tác tháng tới & Kiến nghị</h3>
-
-              {/* Mục II: Kế hoạch */}
-              <div className="rp-form-group">
+            <div className={panelFullscreen ? "rp-fullscreen-2col" : "rp-field-card"}>
+              {/* Left Column: Kế hoạch công tác tháng tới (Mục II) */}
+              <div className="rp-field-card" style={{ display: "flex", flexDirection: "column" }}>
                 <div className="rp-section-header">
-                  <label className="rp-form-label" style={{ margin: 0 }}>
+                  <h3 className="rp-field-card-title">
                     Kế hoạch công tác tháng {nextMonthLabel}/{nextYear} (Mục II)
-                  </label>
+                  </h3>
                   <button
                     className="rp-link-btn"
                     onClick={() =>
@@ -1575,52 +1681,86 @@ export default function ReportPage() {
                     Gợi ý chuẩn ICC
                   </button>
                 </div>
-                <textarea
-                  className="rp-textarea"
-                  rows={5}
-                  placeholder={`Nhập kế hoạch dự kiến cho tháng ${nextMonthLabel}/${nextYear} (mỗi dòng 1 đầu việc)...\nVí dụ:\n1. Tác nghiệp chụp ảnh các sự kiện...\n2. Sản xuất tin bài tuyên truyền...`}
-                  value={planNotes}
-                  onChange={(e) => setPlanNotes(e.target.value)}
-                />
-                <p className="rp-hint">
-                  Nội dung nhập tại đây sẽ xuất hiện trực tiếp tại Mục II của Báo cáo (kể cả khi in PDF và file Word).
-                </p>
+                <div className="rp-form-group" style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+                  <textarea
+                    className="rp-textarea"
+                    style={{ flex: 1, minHeight: panelFullscreen ? "260px" : "120px", fontSize: "14px", lineHeight: "1.6" }}
+                    rows={panelFullscreen ? 11 : 5}
+                    placeholder={`Nhập kế hoạch dự kiến cho tháng ${nextMonthLabel}/${nextYear} (mỗi dòng 1 đầu việc)...\nVí dụ:\n1. Tác nghiệp chụp ảnh các sự kiện...\n2. Sản xuất tin bài tuyên truyền...`}
+                    value={planNotes}
+                    onChange={(e) => setPlanNotes(e.target.value)}
+                  />
+                  <p className="rp-hint" style={{ marginTop: "8px" }}>
+                    Nội dung nhập tại đây sẽ xuất hiện trực tiếp tại Mục II của Báo cáo (kể cả khi in PDF và file Word .docx).
+                  </p>
+                </div>
               </div>
 
-              {/* Mục III: Đề xuất */}
-              <div className="rp-form-group">
+              {/* Right Column: Đề xuất / Kiến nghị (Mục III) */}
+              <div className="rp-field-card" style={{ display: "flex", flexDirection: "column" }}>
                 <div className="rp-section-header">
-                  <label className="rp-form-label" style={{ margin: 0 }}>
+                  <h3 className="rp-field-card-title">
                     Đề xuất / Kiến nghị (Mục III)
-                  </label>
+                  </h3>
                   <button className="rp-link-btn" onClick={generateSuggestions} type="button">
                     Gợi ý tự động
                   </button>
                 </div>
-                <textarea
-                  className="rp-textarea"
-                  rows={4}
-                  placeholder="Nhập nội dung đề xuất hoặc bấm 'Gợi ý tự động'..."
-                  value={suggestions}
-                  onChange={(e) => setSuggestions(e.target.value)}
-                />
+                <div className="rp-form-group" style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+                  <textarea
+                    className="rp-textarea"
+                    style={{ flex: 1, minHeight: panelFullscreen ? "260px" : "120px", fontSize: "14px", lineHeight: "1.6" }}
+                    rows={panelFullscreen ? 11 : 4}
+                    placeholder="Nhập nội dung đề xuất hoặc bấm 'Gợi ý tự động'..."
+                    value={suggestions}
+                    onChange={(e) => setSuggestions(e.target.value)}
+                  />
+                  <p className="rp-hint" style={{ marginTop: "8px" }}>
+                    Nội dung đề xuất trang thiết bị, phụ kiện máy ảnh, máy quay hoặc điều kiện tác nghiệp gửi Ban Giám đốc.
+                  </p>
+                </div>
               </div>
             </div>
           )}
         </div>
 
-        <div className="rp-panel-footer">
-          <button
-            className="rp-btn-print-toolbar"
-            style={{ width: "100%", justifyContent: "center" }}
-            onClick={handlePrint}
-            type="button"
-          >
-            <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm7-8a2 2 0 11-4 0 2 2 0 014 0z" />
-            </svg>
-            <span>In / PDF</span>
-          </button>
+        <div className="rp-panel-footer" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
+          <div style={{ fontSize: "13px", color: "#64748b", fontWeight: "600" }}>
+            Đang đưa <strong style={{ color: "#1d4ed8" }}>{activeCount}</strong>/{reportItems.filter((i) => !i.isGroup).length} công việc vào báo cáo tháng {monthLabel}/{selYear}
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+            <button
+              className="rp-btn-secondary"
+              onClick={() => setPanelOpen(false)}
+              type="button"
+              title="Đóng bảng tùy chỉnh và xem văn bản báo cáo"
+            >
+              Đóng & Xem trước
+            </button>
+            <button
+              className="rp-btn-docx-toolbar"
+              onClick={handleExportWord}
+              disabled={isExportingWord}
+              type="button"
+              title="Tải file Word (.docx) chuẩn mẫu ICC"
+            >
+              <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <span>{isExportingWord ? "Đang xuất..." : "Xuất Word (.docx)"}</span>
+            </button>
+            <button
+              className="rp-btn-print-toolbar"
+              onClick={handlePrint}
+              type="button"
+              title="In hoặc xuất PDF theo Nghị định 30"
+            >
+              <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm7-8a2 2 0 11-4 0 2 2 0 014 0z" />
+              </svg>
+              <span>In / PDF</span>
+            </button>
+          </div>
         </div>
       </aside>
 
