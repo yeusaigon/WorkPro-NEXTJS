@@ -182,6 +182,8 @@ export default function AdminPage() {
   const [pasteModalOpen, setPasteModalOpen] = useState(false);
   const [pasteInputText, setPasteInputText] = useState('');
   const [parsedEvents, setParsedEvents] = useState<any[]>([]);
+  const [pasteFilterCategory, setPasteFilterCategory] = useState<string>('ALL');
+  const [pasteSearchQuery, setPasteSearchQuery] = useState<string>('');
   const [importStatus, setImportStatus] = useState<'completed' | 'doing'>('completed');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -1285,216 +1287,351 @@ export default function AdminPage() {
       )}
 
       {/* ═══ MODAL DÁN & NHẬP LỊCH ICC ONLINE ═══ */}
-      {pasteModalOpen && (
-        <div className="dialog-backdrop" onClick={(e) => e.target === e.currentTarget && setPasteModalOpen(false)}>
-          <div className="dialog-card" style={{ maxWidth: 660, maxHeight: '90vh', overflowY: 'auto' }}>
-            <div className="dialog-head">
-              <h3 className="dialog-title">Dán &amp; Nhập lịch ICC Online</h3>
-              <button type="button" className="btn btn-secondary" onClick={() => setPasteModalOpen(false)}>
-                Đóng
-              </button>
-            </div>
+      {pasteModalOpen && (() => {
+        const visibleEvents = parsedEvents.filter((ev) => {
+          const matchCat = pasteFilterCategory === 'ALL' || (ev.category || 'khac') === pasteFilterCategory;
+          const matchQuery = !pasteSearchQuery.trim() || ev.title.toLowerCase().includes(pasteSearchQuery.toLowerCase());
+          return matchCat && matchQuery;
+        });
+        const selectedCount = parsedEvents.filter((e) => e.checked).length;
 
-            <div style={{ fontSize: 14, color: '#334155', lineHeight: 1.6, display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <p style={{ margin: 0, color: '#475569' }}>
-                Trên trang ICC Online (<code>icc.iuh.edu.vn</code>), bôi đen bảng lịch rồi bấm <b>Ctrl+C (hoặc Cmd+C)</b>, sau đó bấm nút bên dưới:
-              </p>
-
-              <div>
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={handleReadClipboard}
-                  style={{ width: '100%', justifyContent: 'center', padding: '10px 16px', fontSize: 14, fontWeight: 700 }}
-                >
-                  Dán nhanh từ Bộ nhớ tạm (Clipboard)
+        return (
+          <div className="dialog-backdrop" onClick={(e) => e.target === e.currentTarget && setPasteModalOpen(false)}>
+            <div className="dialog-card" style={{ maxWidth: 1040, width: '95vw', maxHeight: '92vh', overflowY: 'auto' }}>
+              <div className="dialog-head" style={{ paddingBottom: 12, borderBottom: '1px solid #e2e8f0' }}>
+                <div>
+                  <h3 className="dialog-title" style={{ fontSize: 18, fontWeight: 700, color: '#0f172a' }}>
+                    Dán &amp; Nhập lịch ICC Online
+                  </h3>
+                  <p style={{ margin: '3px 0 0', fontSize: 13, color: '#64748b' }}>
+                    Hệ thống tự động phân tích và nhận diện chính xác từng đầu việc theo chuẩn khuôn mẫu Báo cáo ICC
+                  </p>
+                </div>
+                <button type="button" className="btn btn-secondary" onClick={() => setPasteModalOpen(false)}>
+                  Đóng
                 </button>
               </div>
 
-              <textarea
-                className="input"
-                rows={3}
-                placeholder="Hoặc dán trực tiếp (Ctrl+V) nội dung bảng lịch đã sao chép từ ICC vào đây..."
-                value={pasteInputText}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setPasteInputText(val);
-                  const parsed = parseClipboardSchedule(val);
-                  if (parsed.length > 0) setParsedEvents(parsed);
-                }}
-                style={{ width: '100%', fontFamily: 'monospace', fontSize: 12, padding: 10 }}
-              />
+              <div style={{ fontSize: 14, color: '#334155', lineHeight: 1.6, display: 'flex', flexDirection: 'column', gap: 14, paddingTop: 14 }}>
+                {/* Khối hướng dẫn và nhập liệu */}
+                <div style={{ background: '#f8fafc', padding: 14, borderRadius: 10, border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  <p style={{ margin: 0, fontSize: 13, color: '#475569' }}>
+                    <b>Cách 1:</b> Trên trang ICC Online (<code>icc.iuh.edu.vn</code>), bôi đen bảng lịch rồi bấm <b>Ctrl+C (hoặc Cmd+C)</b>, sau đó bấm nút:
+                  </p>
+                  <div>
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={handleReadClipboard}
+                      style={{ width: '100%', justifyContent: 'center', padding: '10px 16px', fontSize: 14, fontWeight: 700 }}
+                    >
+                      Dán nhanh từ Bộ nhớ tạm (Clipboard)
+                    </button>
+                  </div>
+                  <textarea
+                    className="input"
+                    rows={2}
+                    placeholder="Cách 2: Hoặc dán trực tiếp (Ctrl+V) nội dung bảng lịch đã sao chép từ ICC vào đây..."
+                    value={pasteInputText}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setPasteInputText(val);
+                      const parsed = parseClipboardSchedule(val);
+                      if (parsed.length > 0) setParsedEvents(parsed);
+                    }}
+                    style={{ width: '100%', fontFamily: 'monospace', fontSize: 12, padding: 8 }}
+                  />
+                </div>
 
-              {/* Danh sách xem trước chi tiết (Review List) */}
-              {parsedEvents.length > 0 && (
-                <div style={{ padding: 14, background: '#f8fafc', borderRadius: 12, border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontWeight: 700, fontSize: 14, color: '#0f172a' }}>
-                      Đã nhận diện {parsedEvents.length} công việc:
-                    </span>
+                {/* Danh sách xem trước chi tiết (Review Grid) */}
+                {parsedEvents.length > 0 && (
+                  <div style={{ padding: 16, background: '#ffffff', borderRadius: 12, border: '1.5px solid #cbd5e1', display: 'flex', flexDirection: 'column', gap: 12, boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+                    {/* Toolbar điều khiển danh sách */}
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        <span style={{ fontWeight: 800, fontSize: 15, color: '#0f172a' }}>
+                          Đã nhận diện {parsedEvents.length} công việc
+                        </span>
+                        <span style={{ fontSize: 12, color: '#64748b', background: '#f1f5f9', padding: '2px 8px', borderRadius: 999 }}>
+                          Đang hiển thị {visibleEvents.length}
+                        </span>
+                      </div>
+
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                        {/* Ô tìm kiếm nhanh */}
+                        <input
+                          type="text"
+                          className="input"
+                          placeholder="Tìm nhanh theo tên công việc..."
+                          value={pasteSearchQuery}
+                          onChange={(e) => setPasteSearchQuery(e.target.value)}
+                          style={{ padding: '4px 10px', fontSize: 12.5, height: 32, width: 220 }}
+                        />
+
+                        {/* Nút chọn/bỏ chọn */}
+                        <button
+                          type="button"
+                          className="btn btn-secondary"
+                          style={{ padding: '4px 10px', fontSize: 12, height: 32 }}
+                          onClick={() => {
+                            const allChecked = parsedEvents.every((e) => e.checked);
+                            setParsedEvents(parsedEvents.map((e) => ({ ...e, checked: !allChecked })));
+                          }}
+                        >
+                          {parsedEvents.every((e) => e.checked) ? 'Bỏ chọn tất cả' : 'Chọn tất cả'}
+                        </button>
+
+                        {/* Đổi nhóm hàng loạt cho các dòng đang chọn */}
+                        <select
+                          className="work-control"
+                          defaultValue=""
+                          onChange={(e) => {
+                            const newCat = e.target.value;
+                            if (!newCat) return;
+                            const updated = parsedEvents.map((ev) =>
+                              ev.checked ? { ...ev, category: newCat } : ev
+                            );
+                            setParsedEvents(updated);
+                            showToast(`Đã chuyển các mục đã chọn sang nhóm mới!`);
+                            e.target.value = '';
+                          }}
+                          style={{ padding: '4px 8px', fontSize: 12, height: 32, color: '#475569' }}
+                          title="Đổi nhóm hàng loạt cho các việc đang được tick chọn"
+                        >
+                          <option value="" disabled>
+                            Đổi nhóm các mục chọn...
+                          </option>
+                          {ICC_CATEGORIES.map((c) => (
+                            <option key={c.id} value={c.id}>
+                              Sang: {c.shortLabel}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* Dải Badges tương tác: Nhấp để lọc nhanh theo từng nhóm việc */}
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', borderTop: '1px solid #f1f5f9', paddingTop: 8 }}>
+                      <button
+                        type="button"
+                        onClick={() => setPasteFilterCategory('ALL')}
+                        style={{
+                          padding: '4px 12px',
+                          borderRadius: 999,
+                          border: pasteFilterCategory === 'ALL' ? '2px solid #2563eb' : '1px solid #cbd5e1',
+                          background: pasteFilterCategory === 'ALL' ? '#2563eb' : '#f8fafc',
+                          color: pasteFilterCategory === 'ALL' ? '#ffffff' : '#334155',
+                          fontWeight: 700,
+                          fontSize: 12,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Tất cả ({parsedEvents.length})
+                      </button>
+
+                      {ICC_CATEGORIES.map((cat) => {
+                        const count = parsedEvents.filter((e) => (e.category || 'khac') === cat.id).length;
+                        if (count === 0) return null;
+                        const isAct = pasteFilterCategory === cat.id;
+                        const badge = CATEGORY_BADGE_STYLES[cat.id] || { bg: '#f1f5f9', text: '#475569', border: '#cbd5e1' };
+                        return (
+                          <button
+                            type="button"
+                            key={cat.id}
+                            onClick={() => setPasteFilterCategory(isAct ? 'ALL' : cat.id)}
+                            style={{
+                              padding: '4px 12px',
+                              borderRadius: 999,
+                              border: isAct ? `2px solid ${badge.text}` : `1px solid ${badge.border}`,
+                              background: isAct ? badge.text : badge.bg,
+                              color: isAct ? '#ffffff' : badge.text,
+                              fontWeight: 700,
+                              fontSize: 12,
+                              cursor: 'pointer',
+                              transition: 'all 0.15s ease',
+                            }}
+                            title={`Nhấp để lọc danh sách chỉ hiển thị nhóm ${cat.shortLabel}`}
+                          >
+                            {cat.shortLabel} ({count})
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Bảng danh sách công việc rộng rãi */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 380, overflowY: 'auto', paddingRight: 4 }}>
+                      {visibleEvents.length === 0 ? (
+                        <div style={{ padding: 24, textAlign: 'center', color: '#94a3b8', fontStyle: 'italic' }}>
+                          Không tìm thấy công việc nào khớp với bộ lọc hiện tại.
+                        </div>
+                      ) : (
+                        visibleEvents.map((ev) => {
+                          const realIdx = parsedEvents.indexOf(ev);
+                          const curCat = ev.category || 'khac';
+                          const badgeStyle = CATEGORY_BADGE_STYLES[curCat] || { bg: '#f8fafc', text: '#475569', border: '#cbd5e1' };
+
+                          return (
+                            <div
+                              key={realIdx}
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 12,
+                                padding: '10px 14px',
+                                background: ev.checked ? '#ffffff' : '#f8fafc',
+                                borderRadius: 8,
+                                border: ev.checked ? '1px solid #cbd5e1' : '1px dashed #cbd5e1',
+                                fontSize: 13.5,
+                                opacity: ev.checked ? 1 : 0.65,
+                                transition: 'all 0.15s ease',
+                              }}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={ev.checked}
+                                onChange={(e) => {
+                                  const updated = [...parsedEvents];
+                                  if (realIdx >= 0) {
+                                    updated[realIdx].checked = e.target.checked;
+                                    setParsedEvents(updated);
+                                  }
+                                }}
+                                style={{ width: 18, height: 18, cursor: 'pointer', flexShrink: 0 }}
+                              />
+
+                              {/* Ngày & Thứ */}
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 105, flexShrink: 0 }}>
+                                <span style={{ fontWeight: 700, color: '#1d4ed8', fontSize: 13, whiteSpace: 'nowrap' }}>
+                                  {ev.date}
+                                </span>
+                                {ev.day && (
+                                  <span style={{ fontSize: 11, color: '#64748b', fontWeight: 600 }}>
+                                    {ev.day}
+                                  </span>
+                                )}
+                              </div>
+
+                              {/* Giờ */}
+                              <span style={{ padding: '3px 8px', borderRadius: 6, background: '#f1f5f9', fontWeight: 600, fontSize: 11.5, color: '#334155', whiteSpace: 'nowrap', flexShrink: 0 }}>
+                                {ev.time}
+                              </span>
+
+                              {/* Tên công việc đầy đủ */}
+                              <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
+                                <span style={{ color: '#0f172a', fontWeight: 500, lineHeight: 1.45, wordBreak: 'break-word' }}>
+                                  {ev.title}
+                                </span>
+                                {ev.loc && (
+                                  <span style={{ fontSize: 11.5, color: '#64748b' }}>
+                                    Địa điểm: <b>{ev.loc}</b>
+                                  </span>
+                                )}
+                              </div>
+
+                              {/* Dropdown chọn nhóm việc */}
+                              <select
+                                className="work-control"
+                                value={curCat}
+                                onChange={(e) => {
+                                  const updated = [...parsedEvents];
+                                  if (realIdx >= 0) {
+                                    updated[realIdx].category = e.target.value;
+                                    setParsedEvents(updated);
+                                  }
+                                }}
+                                style={{
+                                  padding: '4px 10px',
+                                  fontSize: 12,
+                                  height: 32,
+                                  width: 160,
+                                  fontWeight: 700,
+                                  borderRadius: 8,
+                                  background: badgeStyle.bg,
+                                  color: badgeStyle.text,
+                                  border: `1.5px solid ${badgeStyle.border}`,
+                                  cursor: 'pointer',
+                                  flexShrink: 0,
+                                }}
+                                title="Nhấp để đổi nhóm phân loại ICC"
+                              >
+                                {ICC_CATEGORIES.map((c) => (
+                                  <option key={c.id} value={c.id}>
+                                    {c.shortLabel}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                          );
+                        })
+                      )}
+                    </div>
+
+                    {/* Lựa chọn trạng thái nạp */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingTop: 10, borderTop: '1px dashed #cbd5e1' }}>
+                      <span style={{ fontWeight: 700, fontSize: 13, color: '#1e293b' }}>
+                        Trạng thái khi nhập vào hệ thống:
+                      </span>
+                      <div style={{ display: 'flex', gap: 20 }}>
+                        <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, cursor: 'pointer', fontWeight: importStatus === 'completed' ? 700 : 400, color: '#1e3a8a' }}>
+                          <input
+                            type="radio"
+                            name="importStatus"
+                            value="completed"
+                            checked={importStatus === 'completed'}
+                            onChange={() => setImportStatus('completed')}
+                          />
+                          Đánh dấu Hoàn thành ngay (Để làm Báo cáo tháng &amp; Nhật ký)
+                        </label>
+                        <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, cursor: 'pointer', fontWeight: importStatus === 'doing' ? 700 : 400, color: '#0f172a' }}>
+                          <input
+                            type="radio"
+                            name="importStatus"
+                            value="doing"
+                            checked={importStatus === 'doing'}
+                            onChange={() => setImportStatus('doing')}
+                          />
+                          Đang làm (Để theo dõi tiến độ)
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Chân trang Modal */}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid #e2e8f0', paddingTop: 12 }}>
+                  <span style={{ fontSize: 13, color: '#64748b', fontWeight: 600 }}>
+                    {parsedEvents.length > 0
+                      ? `Đang chọn: ${selectedCount} / ${parsedEvents.length} công việc`
+                      : 'Chưa có công việc nào'}
+                  </span>
+
+                  <div style={{ display: 'flex', gap: 8 }}>
                     <button
                       type="button"
                       className="btn btn-secondary"
-                      style={{ padding: '2px 8px', fontSize: 11, height: 'auto' }}
-                      onClick={() => {
-                        const allChecked = parsedEvents.every((e) => e.checked);
-                        setParsedEvents(parsedEvents.map((e) => ({ ...e, checked: !allChecked })));
-                      }}
+                      onClick={() => setPasteModalOpen(false)}
+                      style={{ padding: '8px 16px' }}
                     >
-                      {parsedEvents.every((e) => e.checked) ? 'Bỏ chọn tất cả' : 'Chọn tất cả'}
+                      Hủy
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      disabled={isSaving || selectedCount === 0}
+                      onClick={handleConfirmImport}
+                      style={{ minWidth: 180, justifyContent: 'center', padding: '8px 18px', fontWeight: 700 }}
+                    >
+                      {isSaving
+                        ? 'Đang nhập...'
+                        : `Xác nhận nhập (${selectedCount} việc)`}
                     </button>
                   </div>
-
-                  {/* Dải thống kê tóm tắt theo từng nhóm việc */}
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, fontSize: 11 }}>
-                    {ICC_CATEGORIES.map((cat) => {
-                      const count = parsedEvents.filter((e) => (e.category || 'khac') === cat.id).length;
-                      if (count === 0) return null;
-                      const badge = CATEGORY_BADGE_STYLES[cat.id] || { bg: '#f1f5f9', text: '#475569', border: '#cbd5e1' };
-                      return (
-                        <span
-                          key={cat.id}
-                          style={{
-                            padding: '2px 8px',
-                            borderRadius: 999,
-                            background: badge.bg,
-                            color: badge.text,
-                            border: `1px solid ${badge.border}`,
-                            fontWeight: 700,
-                          }}
-                        >
-                          {cat.shortLabel}: {count}
-                        </span>
-                      );
-                    })}
-                  </div>
-
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 250, overflowY: 'auto' }}>
-                    {parsedEvents.map((ev, idx) => {
-                      const curCat = ev.category || 'khac';
-                      const badgeStyle = CATEGORY_BADGE_STYLES[curCat] || { bg: '#f8fafc', text: '#475569', border: '#cbd5e1' };
-
-                      return (
-                        <div
-                          key={idx}
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 10,
-                            padding: '8px 12px',
-                            background: '#ffffff',
-                            borderRadius: 8,
-                            border: '1px solid #e2e8f0',
-                            fontSize: 13,
-                          }}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={ev.checked}
-                            onChange={(e) => {
-                              const updated = [...parsedEvents];
-                              updated[idx].checked = e.target.checked;
-                              setParsedEvents(updated);
-                            }}
-                            style={{ width: 16, height: 16, cursor: 'pointer' }}
-                          />
-                          <span style={{ fontWeight: 700, color: '#1d4ed8', whiteSpace: 'nowrap' }}>
-                            {ev.date}
-                          </span>
-                          <span style={{ padding: '2px 6px', borderRadius: 4, background: '#f1f5f9', fontWeight: 600, fontSize: 11, whiteSpace: 'nowrap' }}>
-                            {ev.time}
-                          </span>
-                          <span style={{ color: '#1e293b', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={ev.title}>
-                            {ev.title}
-                          </span>
-                          <select
-                            className="work-control"
-                            value={curCat}
-                            onChange={(e) => {
-                              const updated = [...parsedEvents];
-                              updated[idx].category = e.target.value;
-                              setParsedEvents(updated);
-                            }}
-                            style={{
-                              padding: '2px 8px',
-                              fontSize: 11,
-                              height: 28,
-                              width: 135,
-                              fontWeight: 700,
-                              borderRadius: 6,
-                              background: badgeStyle.bg,
-                              color: badgeStyle.text,
-                              border: `1px solid ${badgeStyle.border}`,
-                              cursor: 'pointer',
-                            }}
-                            title="Nhấp để đổi nhóm phân loại ICC"
-                          >
-                            {ICC_CATEGORIES.map((c) => (
-                              <option key={c.id} value={c.id}>
-                                {c.shortLabel}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* Lựa chọn trạng thái nạp */}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingTop: 8, borderTop: '1px dashed #cbd5e1' }}>
-                    <span style={{ fontWeight: 600, fontSize: 13, color: '#1e293b' }}>
-                      Trạng thái khi nhập vào hệ thống:
-                    </span>
-                    <div style={{ display: 'flex', gap: 16 }}>
-                      <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, cursor: 'pointer', fontWeight: importStatus === 'completed' ? 700 : 400, color: '#1e3a8a' }}>
-                        <input
-                          type="radio"
-                          name="importStatus"
-                          value="completed"
-                          checked={importStatus === 'completed'}
-                          onChange={() => setImportStatus('completed')}
-                        />
-                        Đánh dấu Hoàn thành ngay (Để làm Báo cáo tháng &amp; Nhật ký)
-                      </label>
-                      <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, cursor: 'pointer', fontWeight: importStatus === 'doing' ? 700 : 400, color: '#0f172a' }}>
-                        <input
-                          type="radio"
-                          name="importStatus"
-                          value="doing"
-                          checked={importStatus === 'doing'}
-                          onChange={() => setImportStatus('doing')}
-                        />
-                        Đang làm (Để theo dõi tiến độ)
-                      </label>
-                    </div>
-                  </div>
                 </div>
-              )}
-
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 4 }}>
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={() => setPasteModalOpen(false)}
-                >
-                  Hủy
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  disabled={isSaving || parsedEvents.filter((e) => e.checked).length === 0}
-                  onClick={handleConfirmImport}
-                  style={{ minWidth: 150, justifyContent: 'center' }}
-                >
-                  {isSaving
-                    ? 'Đang nhập...'
-                    : `Xác nhận nhập (${parsedEvents.filter((e) => e.checked).length} việc)`}
-                </button>
               </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* Mobile FAB */}
       <button

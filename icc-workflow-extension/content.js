@@ -25,25 +25,26 @@
     localStorage.setItem(STORAGE_KEY_DEST, url);
   }
 
-  // Bộ 100+ kịch bản từ khóa phân loại chuẩn ICC (trả về Category ID chuẩn của hệ thống)
+  // Bộ 150+ kịch bản từ khóa phân loại chuẩn ICC (trả về Category ID chuẩn của hệ thống)
   const ICC_RULES = [
     {
       cat: 'tot_nghiep',
       keywords: [
-        'tốt nghiệp', 'lễ tốt nghiệp', 'trao bằng', 'bế giảng', 'nhận bằng',
+        'tốt nghiệp', 'lễ tốt nghiệp', 'trao bằng', 'bế giảng', 'lễ bế giảng', 'nhận bằng tốt nghiệp', 'nhận bằng',
         'cử nhân', 'kỹ sư', 'thạc sĩ', 'tiến sĩ',
-        'khoa may - tt', 'khoa may - thời trang', 'chấm áo cưới', 'áo cưới',
-        'khai giảng', 'lễ khai giảng', 'năm học mới',
-        'khánh thành', 'lễ khánh thành', 'công trình thể dục', 'thể dục thể thao sinh viên',
-        'lễ trao tặng xe', 'trao tặng xe', 'ngân hàng agribank', 'agribank', 'tài trợ xe ô tô',
-        'khởi công', 'lễ khởi công', 'cất nóc', 'lễ công bố', 'lễ ra mắt',
-        'kỷ niệm thành lập trường', '70 năm iuh', 'kỷ niệm 70 năm', 'ngày truyền thống',
-        'ngày nhà giáo', 'ngày nhà giáo việt nam', '20/11', 'tri ân thầy cô',
-        'họp btc', 'ban tổ chức lễ', 'ban tổ chức sự kiện', 'tổng duyệt lễ',
-        'backdrop nhà e', 'sảnh nhà h', 'sân trường toàn cảnh',
-        'khoảnh khắc (vinh danh', 'khoảnh khắc tốt nghiệp', 'chụp hình cử nhân',
-        'hội nghị viên chức', 'hội nghị người lao động', 'đại hội đoàn',
-        'đại hội hội sinh viên', 'đại hội công đoàn',
+        'khoảnh khắc tốt nghiệp', 'khoảnh khắc (vinh danh', 'chụp hình cử nhân', 'chụp hình tốt nghiệp',
+        'vinh danh tốt nghiệp', 'thủ khoa tốt nghiệp', 'lễ trao bằng tốt nghiệp',
+        'khai giảng', 'lễ khai giảng', 'năm học mới', 'ngày truyền thống',
+        'kỷ niệm thành lập trường', 'kỷ niệm thành lập', '70 năm iuh', 'kỷ niệm 70 năm',
+        'ngày nhà giáo', 'ngày nhà giáo việt nam', '20/11', 'tri ân thầy cô', 'tri ân người khai sáng',
+        'lễ trao tặng xe', 'trao tặng xe', 'ngân hàng agribank', 'agribank', 'tài trợ xe ô tô', 'xe ô tô',
+        'khánh thành công trình', 'lễ khánh thành', 'khánh thành', 'công trình thể dục', 'thể dục thể thao sinh viên',
+        'khởi công', 'lễ khởi công', 'cất nóc', 'lễ cất nóc', 'lễ công bố', 'lễ ra mắt', 'gắn biển công trình',
+        'tiếp nhận tài trợ', 'bàn giao công trình', 'bàn giao xe',
+        'chấm áo cưới', 'áo cưới', 'khoa may - tt', 'khoa may - thời trang', 'trình diễn thời trang', 'fashion show',
+        'hội nghị viên chức', 'hội nghị người lao động', 'đại hội đại biểu', 'đại hội đoàn',
+        'đại hội hội sinh viên', 'đại hội công đoàn', 'họp btc', 'ban tổ chức lễ', 'ban tổ chức sự kiện', 'tổng duyệt lễ',
+        'backdrop nhà e', 'sảnh nhà h', 'sảnh nhà e', 'sân trường toàn cảnh', 'hội trường a', 'hội trường e',
       ],
     },
     {
@@ -51,53 +52,56 @@
       keywords: [
         'tuyển sinh', 'tư vấn tuyển sinh', 'ngày hội tuyển sinh', 'open day',
         'hướng nghiệp', 'tư vấn hướng nghiệp', 'thpt tham quan', 'học sinh tham quan',
-        'tiếp đoàn thpt', 'đón trường thpt', 'đoàn học sinh',
-        'cẩm nang tuyển sinh', 'quảng bá tuyển sinh', 'livestream tuyển sinh',
-        'giới thiệu ngành', 'chương trình đào tạo iuh', 'đề án tuyển sinh',
-        'xét tuyển', 'ngày hội việc làm & tuyển sinh', 'ngày hội việc làm',
+        'tiếp đoàn thpt', 'đón trường thpt', 'đoàn học sinh', 'học sinh thpt', 'đoàn thpt',
+        'cẩm nang tuyển sinh', 'quảng bá tuyển sinh', 'livestream tuyển sinh', 'tư vấn trực tuyến',
+        'giới thiệu ngành', 'chương trình đào tạo iuh', 'đề án tuyển sinh', 'xét tuyển',
+        'ngày hội việc làm & tuyển sinh', 'ngày hội việc làm', 'job fair', 'phỏng vấn tuyển dụng',
+        'kết nối việc làm', 'hướng nghiệp việc làm',
       ],
     },
     {
       cat: 'dang_vien',
       keywords: [
-        'chi bộ', 'chi bộ 1', 'chi bộ 2', 'chi bộ 3', 'đảng viên', 'đảng ủy', 'đảng bộ',
-        'họp chi bộ', 'sinh hoạt chi bộ', 'kiểm điểm đảng viên', 'báo cáo kiểm điểm',
+        'chi bộ', 'chi bộ 1', 'chi bộ 2', 'chi bộ 3', 'đảng bộ', 'đảng ủy',
+        'họp chi bộ', 'sinh hoạt chi bộ', 'kiểm điểm đảng viên', 'báo cáo kiểm điểm cá nhân', 'báo cáo kiểm điểm đảng viên',
         'học tập nghị quyết', 'nghị quyết trung ương', 'kết nạp đảng', 'chuyển đảng chính thức',
-        'đánh giá đảng viên', 'phân loại đảng viên',
+        'đánh giá đảng viên', 'phân loại đảng viên', 'hồ sơ đảng viên', 'lý luận chính trị', 'bồi dưỡng lý luận',
+        'đảng viên mới', 'công tác đảng', 'đảng phí',
       ],
     },
     {
       cat: 'thiet_bi',
       keywords: [
-        'màn hình led', 'màn hình led nhà h', 'màn hình led nhà e', 'cấu hình thiết bị',
-        'bảo trì máy ảnh', 'thiết bị media', 'mua sắm thiết bị', 'tài sản năm',
-        'studio', 'phòng thu', 'phòng studio', 'thiết bị esec', 'test cấu hình',
-        'thẻ nhớ', 'pin máy ảnh', 'ống kính', 'camera', 'micro', 'chân máy',
-        'bảo dưỡng máy tính', 'kiểm kê tài sản', 'thanh lý thiết bị',
+        'màn hình led', 'màn hình led nhà h', 'màn hình led nhà e', 'led nhà h', 'led nhà e', 'cấu hình thiết bị',
+        'bảo trì máy ảnh', 'bảo dưỡng máy ảnh', 'thiết bị media', 'mua sắm thiết bị', 'tài sản năm',
+        'phòng studio', 'studio', 'phòng thu', 'phòng thu âm', 'thiết bị esec', 'test cấu hình',
+        'thẻ nhớ', 'pin máy ảnh', 'ống kính', 'lens máy ảnh', 'camera', 'micro', 'chân máy', 'tripod', 'gimbal',
+        'bảo dưỡng máy tính', 'kiểm kê tài sản', 'thanh lý thiết bị', 'sửa chữa thiết bị', 'hạ tầng kỹ thuật',
       ],
     },
     {
       cat: 'phoi_hop',
       keywords: [
-        'phối hợp', 'hỗ trợ khoa', 'hỗ trợ viện', 'hỗ trợ phòng',
-        'viện khoa học công nghệ', 'khoa khoa học sức khoẻ', 'khoa công nghệ thông tin',
-        'khoa công nghệ hoá học', 'viện tài chính kế toán', 'khoa công nghệ điện',
-        'khoa công nghệ động lực', 'viện sinh học', 'khoa luật', 'khoa cơ khí',
-        'khoa thương mại du lịch', 'khoa quản trị kinh doanh', 'khoa ngoại ngữ',
-        'phòng đào tạo', 'phòng ctsv', 'phòng qlkh', 'phòng qlcl', 'phòng tchc',
+        'phối hợp', 'hỗ trợ khoa', 'hỗ trợ viện', 'hỗ trợ phòng', 'hỗ trợ trung tâm',
+        'viện khoa học công nghệ', 'khoa khoa học sức khoẻ', 'khoa công nghệ thông tin', 'khoa cntt',
+        'khoa công nghệ hoá học', 'khoa hoá', 'viện tài chính kế toán', 'khoa công nghệ điện', 'khoa điện',
+        'khoa công nghệ động lực', 'khoa động lực', 'viện sinh học', 'khoa luật', 'khoa cơ khí',
+        'khoa thương mại du lịch', 'khoa tmdl', 'khoa quản trị kinh doanh', 'khoa qtkd', 'khoa ngoại ngữ',
+        'phòng đào tạo', 'phòng ctsv', 'phòng công tác sinh viên', 'phòng qlkh', 'phòng qlcl', 'phòng tchc',
         'đoàn trường', 'hội sinh viên', 'công đoàn trường',
-        'đoàn kiểm định', 'kiểm định aun-qa', 'kiểm định abet', 'kiểm định moet',
-        'ký kết mou', 'ký kết hợp tác', 'tiếp đoàn doanh nghiệp', 'học bổng doanh nghiệp',
+        'đoàn kiểm định', 'kiểm định aun-qa', 'aun-qa', 'kiểm định abet', 'abet', 'kiểm định moet', 'moet', 'đánh giá ngoài',
+        'ký kết mou', 'ký kết hợp tác', 'tiếp đoàn doanh nghiệp', 'học bổng doanh nghiệp', 'trao học bổng',
         'hội thảo khoa học', 'tọa đàm khoa học', 'hội nghị khoa học',
-        'đơn vị bên ngoài thăm', 'chúc mừng iuh', 'đối tác thăm',
+        'đơn vị bên ngoài thăm', 'chúc mừng iuh', 'đối tác thăm', 'đoàn quốc tế',
       ],
     },
     {
       cat: 'tin_bai',
       keywords: [
-        'cập nhật tin tức', 'tin tức trên website', 'viết bài', 'tin bài',
+        'cập nhật tin tức', 'tin tức trên website', 'viết bài', 'tin bài', 'bài viết',
         'website iuh', 'cổng thông tin', 'bản tin nội bộ', 'thông cáo báo chí',
-        'bài viết tuyên truyền', 'đưa tin', 'biên tập tin tức', 'duyệt bài', 'đăng bài',
+        'bài viết tuyên truyền', 'đưa tin', 'biên tập tin tức', 'duyệt bài', 'đăng bài', 'đăng tin',
+        'bài phỏng vấn', 'chuyên mục truyền thông',
       ],
     },
     {
@@ -108,14 +112,16 @@
         'livestream', 'phát sóng trực tiếp', 'thiết kế poster', 'thiết kế banner',
         'thiết kế backdrop', 'standee', 'infographic', 'chọn hình ảnh',
         'chụp đón khách', 'chụp lãnh đạo', 'chụp toàn cảnh', 'bộ ảnh sự kiện',
-        'xử lý ảnh', 'retouch', 'flycam', 'media', 'phóng sự ảnh',
+        'xử lý ảnh', 'retouch', 'flycam', 'media', 'phóng sự ảnh', 'quay talkshow',
       ],
     },
     {
       cat: 'ke_hoach',
       keywords: [
         'kế hoạch công tác tháng tới', 'kế hoạch tháng tới', 'kế hoạch công việc tháng',
-        'làm báo cáo tháng', 'dự thảo kế hoạch', 'phương hướng công tác', 'kế hoạch tuần tới',
+        'kế hoạch tháng 12', 'kế hoạch tháng 1', 'kế hoạch tháng 2', 'kế hoạch tháng 3',
+        'làm báo cáo tháng', 'báo cáo tháng 11 + kế hoạch', 'báo cáo tháng 12 + kế hoạch',
+        'dự thảo kế hoạch', 'phương hướng công tác', 'kế hoạch tuần tới',
       ],
     },
     {
@@ -140,10 +146,10 @@
         }
       }
     }
-    if (t.includes('bài') || t.includes('tin tức') || t.includes('website')) {
+    if (t.includes('bài') || t.includes('tin tức') || t.includes('website') || t.includes('bản tin')) {
       return 'tin_bai';
     }
-    if (t.includes('ảnh') || t.includes('hình') || t.includes('video') || t.includes('media')) {
+    if (t.includes('ảnh') || t.includes('hình') || t.includes('video') || t.includes('quay') || t.includes('media')) {
       return 'chup_hinh';
     }
     return 'khac';

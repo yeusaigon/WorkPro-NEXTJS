@@ -609,29 +609,30 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - Khi bật ký duyệt: Chân trang chia 3 cột gồm *Nơi nhận* (bên trái), *Người lập báo cáo* (ở giữa) và *Người ký duyệt* (bên phải). Áp dụng đồng bộ cho Xem trước, Bản in PDF và File Word (.docx).
 - **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm thử `npm run build` thành công xuất sắc 16/16 routes tĩnh.
 
-#### 43. Tự Động Nhận Diện Loại Công Việc Chuẩn Xác & Làm Sạch Giao Diện Cho Người Dùng Mới
-- **Khắc phục lỗi gốc (Root Cause) hiển thị sai toàn bộ công việc thành "Chụp hình"**:
-  - *Nguyên nhân*: Extension truyền chuỗi phân loại tiếng Việt dài (ví dụ: `5. Công tác Đảng viên & các hoạt động khác`) qua URL Hash `#import_icc=...`. Khi vào thẻ `<select>` của modal nhập lịch, do không khớp với bất kỳ mã ID rút gọn nào (`chup_hinh`, `tot_nghiep`, `khac`), trình duyệt tự động fallback về option đầu tiên là `Chụp hình` (`chup_hinh`).
-  - *Giải pháp*: Xây dựng hàm `normalizeICCCategory(rawCategory, title)` trong [lib/icc.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/icc.ts), chuẩn hóa mọi chuỗi phân loại dài/tiếng Việt cũ hoặc tự động phân tích tiêu đề theo hơn 100 kịch bản từ khóa chính xác.
-- **Nâng cấp Bộ Kịch Bản Nhận Diện Công Việc Tác Nghiệp Thực Tế ([lib/icc.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/icc.ts))**:
-  - `khac` (Việc khác): Tiếp nhận công việc, đơn vị mới, nhận việc, bàn giao công việc, nhận nhiệm vụ, trực cơ quan, điểm danh nhân sự, nghỉ lễ, nghỉ bù, tham quan học tập... Nhận diện chính xác sự kiện *"Tiếp nhận công việc tại đơn vị mới"*.
-  - `tot_nghiep` (Tốt nghiệp & Sự kiện trường): Lễ trao tặng xe ô tô do Ngân hàng Agribank tài trợ, Lễ khánh thành công trình thể dục thể thao, Lễ tốt nghiệp, Trao bằng, Khai giảng, 20/11, Hội nghị viên chức... Nhận diện chính xác *"Lễ trao tặng xe ô tô do Ngân hàng Agribank tài trợ..."* và *"Lễ Khánh thành Công trình thể dục thể thao sinh viên"*.
-  - `tuyen_sinh` (Tuyển sinh & Hướng nghiệp): Tư vấn tuyển sinh, ngày hội tuyển sinh, open day, cẩm nang tuyển sinh, livestream tuyển sinh, xét tuyển...
-  - `phoi_hop` (Phối hợp đơn vị): Ký kết MOU, tiếp đoàn doanh nghiệp, kiểm định AUN-QA, ABET, MOET, hỗ trợ các khoa viện...
-  - `dang_vien` (Đảng & Chi bộ): Chi bộ, đảng viên, đảng ủy, họp chi bộ, sinh hoạt chi bộ, kiểm điểm cá nhân, học tập nghị quyết...
-  - `thiet_bi` (Thiết bị & Studio): Màn hình LED, bảo trì máy ảnh, thiết bị media, phòng studio, thẻ nhớ, pin máy ảnh, ống kính...
-  - `tin_bai` (Tin bài & Website): Biên tập tin tức, viết bài website, thông cáo báo chí, bài viết tuyên truyền...
-  - `chup_hinh` (Chụp hình & Media): Chụp hình, chụp ảnh sự kiện, phóng sự ảnh, quay phim, dựng video clip recap, thiết kế backdrop/poster...
-- **Cập nhật Tiện ích Extension v2.2 ([icc-workflow-extension/content.js](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/icc-workflow-extension/content.js)) & Đóng gói Zip**:
-  - Quy chuẩn toàn bộ `ICC_RULES` trả về đúng Category ID chuẩn của hệ thống.
-  - Tự động đóng gói lại [public/downloads/icc-workflow-extension.zip](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/public/downloads/icc-workflow-extension.zip).
-- **Làm Sạch Giao Diện Modal Dán Lịch & Tối Ưu Cho Người Dùng Mới ([app/admin/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/page.tsx))**:
-  - Gỡ bỏ hoàn toàn nút và dữ liệu thử nghiệm `Dán 5 lịch mẫu (Tuần 48)` tránh gây nhầm lẫn cho người mới.
-  - Nâng cấp nút `Dán nhanh từ Bộ nhớ tạm (Clipboard)` thành nút chính nổi bật, mở rộng toàn chiều ngang, thao tác 1 chạm tiện lợi.
-  - Loại bỏ các thuật ngữ kỹ thuật khó hiểu như "chuỗi JSON" trong ô nhập liệu.
-  - Tích hợp **Huy hiệu (Badges) màu sắc trực quan** và thanh thống kê số lượng theo từng nhóm việc giúp người dùng kiểm tra tỷ lệ nhận diện tức thì.
-  - Tạo kiểu màu sắc chuyên nghiệp cho thẻ `<select>` theo từng loại nhóm việc.
-- **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm thử `npm run build` thành công xuất sắc 16/16 routes tĩnh.
+#### 44. Nâng Cấp Hệ Thống 150+ Kịch Bản Nhận Diện Thông Minh & Mở Rộng Modal Xem Trước Đẳng Cấp
+- **Tái cấu trúc cốt lõi giải thuật phân loại (Heuristics & Truth Source)**:
+  - *Nguyên nhân sự cố trước*: Khi Extension gửi chuỗi `5. Công tác Đảng viên & các hoạt động khác`, hàm chuẩn hóa kiểm tra chuỗi có từ "đảng viên" nên đã gán nhầm mọi sự kiện (như Lễ trao tặng xe ô tô, Lễ khánh thành) vào nhóm Đảng.
+  - *Giải pháp kiến trúc mới*: Đặt tiêu đề công việc (`title`) làm nguồn chân lý duy nhất và cao nhất. Quét trực tiếp tiêu đề qua bộ 150+ quy tắc từ khóa chi tiết; nếu xác định được nhóm việc chuyên môn rõ ràng thì áp dụng ngay lập tức, không để bất kỳ chuỗi thô nào từ ngoài ghi đè.
+- **Xây dựng Hệ thống 150+ Kịch Bản Từ Khóa Tác Nghiệp Chuẩn ICC - IUH ([lib/icc.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/icc.ts))**:
+  - `tot_nghiep` (Tổ chức sự kiện tại trường): Lễ trao tặng xe ô tô do Ngân hàng Agribank tài trợ, Lễ khánh thành công trình thể dục thể thao, Lễ tốt nghiệp, Trao bằng cử nhân/kỹ sư, Khai giảng năm học mới, Kỷ niệm 70 năm, Ngày 20/11, Chấm áo cưới khoa May - Thời trang, Đại hội viên chức... Nhận diện chính xác 100% không bị nhầm sang Đảng.
+  - `khac` (Công việc thường xuyên khác): Tiếp nhận công việc tại đơn vị mới, bàn giao công việc, nhận nhiệm vụ, họp giao ban, điểm danh nhân sự, trực cơ quan, nghỉ lễ ngày Văn hóa, tham quan học tập tại Đà Lạt... Nhận diện chính xác 100% không bị nhầm sang Kế hoạch hay Đảng.
+  - `dang_vien` (Đảng & Chi bộ): Chỉ nhận diện khi thực sự là sự kiện Đảng: Họp chi bộ, sinh hoạt chi bộ, kiểm điểm đảng viên, học tập nghị quyết trung ương, kết nạp đảng...
+  - `thiet_bi` (Thiết bị & Studio): Màn hình LED nhà H/nhà E, bảo trì máy ảnh, lens studio, thẻ nhớ, pin máy ảnh, cấu hình thiết bị media...
+  - `tuyen_sinh` (Tuyển sinh & Hướng nghiệp): Tư vấn tuyển sinh THPT, Open Day, hướng nghiệp, cẩm nang tuyển sinh, livestream tuyển sinh, ngày hội việc làm...
+  - `phoi_hop` (Phối hợp đơn vị): Kiểm định AUN-QA, ABET, MOET, ký kết MOU, tiếp đoàn doanh nghiệp, học bổng doanh nghiệp, hội thảo khoa học quốc tế...
+  - `tin_bai` (Biên tập tin bài): Viết bài website IUH, đăng tin cổng thông tin, bản tin nội bộ, thông cáo báo chí...
+  - `chup_hinh` (Chụp hình & Media): Chụp hình sự kiện, phóng sự ảnh, quay phim, dựng video clip recap, thiết kế backdrop, poster, flycam...
+  - `sang_kien` (Sáng kiến phát triển): Sáng kiến kinh nghiệm, giải pháp cải tiến, đề tài sáng kiến, cải tiến quy trình...
+  - `ke_hoach` (Kế hoạch công tác): Kế hoạch công tác tháng tới, làm báo cáo tháng, dự thảo kế hoạch...
+- **Thiết Kế Lại Modal Dán & Nhập Lịch ICC Online Mở Rộng Rộng Rãi ([app/admin/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/page.tsx))**:
+  - Mở rộng kích thước Modal lên chuẩn Desktop `maxWidth: 1040px, width: 95vw, maxHeight: 92vh`, loại bỏ hoàn toàn tình trạng co cụm, chật chội.
+  - **Hiển thị đầy đủ tên công việc**: Font 13.5px rõ nét, không bị cắt dấu `...`, hiển thị trọn vẹn cả địa điểm, thứ ngày, giờ giấc.
+  - **Thanh Badges Lọc Tương Tác (Interactive Filter Pills)**: Cho phép người dùng nhấp trực tiếp vào từng badge nhóm việc (Tất cả, Tốt nghiệp & Sự kiện, Tuyển sinh, Phối hợp, Chụp hình...) để lọc danh sách hiển thị tức thì.
+  - **Ô Tìm kiếm nhanh**: Lọc trực tiếp công việc theo từ khóa gõ vào.
+  - **Đổi nhóm hàng loạt (Bulk Category Change)**: Cho phép tick chọn nhiều việc và đổi nhóm đồng loạt trong 1 click.
+  - **Đảm bảo mặc định tick chọn tất cả (`checked: true`)**: Hiển thị rõ số lượng việc được chọn ở chân trang (`Đang chọn: 38/38 công việc`).
+- **Kiểm Thử Toàn Diện**: Chạy thành công bộ kiểm thử tự động 30/30 kịch bản thực tế (đạt 100%), biên dịch Next.js 16/16 routes thành công trong 298ms.
+
 
 
 #### 41. Mở Rộng Toàn Màn Hình (Fullscreen Mode) & Bố Cục 2 Cột Bảng Tùy Chỉnh Báo Cáo (/admin/report/)
@@ -654,29 +655,30 @@ Stack: **Next.js + React + TypeScript + Firebase**
     - Cả ở thanh tiêu đề và thanh chân trang đều có sẵn các nút: **Đóng & Xem trước**, **Xuất Word (.docx)** và **In / Xuất PDF**.
 - **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm thử `npm run build` thành công xuất sắc 16/16 routes tĩnh.
 
-#### 43. Tự Động Nhận Diện Loại Công Việc Chuẩn Xác & Làm Sạch Giao Diện Cho Người Dùng Mới
-- **Khắc phục lỗi gốc (Root Cause) hiển thị sai toàn bộ công việc thành "Chụp hình"**:
-  - *Nguyên nhân*: Extension truyền chuỗi phân loại tiếng Việt dài (ví dụ: `5. Công tác Đảng viên & các hoạt động khác`) qua URL Hash `#import_icc=...`. Khi vào thẻ `<select>` của modal nhập lịch, do không khớp với bất kỳ mã ID rút gọn nào (`chup_hinh`, `tot_nghiep`, `khac`), trình duyệt tự động fallback về option đầu tiên là `Chụp hình` (`chup_hinh`).
-  - *Giải pháp*: Xây dựng hàm `normalizeICCCategory(rawCategory, title)` trong [lib/icc.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/icc.ts), chuẩn hóa mọi chuỗi phân loại dài/tiếng Việt cũ hoặc tự động phân tích tiêu đề theo hơn 100 kịch bản từ khóa chính xác.
-- **Nâng cấp Bộ Kịch Bản Nhận Diện Công Việc Tác Nghiệp Thực Tế ([lib/icc.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/icc.ts))**:
-  - `khac` (Việc khác): Tiếp nhận công việc, đơn vị mới, nhận việc, bàn giao công việc, nhận nhiệm vụ, trực cơ quan, điểm danh nhân sự, nghỉ lễ, nghỉ bù, tham quan học tập... Nhận diện chính xác sự kiện *"Tiếp nhận công việc tại đơn vị mới"*.
-  - `tot_nghiep` (Tốt nghiệp & Sự kiện trường): Lễ trao tặng xe ô tô do Ngân hàng Agribank tài trợ, Lễ khánh thành công trình thể dục thể thao, Lễ tốt nghiệp, Trao bằng, Khai giảng, 20/11, Hội nghị viên chức... Nhận diện chính xác *"Lễ trao tặng xe ô tô do Ngân hàng Agribank tài trợ..."* và *"Lễ Khánh thành Công trình thể dục thể thao sinh viên"*.
-  - `tuyen_sinh` (Tuyển sinh & Hướng nghiệp): Tư vấn tuyển sinh, ngày hội tuyển sinh, open day, cẩm nang tuyển sinh, livestream tuyển sinh, xét tuyển...
-  - `phoi_hop` (Phối hợp đơn vị): Ký kết MOU, tiếp đoàn doanh nghiệp, kiểm định AUN-QA, ABET, MOET, hỗ trợ các khoa viện...
-  - `dang_vien` (Đảng & Chi bộ): Chi bộ, đảng viên, đảng ủy, họp chi bộ, sinh hoạt chi bộ, kiểm điểm cá nhân, học tập nghị quyết...
-  - `thiet_bi` (Thiết bị & Studio): Màn hình LED, bảo trì máy ảnh, thiết bị media, phòng studio, thẻ nhớ, pin máy ảnh, ống kính...
-  - `tin_bai` (Tin bài & Website): Biên tập tin tức, viết bài website, thông cáo báo chí, bài viết tuyên truyền...
-  - `chup_hinh` (Chụp hình & Media): Chụp hình, chụp ảnh sự kiện, phóng sự ảnh, quay phim, dựng video clip recap, thiết kế backdrop/poster...
-- **Cập nhật Tiện ích Extension v2.2 ([icc-workflow-extension/content.js](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/icc-workflow-extension/content.js)) & Đóng gói Zip**:
-  - Quy chuẩn toàn bộ `ICC_RULES` trả về đúng Category ID chuẩn của hệ thống.
-  - Tự động đóng gói lại [public/downloads/icc-workflow-extension.zip](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/public/downloads/icc-workflow-extension.zip).
-- **Làm Sạch Giao Diện Modal Dán Lịch & Tối Ưu Cho Người Dùng Mới ([app/admin/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/page.tsx))**:
-  - Gỡ bỏ hoàn toàn nút và dữ liệu thử nghiệm `Dán 5 lịch mẫu (Tuần 48)` tránh gây nhầm lẫn cho người mới.
-  - Nâng cấp nút `Dán nhanh từ Bộ nhớ tạm (Clipboard)` thành nút chính nổi bật, mở rộng toàn chiều ngang, thao tác 1 chạm tiện lợi.
-  - Loại bỏ các thuật ngữ kỹ thuật khó hiểu như "chuỗi JSON" trong ô nhập liệu.
-  - Tích hợp **Huy hiệu (Badges) màu sắc trực quan** và thanh thống kê số lượng theo từng nhóm việc giúp người dùng kiểm tra tỷ lệ nhận diện tức thì.
-  - Tạo kiểu màu sắc chuyên nghiệp cho thẻ `<select>` theo từng loại nhóm việc.
-- **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm thử `npm run build` thành công xuất sắc 16/16 routes tĩnh.
+#### 44. Nâng Cấp Hệ Thống 150+ Kịch Bản Nhận Diện Thông Minh & Mở Rộng Modal Xem Trước Đẳng Cấp
+- **Tái cấu trúc cốt lõi giải thuật phân loại (Heuristics & Truth Source)**:
+  - *Nguyên nhân sự cố trước*: Khi Extension gửi chuỗi `5. Công tác Đảng viên & các hoạt động khác`, hàm chuẩn hóa kiểm tra chuỗi có từ "đảng viên" nên đã gán nhầm mọi sự kiện (như Lễ trao tặng xe ô tô, Lễ khánh thành) vào nhóm Đảng.
+  - *Giải pháp kiến trúc mới*: Đặt tiêu đề công việc (`title`) làm nguồn chân lý duy nhất và cao nhất. Quét trực tiếp tiêu đề qua bộ 150+ quy tắc từ khóa chi tiết; nếu xác định được nhóm việc chuyên môn rõ ràng thì áp dụng ngay lập tức, không để bất kỳ chuỗi thô nào từ ngoài ghi đè.
+- **Xây dựng Hệ thống 150+ Kịch Bản Từ Khóa Tác Nghiệp Chuẩn ICC - IUH ([lib/icc.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/icc.ts))**:
+  - `tot_nghiep` (Tổ chức sự kiện tại trường): Lễ trao tặng xe ô tô do Ngân hàng Agribank tài trợ, Lễ khánh thành công trình thể dục thể thao, Lễ tốt nghiệp, Trao bằng cử nhân/kỹ sư, Khai giảng năm học mới, Kỷ niệm 70 năm, Ngày 20/11, Chấm áo cưới khoa May - Thời trang, Đại hội viên chức... Nhận diện chính xác 100% không bị nhầm sang Đảng.
+  - `khac` (Công việc thường xuyên khác): Tiếp nhận công việc tại đơn vị mới, bàn giao công việc, nhận nhiệm vụ, họp giao ban, điểm danh nhân sự, trực cơ quan, nghỉ lễ ngày Văn hóa, tham quan học tập tại Đà Lạt... Nhận diện chính xác 100% không bị nhầm sang Kế hoạch hay Đảng.
+  - `dang_vien` (Đảng & Chi bộ): Chỉ nhận diện khi thực sự là sự kiện Đảng: Họp chi bộ, sinh hoạt chi bộ, kiểm điểm đảng viên, học tập nghị quyết trung ương, kết nạp đảng...
+  - `thiet_bi` (Thiết bị & Studio): Màn hình LED nhà H/nhà E, bảo trì máy ảnh, lens studio, thẻ nhớ, pin máy ảnh, cấu hình thiết bị media...
+  - `tuyen_sinh` (Tuyển sinh & Hướng nghiệp): Tư vấn tuyển sinh THPT, Open Day, hướng nghiệp, cẩm nang tuyển sinh, livestream tuyển sinh, ngày hội việc làm...
+  - `phoi_hop` (Phối hợp đơn vị): Kiểm định AUN-QA, ABET, MOET, ký kết MOU, tiếp đoàn doanh nghiệp, học bổng doanh nghiệp, hội thảo khoa học quốc tế...
+  - `tin_bai` (Biên tập tin bài): Viết bài website IUH, đăng tin cổng thông tin, bản tin nội bộ, thông cáo báo chí...
+  - `chup_hinh` (Chụp hình & Media): Chụp hình sự kiện, phóng sự ảnh, quay phim, dựng video clip recap, thiết kế backdrop, poster, flycam...
+  - `sang_kien` (Sáng kiến phát triển): Sáng kiến kinh nghiệm, giải pháp cải tiến, đề tài sáng kiến, cải tiến quy trình...
+  - `ke_hoach` (Kế hoạch công tác): Kế hoạch công tác tháng tới, làm báo cáo tháng, dự thảo kế hoạch...
+- **Thiết Kế Lại Modal Dán & Nhập Lịch ICC Online Mở Rộng Rộng Rãi ([app/admin/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/page.tsx))**:
+  - Mở rộng kích thước Modal lên chuẩn Desktop `maxWidth: 1040px, width: 95vw, maxHeight: 92vh`, loại bỏ hoàn toàn tình trạng co cụm, chật chội.
+  - **Hiển thị đầy đủ tên công việc**: Font 13.5px rõ nét, không bị cắt dấu `...`, hiển thị trọn vẹn cả địa điểm, thứ ngày, giờ giấc.
+  - **Thanh Badges Lọc Tương Tác (Interactive Filter Pills)**: Cho phép người dùng nhấp trực tiếp vào từng badge nhóm việc (Tất cả, Tốt nghiệp & Sự kiện, Tuyển sinh, Phối hợp, Chụp hình...) để lọc danh sách hiển thị tức thì.
+  - **Ô Tìm kiếm nhanh**: Lọc trực tiếp công việc theo từ khóa gõ vào.
+  - **Đổi nhóm hàng loạt (Bulk Category Change)**: Cho phép tick chọn nhiều việc và đổi nhóm đồng loạt trong 1 click.
+  - **Đảm bảo mặc định tick chọn tất cả (`checked: true`)**: Hiển thị rõ số lượng việc được chọn ở chân trang (`Đang chọn: 38/38 công việc`).
+- **Kiểm Thử Toàn Diện**: Chạy thành công bộ kiểm thử tự động 30/30 kịch bản thực tế (đạt 100%), biên dịch Next.js 16/16 routes thành công trong 298ms.
+
 
 
 

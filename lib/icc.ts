@@ -125,93 +125,130 @@ export function getICCSectionTitle(id?: string): string {
  * BỘ 100+ KỊCH BẢN TỪ KHÓA TỰ ĐỘNG PHÂN LOẠI CÔNG VIỆC CHUẨN ICC - IUH
  * Bao quát toàn diện các nhiệm vụ thực tế của Trung tâm Thông tin - Truyền thông
  */
+/**
+ * BỘ 150+ KỊCH BẢN TỪ KHÓA TỰ ĐỘNG PHÂN LOẠI CÔNG VIỆC CHUẨN ICC - IUH
+ * Bao quát toàn diện mọi nhiệm vụ thực tế của Trung tâm Thông tin - Truyền thông (ICC)
+ * Trường Đại học Công nghiệp Thành phố Hồ Chí Minh (IUH)
+ */
 export const ICC_CLASSIFICATION_RULES = [
-  // ─── NHÓM 3: TỔ CHỨC SỰ KIỆN TẠI TRƯỜNG & CHỤP HÌNH TỐT NGHIỆP ───
+  // ─── 1. NHÓM 3: TỔ CHỨC SỰ KIỆN TẠI TRƯỜNG & CHỤP HÌNH TỐT NGHIỆP (tot_nghiep) ───
+  // Bao gồm các buổi lễ lớn cấp Trường: Lễ tốt nghiệp, Trao bằng, Khai giảng, Kỷ niệm, Khánh thành, Trao tặng xe...
   {
     category: 'tot_nghiep',
     keywords: [
-      'tốt nghiệp', 'lễ tốt nghiệp', 'trao bằng', 'bế giảng', 'nhận bằng tốt nghiệp', 'nhận bằng',
+      // Lễ tốt nghiệp & Trao bằng cử nhân/kỹ sư/thạc sĩ/tiến sĩ
+      'tốt nghiệp', 'lễ tốt nghiệp', 'trao bằng', 'bế giảng', 'lễ bế giảng', 'nhận bằng tốt nghiệp', 'nhận bằng',
       'cử nhân', 'kỹ sư', 'thạc sĩ', 'tiến sĩ',
-      'khoa may - tt', 'khoa may - thời trang', 'chấm áo cưới', 'áo cưới',
-      'khai giảng', 'lễ khai giảng', 'năm học mới',
-      'khánh thành', 'lễ khánh thành', 'công trình thể dục', 'thể dục thể thao sinh viên',
-      'lễ trao tặng xe', 'trao tặng xe', 'ngân hàng agribank', 'agribank', 'tài trợ xe ô tô',
-      'khởi công', 'lễ khởi công', 'cất nóc', 'lễ công bố', 'lễ ra mắt',
-      'kỷ niệm thành lập trường', '70 năm iuh', 'kỷ niệm 70 năm', 'ngày truyền thống',
-      'ngày nhà giáo', 'ngày nhà giáo việt nam', '20/11', 'tri ân thầy cô',
-      'họp btc', 'ban tổ chức lễ', 'ban tổ chức sự kiện', 'tổng duyệt lễ',
-      'backdrop nhà e', 'sảnh nhà h', 'sân trường toàn cảnh',
-      'khoảnh khắc (vinh danh', 'khoảnh khắc tốt nghiệp', 'chụp hình cử nhân',
-      'hội nghị viên chức', 'hội nghị người lao động', 'đại hội đoàn',
-      'đại hội hội sinh viên', 'đại hội công đoàn',
+      'khoảnh khắc tốt nghiệp', 'khoảnh khắc (vinh danh', 'chụp hình cử nhân', 'chụp hình tốt nghiệp',
+      'vinh danh tốt nghiệp', 'thủ khoa tốt nghiệp', 'lễ trao bằng tốt nghiệp',
+      // Các buổi lễ lớn, sự kiện truyền thống cấp Trường
+      'khai giảng', 'lễ khai giảng', 'năm học mới', 'ngày truyền thống',
+      'kỷ niệm thành lập trường', 'kỷ niệm thành lập', '70 năm iuh', 'kỷ niệm 70 năm',
+      'ngày nhà giáo', 'ngày nhà giáo việt nam', '20/11', 'tri ân thầy cô', 'tri ân người khai sáng',
+      // Khánh thành, Khởi công, Trao tặng xe, Trao tặng công trình của Trường
+      'lễ trao tặng xe', 'trao tặng xe', 'ngân hàng agribank', 'agribank', 'tài trợ xe ô tô', 'xe ô tô',
+      'khánh thành công trình', 'lễ khánh thành', 'khánh thành', 'công trình thể dục', 'thể dục thể thao sinh viên',
+      'khởi công', 'lễ khởi công', 'cất nóc', 'lễ cất nóc', 'lễ công bố', 'lễ ra mắt', 'gắn biển công trình',
+      'tiếp nhận tài trợ', 'bàn giao công trình', 'bàn giao xe',
+      // Sự kiện sinh viên & Thời trang
+      'chấm áo cưới', 'áo cưới', 'khoa may - tt', 'khoa may - thời trang', 'trình diễn thời trang', 'fashion show',
+      // Đại hội & Hội nghị lớn cấp Trường
+      'hội nghị viên chức', 'hội nghị người lao động', 'đại hội đại biểu', 'đại hội đoàn',
+      'đại hội hội sinh viên', 'đại hội công đoàn', 'họp btc', 'ban tổ chức lễ', 'ban tổ chức sự kiện', 'tổng duyệt lễ',
+      'backdrop nhà e', 'sảnh nhà h', 'sảnh nhà e', 'sân trường toàn cảnh', 'hội trường a', 'hội trường e',
     ],
   },
 
-  // ─── NHÓM 2: HOẠT ĐỘNG HỖ TRỢ TUYỂN SINH ───
+  // ─── 2. NHÓM 2: HOẠT ĐỘNG HỖ TRỢ TUYỂN SINH (tuyen_sinh) ───
   {
     category: 'tuyen_sinh',
     keywords: [
       'tuyển sinh', 'tư vấn tuyển sinh', 'ngày hội tuyển sinh', 'open day',
       'hướng nghiệp', 'tư vấn hướng nghiệp', 'thpt tham quan', 'học sinh tham quan',
-      'tiếp đoàn thpt', 'đón trường thpt', 'đoàn học sinh',
-      'cẩm nang tuyển sinh', 'quảng bá tuyển sinh', 'livestream tuyển sinh',
-      'giới thiệu ngành', 'chương trình đào tạo iuh', 'đề án tuyển sinh',
-      'xét tuyển', 'ngày hội việc làm & tuyển sinh', 'ngày hội việc làm',
+      'tiếp đoàn thpt', 'đón trường thpt', 'đoàn học sinh', 'học sinh thpt', 'đoàn thpt',
+      'cẩm nang tuyển sinh', 'quảng bá tuyển sinh', 'livestream tuyển sinh', 'tư vấn trực tuyến',
+      'giới thiệu ngành', 'chương trình đào tạo iuh', 'đề án tuyển sinh', 'xét tuyển',
+      'ngày hội việc làm & tuyển sinh', 'ngày hội việc làm', 'job fair', 'phỏng vấn tuyển dụng',
+      'kết nối việc làm', 'hướng nghiệp việc làm',
     ],
   },
 
-  // ─── NHÓM 5A: CÔNG TÁC ĐẢNG VIÊN & CHI BỘ ───
+  // ─── 3. NHÓM 5A: CÔNG TÁC ĐẢNG VIÊN & CHI BỘ (dang_vien) ───
+  // Chỉ nhận diện khi thực sự là sự kiện của Đảng / Chi bộ
   {
     category: 'dang_vien',
     keywords: [
-      'chi bộ', 'chi bộ 1', 'chi bộ 2', 'chi bộ 3', 'đảng viên', 'đảng ủy', 'đảng bộ',
-      'họp chi bộ', 'sinh hoạt chi bộ', 'kiểm điểm đảng viên', 'báo cáo kiểm điểm cá nhân', 'báo cáo kiểm điểm',
+      'chi bộ', 'chi bộ 1', 'chi bộ 2', 'chi bộ 3', 'đảng bộ', 'đảng ủy',
+      'họp chi bộ', 'sinh hoạt chi bộ', 'kiểm điểm đảng viên', 'báo cáo kiểm điểm cá nhân', 'báo cáo kiểm điểm đảng viên',
       'học tập nghị quyết', 'nghị quyết trung ương', 'kết nạp đảng', 'chuyển đảng chính thức',
-      'đánh giá đảng viên', 'phân loại đảng viên', 'bồi dưỡng lý luận',
+      'đánh giá đảng viên', 'phân loại đảng viên', 'hồ sơ đảng viên', 'lý luận chính trị', 'bồi dưỡng lý luận',
+      'đảng viên mới', 'công tác đảng', 'đảng phí',
     ],
   },
 
-  // ─── NHÓM 5B: QUẢN TRỊ THIẾT BỊ, STUDIO & KỸ THUẬT ───
+  // ─── 4. NHÓM 5B: QUẢN TRỊ THIẾT BỊ, STUDIO & KỸ THUẬT (thiet_bi) ───
   {
     category: 'thiet_bi',
     keywords: [
-      'màn hình led', 'màn hình led nhà h', 'màn hình led nhà e', 'cấu hình thiết bị',
-      'bảo trì máy ảnh', 'thiết bị media', 'mua sắm thiết bị', 'tài sản năm',
-      'studio', 'phòng thu', 'phòng studio', 'thiết bị esec', 'test cấu hình',
-      'thẻ nhớ', 'pin máy ảnh', 'ống kính', 'camera', 'micro', 'chân máy',
-      'bảo dưỡng máy tính', 'kiểm kê tài sản', 'thanh lý thiết bị',
+      'màn hình led', 'màn hình led nhà h', 'màn hình led nhà e', 'led nhà h', 'led nhà e', 'cấu hình thiết bị',
+      'bảo trì máy ảnh', 'bảo dưỡng máy ảnh', 'thiết bị media', 'mua sắm thiết bị', 'tài sản năm',
+      'phòng studio', 'studio', 'phòng thu', 'phòng thu âm', 'thiết bị esec', 'test cấu hình',
+      'thẻ nhớ', 'pin máy ảnh', 'ống kính', 'lens máy ảnh', 'camera', 'micro', 'chân máy', 'tripod', 'gimbal',
+      'bảo dưỡng máy tính', 'kiểm kê tài sản', 'thanh lý thiết bị', 'sửa chữa thiết bị', 'hạ tầng kỹ thuật',
     ],
   },
 
-  // ─── NHÓM 4: PHỐI HỢP VỚI CÁC ĐƠN VỊ TRONG TRƯỜNG ───
+  // ─── 5. NHÓM 4: PHỐI HỢP VỚI CÁC ĐƠN VỊ TRONG TRƯỜNG & ĐỐI TÁC (phoi_hop) ───
   {
     category: 'phoi_hop',
     keywords: [
-      'phối hợp', 'hỗ trợ khoa', 'hỗ trợ viện', 'hỗ trợ phòng',
-      'viện khoa học công nghệ', 'khoa khoa học sức khoẻ', 'khoa công nghệ thông tin',
-      'khoa công nghệ hoá học', 'viện tài chính kế toán', 'khoa công nghệ điện',
-      'khoa công nghệ động lực', 'viện sinh học', 'khoa luật', 'khoa cơ khí',
-      'khoa thương mại du lịch', 'khoa quản trị kinh doanh', 'khoa ngoại ngữ',
-      'phòng đào tạo', 'phòng ctsv', 'phòng qlkh', 'phòng qlcl', 'phòng tchc',
+      'phối hợp', 'hỗ trợ khoa', 'hỗ trợ viện', 'hỗ trợ phòng', 'hỗ trợ trung tâm',
+      'viện khoa học công nghệ', 'khoa khoa học sức khoẻ', 'khoa công nghệ thông tin', 'khoa cntt',
+      'khoa công nghệ hoá học', 'khoa hoá', 'viện tài chính kế toán', 'khoa công nghệ điện', 'khoa điện',
+      'khoa công nghệ động lực', 'khoa động lực', 'viện sinh học', 'khoa luật', 'khoa cơ khí',
+      'khoa thương mại du lịch', 'khoa tmdl', 'khoa quản trị kinh doanh', 'khoa qtkd', 'khoa ngoại ngữ',
+      'phòng đào tạo', 'phòng ctsv', 'phòng công tác sinh viên', 'phòng qlkh', 'phòng qlcl', 'phòng tchc',
       'đoàn trường', 'hội sinh viên', 'công đoàn trường',
-      'đoàn kiểm định', 'kiểm định aun-qa', 'kiểm định abet', 'kiểm định moet',
-      'ký kết mou', 'ký kết hợp tác', 'tiếp đoàn doanh nghiệp', 'học bổng doanh nghiệp',
+      'đoàn kiểm định', 'kiểm định aun-qa', 'aun-qa', 'kiểm định abet', 'abet', 'kiểm định moet', 'moet', 'đánh giá ngoài',
+      'ký kết mou', 'ký kết hợp tác', 'tiếp đoàn doanh nghiệp', 'học bổng doanh nghiệp', 'trao học bổng',
       'hội thảo khoa học', 'tọa đàm khoa học', 'hội nghị khoa học',
-      'đơn vị bên ngoài thăm', 'chúc mừng iuh', 'đối tác thăm',
+      'đơn vị bên ngoài thăm', 'chúc mừng iuh', 'đối tác thăm', 'đoàn quốc tế',
     ],
   },
 
-  // ─── NHÓM 1B: BIÊN TẬP TIN BÀI & WEBSITE ───
+  // ─── 7. KẾ HOẠCH CÔNG TÁC THÁNG TỚI (ke_hoach) ───
+  // Chỉ nhận diện khi là công tác lập kế hoạch / báo cáo tháng
+  {
+    category: 'ke_hoach',
+    keywords: [
+      'kế hoạch công tác tháng tới', 'kế hoạch tháng tới', 'kế hoạch công tác tháng',
+      'kế hoạch tháng 12', 'kế hoạch tháng 1', 'kế hoạch tháng 2', 'kế hoạch tháng 3',
+      'làm báo cáo tháng', 'báo cáo tháng 11 + kế hoạch', 'báo cáo tháng 12 + kế hoạch',
+      'dự thảo kế hoạch', 'phương hướng công tác', 'kế hoạch tuần tới',
+    ],
+  },
+
+  // ─── 6. SÁNG KIẾN & GIẢI PHÁP PHÁT TRIỂN (sang_kien) ───
+  {
+    category: 'sang_kien',
+    keywords: [
+      'sáng kiến kinh nghiệm', 'giải pháp cải tiến', 'sáng kiến', 'đề tài sáng kiến',
+      'cải tiến quy trình', 'nghiên cứu khoa học', 'đề tài nghiên cứu',
+    ],
+  },
+
+  // ─── 8. NHÓM 1B: BIÊN TẬP TIN BÀI & WEBSITE (tin_bai) ───
   {
     category: 'tin_bai',
     keywords: [
-      'cập nhật tin tức', 'tin tức trên website', 'viết bài', 'tin bài',
+      'cập nhật tin tức', 'tin tức trên website', 'viết bài', 'tin bài', 'bài viết',
       'website iuh', 'cổng thông tin', 'bản tin nội bộ', 'thông cáo báo chí',
-      'bài viết tuyên truyền', 'đưa tin', 'biên tập tin tức', 'duyệt bài', 'đăng bài',
+      'bài viết tuyên truyền', 'đưa tin', 'biên tập tin tức', 'duyệt bài', 'đăng bài', 'đăng tin',
+      'bài phỏng vấn', 'chuyên mục truyền thông',
     ],
   },
 
-  // ─── NHÓM 1A: CHỤP HÌNH & MEDIA ───
+  // ─── 9. NHÓM 1A: CHỤP HÌNH & MEDIA (chup_hinh) ───
   {
     category: 'chup_hinh',
     keywords: [
@@ -220,30 +257,11 @@ export const ICC_CLASSIFICATION_RULES = [
       'livestream', 'phát sóng trực tiếp', 'thiết kế poster', 'thiết kế banner',
       'thiết kế backdrop', 'standee', 'infographic', 'chọn hình ảnh',
       'chụp đón khách', 'chụp lãnh đạo', 'chụp toàn cảnh', 'bộ ảnh sự kiện',
-      'xử lý ảnh', 'retouch', 'flycam', 'media', 'phóng sự ảnh',
+      'xử lý ảnh', 'retouch', 'flycam', 'media', 'phóng sự ảnh', 'quay talkshow',
     ],
   },
 
-  // ─── KẾ HOẠCH CÔNG TÁC THÁNG TỚI ───
-  {
-    category: 'ke_hoach',
-    keywords: [
-      'kế hoạch công tác tháng tới', 'kế hoạch tháng tới', 'kế hoạch công việc tháng',
-      'làm báo cáo tháng', 'báo cáo tháng 11 + kế hoạch', 'báo cáo tháng 12 + kế hoạch',
-      'dự thảo kế hoạch', 'phương hướng công tác', 'kế hoạch tuần tới',
-    ],
-  },
-
-  // ─── SÁNG KIẾN & GIẢI PHÁP PHÁT TRIỂN ───
-  {
-    category: 'sang_kien',
-    keywords: [
-      'sáng kiến kinh nghiệm', 'giải pháp cải tiến', 'sáng kiến', 'đề tài sáng kiến',
-      'cải tiến quy trình', 'nghiên cứu khoa học',
-    ],
-  },
-
-  // ─── NHÓM 5C: HOẠT ĐỘNG KHÁC, ĐƠN VỊ MỚI, ĐOÀN THỂ, NGHỈ LỄ, HỌC TẬP ───
+  // ─── 10. NHÓM 5C: HOẠT ĐỘNG KHÁC, ĐƠN VỊ MỚI, HỌC TẬP, NGHỈ LỄ, HỌP (khac) ───
   {
     category: 'khac',
     keywords: [
@@ -257,7 +275,7 @@ export const ICC_CLASSIFICATION_RULES = [
 
 /**
  * Tự động nhận diện và phân loại nhóm việc ICC từ tiêu đề/nội dung công việc
- * Quét đối chiếu hơn 100 kịch bản quy tắc tác nghiệp
+ * Quét đối chiếu hơn 150 kịch bản quy tắc tác nghiệp chính xác
  */
 export function detectICCCategory(title: string = ''): string {
   const t = title.toLowerCase();
@@ -270,8 +288,13 @@ export function detectICCCategory(title: string = ''): string {
     }
   }
 
-  // Mặc định việc chuyên môn media nếu có từ liên quan
-  if (t.includes('ảnh') || t.includes('hình') || t.includes('video') || t.includes('bài')) {
+  // Fallback: việc tin bài website
+  if (t.includes('bài') || t.includes('tin tức') || t.includes('website') || t.includes('bản tin')) {
+    return 'tin_bai';
+  }
+
+  // Fallback: việc chuyên môn media
+  if (t.includes('ảnh') || t.includes('hình') || t.includes('video') || t.includes('quay') || t.includes('media')) {
     return 'chup_hinh';
   }
 
@@ -279,61 +302,45 @@ export function detectICCCategory(title: string = ''): string {
 }
 
 /**
- * Chuẩn hóa mã nhóm việc ICC (category ID) từ bất kỳ nguồn nào:
- * Hỗ trợ chuyển đổi từ ID hợp lệ, chuỗi dài tiếng Việt từ Extension cũ, hoặc tự phân loại theo tiêu đề
+ * Chuẩn hóa mã nhóm việc ICC (category ID) thông minh:
+ * TIÊU ĐỀ (title) LUÔN LÀ NGUỒN SỰ THẬT DUY NHẤT VÀ CHÍNH XÁC NHẤT CỦA CÔNG VIỆC.
+ * Quét trực tiếp tiêu đề qua hơn 150 kịch bản từ khóa để phân loại chuẩn xác,
+ * tuyệt đối không để chuỗi thô từ bên ngoài (như '5. Công tác Đảng viên...') làm lệch nhóm việc.
  */
 export function normalizeICCCategory(rawCategory?: string, title: string = ''): string {
-  const validIds = new Set(ICC_CATEGORIES.map((c) => c.id));
-
-  // 1. Nếu rawCategory đã là 1 ID chuẩn hợp lệ
-  if (rawCategory && validIds.has(rawCategory)) {
-    // Nếu ID là 'khac' nhưng title lại chứa từ khóa chuyên môn rõ nét hơn -> ưu tiên phân loại theo title
-    if (rawCategory === 'khac' && title) {
-      const detected = detectICCCategory(title);
-      if (detected !== 'khac') return detected;
+  // 1. ƯU TIÊN SỐ 1: Phân loại trực tiếp từ tiêu đề công việc
+  if (title) {
+    const detected = detectICCCategory(title);
+    if (detected !== 'khac') {
+      return detected;
     }
-    return rawCategory;
   }
 
-  // 2. Nếu rawCategory là chuỗi dài từ Extension cũ hoặc text phân loại tiếng Việt
-  if (rawCategory) {
-    const rawLower = rawCategory.toLowerCase();
-    if (rawLower.includes('tốt nghiệp') || rawLower.includes('mục 3') || rawLower.includes('sự kiện tại trường')) {
-      return 'tot_nghiep';
-    }
-    if (rawLower.includes('tuyển sinh') || rawLower.includes('mục 2')) {
-      return 'tuyen_sinh';
-    }
-    if (rawLower.includes('phối hợp') || rawLower.includes('mục 4')) {
-      return 'phoi_hop';
-    }
-    if (rawLower.includes('đảng viên') || rawLower.includes('chi bộ')) {
-      return 'dang_vien';
-    }
-    if (rawLower.includes('thiết bị') || rawLower.includes('studio') || rawLower.includes('kỹ thuật')) {
-      return 'thiet_bi';
-    }
-    if (rawLower.includes('sáng kiến')) {
-      return 'sang_kien';
-    }
-    if (rawLower.includes('kế hoạch')) {
-      return 'ke_hoach';
-    }
-    if (rawLower.includes('truyền thông') || rawLower.includes('mục 1')) {
-      if (title && (title.toLowerCase().includes('bài') || title.toLowerCase().includes('tin tức') || title.toLowerCase().includes('website'))) {
-        return 'tin_bai';
-      }
-      return 'chup_hinh';
-    }
-    if (rawLower.includes('khác') || rawLower.includes('mục 5')) {
-      // Nhóm 5 cũ gom chung: kiểm tra qua title để xếp vào dang_vien, thiet_bi hoặc khac
-      if (title) return detectICCCategory(title);
+  // 2. Nếu tiêu đề rơi vào nhóm việc thường xuyên / hành chính
+  if (title) {
+    const t = title.toLowerCase();
+    if (
+      t.includes('tiếp nhận') ||
+      t.includes('đơn vị mới') ||
+      t.includes('bàn giao') ||
+      t.includes('giao ban') ||
+      t.includes('nghỉ lễ') ||
+      t.includes('tham quan') ||
+      t.includes('điểm danh') ||
+      t.includes('trực cơ quan')
+    ) {
       return 'khac';
     }
   }
 
-  // 3. Tự động nhận diện từ tiêu đề
-  return detectICCCategory(title);
+  // 3. Nếu rawCategory là 1 ID chuẩn hợp lệ (do người dùng chủ động chọn trong UI)
+  const validIds = new Set(ICC_CATEGORIES.map((c) => c.id));
+  if (rawCategory && validIds.has(rawCategory)) {
+    return rawCategory;
+  }
+
+  // 4. Mặc định là nhóm việc thường xuyên khác
+  return 'khac';
 }
 
 /**
