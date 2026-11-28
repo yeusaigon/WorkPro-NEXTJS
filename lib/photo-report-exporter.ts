@@ -144,37 +144,50 @@ export async function fetchMonthEventsFromGoogleSheet(
 
 /**
  * Lọc sự kiện theo nhân sự và gom nhóm sự kiện trùng tên
+ * Mặc định: 'all' (lấy toàn bộ các sự kiện trong tháng theo từng tuần từ Google Sheet)
  */
 export function processPhotoEvents(
   events: ScheduleEvent[],
   year: number,
   month: number,
-  staffKeyword: string = 'Tài'
+  staffKeyword: string = 'all'
 ): PhotoGroupedItem[] {
   const mStr = String(month).padStart(2, '0');
   const normKeyword = normalizeNoAccent(staffKeyword).trim();
   const isAll = normKeyword === 'ALL' || normKeyword === '' || normKeyword === 'TAT CA';
 
-  // Lọc sự kiện
-  const filtered = events.filter((ev) => {
-    // Chỉ lấy sự kiện trong tháng
-    const evMonth = ev.date.split('-')[1];
-    if (evMonth !== mStr) return false;
+  // 1. Nhận diện các sự kiện có ít nhất một ngày diễn ra trong tháng (loại bỏ việc 5S nội bộ)
+  const targetMonthTitles = new Set<string>();
 
-    // Loại trừ các công việc dọn dẹp nội bộ 5S hoặc trực văn phòng đơn thuần
+  events.forEach((ev) => {
+    const evMonth = ev.date.split('-')[1];
+    if (evMonth === mStr) {
+      const normTitle = normalizeNoAccent(ev.title);
+      if (!normTitle.includes('DON DEP 5S') && !normTitle.includes('5S VAN PHONG')) {
+        const cleaned = cleanEventTitle(ev.title);
+        if (cleaned) targetMonthTitles.add(cleaned);
+      }
+    }
+  });
+
+  // 2. Lọc sự kiện: Lấy toàn bộ sự kiện thuộc tháng này (kể cả các ngày liên tiếp vắt qua tuần)
+  const filtered = events.filter((ev) => {
     const normTitle = normalizeNoAccent(ev.title);
     if (normTitle.includes('DON DEP 5S') || normTitle.includes('5S VAN PHONG')) {
       return false;
     }
 
+    const cleaned = cleanEventTitle(ev.title);
+    if (!targetMonthTitles.has(cleaned)) return false;
+
     if (isAll) return true;
 
-    // Khớp theo tên nhân sự
+    // Khớp theo tên nhân sự nếu người dùng chọn lọc riêng một người
     const allStaff = [...ev.assigned, ...ev.registered].map(normalizeNoAccent);
     return allStaff.some((name) => name.includes(normKeyword));
   });
 
-  // Gom nhóm các sự kiện có cùng tên
+  // 3. Gom nhóm các sự kiện có cùng tên
   const groupMap = new Map<
     string,
     { title: string; dates: string[]; assigned: Set<string> }
@@ -215,7 +228,7 @@ export function processPhotoEvents(
     });
   });
 
-  // Sắp xếp các mục theo ngày diễn ra đầu tiên
+  // Sắp xếp các mục theo ngày diễn ra đầu tiên (từ tuần đầu đến tuần cuối của tháng)
   result.sort((a, b) => {
     const firstA = a.dates[0] || '';
     const firstB = b.dates[0] || '';
@@ -472,30 +485,25 @@ export async function exportPhotoReportDocx(params: {
     }),
   ];
 
-  // Thêm các hoạt động khác
-  const otherActivities = config.includeOtherActivities.length > 0
-    ? config.includeOtherActivities
-    : [
-        'Chụp ảnh, thiết kế cho tuyến bài Human of IUH.',
-        'Chụp ảnh quảng bá cho đồng phục mới.',
-      ];
-
-  otherActivities.forEach((act) => {
-    const formatted = act.startsWith('-') ? act : `- ${act}`;
-    bodyParagraphs.push(
-      new Paragraph({
-        indent: { left: 400 },
-        spacing: { after: 60, line: 280 },
-        children: [
-          new TextRun({
-            text: formatted,
-            font: 'Times New Roman',
-            size: 26,
-          }),
-        ],
-      })
-    );
-  });
+  // Thêm các hoạt động khác (nếu người dùng có nhập, nếu không thì để trống)
+  if (config.includeOtherActivities && config.includeOtherActivities.length > 0) {
+    config.includeOtherActivities.forEach((act) => {
+      const formatted = act.startsWith('-') ? act : `- ${act}`;
+      bodyParagraphs.push(
+        new Paragraph({
+          indent: { left: 400 },
+          spacing: { after: 60, line: 280 },
+          children: [
+            new TextRun({
+              text: formatted,
+              font: 'Times New Roman',
+              size: 26,
+            }),
+          ],
+        })
+      );
+    });
+  }
 
   // II. KẾ HOẠCH CÔNG TÁC THÁNG KẾ TIẾP
   bodyParagraphs.push(
@@ -514,7 +522,7 @@ export async function exportPhotoReportDocx(params: {
     new Paragraph({
       children: [
         new TextRun({
-          text: '1. Giai đoạn 2 dự án VR Tour',
+          text: '1. Hoạt động truyền thông',
           bold: true,
           font: 'Times New Roman',
           size: 26,
@@ -524,7 +532,7 @@ export async function exportPhotoReportDocx(params: {
     new Paragraph({
       children: [
         new TextRun({
-          text: '2. Dự án Nhận diện thương hiệu',
+          text: '2. Hoạt động hỗ trợ tuyển sinh',
           bold: true,
           font: 'Times New Roman',
           size: 26,
@@ -534,7 +542,7 @@ export async function exportPhotoReportDocx(params: {
     new Paragraph({
       children: [
         new TextRun({
-          text: '3. Kế hoạch tập huấn truyền thông, học tập nâng cao trình độ',
+          text: '3. Tổ chức sự kiện tại trường',
           bold: true,
           font: 'Times New Roman',
           size: 26,
@@ -544,7 +552,7 @@ export async function exportPhotoReportDocx(params: {
     new Paragraph({
       children: [
         new TextRun({
-          text: '4. Hoạt động hỗ trợ tuyển sinh',
+          text: '4. Hoạt động phối hợp với các đơn vị trong trường',
           bold: true,
           font: 'Times New Roman',
           size: 26,
@@ -563,34 +571,26 @@ export async function exportPhotoReportDocx(params: {
     })
   );
 
-  // Danh mục chi tiết các công việc kế hoạch
-  const planItems = config.nextMonthPlan.length > 0
-    ? config.nextMonthPlan
-    : [
-        'Cải tổ, định hướng xây dựng team Sáng tạo theo định hướng phát triển mới. Tuyển Cộng tác viên mới theo tiêu chí phù hợp với định hướng. Tuyển mẫu ảnh phục vụ cho các hoạt động quảng bá, chụp ảnh, quay clip cho trường.',
-        'Tập huấn kỹ năng chụp ảnh, sửa ảnh, thiết kế cho Cộng tác viên Team Sáng tạo.',
-        'Làm đề xuất sửa chữa thay mới thiết bị chụp ảnh bị hư hỏng, để đảm bảo thiết bị khi công tác và chất lượng hình ảnh.',
-        'Tiếp tục thực hiện tuyến bài chào mừng 70 năm - Human of IUH.',
-        'Các công việc thường xuyên khác theo lịch công tác.',
-      ];
-
-  planItems.forEach((item) => {
-    const formatted = item.startsWith('-') ? item : `- ${item}`;
-    bodyParagraphs.push(
-      new Paragraph({
-        alignment: AlignmentType.BOTH,
-        indent: { left: 400 },
-        spacing: { after: 60, line: 280 },
-        children: [
-          new TextRun({
-            text: formatted,
-            font: 'Times New Roman',
-            size: 26,
-          }),
-        ],
-      })
-    );
-  });
+  // Danh mục chi tiết các công việc kế hoạch (nếu người dùng có nhập, nếu không thì để trống)
+  if (config.nextMonthPlan && config.nextMonthPlan.length > 0) {
+    config.nextMonthPlan.forEach((item) => {
+      const formatted = item.startsWith('-') ? item : `- ${item}`;
+      bodyParagraphs.push(
+        new Paragraph({
+          alignment: AlignmentType.BOTH,
+          indent: { left: 400 },
+          spacing: { after: 60, line: 280 },
+          children: [
+            new TextRun({
+              text: formatted,
+              font: 'Times New Roman',
+              size: 26,
+            }),
+          ],
+        })
+      );
+    });
+  }
 
   // III. MỘT SỐ KIẾN NGHỊ - ĐỀ XUẤT
   bodyParagraphs.push(

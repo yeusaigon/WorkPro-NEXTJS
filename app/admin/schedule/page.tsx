@@ -52,20 +52,16 @@ export default function SchedulePage() {
   const [openPhotoModal, setOpenPhotoModal] = useState(false);
   const [photoYear, setPhotoYear] = useState<number>(2026);
   const [photoMonth, setPhotoMonth] = useState<number>(new Date().getMonth() + 1); // 1-12
-  const [photoStaffOption, setPhotoStaffOption] = useState<'tai' | 'tri' | 'all' | 'custom'>('tai');
+  const [photoStaffOption, setPhotoStaffOption] = useState<'tai' | 'tri' | 'all' | 'custom'>('all');
   const [photoCustomStaff, setPhotoCustomStaff] = useState<string>('');
   const [photoLoading, setPhotoLoading] = useState(false);
   const [photoGroupedItems, setPhotoGroupedItems] = useState<PhotoGroupedItem[]>([]);
   const [photoParagraph, setPhotoParagraph] = useState<string>('');
   const [activePhotoTab, setActivePhotoTab] = useState<'events' | 'other' | 'plan' | 'meta'>('events');
 
-  // Content fields for Photo Report
-  const [photoOtherActivities, setPhotoOtherActivities] = useState<string>(
-    '- Chụp ảnh, thiết kế cho tuyến bài Human of IUH.\n- Chụp ảnh quảng bá cho đồng phục mới.'
-  );
-  const [photoNextMonthPlan, setPhotoNextMonthPlan] = useState<string>(
-    '- Cải tổ, định hướng xây dựng team Sáng tạo theo định hướng phát triển mới. Tuyển Cộng tác viên mới theo tiêu chí phù hợp với định hướng. Tuyển mẫu ảnh phục vụ cho các hoạt động quảng bá, chụp ảnh, quay clip cho trường.\n- Tập huấn kỹ năng chụp ảnh, sửa ảnh, thiết kế cho Cộng tác viên Team Sáng tạo.\n- Làm đề xuất sửa chữa thay mới thiết bị chụp ảnh bị hư hỏng, để đảm bảo thiết bị khi công tác và chất lượng hình ảnh.\n- Tiếp tục thực hiện tuyến bài chào mừng 70 năm - Human of IUH.\n- Các công việc thường xuyên khác theo lịch công tác.'
-  );
+  // Content fields for Photo Report (Mặc định để trống theo yêu cầu người dùng, không gán lại nội dung cũ của tháng khác)
+  const [photoOtherActivities, setPhotoOtherActivities] = useState<string>('');
+  const [photoNextMonthPlan, setPhotoNextMonthPlan] = useState<string>('');
   const [photoSuggestions, setPhotoSuggestions] = useState<string>('');
   const [photoAuthorName, setPhotoAuthorName] = useState<string>('Hà Hữu Tài');
   const [photoAuthorTitle, setPhotoAuthorTitle] = useState<string>('Chuyên viên Nhiếp ảnh');
@@ -908,7 +904,7 @@ export default function SchedulePage() {
                   <option value={2027}>Năm 2027</option>
                 </select>
 
-                <span className="photo-config-label" style={{ marginLeft: 6 }}>Chuyên viên:</span>
+                <span className="photo-config-label" style={{ marginLeft: 6 }}>Phạm vi:</span>
                 <select
                   className="photo-select"
                   value={photoStaffOption}
@@ -918,9 +914,9 @@ export default function SchedulePage() {
                     handleScanPhotoMonth(photoMonth, photoYear, opt, photoCustomStaff);
                   }}
                 >
-                  <option value="tai">Thái Tài (Hà Hữu Tài - Nhiếp ảnh)</option>
-                  <option value="tri">Phan Minh Trí (Media & TT)</option>
-                  <option value="all">Toàn bộ sự kiện trong tháng (Tất cả)</option>
+                  <option value="all">Toàn bộ sự kiện trong tháng (Tất cả tuần - Mặc định)</option>
+                  <option value="tai">Lọc riêng: Hà Hữu Tài (Thái Tài - Nhiếp ảnh)</option>
+                  <option value="tri">Lọc riêng: Phan Minh Trí (Media & TT)</option>
                   <option value="custom">Nhập tên tùy chọn...</option>
                 </select>
 
@@ -1088,14 +1084,14 @@ export default function SchedulePage() {
                     Mục I.5: Các hoạt động khác trong tháng (mỗi dòng một việc):
                   </label>
                   <p style={{ margin: 0, fontSize: 12, color: '#64748b' }}>
-                    Chuẩn mẫu chuyên viên Nhiếp ảnh ICC thường bao gồm: chụp ảnh cho tuyến bài Human of IUH, chụp quảng bá đồng phục mới, thiết kế media...
+                    Nếu có các công việc khác ngoài chụp hình thì nhập vào đây. Nếu không có thì để trống, file Word sẽ tự động để trống theo mẫu.
                   </p>
                   <textarea
                     className="photo-preview-textarea"
                     rows={6}
                     value={photoOtherActivities}
                     onChange={(e) => setPhotoOtherActivities(e.target.value)}
-                    placeholder="- Chụp ảnh, thiết kế cho tuyến bài Human of IUH.&#10;- Chụp ảnh quảng bá cho đồng phục mới."
+                    placeholder="Nhập hoạt động khác nếu có (mỗi dòng 1 việc)... Nếu không có thì để trống."
                   />
                 </div>
               )}
@@ -1103,17 +1099,17 @@ export default function SchedulePage() {
               {activePhotoTab === 'plan' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                   <label style={{ fontSize: 13, fontWeight: 700, color: '#1e293b' }}>
-                    Mục II: Kế hoạch công tác tháng tới (các công việc thuộc Mục II.5):
+                    Mục II: Kế hoạch công tác tháng tới (mỗi dòng một việc):
                   </label>
                   <p style={{ margin: 0, fontSize: 12, color: '#64748b' }}>
-                    File Word xuất ra sẽ tự động chứa đầy đủ các đầu mục chuẩn: 1. VR Tour; 2. Nhận diện thương hiệu; 3. Tập huấn nghiệp vụ; 4. Tuyển sinh; 5. Các hoạt động khác:
+                    Nếu có kế hoạch công tác cụ thể thì nhập vào đây. Nếu không có thì để trống, file Word sẽ tự động in các đề mục 1, 2, 3, 4, 5 và để trống nội dung theo đúng thể thức mẫu.
                   </p>
                   <textarea
                     className="photo-preview-textarea"
                     rows={8}
                     value={photoNextMonthPlan}
                     onChange={(e) => setPhotoNextMonthPlan(e.target.value)}
-                    placeholder="Nhập kế hoạch chi tiết cho tháng tới..."
+                    placeholder="Nhập kế hoạch chi tiết cho tháng tới nếu có... Nếu không có thì để trống."
                   />
                 </div>
               )}
@@ -1168,7 +1164,7 @@ export default function SchedulePage() {
                       rows={4}
                       value={photoSuggestions}
                       onChange={(e) => setPhotoSuggestions(e.target.value)}
-                      placeholder="- Đề xuất kiểm tra, bảo dưỡng định kỳ các ống kính và thân máy ảnh canon/sony.&#10;- Đề xuất trang bị thêm thẻ nhớ tốc độ cao..."
+                      placeholder="Nhập kiến nghị nếu có... Nếu không có thì để trống."
                     />
                   </div>
                 </div>

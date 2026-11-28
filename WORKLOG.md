@@ -634,20 +634,22 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - `getWeeksForMonth(year, month)`: Tự động lọc ra toàn bộ các tuần trong danh mục `ICC_WEEKS_CATALOG` có chứa các ngày thuộc tháng được chọn (ví dụ: Tháng 6 gồm tuần 23, 24, 25, 26, 27; Tháng 11 gồm tuần 44, 45, 46, 47, 48, 49).
   - `fetchMonthEventsFromGoogleSheet(year, month)`: Tải dữ liệu CSV từ Google Sheet của tất cả các tuần trong tháng song song bằng `Promise.all` giúp tối ưu tốc độ.
   - `processPhotoEvents(events, year, month, staffKeyword)`:
-    - Lọc bỏ các công việc nội bộ như 5S văn phòng.
-    - Lọc sự kiện theo chuyên viên (Hà Hữu Tài, Phan Minh Trí) hoặc trích xuất toàn bộ sự kiện truyền thông cả tháng.
+    - Mặc định phạm vi: Lấy **TOÀN BỘ nội dung/sự kiện của 1 tháng từ Google Sheet theo từng tuần** (tuần tự từ tuần đầu đến tuần cuối của tháng), liệt kê hàng loạt ra theo chuẩn chuỗi chụp hình mà không bỏ sót sự kiện nào.
+    - Hỗ trợ sự kiện nhiều ngày liên tiếp trong tuần vắt sang đầu tháng sau (ví dụ: `30/06 - 02/07`).
     - Làm sạch tiêu đề (loại bỏ xuống dòng, khoảng trắng thừa, tiền tố trùng lặp).
     - Gom nhóm các sự kiện có cùng tên và tạo nhãn ngày theo đúng chuẩn đặc thù: `(DD/MM)`, `(DD1,DD2/MM)` hoặc `(D1/M1 - D2/M2)`.
   - `buildPhotoReportParagraph(items, month, year)`: Tự động lắp ghép đoạn văn `- Chụp hình tháng MM/YYYY: ...` nối các sự kiện bằng dấu chấm phẩy `; `.
-  - `exportPhotoReportDocx(...)`: Khởi tạo file Word `.docx` chuẩn 100% thể thức văn bản hành chính: Quốc hiệu, Tiêu ngữ, Tiêu đề tháng báo cáo và tháng kế hoạch, Phần I (với Mục 1 có tiền tố in đậm + danh sách sự kiện chữ thường; Mục 2, 3, 4; Mục 5 Hoạt động khác), Phần II Kế hoạch tháng tới (VR Tour, Nhận diện thương hiệu, Tập huấn, Tuyển sinh, Hoạt động khác) và Phần III Kiến nghị, kèm bảng chữ ký người làm báo cáo.
+  - `exportPhotoReportDocx(...)`: Khởi tạo file Word `.docx` chuẩn 100% thể thức văn bản hành chính:
+    - Không sao chép lại nội dung cũ của tháng khác (không hardcode VR Tour, Nhận diện thương hiệu, Human of IUH...).
+    - Nếu người dùng không nhập nội dung ở các mục (Mục 2, 3, 4, 5, Phần II, Phần III) thì để trống hoàn toàn dưới các tiêu đề theo đúng thể thức mẫu.
 - **Tích hợp Giao diện Modal trên Trang Lịch Công Tác ([app/admin/schedule/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/page.tsx), [app/admin/schedule/schedule.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/schedule.css))**:
   - Nút công cụ nổi bật trên Header: `Báo cáo Nhiếp ảnh đặc thù (.docx)` với tông màu tím chàm trang trọng.
   - Modal thông minh đa chức năng:
-    - Thanh điều khiển: Chọn Tháng (1-12), Năm (2026, 2027), Nhân sự (Thái Tài, Phan Minh Trí, Toàn bộ lịch cả tháng, Tùy chỉnh tên) và nút Quét dữ liệu Google Sheet.
+    - Thanh điều khiển: Mặc định phạm vi là "Toàn bộ sự kiện trong tháng (Tất cả tuần)", tự động tải toàn bộ sự kiện của tháng ngay khi mở.
     - Tab 1 (Chụp hình tháng): Xem trước và chỉnh sửa trực tiếp đoạn văn tổng hợp; bảng danh sách từng sự kiện với checkbox chọn/bỏ chọn theo thời gian thực (tự động cập nhật đoạn văn tương ứng).
-    - Tab 2 (Hoạt động khác): Tùy chỉnh các đầu việc như chụp ảnh Human of IUH, đồng phục...
-    - Tab 3 (Kế hoạch tháng tới): Điền sẵn mẫu chuẩn của team Nhiếp ảnh ICC.
-    - Tab 4 (Kiến nghị & Ký duyệt): Họ tên người báo cáo, chức danh, ngày lập và nội dung đề xuất.
+    - Tab 2 (Hoạt động khác - Mục I.5): Mặc định để trống, hướng dẫn người dùng nếu có thì nhập, không có thì để trống.
+    - Tab 3 (Kế hoạch tháng tới - Mục II): Mặc định để trống, hướng dẫn nếu không có thì để trống (file Word tự sinh các đề mục chuẩn và để trống nội dung).
+    - Tab 4 (Kiến nghị & Ký duyệt - Mục III): Mặc định để trống kiến nghị, cho phép tùy biến người ký duyệt.
     - Các nút hành động: **Tải file Word (.docx) chuẩn mẫu**, **Sao chép đoạn văn** vào clipboard, và **Nạp vào Công việc** cá nhân trên hệ thống.
 - **Kiểm thử & Đóng gói**:
   - Build tĩnh Next.js (`npm run build`) vượt qua kiểm tra TypeScript và sinh thành công 16/16 routes tĩnh mà không có bất kỳ cảnh báo lỗi nào.
@@ -702,20 +704,22 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - `getWeeksForMonth(year, month)`: Tự động lọc ra toàn bộ các tuần trong danh mục `ICC_WEEKS_CATALOG` có chứa các ngày thuộc tháng được chọn (ví dụ: Tháng 6 gồm tuần 23, 24, 25, 26, 27; Tháng 11 gồm tuần 44, 45, 46, 47, 48, 49).
   - `fetchMonthEventsFromGoogleSheet(year, month)`: Tải dữ liệu CSV từ Google Sheet của tất cả các tuần trong tháng song song bằng `Promise.all` giúp tối ưu tốc độ.
   - `processPhotoEvents(events, year, month, staffKeyword)`:
-    - Lọc bỏ các công việc nội bộ như 5S văn phòng.
-    - Lọc sự kiện theo chuyên viên (Hà Hữu Tài, Phan Minh Trí) hoặc trích xuất toàn bộ sự kiện truyền thông cả tháng.
+    - Mặc định phạm vi: Lấy **TOÀN BỘ nội dung/sự kiện của 1 tháng từ Google Sheet theo từng tuần** (tuần tự từ tuần đầu đến tuần cuối của tháng), liệt kê hàng loạt ra theo chuẩn chuỗi chụp hình mà không bỏ sót sự kiện nào.
+    - Hỗ trợ sự kiện nhiều ngày liên tiếp trong tuần vắt sang đầu tháng sau (ví dụ: `30/06 - 02/07`).
     - Làm sạch tiêu đề (loại bỏ xuống dòng, khoảng trắng thừa, tiền tố trùng lặp).
     - Gom nhóm các sự kiện có cùng tên và tạo nhãn ngày theo đúng chuẩn đặc thù: `(DD/MM)`, `(DD1,DD2/MM)` hoặc `(D1/M1 - D2/M2)`.
   - `buildPhotoReportParagraph(items, month, year)`: Tự động lắp ghép đoạn văn `- Chụp hình tháng MM/YYYY: ...` nối các sự kiện bằng dấu chấm phẩy `; `.
-  - `exportPhotoReportDocx(...)`: Khởi tạo file Word `.docx` chuẩn 100% thể thức văn bản hành chính: Quốc hiệu, Tiêu ngữ, Tiêu đề tháng báo cáo và tháng kế hoạch, Phần I (với Mục 1 có tiền tố in đậm + danh sách sự kiện chữ thường; Mục 2, 3, 4; Mục 5 Hoạt động khác), Phần II Kế hoạch tháng tới (VR Tour, Nhận diện thương hiệu, Tập huấn, Tuyển sinh, Hoạt động khác) và Phần III Kiến nghị, kèm bảng chữ ký người làm báo cáo.
+  - `exportPhotoReportDocx(...)`: Khởi tạo file Word `.docx` chuẩn 100% thể thức văn bản hành chính:
+    - Không sao chép lại nội dung cũ của tháng khác (không hardcode VR Tour, Nhận diện thương hiệu, Human of IUH...).
+    - Nếu người dùng không nhập nội dung ở các mục (Mục 2, 3, 4, 5, Phần II, Phần III) thì để trống hoàn toàn dưới các tiêu đề theo đúng thể thức mẫu.
 - **Tích hợp Giao diện Modal trên Trang Lịch Công Tác ([app/admin/schedule/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/page.tsx), [app/admin/schedule/schedule.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/schedule.css))**:
   - Nút công cụ nổi bật trên Header: `Báo cáo Nhiếp ảnh đặc thù (.docx)` với tông màu tím chàm trang trọng.
   - Modal thông minh đa chức năng:
-    - Thanh điều khiển: Chọn Tháng (1-12), Năm (2026, 2027), Nhân sự (Thái Tài, Phan Minh Trí, Toàn bộ lịch cả tháng, Tùy chỉnh tên) và nút Quét dữ liệu Google Sheet.
+    - Thanh điều khiển: Mặc định phạm vi là "Toàn bộ sự kiện trong tháng (Tất cả tuần)", tự động tải toàn bộ sự kiện của tháng ngay khi mở.
     - Tab 1 (Chụp hình tháng): Xem trước và chỉnh sửa trực tiếp đoạn văn tổng hợp; bảng danh sách từng sự kiện với checkbox chọn/bỏ chọn theo thời gian thực (tự động cập nhật đoạn văn tương ứng).
-    - Tab 2 (Hoạt động khác): Tùy chỉnh các đầu việc như chụp ảnh Human of IUH, đồng phục...
-    - Tab 3 (Kế hoạch tháng tới): Điền sẵn mẫu chuẩn của team Nhiếp ảnh ICC.
-    - Tab 4 (Kiến nghị & Ký duyệt): Họ tên người báo cáo, chức danh, ngày lập và nội dung đề xuất.
+    - Tab 2 (Hoạt động khác - Mục I.5): Mặc định để trống, hướng dẫn người dùng nếu có thì nhập, không có thì để trống.
+    - Tab 3 (Kế hoạch tháng tới - Mục II): Mặc định để trống, hướng dẫn nếu không có thì để trống (file Word tự sinh các đề mục chuẩn và để trống nội dung).
+    - Tab 4 (Kiến nghị & Ký duyệt - Mục III): Mặc định để trống kiến nghị, cho phép tùy biến người ký duyệt.
     - Các nút hành động: **Tải file Word (.docx) chuẩn mẫu**, **Sao chép đoạn văn** vào clipboard, và **Nạp vào Công việc** cá nhân trên hệ thống.
 - **Kiểm thử & Đóng gói**:
   - Build tĩnh Next.js (`npm run build`) vượt qua kiểm tra TypeScript và sinh thành công 16/16 routes tĩnh mà không có bất kỳ cảnh báo lỗi nào.
