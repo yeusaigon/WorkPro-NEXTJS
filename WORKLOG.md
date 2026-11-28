@@ -427,15 +427,24 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - Tương thích và đồng bộ giao diện trên cả màn hình máy tính và ngăn kéo di động (Mobile Drawer).
 - **Tuân thủ quy chuẩn dự án**: Không sử dụng emoji, kiểm tra biên dịch build thành công, chỉ commit local và không git push.
 
-#### 23. Thiết kế Đồng nhất Nút "Dán lịch ICC" trên Thanh công cụ Bàn làm việc
-- **Chuẩn hóa kích thước & phong cách thiết kế**:
-  - Loại bỏ hoàn toàn các thông số inline style cũ (chiều cao 44px, bo góc 12px, nền xanh nhạt) gây lệch hàng so với các ô nhập liệu bên cạnh.
-  - Xây dựng lớp kiểu dáng chuyên dụng `.work-paste-btn` trong [app/admin/dashboard/dashboard.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/dashboard/dashboard.css) và áp dụng tại [app/admin/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/page.tsx):
-    - **Khớp nối hình khối chuẩn 100%**: Chiều cao `52px` và bo góc `14px` đồng bộ tuyệt đối với ô tìm kiếm (`.work-search`) và các dropdown chọn tháng, nhóm việc, sắp xếp (`.work-control`).
-    - **Phong cách Nút hành động chính (Primary CTA)**: Mang sắc xanh cobalt `#0284c7`, chữ trắng nổi bật, biểu tượng 18px sắc nét và bóng đổ mềm mại `box-shadow: 0 4px 14px rgba(2, 132, 199, 0.28)`.
-    - **Hiệu ứng chuyển động mượt mà**: Hiệu ứng hover nâng nhẹ `translateY(-1px)`, tăng độ sâu chiều không gian, mang lại cảm giác phản hồi cao cấp.
-    - **Tương thích hoàn hảo trên di động**: Tự động co giãn theo chiều rộng màn hình nhỏ (`height: 44px`, `border-radius: 10px`, `width: 100%`).
-- **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm thử production build thành công, duy trì commit Git cục bộ và không git push.
+#### 24. Đưa các Tab Team Tác nghiệp đang phát triển ra Menu Sidebar chính và Đồng bộ Giao diện
+- **Tái cấu trúc Nhóm "Tác nghiệp" trên Thanh điều hướng Sidebar**:
+  - Đưa cả 4 tổ tác nghiệp của Trung tâm Thông tin - Truyền thông (ICC - IUH) ra trực tiếp thanh Sidebar Menu trong [app/admin/layout.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/layout.tsx):
+    1. **Tổng quan**: Trang bàn làm việc chính quản lý nhiệm vụ và Dán lịch ICC (`/admin/`).
+    2. **Team Nhiếp ảnh**: Phân hệ lịch công tác nhiếp ảnh từ Google Sheet của ICC (`/admin/schedule/?team=photo`).
+    3. **Team Tin tức - TT**: Phân hệ quản lý tin bài truyền thông IUH (`/admin/schedule/?team=news`) kèm huy hiệu `Đang phát triển`.
+    4. **Team Video**: Phân hệ sản xuất video phóng sự & đa phương tiện (`/admin/schedule/?team=video`) kèm huy hiệu `Đang phát triển`.
+    5. **Team Cộng tác viên**: Phân hệ điều phối và quản lý CTV sinh viên Media ICC (`/admin/schedule/?team=ctv`) kèm huy hiệu `Đang phát triển`.
+  - Thiết kế các biểu tượng vector SVG chuyên dụng (`NewsIcon`, `VideoIcon`, `UsersIcon`) đồng bộ nét vẽ 1.8px sắc nét.
+  - Thiết kế huy hiệu `.admin-nav-pill-dev` trong [app/admin/sidebar.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/sidebar.css) với lớp kính mờ tinh tế khi ở trạng thái thường và đổi sang sắc xanh cobalt khi mục được chọn kích hoạt.
+  - Cơ chế nhận diện mục kích hoạt (`isActive`) linh hoạt, phân biệt chính xác từng team theo tham số URL `team` mà không gây lỗi phân giải SSR của Next.js.
+- **Tinh gọn và Nâng cấp Giao diện Trang Tác nghiệp ([app/admin/schedule/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/page.tsx))**:
+  - Gỡ bỏ hoàn toàn thanh tab con `.sched-team-tabs` bên trong trang nhằm giải phóng không gian hiển thị, loại bỏ điều hướng trùng lặp hai tầng.
+  - Tự động đồng bộ hóa `activeTeam` theo tham số URL query và sự kiện `popstate`.
+  - Khi xem Team Nhiếp ảnh: Hiển thị đầy đủ bảng lịch công tác Google Sheet, các bộ lọc tuần/buổi và công cụ nhận việc vào báo cáo tháng.
+  - Khi chọn các Team đang phát triển (`news`, `video`, `ctv`): Trình bày thẻ quy hoạch chức năng chi tiết theo tiêu chuẩn số hóa của ICC IUH với danh mục 4 phân hệ cụ thể và nút bấm điều hướng nhanh.
+- **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm thử production build thành công 100%, duy trì commit Git cục bộ và không git push.
+
 
 
 

@@ -16,6 +16,8 @@ type NavItem = {
   label: string;
   icon: () => React.JSX.Element;
   badgeKey?: string;
+  teamKey?: string;
+  badgeText?: string;
 };
 
 type NavGroup = {
@@ -30,7 +32,10 @@ const navGroups: NavGroup[] = [
     title: 'Tác nghiệp',
     items: [
       { href: '/admin/', label: 'Tổng quan', icon: DashboardIcon, badgeKey: 'doing' },
-      { href: '/admin/schedule/', label: 'Team Nhiếp ảnh', icon: CameraIcon },
+      { href: '/admin/schedule/?team=photo', label: 'Team Nhiếp ảnh', icon: CameraIcon, teamKey: 'photo' },
+      { href: '/admin/schedule/?team=news', label: 'Team Tin tức - TT', icon: NewsIcon, teamKey: 'news', badgeText: 'Đang phát triển' },
+      { href: '/admin/schedule/?team=video', label: 'Team Video', icon: VideoIcon, teamKey: 'video', badgeText: 'Đang phát triển' },
+      { href: '/admin/schedule/?team=ctv', label: 'Team Cộng tác viên', icon: UsersIcon, teamKey: 'ctv', badgeText: 'Đang phát triển' },
     ],
   },
   {
@@ -59,6 +64,34 @@ function CameraIcon() {
       <path d="M14.5 4h-5L7.7 6.5H4.5A2.5 2.5 0 0 0 2 9v9.5A2.5 2.5 0 0 0 4.5 21h15a2.5 2.5 0 0 0 2.5-2.5V9a2.5 2.5 0 0 0-2.5-2.5h-3.2L14.5 4Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
       <circle cx="12" cy="13.5" r="3.75" stroke="currentColor" strokeWidth="1.8" />
       <circle cx="17.5" cy="10" r="0.75" fill="currentColor" />
+    </svg>
+  );
+}
+
+function NewsIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M18 14h-8M15 18h-5M10 6h8v4h-8V6Z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function VideoIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="m22 8-6 4 6 4V8Z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <rect width="14" height="12" x="2" y="6" rx="2" stroke="currentColor" strokeWidth="1.8" />
+    </svg>
+  );
+}
+
+function UsersIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <circle cx="9" cy="7" r="4" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
     </svg>
   );
 }
@@ -124,8 +157,22 @@ export default function AdminLayout({
   const pathname = usePathname();
   const router = useRouter();
   const currentPath = pathname.replace(/\/+$/, '') || '/';
+  const [currentSearch, setCurrentSearch] = useState('');
   const [userLabel, setUserLabel] = useState('Đang tải...');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  useEffect(() => {
+    const updateSearch = () => {
+      if (typeof window !== 'undefined') {
+        setCurrentSearch(window.location.search);
+      }
+    };
+    updateSearch();
+    window.addEventListener('popstate', updateSearch);
+    return () => {
+      window.removeEventListener('popstate', updateSearch);
+    };
+  }, [pathname]);
 
   /* ─── Auth guard ─── */
 
@@ -203,16 +250,36 @@ export default function AdminLayout({
     };
   }, [isAuthenticated]);
 
+  /* ─── Active check ─── */
+
+  const isActive = useCallback(
+    (item: NavItem) => {
+      const targetPath = item.href.split('?')[0].replace(/\/+$/, '') || '/';
+      const isPathMatch =
+        targetPath === '/admin'
+          ? currentPath === targetPath
+          : currentPath === targetPath || currentPath.startsWith(`${targetPath}/`);
+
+      if (!isPathMatch) return false;
+
+      // Phân biệt các team khi ở trang schedule
+      if (targetPath === '/admin/schedule') {
+        const params = new URLSearchParams(currentSearch);
+        const activeTeam = params.get('team') || 'photo';
+        return item.teamKey === activeTeam;
+      }
+
+      return true;
+    },
+    [currentPath, currentSearch],
+  );
+
   /* ─── Page title ─── */
 
   const pageTitle = useMemo(() => {
-    const item = navItems.find((n) => {
-      const target = n.href.replace(/\/+$/, '') || '/';
-      if (target === '/admin') return currentPath === target;
-      return currentPath === target || currentPath.startsWith(`${target}/`);
-    });
+    const item = navItems.find((n) => isActive(n));
     return item?.label || '';
-  }, [currentPath]);
+  }, [isActive]);
 
   /* ─── User label ─── */
 
@@ -238,16 +305,7 @@ export default function AdminLayout({
     };
   }, [mobileNavOpen]);
 
-  /* ─── Active check ─── */
 
-  const isActive = useCallback(
-    (href: string) => {
-      const target = href.replace(/\/+$/, '') || '/';
-      if (target === '/admin') return currentPath === target;
-      return currentPath === target || currentPath.startsWith(`${target}/`);
-    },
-    [currentPath],
-  );
 
   /* ─── Auth loading screen ─── */
 
@@ -301,7 +359,7 @@ export default function AdminLayout({
                 <span className="admin-nav-group-title">{group.title}</span>
                 {group.items.map((item) => {
                   const Icon = item.icon;
-                  const active = isActive(item.href);
+                  const active = isActive(item);
                   const badgeCount = item.badgeKey ? badgeCounts[item.badgeKey] : undefined;
                   const showBadge = badgeCount !== undefined && badgeCount > 0;
 
@@ -311,12 +369,19 @@ export default function AdminLayout({
                       href={item.href}
                       className={`admin-nav-item${active ? ' active' : ''}`}
                       aria-current={active ? 'page' : undefined}
-                      onClick={() => setMobileNavOpen(false)}
+                      onClick={() => {
+                        setMobileNavOpen(false);
+                        const searchPart = item.href.includes('?') ? item.href.slice(item.href.indexOf('?')) : '';
+                        setCurrentSearch(searchPart);
+                      }}
                     >
                       <span className="admin-nav-item-icon">
                         <Icon />
                       </span>
                       <span className="admin-nav-item-label">{item.label}</span>
+                      {item.badgeText && (
+                        <span className="admin-nav-pill-dev">{item.badgeText}</span>
+                      )}
                       {showBadge && (
                         <span className="admin-nav-badge">{badgeCount}</span>
                       )}

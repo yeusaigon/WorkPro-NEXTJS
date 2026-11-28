@@ -666,7 +666,39 @@
   margin: 0;
   font-size: 14px;
   color: #64748b;
-  max-width: 540px;
+  max-width: 580px;
   line-height: 1.6;
+}
+
+.sched-team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+  width: 100%;
+  max-width: 780px;
+  margin: 10px 0 8px;
+  text-align: left;
+}
+
+.sched-team-feature {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.sched-team-feature-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 4px;
+}
+
+.sched-team-feature-desc {
+  font-size: 12.5px;
+  color: #64748b;
+  line-height: 1.5;
+  margin: 0;
 }
 

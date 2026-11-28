@@ -170,18 +170,28 @@ export default function SchedulePage() {
 
   /* ── Check URL parameters (team & import) ── */
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      const teamParam = params.get('team');
-      if (teamParam && ['photo', 'news', 'video', 'ctv'].includes(teamParam)) {
-        setActiveTeam(teamParam as any);
+    const handleSyncTeam = () => {
+      if (typeof window !== 'undefined') {
+        const params = new URLSearchParams(window.location.search);
+        const teamParam = params.get('team');
+        if (teamParam && ['photo', 'news', 'video', 'ctv'].includes(teamParam)) {
+          setActiveTeam(teamParam as any);
+        } else {
+          setActiveTeam('photo');
+        }
+        const rawImport = params.get('import_icc');
+        if (rawImport) {
+          window.location.href = `/admin/?import_icc=${encodeURIComponent(rawImport)}`;
+          return;
+        }
       }
-      const rawImport = params.get('import_icc');
-      if (rawImport) {
-        window.location.href = `/admin/?import_icc=${encodeURIComponent(rawImport)}`;
-        return;
-      }
-    }
+    };
+
+    handleSyncTeam();
+    window.addEventListener('popstate', handleSyncTeam);
+    return () => {
+      window.removeEventListener('popstate', handleSyncTeam);
+    };
   }, []);
 
   /* ── 1-Click thêm Event vào Công việc & Báo cáo tháng ── */
@@ -327,61 +337,6 @@ export default function SchedulePage() {
         </div>
       )}
 
-      {/* ─── Team Switcher (Lộ trình các tổ tác nghiệp ICC) ─── */}
-      <div className="sched-team-tabs">
-        <button
-          type="button"
-          className={`sched-team-tab ${activeTeam === 'photo' ? 'active' : ''}`}
-          onClick={() => setActiveTeam('photo')}
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M14.5 4h-5L7.7 6.5H4.5A2.5 2.5 0 0 0 2 9v9.5A2.5 2.5 0 0 0 4.5 21h15a2.5 2.5 0 0 0 2.5-2.5V9a2.5 2.5 0 0 0-2.5-2.5h-3.2L14.5 4Z" />
-            <circle cx="12" cy="13.5" r="3.75" />
-          </svg>
-          Team Nhiếp ảnh
-        </button>
-        <button
-          type="button"
-          className={`sched-team-tab ${activeTeam === 'news' ? 'active' : ''}`}
-          onClick={() => setActiveTeam('news')}
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2" />
-            <path d="M18 14h-8" />
-            <path d="M15 18h-5" />
-            <path d="M10 6h8v4h-8V6Z" />
-          </svg>
-          Team Tin tức - Truyền thông
-          <span className="sched-team-badge-dev">Đang phát triển</span>
-        </button>
-        <button
-          type="button"
-          className={`sched-team-tab ${activeTeam === 'video' ? 'active' : ''}`}
-          onClick={() => setActiveTeam('video')}
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="m22 8-6 4 6 4V8Z" />
-            <rect width="14" height="12" x="2" y="6" rx="2" ry="2" />
-          </svg>
-          Team Video
-          <span className="sched-team-badge-dev">Đang phát triển</span>
-        </button>
-        <button
-          type="button"
-          className={`sched-team-tab ${activeTeam === 'ctv' ? 'active' : ''}`}
-          onClick={() => setActiveTeam('ctv')}
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-            <circle cx="9" cy="7" r="4" />
-            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-          </svg>
-          Team Cộng tác viên
-          <span className="sched-team-badge-dev">Đang phát triển</span>
-        </button>
-      </div>
-
       {/* ─── 1. Header ─── */}
       <header className="sched-header">
         <div className="sched-header-title">
@@ -394,58 +349,60 @@ export default function SchedulePage() {
           <span className="sched-badge-unit">ICC - IUH</span>
         </div>
 
-        <div className="sched-header-tools">
-          <Link
-            href="/admin/?paste=1"
-            className="sched-tool-btn"
-            title="Chuyển sang trang Tổng quan để Dán lịch ICC"
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
-              <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
-            </svg>
-            Dán lịch ICC (Tổng quan)
-          </Link>
-          <button
-            type="button"
-            className="sched-tool-btn"
-            onClick={handleDownloadICS}
-            title="Tải file .ics để nạp vào Google Calendar"
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-              <line x1="16" y1="2" x2="16" y2="6" />
-              <line x1="8" y1="2" x2="8" y2="6" />
-              <line x1="3" y1="10" x2="21" y2="10" />
-            </svg>
-            Tải .ics
-          </button>
-          <button
-            type="button"
-            className="sched-tool-btn sched-tool-btn-primary"
-            onClick={() => fetchSchedule(selectedGid, true)}
-            disabled={loading}
-            title="Cập nhật dữ liệu mới nhất từ Google Sheet"
-          >
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              style={{ animation: loading ? 'spin 1s linear infinite' : 'none' }}
+        {activeTeam === 'photo' && (
+          <div className="sched-header-tools">
+            <Link
+              href="/admin/?paste=1"
+              className="sched-tool-btn"
+              title="Chuyển sang trang Tổng quan để Dán lịch ICC"
             >
-              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-              <path d="M3 3v5h5" />
-              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
-              <path d="M16 16h5v5" />
-            </svg>
-            Làm mới
-          </button>
-        </div>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+              </svg>
+              Dán lịch ICC (Tổng quan)
+            </Link>
+            <button
+              type="button"
+              className="sched-tool-btn"
+              onClick={handleDownloadICS}
+              title="Tải file .ics để nạp vào Google Calendar"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+              Tải .ics
+            </button>
+            <button
+              type="button"
+              className="sched-tool-btn sched-tool-btn-primary"
+              onClick={() => fetchSchedule(selectedGid, true)}
+              disabled={loading}
+              title="Cập nhật dữ liệu mới nhất từ Google Sheet"
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                style={{ animation: loading ? 'spin 1s linear infinite' : 'none' }}
+              >
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                <path d="M16 16h5v5" />
+              </svg>
+              Làm mới
+            </button>
+          </div>
+        )}
       </header>
 
       {/* ─── Roadmap Placeholder for In-Development Teams ─── */}
@@ -463,16 +420,83 @@ export default function SchedulePage() {
             {activeTeam === 'ctv' && 'Team Cộng tác viên Media'}
           </h3>
           <p className="sched-team-dev-desc">
-            Phân hệ này đang được hoàn thiện theo lộ trình số hóa quy trình tác nghiệp của Trung tâm Thông tin - Truyền thông (ICC - IUH). Vui lòng sử dụng phân hệ Team Nhiếp ảnh trong thời gian cấu hình dữ liệu.
+            {activeTeam === 'news' && 'Phân hệ tiếp nhận, biên tập và điều phối xuất bản tin bài truyền thông cho Cổng thông tin IUH (iuh.edu.vn) và các kênh truyền thông chính thống của Nhà trường.'}
+            {activeTeam === 'video' && 'Phân hệ quản lý kế hoạch ghi hình, sản xuất video sự kiện, talkshow, recap clip và điều phối trang thiết bị ghi hình chất lượng cao của ICC.'}
+            {activeTeam === 'ctv' && 'Phân hệ quản lý danh sách cộng tác viên sinh viên Media ICC, phân ca trực tác nghiệp sự kiện, chấm công và đánh giá hoạt động định kỳ.'}
           </p>
-          <button
-            type="button"
+
+          <div className="sched-team-grid">
+            {activeTeam === 'news' && (
+              <>
+                <div className="sched-team-feature">
+                  <div className="sched-team-feature-title">1. Quản lý luồng tin bài</div>
+                  <p className="sched-team-feature-desc">Tiếp nhận đề tài sự kiện từ các Khoa/Viện/Phòng ban và phân công phóng viên viết bài.</p>
+                </div>
+                <div className="sched-team-feature">
+                  <div className="sched-team-feature-title">2. Quy trình kiểm duyệt</div>
+                  <p className="sched-team-feature-desc">Kiểm duyệt nội dung, hình ảnh và phê duyệt trước khi xuất bản lên cổng thông tin IUH.</p>
+                </div>
+                <div className="sched-team-feature">
+                  <div className="sched-team-feature-title">3. Lịch đăng đa kênh</div>
+                  <p className="sched-team-feature-desc">Đồng bộ lịch phát hành nội dung trên Website IUH, Fanpage IUH và ICC Media.</p>
+                </div>
+                <div className="sched-team-feature">
+                  <div className="sched-team-feature-title">4. Đo lường tương tác</div>
+                  <p className="sched-team-feature-desc">Báo cáo lượt đọc, lượt tương tác và số lượng tin bài hoàn thành trong tháng.</p>
+                </div>
+              </>
+            )}
+
+            {activeTeam === 'video' && (
+              <>
+                <div className="sched-team-feature">
+                  <div className="sched-team-feature-title">1. Kế hoạch ghi hình</div>
+                  <p className="sched-team-feature-desc">Lên lịch quay phóng sự, lễ khai giảng, tốt nghiệp, hội thảo quốc tế và sự kiện trọng điểm.</p>
+                </div>
+                <div className="sched-team-feature">
+                  <div className="sched-team-feature-title">2. Tiến độ hậu kỳ</div>
+                  <p className="sched-team-feature-desc">Theo dõi các mốc dựng thô (Rough Cut), chỉnh màu (Color Grading), âm thanh và hiệu ứng.</p>
+                </div>
+                <div className="sched-team-feature">
+                  <div className="sched-team-feature-title">3. Quản lý thiết bị</div>
+                  <p className="sched-team-feature-desc">Kiểm soát tình trạng xuất nhập máy quay, flycam, gimbal, micro không dây và đèn chiếu sáng.</p>
+                </div>
+                <div className="sched-team-feature">
+                  <div className="sched-team-feature-title">4. Kho lưu trữ Footage</div>
+                  <p className="sched-team-feature-desc">Lưu trữ source video gốc và video thành phẩm phân giải 4K theo từng năm học.</p>
+                </div>
+              </>
+            )}
+
+            {activeTeam === 'ctv' && (
+              <>
+                <div className="sched-team-feature">
+                  <div className="sched-team-feature-title">1. Hồ sơ Cộng tác viên</div>
+                  <p className="sched-team-feature-desc">Quản lý danh sách sinh viên năng khiếu thuộc các mảng Nhiếp ảnh, Quay dựng, MC và Viết tin.</p>
+                </div>
+                <div className="sched-team-feature">
+                  <div className="sched-team-feature-title">2. Phân ca trực sự kiện</div>
+                  <p className="sched-team-feature-desc">Hệ thống đăng ký nhận ca trực tự động theo thời gian biểu học tập của sinh viên.</p>
+                </div>
+                <div className="sched-team-feature">
+                  <div className="sched-team-feature-title">3. Chấm công & Khen thưởng</div>
+                  <p className="sched-team-feature-desc">Tính điểm tích lũy tác nghiệp, chấm công tự động và xuất báo cáo thù lao hàng tháng.</p>
+                </div>
+                <div className="sched-team-feature">
+                  <div className="sched-team-feature-title">4. Đào tạo nghiệp vụ</div>
+                  <p className="sched-team-feature-desc">Tổ chức các buổi workshop hướng dẫn kỹ năng tác nghiệp báo chí và truyền thông thực chiến.</p>
+                </div>
+              </>
+            )}
+          </div>
+
+          <Link
+            href="/admin/schedule/?team=photo"
             className="sched-tool-btn sched-tool-btn-primary"
-            onClick={() => setActiveTeam('photo')}
             style={{ marginTop: 8 }}
           >
-            Quay về Team Nhiếp ảnh
-          </button>
+            Xem lịch tác nghiệp Team Nhiếp ảnh
+          </Link>
         </div>
       ) : (
         <>
