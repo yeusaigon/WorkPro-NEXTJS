@@ -123,6 +123,119 @@
     return '5. Công tác Đảng viên & các hoạt động khác';
   }
 
+  // Chuẩn hóa tiêu đề
+  function normalizeEventTitle(title = '') {
+    return (title || '')
+      .toLowerCase()
+      .replace(/\s+/g, ' ')
+      .replace(/[\.\,\;\:\-]+$/, '')
+      .trim();
+  }
+
+  // Tự động gom các sự kiện cùng nội dung nhưng diễn ra liên tiếp nhiều ngày (ví dụ: tham quan học tập từ 13/11 - 16/11)
+  function mergeMultiDayEvents(events) {
+    if (!events || events.length <= 1) return events;
+
+    const parseDMY = (str) => {
+      if (!str || !str.includes('/')) return 0;
+      const [d, m, y] = str.split('/');
+      return new Date(parseInt(y, 10), parseInt(m, 10) - 1, parseInt(d, 10)).getTime();
+    };
+
+    const formatDMY = (ts) => {
+      const d = new Date(ts);
+      const day = String(d.getDate()).padStart(2, '0');
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const year = d.getFullYear();
+      return `${day}/${month}/${year}`;
+    };
+
+    const formatYMD = (ts) => {
+      const d = new Date(ts);
+      const day = String(d.getDate()).padStart(2, '0');
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const year = d.getFullYear();
+      return `${year}-${month}-${day}`;
+    };
+
+    const groups = new Map();
+    for (const item of events) {
+      const norm = normalizeEventTitle(item.title);
+      if (!norm) continue;
+      const ts = parseDMY(item.date);
+      if (!groups.has(norm)) groups.set(norm, []);
+      groups.get(norm).push({ item, ts });
+    }
+
+    const result = [];
+    const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+
+    for (const [, list] of groups.entries()) {
+      list.sort((a, b) => a.ts - b.ts);
+
+      let currentBlock = list[0];
+      let startTs = currentBlock.ts;
+      let endTs = currentBlock.ts;
+      let startDay = currentBlock.item.day || '';
+      let endDay = currentBlock.item.day || '';
+      let loc = currentBlock.item.loc || '';
+      let time = currentBlock.item.time || 'Cả ngày';
+
+      for (let i = 1; i < list.length; i++) {
+        const next = list[i];
+        if (next.ts - endTs <= 3 * ONE_DAY_MS && next.ts >= startTs) {
+          endTs = Math.max(endTs, next.ts);
+          endDay = next.item.day || endDay;
+          if (!loc && next.item.loc) loc = next.item.loc;
+          if (next.item.time && next.item.time !== 'Cả ngày' && time === 'Cả ngày') {
+            time = next.item.time;
+          }
+        } else {
+          const isMulti = startTs !== endTs;
+          result.push({
+            ...currentBlock.item,
+            startDate: formatYMD(startTs),
+            endDate: formatYMD(endTs),
+            date: isMulti ? `${formatDMY(startTs)} - ${formatDMY(endTs)}` : formatDMY(startTs),
+            day: isMulti && startDay !== endDay ? `${startDay} - ${endDay}` : startDay,
+            loc,
+            time,
+            isMultiDay: isMulti,
+          });
+
+          currentBlock = next;
+          startTs = next.ts;
+          endTs = next.ts;
+          startDay = next.item.day || '';
+          endDay = next.item.day || '';
+          loc = next.item.loc || '';
+          time = next.item.time || 'Cả ngày';
+        }
+      }
+
+      const isMulti = startTs !== endTs;
+      result.push({
+        ...currentBlock.item,
+        startDate: formatYMD(startTs),
+        endDate: formatYMD(endTs),
+        date: isMulti ? `${formatDMY(startTs)} - ${formatDMY(endTs)}` : formatDMY(startTs),
+        day: isMulti && startDay !== endDay ? `${startDay} - ${endDay}` : startDay,
+        loc,
+        time,
+        isMultiDay: isMulti,
+      });
+    }
+
+    return result.sort((a, b) => {
+      const getStart = (item) => {
+        if (item.startDate) return new Date(item.startDate).getTime();
+        const first = (item.date || '').split(' - ')[0];
+        return parseDMY(first);
+      };
+      return getStart(a) - getStart(b);
+    });
+  }
+
   // Bóc tách bảng lịch hiện tại trên trang
   function parseCurrentICCTable() {
     const allTables = [
@@ -501,7 +614,7 @@
       if (hasNextMonth) break;
     }
 
-    progress.update(95, 'Sắp xếp dữ liệu theo ngày...', allEventsMap.size);
+    progress.update(95, 'Gom các sự kiện dài ngày liên tiếp & Sắp xếp...', allEventsMap.size);
     await delay(100);
 
     const sortedEvents = Array.from(allEventsMap.values()).sort((a, b) => {
@@ -513,11 +626,13 @@
       return parseD(a.date) - parseD(b.date);
     });
 
-    progress.update(100, 'Hoàn thành!', sortedEvents.length);
+    const finalEvents = mergeMultiDayEvents(sortedEvents);
+
+    progress.update(100, 'Hoàn thành!', finalEvents.length);
     await delay(200);
     progress.close();
 
-    return sortedEvents;
+    return finalEvents;
   }
 
   // ─── Đẩy sang ICC WorkFlow an toàn (Tránh lỗi HTTP 431) ───

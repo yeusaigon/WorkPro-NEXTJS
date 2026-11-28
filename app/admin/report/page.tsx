@@ -26,8 +26,10 @@ import {
 import {
   ICC_CATEGORIES,
   ICC_DEFAULT_SECTIONS,
+  detectICCCategory,
   getICCCategoryShortLabel,
   getICCSectionTitle,
+  mergeMultiDayEvents,
 } from "@/lib/icc";
 
 /* ─── Types ─── */
@@ -69,10 +71,17 @@ interface ReportConfig {
   dept: string;
   recipient: string;
   suffix: string;
+  customDocNumber?: string;
+  customDate?: string;
+  customTitle?: string;
+  recipients: string;
   approverTitle: string;
   approverName: string;
+  approverSignNote: string;
   creatorTitle: string;
   creatorName: string;
+  creatorSignLabel: string;
+  creatorSignNote: string;
   showApprover: boolean;
 }
 
@@ -83,17 +92,81 @@ const DEFAULT_CONFIG: ReportConfig = {
   dept: "TRUNG TÂM THÔNG TIN TRUYỀN THÔNG",
   recipient: "Ban Giám đốc Trung tâm Thông tin - Truyền thông",
   suffix: "BC-TTTT",
-  approverTitle: "Giám đốc",
+  customDocNumber: "",
+  customDate: "",
+  customTitle: "",
+  recipients: "- Ban Giám đốc ICC (để b/c);\n- Chi bộ TT TT-TT;\n- Lưu: VT, Hồ sơ cá nhân.",
+  approverTitle: "GIÁM ĐỐC TRUNG TÂM",
   approverName: "",
+  approverSignNote: "(Ký và ghi rõ họ tên)",
   creatorTitle: "Chuyên viên Truyền thông & Media",
   creatorName: "Phan Minh Trí",
-  showApprover: true,
+  creatorSignLabel: "NGƯỜI BÁO CÁO",
+  creatorSignNote: "(Ký và ghi rõ họ tên)",
+  showApprover: false,
 };
 
 const MONTHS = [
   "Tháng 1", "Tháng 2", "Tháng 3", "Tháng 4", "Tháng 5", "Tháng 6",
   "Tháng 7", "Tháng 8", "Tháng 9", "Tháng 10", "Tháng 11", "Tháng 12",
 ];
+
+/* ─── Tiện ích định dạng ngày giờ địa điểm sự kiện (Hỗ trợ sự kiện kéo dài nhiều ngày) ─── */
+function formatTaskTimeDateLoc(item: {
+  startDate?: string;
+  endDate?: string;
+  time?: string;
+  location?: string;
+  description?: string;
+}): string {
+  let dateText = "";
+  const sDate = item.startDate;
+  const eDate = item.endDate;
+
+  const toDM = (dStr?: string) => {
+    if (!dStr) return "";
+    if (dStr.includes("/")) {
+      const parts = dStr.split("/");
+      return `${parts[0].padStart(2, "0")}/${parts[1].padStart(2, "0")}`;
+    }
+    const d = new Date(dStr);
+    return isNaN(d.getTime()) ? "" : d.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" });
+  };
+
+  const dmStart = toDM(sDate);
+  const dmEnd = toDM(eDate);
+
+  if (dmStart && dmEnd && dmStart !== dmEnd) {
+    // Sự kiện kéo dài nhiều ngày (ví dụ 13/11 - 16/11)
+    dateText = `Từ ${dmStart} - ${dmEnd}`;
+  } else if (dmStart) {
+    dateText = dmStart;
+  } else if (dmEnd) {
+    dateText = dmEnd;
+  }
+
+  let timeStr = item.time || "";
+  if (!timeStr && item.description) {
+    const timeMatch = item.description.match(/\b(\d{1,2}:\d{2})\b/);
+    if (timeMatch) timeStr = timeMatch[1];
+  }
+
+  const locStr = item.location && item.location.trim() && item.location.trim() !== "-" ? item.location.trim() : "";
+
+  const metaParts: string[] = [];
+  if (timeStr && timeStr !== "Cả ngày") metaParts.push(timeStr);
+  if (dateText) metaParts.push(dateText);
+  const timeDateInfo = metaParts.length ? metaParts.join(", ") : dateText;
+
+  if (timeDateInfo && locStr) {
+    return ` (${timeDateInfo} - tại ${locStr})`;
+  } else if (timeDateInfo) {
+    return ` (${timeDateInfo})`;
+  } else if (locStr) {
+    return ` (tại ${locStr})`;
+  }
+  return "";
+}
 
 /* ─── ReportPage ─── */
 
@@ -107,7 +180,9 @@ export default function ReportPage() {
   const [selYear, setSelYear] = useState(new Date().getFullYear());
   const [zoom, setZoom] = useState(1);
   const [suggestions, setSuggestions] = useState("");
-  const [configOpen, setConfigOpen] = useState(false);
+  const [planNotes, setPlanNotes] = useState<string>("");
+  const [drawerTab, setDrawerTab] = useState<"content" | "info" | "signer" | "suggest">("content");
+  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
   const [panelOpen, setPanelOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [isExportingWord, setIsExportingWord] = useState(false);
@@ -178,9 +253,27 @@ export default function ReportPage() {
         return !isNaN(d.getTime()) && d.getMonth() === selMonth && d.getFullYear() === selYear;
       });
 
+      // Tự động gom các sự kiện cùng nội dung nhưng diễn ra liên tiếp nhiều ngày
+      const mergedMonthTasks = mergeMultiDayEvents(monthTasks);
+
       const layoutRef = doc(db, "users", user.uid, "report_layouts", `${selYear}-${selMonth}`);
       const layoutSnap = await getDoc(layoutRef);
       let items: ReportItem[];
+
+      const toReportItem = (t: TaskItem): ReportItem => ({
+        id: t.id,
+        title: t.title,
+        category: t.category && t.category !== "khac" ? t.category : detectICCCategory(t.title),
+        isGroup: false,
+        reportInclude: true,
+        description: t.description,
+        collaborator: t.collaborator,
+        startDate: t.startDate,
+        endDate: t.endDate,
+        location: t.location,
+        time: t.time,
+        status: t.status,
+      });
 
       if (layoutSnap.exists() && !forceRefresh) {
         const savedItems: ReportItem[] = layoutSnap.data().items || [];
@@ -195,15 +288,15 @@ export default function ReportPage() {
         items = uniqueSaved
           .map((i) => {
             if (i.isGroup) return i;
-            const t = monthTasks.find((x) => x.id === i.id);
+            const t = mergedMonthTasks.find((x) => x.id === i.id || x.title === i.title);
             return t
               ? {
                   ...i,
-                  category: t.category,
+                  category: t.category && t.category !== "khac" ? t.category : (i.category || detectICCCategory(t.title)),
                   description: t.description,
                   collaborator: t.collaborator,
-                  startDate: t.startDate,
-                  endDate: t.endDate,
+                  startDate: t.startDate || i.startDate,
+                  endDate: t.endDate || i.endDate,
                   location: t.location || i.location,
                   time: t.time || i.time,
                   status: t.status,
@@ -213,71 +306,58 @@ export default function ReportPage() {
           })
           .filter(Boolean) as ReportItem[];
 
-        const newTasks = monthTasks.filter((t) => !savedIds.has(t.id));
-        if (newTasks.length > 0) {
-          const uniqueNewTasks: TaskItem[] = [];
-          const seenNew = new Set<string>();
-          for (const t of newTasks) {
-            if (!seenNew.has(t.id)) {
-              seenNew.add(t.id);
-              uniqueNewTasks.push(t);
-            }
+        // Lọc sạch các nhóm "Công việc phát sinh" rác hoặc rỗng không có task
+        const cleanedItems: ReportItem[] = [];
+        for (let idx = 0; idx < items.length; idx++) {
+          const it = items[idx];
+          if (it.isGroup && it.title.includes("Công việc phát sinh")) {
+            const nextGroupIdx = items.findIndex((x, i) => i > idx && x.isGroup);
+            const sliceEnd = nextGroupIdx === -1 ? items.length : nextGroupIdx;
+            const children = items.slice(idx + 1, sliceEnd);
+            if (children.length === 0) continue; // Bỏ qua nhóm phát sinh rỗng!
           }
-          if (uniqueNewTasks.length > 0) {
-            items.push({ id: "grp_new_" + Date.now(), title: "Công việc phát sinh", isGroup: true, reportInclude: true });
-            items.push(
-              ...uniqueNewTasks.map((t) => ({
-                id: t.id,
-                title: t.title,
-                category: t.category,
-                isGroup: false,
-                reportInclude: true,
-                description: t.description,
-                collaborator: t.collaborator,
-                startDate: t.startDate,
-                endDate: t.endDate,
-                location: t.location,
-                time: t.time,
-                status: t.status,
-              }))
-            );
+          cleanedItems.push(it);
+        }
+        items = cleanedItems;
+
+        const newTasks = mergedMonthTasks.filter((t) => !savedIds.has(t.id));
+        if (newTasks.length > 0) {
+          // Tự động phân loại task mới vào đúng nhóm tương ứng thay vì đẻ nhóm rác
+          for (const nt of newTasks) {
+            const cat = nt.category && nt.category !== "khac" ? nt.category : detectICCCategory(nt.title);
+            let targetGroupIdx = -1;
+            if (cat === "chup_hinh" || cat === "tin_bai") {
+              targetGroupIdx = items.findIndex((i) => i.isGroup && i.title.includes("1."));
+            } else if (cat === "tuyen_sinh") {
+              targetGroupIdx = items.findIndex((i) => i.isGroup && i.title.includes("2."));
+            } else if (cat === "tot_nghiep") {
+              targetGroupIdx = items.findIndex((i) => i.isGroup && i.title.includes("3."));
+            } else if (cat === "phoi_hop") {
+              targetGroupIdx = items.findIndex((i) => i.isGroup && i.title.includes("4."));
+            } else if (cat === "ke_hoach") {
+              targetGroupIdx = items.findIndex((i) => i.isGroup && i.title.toLowerCase().includes("kế hoạch"));
+            } else {
+              targetGroupIdx = items.findIndex((i) => i.isGroup && i.title.includes("5."));
+            }
+
+            const repItem = toReportItem(nt);
+            if (targetGroupIdx !== -1) {
+              items.splice(targetGroupIdx + 1, 0, repItem);
+            } else {
+              items.push(repItem);
+            }
           }
         }
       } else {
-        const uniqueMonthTasks: TaskItem[] = [];
-        const seenMonth = new Set<string>();
-        for (const t of monthTasks) {
-          if (!seenMonth.has(t.id)) {
-            seenMonth.add(t.id);
-            uniqueMonthTasks.push(t);
-          }
-        }
+        // Khởi tạo hoàn toàn mới theo chuẩn ICC
+        const sorted = mergedMonthTasks.sort((a, b) => new Date(a.startDate || a.endDate || "").getTime() - new Date(b.startDate || b.endDate || "").getTime());
         
-        // Sắp xếp theo ngày
-        const sorted = uniqueMonthTasks.sort((a, b) => new Date(a.startDate || a.endDate || "").getTime() - new Date(b.startDate || b.endDate || "").getTime());
-        
-        // Tự động phân nhóm công việc vào các phần chuẩn ICC
         const sec1Tasks = sorted.filter((t) => !t.category || t.category === "chup_hinh" || t.category === "tin_bai");
         const sec2Tasks = sorted.filter((t) => t.category === "tuyen_sinh");
         const sec3Tasks = sorted.filter((t) => t.category === "tot_nghiep");
         const sec4Tasks = sorted.filter((t) => t.category === "phoi_hop");
         const sec5Tasks = sorted.filter((t) => t.category === "dang_vien" || t.category === "thiet_bi" || t.category === "sang_kien" || t.category === "khac");
         const secKeHoachTasks = sorted.filter((t) => t.category === "ke_hoach");
-
-        const toReportItem = (t: TaskItem): ReportItem => ({
-          id: t.id,
-          title: t.title,
-          category: t.category,
-          isGroup: false,
-          reportInclude: true,
-          description: t.description,
-          collaborator: t.collaborator,
-          startDate: t.startDate,
-          endDate: t.endDate,
-          location: t.location,
-          time: t.time,
-          status: t.status,
-        });
 
         items = [
           { id: `grp_icc_1_${Date.now()}`, title: "1. Hoạt động truyền thông (Chụp hình & Tin bài)", isGroup: true, reportInclude: true },
@@ -351,6 +431,15 @@ export default function ReportPage() {
     [saveLayout]
   );
 
+  const toggleAllItems = useCallback((include: boolean) => {
+    setReportItems((prev) => prev.map((item) => ({ ...item, reportInclude: include })));
+    setTimeout(() => saveLayout(), 50);
+  }, [saveLayout]);
+
+  const toggleGroupExpand = useCallback((groupId: string) => {
+    setExpandedGroups((prev) => ({ ...prev, [groupId]: !prev[groupId] }));
+  }, []);
+
   /* ── Drag & Drop ── */
   const handleDragStart = useCallback((e: React.DragEvent, idx: number) => {
     dragIdxRef.current = idx;
@@ -398,6 +487,7 @@ export default function ReportPage() {
 
   const deleteGroup = useCallback(
     (idx: number) => {
+      if (!confirm("Bạn có chắc chắn muốn xóa nhóm này?")) return;
       setReportItems((prev) => prev.filter((_, i) => i !== idx));
       setTimeout(() => saveLayout(), 50);
     },
@@ -418,18 +508,62 @@ export default function ReportPage() {
     [saveLayout]
   );
 
-  // Mẫu khung chuẩn ICC nhanh 1-Click: Tự động gom nhóm các việc theo category
+  // Mẫu khung chuẩn ICC nhanh 1-Click: Tự động gom các sự kiện dài ngày & gom nhóm chuẩn 5 phần ICC
   const applyICCPresets = useCallback(() => {
-    if (!confirm("Tự động gom nhóm toàn bộ công việc theo khuôn chuẩn ICC?")) return;
     setReportItems((prev) => {
-      const currentTasks = prev.filter((i) => !i.isGroup);
+      // 1. Thu thập toàn bộ task: từ reportItems và từ allTasks của tháng
+      const taskMap = new Map<string, TaskItem | ReportItem>();
+      
+      const monthTasks = allTasks.filter((t) => {
+        if (t.isRecurring && !t.instanceDate) return false;
+        const dateStr = t.endDate || t.startDate || t.dueDate || "";
+        if (!dateStr) return false;
+        const parts = dateStr.slice(0, 10).split("-");
+        if (parts.length >= 2) {
+          const y = parseInt(parts[0], 10);
+          const m = parseInt(parts[1], 10) - 1;
+          return m === selMonth && y === selYear;
+        }
+        const d = new Date(dateStr);
+        return !isNaN(d.getTime()) && d.getMonth() === selMonth && d.getFullYear() === selYear;
+      });
 
-      const sec1Tasks = currentTasks.filter((t) => !t.category || t.category === "chup_hinh" || t.category === "tin_bai");
-      const sec2Tasks = currentTasks.filter((t) => t.category === "tuyen_sinh");
-      const sec3Tasks = currentTasks.filter((t) => t.category === "tot_nghiep");
-      const sec4Tasks = currentTasks.filter((t) => t.category === "phoi_hop");
-      const sec5Tasks = currentTasks.filter((t) => t.category === "dang_vien" || t.category === "thiet_bi" || t.category === "sang_kien" || t.category === "khac");
-      const secKeHoachTasks = currentTasks.filter((t) => t.category === "ke_hoach");
+      monthTasks.forEach((t) => taskMap.set(t.id, t));
+      prev.filter((i) => !i.isGroup).forEach((i) => {
+        if (!taskMap.has(i.id)) taskMap.set(i.id, i);
+      });
+
+      // 2. Tự động gom các sự kiện cùng nội dung nhưng diễn ra nhiều ngày liên tiếp
+      const rawTasks = Array.from(taskMap.values());
+      const merged = mergeMultiDayEvents(rawTasks);
+
+      const toReportItem = (t: any): ReportItem => ({
+        id: t.id || `task_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        title: t.title,
+        category: t.category && t.category !== "khac" ? t.category : detectICCCategory(t.title),
+        isGroup: false,
+        reportInclude: t.reportInclude !== false,
+        description: t.description,
+        collaborator: t.collaborator || t.assignee,
+        startDate: t.startDate,
+        endDate: t.endDate,
+        location: t.location || t.loc,
+        time: t.time,
+        status: t.status,
+      });
+
+      const processed = merged.map(toReportItem);
+
+      // Sắp xếp theo ngày
+      processed.sort((a, b) => new Date(a.startDate || a.endDate || "").getTime() - new Date(b.startDate || b.endDate || "").getTime());
+
+      // Phân loại vào 5 nhóm chuẩn ICC
+      const sec1Tasks = processed.filter((t) => !t.category || t.category === "chup_hinh" || t.category === "tin_bai");
+      const sec2Tasks = processed.filter((t) => t.category === "tuyen_sinh");
+      const sec3Tasks = processed.filter((t) => t.category === "tot_nghiep");
+      const sec4Tasks = processed.filter((t) => t.category === "phoi_hop");
+      const sec5Tasks = processed.filter((t) => t.category === "dang_vien" || t.category === "thiet_bi" || t.category === "sang_kien" || t.category === "khac");
+      const secKeHoachTasks = processed.filter((t) => t.category === "ke_hoach");
 
       const newItems: ReportItem[] = [
         { id: `grp_icc_1_${Date.now()}`, title: "1. Hoạt động truyền thông (Chụp hình & Tin bài)", isGroup: true, reportInclude: true },
@@ -454,16 +588,13 @@ export default function ReportPage() {
       return newItems;
     });
     setTimeout(() => saveLayout(), 50);
-  }, [saveLayout]);
+  }, [allTasks, selMonth, selYear, saveLayout]);
 
   const generateSuggestions = useCallback(() => {
-    const activeTasks = reportItems.filter((i) => !i.isGroup && i.reportInclude);
-    const overdue = activeTasks.filter((t) => t.status === "overdue").length;
-    const completed = activeTasks.filter((t) => t.status === "completed").length;
     setSuggestions(
       `- Hoàn thành tốt các nhiệm vụ tác nghiệp chụp ảnh sự kiện, viết bài đăng website và phục vụ Lễ tốt nghiệp trong tháng ${selMonth + 1}/${selYear}.\n- Đề xuất Ban Giám đốc tiếp tục tạo điều kiện trang bị thêm phụ kiện thẻ nhớ tốc độ cao phục vụ các đợt tác nghiệp lớn sắp tới.`
     );
-  }, [reportItems, selMonth, selYear]);
+  }, [selMonth, selYear]);
 
   /* ── Export Word (.docx) trực tiếp trên Web chuẩn ICC ── */
   const handleExportWord = useCallback(async () => {
@@ -473,7 +604,8 @@ export default function ReportPage() {
       const nextMonthLabel = String(selMonth + 2 > 12 ? 1 : selMonth + 2).padStart(2, "0");
       const nextYear = selMonth + 2 > 12 ? selYear + 1 : selYear;
       const now = new Date();
-      const dateStr = `TP. Hồ Chí Minh, ngày ${now.getDate()} tháng ${now.getMonth() + 1} năm ${now.getFullYear()}`;
+      const reportDateStr = config.customDate || `TP. Hồ Chí Minh, ngày ${now.getDate()} tháng ${now.getMonth() + 1} năm ${now.getFullYear()}`;
+      const reportDocNo = config.customDocNumber || `Số:       /BC-  ${monthLabel} /${selYear}`;
 
       // Bảng đầu trang 1x2 chuẩn
       const headerTable = new Table({
@@ -492,10 +624,10 @@ export default function ReportPage() {
               new TableCell({
                 width: { size: 48, type: WidthType.PERCENTAGE },
                 children: [
-                  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "TRƯỜNG ĐH CÔNG NGHIỆP TP.HCM", font: "Times New Roman", size: 22 })] }),
-                  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "TRUNG TÂM THÔNG TIN TRUYỀN THÔNG", font: "Times New Roman", bold: true, size: 22 })] }),
+                  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: config.unit, font: "Times New Roman", size: 22 })] }),
+                  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: config.dept, font: "Times New Roman", bold: true, size: 22 })] }),
                   new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "-------------------", font: "Times New Roman", size: 18 })] }),
-                  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `Số:       /BC-  ${monthLabel} /${selYear}`, font: "Times New Roman", italics: true, size: 22 })] }),
+                  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: reportDocNo, font: "Times New Roman", italics: true, size: 22 })] }),
                 ],
               }),
               new TableCell({
@@ -504,7 +636,7 @@ export default function ReportPage() {
                   new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", font: "Times New Roman", bold: true, size: 23 })] }),
                   new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Độc lập - Tự do - Hạnh phúc", font: "Times New Roman", bold: true, size: 24 })] }),
                   new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "-----------------------", font: "Times New Roman", size: 18 })] }),
-                  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: dateStr, font: "Times New Roman", italics: true, size: 22 })] }),
+                  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: reportDateStr, font: "Times New Roman", italics: true, size: 22 })] }),
                 ],
               }),
             ],
@@ -516,7 +648,7 @@ export default function ReportPage() {
         new Paragraph({ children: [] }), // Khoảng cách
         new Paragraph({
           alignment: AlignmentType.CENTER,
-          children: [new TextRun({ text: `BÁO CÁO HOẠT ĐỘNG THÁNG ${monthLabel}/${selYear}`, bold: true, font: "Times New Roman", size: 28 })],
+          children: [new TextRun({ text: config.customTitle || `BÁO CÁO HOẠT ĐỘNG THÁNG ${monthLabel}/${selYear}`, bold: true, font: "Times New Roman", size: 28 })],
         }),
         new Paragraph({
           alignment: AlignmentType.CENTER,
@@ -536,7 +668,6 @@ export default function ReportPage() {
       reportItems.forEach((item) => {
         if (!item.reportInclude) return;
         if (item.isGroup) {
-          // Bỏ qua nhóm "Kế hoạch công tác tháng tới" nếu có trong phần I, vì kế hoạch đã nằm riêng ở Phần II
           if (item.title.toLowerCase().includes("kế hoạch công tác tháng tới") || item.title.toLowerCase().includes("kế hoạch tháng tới")) {
             return;
           }
@@ -547,50 +678,10 @@ export default function ReportPage() {
             })
           );
         } else {
-          // Nếu việc thuộc kế hoạch tương lai, sẽ được gom riêng vào phần II
           if (item.category === "ke_hoach") return;
 
-          // Bóc tách ngày tháng
-          const dateVal = item.startDate || item.endDate;
-          let dateStr = "";
-          if (dateVal) {
-            if (dateVal.includes("/")) {
-              const [d, m] = dateVal.split("/");
-              dateStr = `${d.padStart(2, "0")}/${m.padStart(2, "0")}`;
-            } else {
-              const dObj = new Date(dateVal);
-              if (!isNaN(dObj.getTime())) {
-                dateStr = dObj.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" });
-              }
-            }
-          }
+          const fullMeta = formatTaskTimeDateLoc(item);
 
-          // Bóc tách thời gian giờ từ description hoặc trường time
-          let timeStr = item.time || "";
-          if (!timeStr && item.description) {
-            const timeMatch = item.description.match(/\b(\d{1,2}:\d{2})\b/);
-            if (timeMatch) timeStr = timeMatch[1];
-          }
-
-          // Bóc tách địa điểm
-          const locStr = item.location && item.location.trim() && item.location.trim() !== "-" ? item.location.trim() : "";
-
-          // Tổng hợp thông tin bổ trợ: (Thời gian - Ngày | Địa điểm)
-          const metaParts: string[] = [];
-          if (timeStr && timeStr !== "Cả ngày") metaParts.push(timeStr);
-          if (dateStr) metaParts.push(dateStr);
-          const timeDateInfo = metaParts.length ? metaParts.join(", ") : dateStr;
-
-          let fullMeta = "";
-          if (timeDateInfo && locStr) {
-            fullMeta = ` (${timeDateInfo} - tại ${locStr})`;
-          } else if (timeDateInfo) {
-            fullMeta = ` (${timeDateInfo})`;
-          } else if (locStr) {
-            fullMeta = ` (tại ${locStr})`;
-          }
-
-          // Làm sạch mô tả: Bỏ các câu tiền tố hệ thống rườm rà như "Trích xuất từ Lịch công tác ICC Online"
           let cleanDesc = (item.description || "").trim();
           cleanDesc = cleanDesc.replace(/Trích xuất từ Lịch công tác ICC Online\s*/gi, "").trim();
           cleanDesc = cleanDesc.replace(/^\((Cả ngày|\d{1,2}:\d{2})\)$/i, "").trim();
@@ -616,7 +707,7 @@ export default function ReportPage() {
         }
       });
 
-      // Lấy danh sách nhiệm vụ kế hoạch tháng tới (nếu người dùng có nhập/tạo)
+      // Lấy danh sách nhiệm vụ kế hoạch tháng tới (từ task hoặc từ planNotes tùy chỉnh)
       const plannedTasks = reportItems.filter((item) => item.reportInclude && !item.isGroup && item.category === "ke_hoach");
 
       // Phần II: Kế hoạch
@@ -628,7 +719,18 @@ export default function ReportPage() {
         })
       );
 
-      if (plannedTasks.length > 0) {
+      if (planNotes && planNotes.trim()) {
+        const lines = planNotes.split("\n").map((l) => l.trim()).filter(Boolean);
+        lines.forEach((line) => {
+          bodyParagraphs.push(
+            new Paragraph({
+              indent: { left: 400 },
+              spacing: { after: 60, line: 276 },
+              children: [new TextRun({ text: line, font: "Times New Roman", size: 26 })],
+            })
+          );
+        });
+      } else if (plannedTasks.length > 0) {
         plannedTasks.forEach((pTask, idx) => {
           bodyParagraphs.push(
             new Paragraph({
@@ -669,7 +771,72 @@ export default function ReportPage() {
         })
       );
 
-      // Chữ ký 1x2 không viền
+      // Chữ ký chân trang
+      const recipientLines = (config.recipients || "- Ban Giám đốc ICC (để b/c);\n- Lưu: VT, Hồ sơ cá nhân.")
+        .split("\n")
+        .map((l) => l.trim())
+        .filter(Boolean);
+
+      const recipientParas = [
+        new Paragraph({ children: [new TextRun({ text: "Nơi nhận:", bold: true, italics: true, font: "Times New Roman", size: 22 })] }),
+        ...recipientLines.map((line) => new Paragraph({ children: [new TextRun({ text: line, font: "Times New Roman", size: 20 })] })),
+      ];
+
+      let sigRows: TableRow[];
+      if (config.showApprover) {
+        sigRows = [
+          new TableRow({
+            children: [
+              new TableCell({
+                width: { size: 36, type: WidthType.PERCENTAGE },
+                children: recipientParas,
+              }),
+              new TableCell({
+                width: { size: 32, type: WidthType.PERCENTAGE },
+                children: [
+                  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: config.creatorSignLabel || "NGƯỜI BÁO CÁO", bold: true, font: "Times New Roman", size: 22 })] }),
+                  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: config.creatorSignNote || "(Ký và ghi rõ họ tên)", italics: true, font: "Times New Roman", size: 20 })] }),
+                  new Paragraph({ children: [new TextRun({ text: "" })] }),
+                  new Paragraph({ children: [new TextRun({ text: "" })] }),
+                  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: config.creatorName, bold: true, font: "Times New Roman", size: 22 })] }),
+                ],
+              }),
+              new TableCell({
+                width: { size: 32, type: WidthType.PERCENTAGE },
+                children: [
+                  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: config.approverTitle || "GIÁM ĐỐC TRUNG TÂM", bold: true, font: "Times New Roman", size: 22 })] }),
+                  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: config.approverSignNote || "(Ký và ghi rõ họ tên)", italics: true, font: "Times New Roman", size: 20 })] }),
+                  new Paragraph({ children: [new TextRun({ text: "" })] }),
+                  new Paragraph({ children: [new TextRun({ text: "" })] }),
+                  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: config.approverName || "", bold: true, font: "Times New Roman", size: 22 })] }),
+                ],
+              }),
+            ],
+          }),
+        ];
+      } else {
+        sigRows = [
+          new TableRow({
+            children: [
+              new TableCell({
+                width: { size: 48, type: WidthType.PERCENTAGE },
+                children: recipientParas,
+              }),
+              new TableCell({
+                width: { size: 52, type: WidthType.PERCENTAGE },
+                children: [
+                  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: config.creatorSignLabel || "NGƯỜI BÁO CÁO", bold: true, font: "Times New Roman", size: 24 })] }),
+                  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: config.creatorSignNote || "(Ký và ghi rõ họ tên)", italics: true, font: "Times New Roman", size: 22 })] }),
+                  new Paragraph({ children: [new TextRun({ text: "" })] }),
+                  new Paragraph({ children: [new TextRun({ text: "" })] }),
+                  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: config.creatorName, bold: true, font: "Times New Roman", size: 24 })] }),
+                ],
+              }),
+            ],
+          }),
+        ];
+      }
+
       const sigTable = new Table({
         width: { size: 100, type: WidthType.PERCENTAGE },
         borders: {
@@ -680,30 +847,7 @@ export default function ReportPage() {
           insideHorizontal: { style: BorderStyle.NONE },
           insideVertical: { style: BorderStyle.NONE },
         },
-        rows: [
-          new TableRow({
-            children: [
-              new TableCell({
-                width: { size: 50, type: WidthType.PERCENTAGE },
-                children: [
-                  new Paragraph({ children: [new TextRun({ text: "Nơi nhận:", bold: true, italics: true, font: "Times New Roman", size: 23 })] }),
-                  new Paragraph({ children: [new TextRun({ text: "- Ban Giám đốc ICC (để b/c);", font: "Times New Roman", size: 21 })] }),
-                  new Paragraph({ children: [new TextRun({ text: "- Lưu: VT, Hồ sơ cá nhân.", font: "Times New Roman", size: 21 })] }),
-                ],
-              }),
-              new TableCell({
-                width: { size: 50, type: WidthType.PERCENTAGE },
-                children: [
-                  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "NGƯỜI BÁO CÁO", bold: true, font: "Times New Roman", size: 24 })] }),
-                  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "(Ký và ghi rõ họ tên)", italics: true, font: "Times New Roman", size: 22 })] }),
-                  new Paragraph({ children: [new TextRun({ text: "" })] }),
-                  new Paragraph({ children: [new TextRun({ text: "" })] }),
-                  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: config.creatorName, bold: true, font: "Times New Roman", size: 24 })] }),
-                ],
-              }),
-            ],
-          }),
-        ],
+        rows: sigRows,
       });
 
       const doc = new Document({
@@ -737,7 +881,7 @@ export default function ReportPage() {
     } finally {
       setIsExportingWord(false);
     }
-  }, [reportItems, selMonth, selYear, config, suggestions]);
+  }, [reportItems, selMonth, selYear, config, suggestions, planNotes]);
 
   /* ── Print / PDF chuẩn Nghị định 30 ── */
   const handlePrint = useCallback(() => {
@@ -745,7 +889,51 @@ export default function ReportPage() {
     const nextMonthLabel = String(selMonth + 2 > 12 ? 1 : selMonth + 2).padStart(2, "0");
     const nextYear = selMonth + 2 > 12 ? selYear + 1 : selYear;
     const now = new Date();
-    const dateStr = `TP. Hồ Chí Minh, ngày ${now.getDate()} tháng ${now.getMonth() + 1} năm ${now.getFullYear()}`;
+    const reportDateStr = config.customDate || `TP. Hồ Chí Minh, ngày ${now.getDate()} tháng ${now.getMonth() + 1} năm ${now.getFullYear()}`;
+    const reportDocNo = config.customDocNumber || `Số:       /BC-  ${monthLabel} /${selYear}`;
+
+    const recipientLines = (config.recipients || "- Ban Giám đốc ICC (để b/c);\n- Lưu: VT, Hồ sơ cá nhân.")
+      .split("\n")
+      .map((l) => l.trim())
+      .filter(Boolean);
+    const recipientHtml = `<b><i>Nơi nhận:</i></b><br>` + recipientLines.map((l) => `${l}<br>`).join("");
+
+    let sigHtml = "";
+    if (config.showApprover) {
+      sigHtml = `
+        <table class="sig-tbl">
+          <tr>
+            <td style="width:36%;font-size:11pt;">${recipientHtml}</td>
+            <td style="width:32%;text-align:center;">
+              <b>${config.creatorSignLabel || "NGƯỜI BÁO CÁO"}</b><br>
+              <i>${config.creatorSignNote || "(Ký và ghi rõ họ tên)"}</i>
+              <div style="height:55px;"></div>
+              <b>${config.creatorName}</b>
+            </td>
+            <td style="width:32%;text-align:center;">
+              <b>${config.approverTitle || "GIÁM ĐỐC TRUNG TÂM"}</b><br>
+              <i>${config.approverSignNote || "(Ký và ghi rõ họ tên)"}</i>
+              <div style="height:55px;"></div>
+              <b>${config.approverName || ""}</b>
+            </td>
+          </tr>
+        </table>
+      `;
+    } else {
+      sigHtml = `
+        <table class="sig-tbl">
+          <tr>
+            <td style="width:45%;font-size:11pt;">${recipientHtml}</td>
+            <td style="width:55%;text-align:center;">
+              <b>${config.creatorSignLabel || "NGƯỜI BÁO CÁO"}</b><br>
+              <i>${config.creatorSignNote || "(Ký và ghi rõ họ tên)"}</i>
+              <div style="height:55px;"></div>
+              <b>${config.creatorName}</b>
+            </td>
+          </tr>
+        </table>
+      `;
+    }
 
     let bodyHtml = "";
 
@@ -762,59 +950,28 @@ export default function ReportPage() {
         } else {
           if (item.category === "ke_hoach") return;
 
-          // Bóc tách ngày tháng
-          const dateVal = item.startDate || item.endDate;
-          let dateStr = "";
-          if (dateVal) {
-            if (dateVal.includes("/")) {
-              const [d, m] = dateVal.split("/");
-              dateStr = `${d.padStart(2, "0")}/${m.padStart(2, "0")}`;
-            } else {
-              const dObj = new Date(dateVal);
-              if (!isNaN(dObj.getTime())) {
-                dateStr = dObj.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" });
-              }
-            }
-          }
-
-          // Bóc tách giờ
-          let timeStr = item.time || "";
-          if (!timeStr && item.description) {
-            const timeMatch = item.description.match(/\b(\d{1,2}:\d{2})\b/);
-            if (timeMatch) timeStr = timeMatch[1];
-          }
-
-          // Bóc tách địa điểm
-          const locStr = item.location && item.location.trim() && item.location.trim() !== "-" ? item.location.trim() : "";
-
-          const metaParts: string[] = [];
-          if (timeStr && timeStr !== "Cả ngày") metaParts.push(timeStr);
-          if (dateStr) metaParts.push(dateStr);
-          const timeDateInfo = metaParts.length ? metaParts.join(", ") : dateStr;
-
-          let fullMeta = "";
-          if (timeDateInfo && locStr) {
-            fullMeta = ` <span style="font-weight:600;color:#1e293b;">(${timeDateInfo} - tại ${locStr})</span>`;
-          } else if (timeDateInfo) {
-            fullMeta = ` <span style="font-weight:600;color:#1e293b;">(${timeDateInfo})</span>`;
-          } else if (locStr) {
-            fullMeta = ` <span style="font-weight:600;color:#1e293b;">(tại ${locStr})</span>`;
-          }
+          const fullMeta = formatTaskTimeDateLoc(item);
 
           let cleanDesc = (item.description || "").trim();
           cleanDesc = cleanDesc.replace(/Trích xuất từ Lịch công tác ICC Online\s*/gi, "").trim();
           cleanDesc = cleanDesc.replace(/^\((Cả ngày|\d{1,2}:\d{2})\)$/i, "").trim();
           cleanDesc = cleanDesc.replace(/^:\s*/, "").trim();
 
+          const metaSpan = fullMeta ? ` <span style="font-weight:600;color:#1e293b;">${fullMeta}</span>` : "";
           const descText = cleanDesc && cleanDesc !== item.title ? `: ${cleanDesc}` : "";
-          bodyHtml += `<p class="item-line">+ <b>${item.title}</b>${fullMeta}${descText}</p>`;
+          bodyHtml += `<p class="item-line">+ <b>${item.title}</b>${metaSpan}${descText}</p>`;
         }
       });
 
       const plannedTasks = reportItems.filter((item) => item.reportInclude && !item.isGroup && item.category === "ke_hoach");
 
       bodyHtml += `<div class="sec-title" style="margin-top:16px;">II. KẾ HOẠCH CÔNG TÁC THÁNG ${nextMonthLabel} NĂM ${nextYear}</div>`;
-      if (plannedTasks.length > 0) {
+      if (planNotes && planNotes.trim()) {
+        const lines = planNotes.split("\n").map((l) => l.trim()).filter(Boolean);
+        lines.forEach((line) => {
+          bodyHtml += `<p class="item-line">${line}</p>`;
+        });
+      } else if (plannedTasks.length > 0) {
         plannedTasks.forEach((pTask, idx) => {
           bodyHtml += `<p class="item-line">${idx + 1}. ${pTask.title}</p>`;
         });
@@ -850,7 +1007,7 @@ export default function ReportPage() {
       bodyHtml += `<div class="sec-title">II. Đề xuất/Kiến nghị:</div><div class="suggest-text">${suggestions || "Không có."}</div>`;
     }
 
-    const printHtml = `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>Báo cáo tháng ${monthLabel}/${selYear}</title><style>@page{size:A4;margin:20mm 18mm 20mm 20mm}*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Times New Roman',serif;font-size:13pt;line-height:1.35;color:#000;padding:0}.header-tbl{width:100%;border-collapse:collapse;margin-bottom:16px}.header-tbl td{border:none!important;vertical-align:top;padding:2px}.unit{font-size:11pt;text-align:center}.dept{font-size:11pt;font-weight:700;text-align:center}.country{font-size:11.5pt;font-weight:700;text-align:center}.motto{font-size:12pt;font-weight:700;text-align:center}.line{width:110px;height:1px;background:#000;margin:2px auto 4px auto}.so{font-size:11pt;font-style:italic;text-align:center}.date{font-size:11.5pt;font-style:italic;text-align:center}.title-wrap{text-align:center;margin:16px 0 10px}.title{font-size:14pt;font-weight:700}.subtitle{font-size:13pt;font-weight:700}.author{font-size:12pt;font-style:italic;margin-top:4px}.sec-title{font-weight:700;font-size:13pt;margin:12px 0 4px}.group-title{font-weight:700;font-size:13pt;margin:8px 0 2px}.item-line{margin:3px 0 3px 20px;text-align:justify;font-size:13pt}table{width:100%;border-collapse:collapse;border:1px solid #000;margin:10px 0;font-size:11pt}th{border:1px solid #000;padding:6px;background:#f3f4f6;font-weight:700}td{border:1px solid #000;padding:6px;vertical-align:top}.col-stt{width:40px;text-align:center}.col-desc{text-align:justify}.col-date{width:96px;text-align:center}.col-note{width:112px;text-align:center}.group-cell{font-weight:700;background:#f8fafc;text-align:left}.sig-tbl{width:100%;border-collapse:collapse;margin-top:32px;page-break-inside:avoid}.sig-tbl td{border:none!important;vertical-align:top}</style></head><body><table class="header-tbl"><tr><td style="width:48%"><div class="unit">${config.unit}</div><div class="dept">${config.dept}</div><div class="line"></div><div class="so">Số:       /BC-  ${monthLabel} /${selYear}</div></td><td style="width:52%"><div class="country">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div><div class="motto">Độc lập - Tự do - Hạnh phúc</div><div class="line"></div><div class="date">${dateStr}</div></td></tr></table><div class="title-wrap"><div class="title">BÁO CÁO HOẠT ĐỘNG THÁNG ${monthLabel}/${selYear}</div><div class="subtitle">VÀ KẾ HOẠCH THÁNG ${nextMonthLabel}/${nextYear}</div><div class="author">(Người thực hiện: ${config.creatorName} - ${config.creatorTitle})</div></div><div class="body-content">${bodyHtml}</div><table class="sig-tbl"><tr><td style="width:45%;font-size:11pt;"><b><i>Nơi nhận:</i></b><br>- Ban Giám đốc ICC (để b/c);<br>- Lưu: VT, Hồ sơ cá nhân.</td><td style="width:55%;text-align:center;"><b>NGƯỜI BÁO CÁO</b><br><i>(Ký và ghi rõ họ tên)</i><div style="height:55px;"></div><b>${config.creatorName}</b></td></tr></table></body></html>`;
+    const printHtml = `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>Báo cáo tháng ${monthLabel}/${selYear}</title><style>@page{size:A4;margin:20mm 18mm 20mm 20mm}*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Times New Roman',serif;font-size:13pt;line-height:1.35;color:#000;padding:0}.header-tbl{width:100%;border-collapse:collapse;margin-bottom:16px}.header-tbl td{border:none!important;vertical-align:top;padding:2px}.unit{font-size:11pt;text-align:center}.dept{font-size:11pt;font-weight:700;text-align:center}.country{font-size:11.5pt;font-weight:700;text-align:center}.motto{font-size:12pt;font-weight:700;text-align:center}.line{width:110px;height:1px;background:#000;margin:2px auto 4px auto}.so{font-size:11pt;font-style:italic;text-align:center}.date{font-size:11.5pt;font-style:italic;text-align:center}.title-wrap{text-align:center;margin:16px 0 10px}.title{font-size:14pt;font-weight:700}.subtitle{font-size:13pt;font-weight:700}.author{font-size:12pt;font-style:italic;margin-top:4px}.sec-title{font-weight:700;font-size:13pt;margin:12px 0 4px}.group-title{font-weight:700;font-size:13pt;margin:8px 0 2px}.item-line{margin:3px 0 3px 20px;text-align:justify;font-size:13pt}table{width:100%;border-collapse:collapse;border:1px solid #000;margin:10px 0;font-size:11pt}th{border:1px solid #000;padding:6px;background:#f3f4f6;font-weight:700}td{border:1px solid #000;padding:6px;vertical-align:top}.col-stt{width:40px;text-align:center}.col-desc{text-align:justify}.col-date{width:96px;text-align:center}.col-note{width:112px;text-align:center}.group-cell{font-weight:700;background:#f8fafc;text-align:left}.sig-tbl{width:100%;border-collapse:collapse;margin-top:32px;page-break-inside:avoid}.sig-tbl td{border:none!important;vertical-align:top}</style></head><body><table class="header-tbl"><tr><td style="width:48%"><div class="unit">${config.unit}</div><div class="dept">${config.dept}</div><div class="line"></div><div class="so">${reportDocNo}</div></td><td style="width:52%"><div class="country">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div><div class="motto">Độc lập - Tự do - Hạnh phúc</div><div class="line"></div><div class="date">${reportDateStr}</div></td></tr></table><div class="title-wrap"><div class="title">${config.customTitle || `BÁO CÁO HOẠT ĐỘNG THÁNG ${monthLabel}/${selYear}`}</div><div class="subtitle">VÀ KẾ HOẠCH THÁNG ${nextMonthLabel}/${nextYear}</div><div class="author">(Người thực hiện: ${config.creatorName} - ${config.creatorTitle})</div></div><div class="body-content">${bodyHtml}</div>${sigHtml}</body></html>`;
 
     const printWindow = window.open("", "_blank");
     if (printWindow) {
@@ -860,7 +1017,7 @@ export default function ReportPage() {
       printWindow.onload = () => printWindow.print();
       setTimeout(() => printWindow.print(), 500);
     }
-  }, [reportItems, selMonth, selYear, config, suggestions, layoutMode]);
+  }, [reportItems, selMonth, selYear, config, suggestions, layoutMode, planNotes]);
 
   /* ── Computed values for preview ── */
   const now = new Date();
@@ -1082,199 +1239,374 @@ export default function ReportPage() {
           </button>
         </div>
 
+        {/* ─── 4 TABS NAVIGATION (Khắc phục triệt để lỗi cuộn) ─── */}
+        <div className="rp-drawer-tabs">
+          <button
+            type="button"
+            className={`rp-drawer-tab ${drawerTab === "content" ? "active" : ""}`}
+            onClick={() => setDrawerTab("content")}
+            title="Quản lý công việc & nhóm việc"
+          >
+            Nội dung & Nhóm ({activeCount})
+          </button>
+          <button
+            type="button"
+            className={`rp-drawer-tab ${drawerTab === "info" ? "active" : ""}`}
+            onClick={() => setDrawerTab("info")}
+            title="Tùy chỉnh cơ quan, tiêu đề & nơi nhận"
+          >
+            Thông tin & Nơi nhận
+          </button>
+          <button
+            type="button"
+            className={`rp-drawer-tab ${drawerTab === "signer" ? "active" : ""}`}
+            onClick={() => setDrawerTab("signer")}
+            title="Tùy chỉnh người ký duyệt & người lập"
+          >
+            Người ký duyệt
+          </button>
+          <button
+            type="button"
+            className={`rp-drawer-tab ${drawerTab === "suggest" ? "active" : ""}`}
+            onClick={() => setDrawerTab("suggest")}
+            title="Kế hoạch tháng tới & Kiến nghị"
+          >
+            Kế hoạch & Đề xuất
+          </button>
+        </div>
+
         <div className="rp-panel-body">
-          {/* Section 1: Content Manager (Drag & Drop) */}
-          <div className="rp-section-box">
-            <div className="rp-section-header">
-              <span className="rp-section-label">
-                Nội dung báo cáo ({activeCount} mục)
-              </span>
-              <div style={{ display: "flex", gap: "8px" }}>
-                <button className="rp-link-btn" onClick={applyICCPresets} type="button" title="Thêm các nhóm theo chuẩn ICC">
-                  Khung chuẩn ICC
-                </button>
-                <button className="rp-link-btn" onClick={addGroup} type="button">
-                  + Thêm nhóm
+          {/* ════ TAB 1: NỘI DUNG & NHÓM VIỆC ════ */}
+          {drawerTab === "content" && (
+            <div className="rp-section-box">
+              {/* Banner Khung chuẩn ICC 1-Click */}
+              <div className="rp-banner-icc">
+                <div className="rp-banner-title">
+                  <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clipRule="evenodd" />
+                  </svg>
+                  <span>Khung chuẩn ICC (1-Click)</span>
+                </div>
+                <p className="rp-banner-desc">
+                  Tự động phân loại 100+ từ khóa công việc vào 5 nhóm chuẩn hành chính ICC và tự động gộp các lịch trình dài ngày.
+                </p>
+                <button className="rp-btn-preset-primary" onClick={applyICCPresets} type="button">
+                  Áp dụng khung chuẩn ICC
                 </button>
               </div>
-            </div>
-            <div className="rp-sort-container">
-              <div className="rp-sort-list">
-                {loading ? (
-                  <div className="rp-empty-msg">Đang tải danh sách...</div>
-                ) : reportItems.length === 0 ? (
-                  <div className="rp-empty-msg">Không có dữ liệu cho tháng này.</div>
-                ) : (
-                  reportItems.map((item, idx) => (
-                    <div
-                      key={`${item.id}-${idx}`}
-                      className={`rp-sort-item ${item.isGroup ? "rp-sort-group" : ""} ${!item.reportInclude ? "rp-sort-excluded" : ""}`}
-                      draggable
-                      onDragStart={(e) => handleDragStart(e, idx)}
-                      onDragEnd={handleDragEnd}
-                      onDragOver={handleDragOver}
-                      onDragLeave={handleDragLeave}
-                      onDrop={(e) => handleDrop(e, idx)}
-                    >
-                      <svg className="rp-grip-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 8h16M4 16h16" />
-                      </svg>
-                      <input
-                        type="checkbox"
-                        className="rp-checkbox"
-                        checked={item.reportInclude}
-                        onChange={() => toggleItem(idx)}
-                        aria-label={`Bật/tắt ${item.title}`}
-                      />
-                      <span
-                        className={`rp-item-title ${!item.reportInclude ? "rp-line-through" : ""}`}
-                        onClick={item.isGroup ? () => renameGroup(idx, item.title) : undefined}
-                        style={item.isGroup ? { cursor: "pointer", fontWeight: 700 } : undefined}
-                        title={item.isGroup ? "Nhấp để đổi tên nhóm" : item.title}
+
+              <div className="rp-section-header">
+                <span className="rp-section-label">
+                  Danh sách công việc & nhóm ({activeCount} mục)
+                </span>
+                <div style={{ display: "flex", gap: "8px" }}>
+                  <button className="rp-link-btn" onClick={() => toggleAllItems(true)} type="button">
+                    Chọn hết
+                  </button>
+                  <span style={{ color: "#cbd5e1" }}>|</span>
+                  <button className="rp-link-btn" onClick={() => toggleAllItems(false)} type="button">
+                    Bỏ chọn
+                  </button>
+                  <span style={{ color: "#cbd5e1" }}>|</span>
+                  <button className="rp-link-btn" onClick={addGroup} type="button">
+                    + Thêm nhóm
+                  </button>
+                </div>
+              </div>
+
+              <div className="rp-sort-container">
+                <div className="rp-sort-list">
+                  {loading ? (
+                    <div className="rp-empty-msg">Đang tải danh sách...</div>
+                  ) : reportItems.length === 0 ? (
+                    <div className="rp-empty-msg">Không có dữ liệu cho tháng này.</div>
+                  ) : (
+                    reportItems.map((item, idx) => (
+                      <div
+                        key={`${item.id}-${idx}`}
+                        className={`rp-sort-item ${item.isGroup ? "rp-sort-group" : ""} ${!item.reportInclude ? "rp-sort-excluded" : ""}`}
+                        draggable
+                        onDragStart={(e) => handleDragStart(e, idx)}
+                        onDragEnd={handleDragEnd}
+                        onDragOver={handleDragOver}
+                        onDragLeave={handleDragLeave}
+                        onDrop={(e) => handleDrop(e, idx)}
                       >
-                        {item.title}
-                      </span>
-                      {item.category && !item.isGroup ? (
-                        <span style={{ fontSize: 11, padding: "1px 6px", borderRadius: 4, background: "#f0f9ff", color: "#0369a1", fontWeight: 600, border: "1px solid #bae6fd", whiteSpace: "nowrap" }}>
-                          {getICCCategoryShortLabel(item.category)}
-                        </span>
-                      ) : null}
-                      {item.isGroup && (
-                        <button
-                          className="rp-delete-btn"
-                          onClick={() => deleteGroup(idx)}
-                          type="button"
-                          title="Xóa nhóm này"
+                        <svg className="rp-grip-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 8h16M4 16h16" />
+                        </svg>
+                        <input
+                          type="checkbox"
+                          className="rp-checkbox"
+                          checked={item.reportInclude}
+                          onChange={() => toggleItem(idx)}
+                          aria-label={`Bật/tắt ${item.title}`}
+                        />
+                        <span
+                          className={`rp-item-title ${!item.reportInclude ? "rp-line-through" : ""}`}
+                          onClick={item.isGroup ? () => renameGroup(idx, item.title) : undefined}
+                          style={item.isGroup ? { cursor: "pointer", fontWeight: 700 } : undefined}
+                          title={item.isGroup ? "Nhấp để đổi tên nhóm" : item.title}
                         >
-                          ×
-                        </button>
-                      )}
+                          {item.title}
+                        </span>
+                        {item.category && !item.isGroup ? (
+                          <span style={{ fontSize: 11, padding: "1px 6px", borderRadius: 4, background: "#f0f9ff", color: "#0369a1", fontWeight: 600, border: "1px solid #bae6fd", whiteSpace: "nowrap" }}>
+                            {getICCCategoryShortLabel(item.category)}
+                          </span>
+                        ) : null}
+                        {item.isGroup && (
+                          <button
+                            className="rp-delete-btn"
+                            onClick={() => deleteGroup(idx)}
+                            type="button"
+                            title="Xóa nhóm này"
+                          >
+                            ×
+                          </button>
+                        )}
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+              <p className="rp-hint">Kéo thả để sắp xếp thứ tự. Bỏ chọn để ẩn khỏi báo cáo.</p>
+            </div>
+          )}
+
+          {/* ════ TAB 2: THÔNG TIN VĂN BẢN & NƠI NHẬN ════ */}
+          {drawerTab === "info" && (
+            <div className="rp-field-card">
+              <h3 className="rp-field-card-title">Thể thức văn bản & Nơi nhận</h3>
+              
+              <div className="rp-form-group">
+                <label className="rp-form-label">Tên cơ quan chủ quản (dòng 1)</label>
+                <input
+                  className="rp-input"
+                  placeholder="TRƯỜNG ĐH CÔNG NGHIỆP TP.HCM"
+                  value={config.unit}
+                  onChange={(e) => updateConfig("unit", e.target.value)}
+                />
+              </div>
+
+              <div className="rp-form-group">
+                <label className="rp-form-label">Tên đơn vị báo cáo (dòng 2)</label>
+                <input
+                  className="rp-input"
+                  placeholder="TRUNG TÂM THÔNG TIN TRUYỀN THÔNG"
+                  value={config.dept}
+                  onChange={(e) => updateConfig("dept", e.target.value)}
+                />
+              </div>
+
+              <div className="rp-field-grid">
+                <div className="rp-form-group">
+                  <label className="rp-form-label">Số hiệu văn bản</label>
+                  <input
+                    className="rp-input"
+                    placeholder={`Số:       /BC-  ${monthLabel} /${selYear}`}
+                    value={config.customDocNumber || ""}
+                    onChange={(e) => updateConfig("customDocNumber", e.target.value)}
+                  />
+                </div>
+                <div className="rp-form-group">
+                  <label className="rp-form-label">Địa danh, ngày tháng năm</label>
+                  <input
+                    className="rp-input"
+                    placeholder={`TP. Hồ Chí Minh, ngày ${now.getDate()} tháng ${now.getMonth() + 1} năm ${now.getFullYear()}`}
+                    value={config.customDate || ""}
+                    onChange={(e) => updateConfig("customDate", e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="rp-form-group">
+                <label className="rp-form-label">Tiêu đề chính văn bản (Tùy biến)</label>
+                <input
+                  className="rp-input"
+                  placeholder={`BÁO CÁO HOẠT ĐỘNG THÁNG ${monthLabel}/${selYear}`}
+                  value={config.customTitle || ""}
+                  onChange={(e) => updateConfig("customTitle", e.target.value)}
+                />
+              </div>
+
+              <div className="rp-form-group">
+                <div className="rp-section-header">
+                  <label className="rp-form-label" style={{ margin: 0 }}>Nơi nhận văn bản (chân trang)</label>
+                  <button
+                    className="rp-link-btn"
+                    onClick={() => updateConfig("recipients", "- Ban Giám đốc ICC (để b/c);\n- Lưu: VT, Hồ sơ cá nhân.")}
+                    type="button"
+                  >
+                    Mẫu chuẩn
+                  </button>
+                </div>
+                <textarea
+                  className="rp-textarea"
+                  rows={3}
+                  placeholder="- Ban Giám đốc ICC (để b/c);\n- Lưu: VT, Hồ sơ cá nhân."
+                  value={config.recipients || "- Ban Giám đốc ICC (để b/c);\n- Lưu: VT, Hồ sơ cá nhân."}
+                  onChange={(e) => updateConfig("recipients", e.target.value)}
+                />
+                <p className="rp-hint">Mỗi dòng là một nơi nhận, sẽ hiển thị ở góc trái chân trang.</p>
+              </div>
+            </div>
+          )}
+
+          {/* ════ TAB 3: NGƯỜI KÝ DUYỆT ════ */}
+          {drawerTab === "signer" && (
+            <div className="rp-field-card">
+              <h3 className="rp-field-card-title">Chữ ký & Phê duyệt</h3>
+
+              <div className="rp-toggle-container">
+                <div>
+                  <p className="rp-toggle-label">Hiển thị chữ ký người duyệt</p>
+                  <p className="rp-toggle-desc">Bật nếu cần thêm cột ký duyệt của Lãnh đạo đơn vị</p>
+                </div>
+                <input
+                  type="checkbox"
+                  style={{ width: 18, height: 18, cursor: "pointer" }}
+                  checked={config.showApprover}
+                  onChange={(e) => updateConfig("showApprover", e.target.checked)}
+                />
+              </div>
+
+              {config.showApprover && (
+                <div style={{ padding: 12, background: "#f8fafc", borderRadius: 8, border: "1px solid #e2e8f0", display: "flex", flexDirection: "column", gap: 10 }}>
+                  <p style={{ margin: 0, fontSize: 12, fontWeight: 700, color: "#1e293b" }}>Thông tin người duyệt</p>
+                  <div className="rp-field-grid">
+                    <div className="rp-form-group">
+                      <label className="rp-form-label">Chức danh duyệt</label>
+                      <input
+                        className="rp-input"
+                        placeholder="GIÁM ĐỐC"
+                        value={config.approverTitle}
+                        onChange={(e) => updateConfig("approverTitle", e.target.value)}
+                      />
                     </div>
-                  ))
-                )}
+                    <div className="rp-form-group">
+                      <label className="rp-form-label">Tên người duyệt</label>
+                      <input
+                        className="rp-input"
+                        placeholder="Họ và tên người duyệt"
+                        value={config.approverName}
+                        onChange={(e) => updateConfig("approverName", e.target.value)}
+                      />
+                    </div>
+                  </div>
+                  <div className="rp-form-group">
+                    <label className="rp-form-label">Ghi chú ký duyệt</label>
+                    <input
+                      className="rp-input"
+                      placeholder="(Ký và ghi rõ họ tên)"
+                      value={config.approverSignNote || "(Ký và ghi rõ họ tên)"}
+                      onChange={(e) => updateConfig("approverSignNote", e.target.value)}
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div style={{ padding: 12, background: "#f8fafc", borderRadius: 8, border: "1px solid #e2e8f0", display: "flex", flexDirection: "column", gap: 10 }}>
+                <p style={{ margin: 0, fontSize: 12, fontWeight: 700, color: "#1e293b" }}>Thông tin người lập báo cáo</p>
+                <div className="rp-field-grid">
+                  <div className="rp-form-group">
+                    <label className="rp-form-label">Tiêu đề người lập</label>
+                    <input
+                      className="rp-input"
+                      placeholder="NGƯỜI BÁO CÁO"
+                      value={config.creatorSignLabel || "NGƯỜI BÁO CÁO"}
+                      onChange={(e) => updateConfig("creatorSignLabel", e.target.value)}
+                    />
+                  </div>
+                  <div className="rp-form-group">
+                    <label className="rp-form-label">Chức danh chuyên môn</label>
+                    <input
+                      className="rp-input"
+                      placeholder="Chuyên viên Truyền thông & Media"
+                      value={config.creatorTitle}
+                      onChange={(e) => updateConfig("creatorTitle", e.target.value)}
+                    />
+                  </div>
+                </div>
+                <div className="rp-field-grid">
+                  <div className="rp-form-group">
+                    <label className="rp-form-label">Họ và tên người lập</label>
+                    <input
+                      className="rp-input"
+                      placeholder="Phan Minh Trí"
+                      value={config.creatorName}
+                      onChange={(e) => updateConfig("creatorName", e.target.value)}
+                    />
+                  </div>
+                  <div className="rp-form-group">
+                    <label className="rp-form-label">Ghi chú ký</label>
+                    <input
+                      className="rp-input"
+                      placeholder="(Ký và ghi rõ họ tên)"
+                      value={config.creatorSignNote || "(Ký và ghi rõ họ tên)"}
+                      onChange={(e) => updateConfig("creatorSignNote", e.target.value)}
+                    />
+                  </div>
+                </div>
               </div>
             </div>
-            <p className="rp-hint">Kéo thả để sắp xếp thứ tự. Bỏ chọn để ẩn khỏi báo cáo.</p>
-          </div>
+          )}
 
-          {/* Section 2: Configuration Accordion */}
-          <div className="rp-config-section">
-            <button
-              className="rp-config-toggle"
-              onClick={() => setConfigOpen(!configOpen)}
-              type="button"
-            >
-              <span>Thông tin chung & Người ký (ICC)</span>
-              <svg
-                width="16"
-                height="16"
-                style={{ transform: configOpen ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s ease" }}
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
-              </svg>
-            </button>
-            {configOpen && (
-              <div className="rp-config-panel">
-                <div className="rp-form-group">
-                  <label className="rp-form-label">Tên cơ quan chủ quản (dòng 1)</label>
-                  <input
-                    className="rp-input"
-                    placeholder="TRƯỜNG ĐH CÔNG NGHIỆP TP.HCM"
-                    value={config.unit}
-                    onChange={(e) => updateConfig("unit", e.target.value)}
-                  />
+          {/* ════ TAB 4: KẾ HOẠCH & ĐỀ XUẤT ════ */}
+          {drawerTab === "suggest" && (
+            <div className="rp-field-card">
+              <h3 className="rp-field-card-title">Kế hoạch công tác tháng tới & Kiến nghị</h3>
+
+              {/* Mục II: Kế hoạch */}
+              <div className="rp-form-group">
+                <div className="rp-section-header">
+                  <label className="rp-form-label" style={{ margin: 0 }}>
+                    Kế hoạch công tác tháng {nextMonthLabel}/{nextYear} (Mục II)
+                  </label>
+                  <button
+                    className="rp-link-btn"
+                    onClick={() =>
+                      setPlanNotes(
+                        `1. Tác nghiệp chụp ảnh các sự kiện định kỳ và đoàn công tác theo sự phân công của Lãnh đạo.\n2. Sản xuất tin bài tuyên truyền hoạt động đào tạo, NCKH đăng tải trên website Trường.\n3. Tham gia sinh hoạt Chi bộ định kỳ và hoàn thành tốt nhiệm vụ của người Đảng viên.`
+                      )
+                    }
+                    type="button"
+                  >
+                    Gợi ý chuẩn ICC
+                  </button>
                 </div>
-
-                <div className="rp-form-group">
-                  <label className="rp-form-label">Tên đơn vị báo cáo (dòng 2)</label>
-                  <input
-                    className="rp-input"
-                    placeholder="TRUNG TÂM THÔNG TIN TRUYỀN THÔNG"
-                    value={config.dept}
-                    onChange={(e) => updateConfig("dept", e.target.value)}
-                  />
-                </div>
-
-                <div className="rp-form-group">
-                  <label className="rp-form-label">Nơi nhận (Kính gửi)</label>
-                  <input
-                    className="rp-input"
-                    placeholder="Ban Giám đốc Trung tâm Thông tin - Truyền thông"
-                    value={config.recipient}
-                    onChange={(e) => updateConfig("recipient", e.target.value)}
-                  />
-                </div>
-
-                <div className="rp-form-group">
-                  <label className="rp-form-label">Số hiệu văn bản (vd: BC-TTTT)</label>
-                  <input
-                    className="rp-input"
-                    placeholder="BC-TTTT"
-                    value={config.suffix}
-                    onChange={(e) => updateConfig("suffix", e.target.value)}
-                  />
-                </div>
-
-                <div className="rp-config-divider" />
-                <p className="rp-sub-label">Người ký duyệt</p>
-                <label className="rp-check-label">
-                  <input
-                    type="checkbox"
-                    checked={config.showApprover}
-                    onChange={(e) => updateConfig("showApprover", e.target.checked)}
-                  />
-                  <span>Hiển thị phần ký duyệt</span>
-                </label>
-                <input
-                  className="rp-input"
-                  placeholder="Chức danh duyệt (VD: Giám đốc)"
-                  value={config.approverTitle}
-                  onChange={(e) => updateConfig("approverTitle", e.target.value)}
+                <textarea
+                  className="rp-textarea"
+                  rows={5}
+                  placeholder={`Nhập kế hoạch dự kiến cho tháng ${nextMonthLabel}/${nextYear} (mỗi dòng 1 đầu việc)...\nVí dụ:\n1. Tác nghiệp chụp ảnh các sự kiện...\n2. Sản xuất tin bài tuyên truyền...`}
+                  value={planNotes}
+                  onChange={(e) => setPlanNotes(e.target.value)}
                 />
-                <input
-                  className="rp-input"
-                  placeholder="Tên người duyệt"
-                  value={config.approverName}
-                  onChange={(e) => updateConfig("approverName", e.target.value)}
-                />
+                <p className="rp-hint">
+                  Nội dung nhập tại đây sẽ xuất hiện trực tiếp tại Mục II của Báo cáo (kể cả khi in PDF và file Word).
+                </p>
+              </div>
 
-                <div className="rp-config-divider" />
-                <p className="rp-sub-label">Người lập báo cáo</p>
-                <input
-                  className="rp-input"
-                  placeholder="Chức danh lập (VD: Chuyên viên Truyền thông & Media)"
-                  value={config.creatorTitle}
-                  onChange={(e) => updateConfig("creatorTitle", e.target.value)}
-                />
-                <input
-                  className="rp-input"
-                  placeholder="Tên người lập (VD: Phan Minh Trí)"
-                  value={config.creatorName}
-                  onChange={(e) => updateConfig("creatorName", e.target.value)}
+              {/* Mục III: Đề xuất */}
+              <div className="rp-form-group">
+                <div className="rp-section-header">
+                  <label className="rp-form-label" style={{ margin: 0 }}>
+                    Đề xuất / Kiến nghị (Mục III)
+                  </label>
+                  <button className="rp-link-btn" onClick={generateSuggestions} type="button">
+                    Gợi ý tự động
+                  </button>
+                </div>
+                <textarea
+                  className="rp-textarea"
+                  rows={4}
+                  placeholder="Nhập nội dung đề xuất hoặc bấm 'Gợi ý tự động'..."
+                  value={suggestions}
+                  onChange={(e) => setSuggestions(e.target.value)}
                 />
               </div>
-            )}
-          </div>
-
-          {/* Section 3: Suggestions */}
-          <div className="rp-suggest-section">
-            <div className="rp-section-header">
-              <span className="rp-section-label">Đề xuất / Kiến nghị</span>
-              <button className="rp-link-btn" onClick={generateSuggestions} type="button">
-                Gợi ý tự động
-              </button>
             </div>
-            <textarea
-              className="rp-textarea"
-              rows={4}
-              placeholder="Nhập nội dung đề xuất hoặc bấm 'Gợi ý tự động'..."
-              value={suggestions}
-              onChange={(e) => setSuggestions(e.target.value)}
-            />
-          </div>
+          )}
         </div>
 
         <div className="rp-panel-footer">
@@ -1320,7 +1652,7 @@ export default function ReportPage() {
                         <div style={{ fontSize: "11pt", fontWeight: "bold" }}>{config.dept}</div>
                         <div className="rp-icc-line" />
                         <div style={{ fontSize: "11pt", fontStyle: "italic" }}>
-                          Số: &nbsp; &nbsp; &nbsp; /BC- &nbsp;{monthLabel} /{selYear}
+                          {config.customDocNumber || `Số:       /BC-  ${monthLabel} /${selYear}`}
                         </div>
                       </td>
                       <td style={{ width: "52%", textAlign: "center" }}>
@@ -1328,7 +1660,7 @@ export default function ReportPage() {
                         <div style={{ fontSize: "12pt", fontWeight: "bold" }}>Độc lập - Tự do - Hạnh phúc</div>
                         <div className="rp-icc-line" />
                         <div style={{ fontSize: "11.5pt", fontStyle: "italic" }}>
-                          TP. Hồ Chí Minh, ngày {now.getDate()} tháng {now.getMonth() + 1} năm {now.getFullYear()}
+                          {config.customDate || `TP. Hồ Chí Minh, ngày ${now.getDate()} tháng ${now.getMonth() + 1} năm ${now.getFullYear()}`}
                         </div>
                       </td>
                     </tr>
@@ -1336,7 +1668,9 @@ export default function ReportPage() {
                 </table>
 
                 <div style={{ textAlign: "center", margin: "16px 0 12px" }}>
-                  <div style={{ fontSize: "14.5pt", fontWeight: "bold" }}>BÁO CÁO HOẠT ĐỘNG THÁNG {monthLabel}/{selYear}</div>
+                  <div style={{ fontSize: "14.5pt", fontWeight: "bold" }}>
+                    {config.customTitle || `BÁO CÁO HOẠT ĐỘNG THÁNG ${monthLabel}/${selYear}`}
+                  </div>
                   <div style={{ fontSize: "14pt", fontWeight: "bold" }}>VÀ KẾ HOẠCH THÁNG {nextMonthLabel}/{nextYear}</div>
                   <div style={{ fontSize: "12pt", fontStyle: "italic", marginTop: "4px" }}>
                     (Người thực hiện: {config.creatorName} - {config.creatorTitle})
@@ -1360,44 +1694,8 @@ export default function ReportPage() {
 
                   if (item.category === "ke_hoach") return null;
 
-                  // Bóc tách ngày tháng
-                  const dateVal = item.startDate || item.endDate;
-                  let dateStr = "";
-                  if (dateVal) {
-                    if (dateVal.includes("/")) {
-                      const [d, m] = dateVal.split("/");
-                      dateStr = `${d.padStart(2, "0")}/${m.padStart(2, "0")}`;
-                    } else {
-                      const dObj = new Date(dateVal);
-                      if (!isNaN(dObj.getTime())) {
-                        dateStr = dObj.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" });
-                      }
-                    }
-                  }
-
-                  // Bóc tách giờ
-                  let timeStr = item.time || "";
-                  if (!timeStr && item.description) {
-                    const timeMatch = item.description.match(/\b(\d{1,2}:\d{2})\b/);
-                    if (timeMatch) timeStr = timeMatch[1];
-                  }
-
-                  // Bóc tách địa điểm
-                  const locStr = item.location && item.location.trim() && item.location.trim() !== "-" ? item.location.trim() : "";
-
-                  const metaParts: string[] = [];
-                  if (timeStr && timeStr !== "Cả ngày") metaParts.push(timeStr);
-                  if (dateStr) metaParts.push(dateStr);
-                  const timeDateInfo = metaParts.length ? metaParts.join(", ") : dateStr;
-
-                  let fullMeta = "";
-                  if (timeDateInfo && locStr) {
-                    fullMeta = ` (${timeDateInfo} - tại ${locStr})`;
-                  } else if (timeDateInfo) {
-                    fullMeta = ` (${timeDateInfo})`;
-                  } else if (locStr) {
-                    fullMeta = ` (tại ${locStr})`;
-                  }
+                  // Bóc tách ngày tháng giờ địa điểm (hỗ trợ nhiều ngày)
+                  const fullMeta = formatTaskTimeDateLoc(item);
 
                   // Làm sạch mô tả
                   let cleanDesc = (item.description || "").trim();
@@ -1418,7 +1716,17 @@ export default function ReportPage() {
                   II. KẾ HOẠCH CÔNG TÁC THÁNG {nextMonthLabel} NĂM {nextYear}
                 </div>
 
-                {reportItems.some((i) => i.reportInclude && !i.isGroup && i.category === "ke_hoach") ? (
+                {planNotes && planNotes.trim() ? (
+                  planNotes.split("\n").map((line, idx) => {
+                    const trimmed = line.trim();
+                    if (!trimmed) return null;
+                    return (
+                      <div key={idx} className="rp-icc-p">
+                        {trimmed}
+                      </div>
+                    );
+                  })
+                ) : reportItems.some((i) => i.reportInclude && !i.isGroup && i.category === "ke_hoach") ? (
                   reportItems
                     .filter((i) => i.reportInclude && !i.isGroup && i.category === "ke_hoach")
                     .map((pTask, idx) => (
@@ -1441,23 +1749,60 @@ export default function ReportPage() {
                   {suggestions || "- Kính đề nghị Ban Giám đốc tiếp tục tạo điều kiện thuận lợi để bản thân hoàn thành tốt nhiệm vụ."}
                 </div>
 
-                <table className="rp-icc-sig-tbl">
-                  <tbody>
-                    <tr>
-                      <td style={{ width: "45%", fontSize: "11pt" }}>
-                        <b><i>Nơi nhận:</i></b><br />
-                        - Ban Giám đốc ICC (để b/c);<br />
-                        - Lưu: VT, Hồ sơ cá nhân.
-                      </td>
-                      <td style={{ width: "55%", textAlign: "center" }}>
-                        <b>NGƯỜI BÁO CÁO</b><br />
-                        <i>(Ký và ghi rõ họ tên)</i>
-                        <div style={{ height: "55px" }} />
-                        <b>{config.creatorName}</b>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
+                {/* ─── CHÂN TRANG: NƠI NHẬN & CHỮ KÝ 2 HOẶC 3 CỘT CHUẨN NGHỊ ĐỊNH 30 ─── */}
+                {config.showApprover ? (
+                  <table className="rp-icc-sig-tbl">
+                    <tbody>
+                      <tr>
+                        <td style={{ width: "36%", fontSize: "11pt", verticalAlign: "top" }}>
+                          <b><i>Nơi nhận:</i></b><br />
+                          {(config.recipients || "- Ban Giám đốc ICC (để b/c);\n- Lưu: VT, Hồ sơ cá nhân.")
+                            .split("\n")
+                            .map((line, i) => (
+                              <span key={i}>
+                                {line}<br />
+                              </span>
+                            ))}
+                        </td>
+                        <td style={{ width: "32%", textAlign: "center", verticalAlign: "top" }}>
+                          <b>{config.creatorSignLabel || "NGƯỜI BÁO CÁO"}</b><br />
+                          <i>{config.creatorSignNote || "(Ký và ghi rõ họ tên)"}</i>
+                          <div style={{ height: "55px" }} />
+                          <b>{config.creatorName}</b>
+                        </td>
+                        <td style={{ width: "32%", textAlign: "center", verticalAlign: "top" }}>
+                          <b>{config.approverTitle || "GIÁM ĐỐC"}</b><br />
+                          <i>{config.approverSignNote || "(Ký và ghi rõ họ tên)"}</i>
+                          <div style={{ height: "55px" }} />
+                          <b>{config.approverName || ""}</b>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                ) : (
+                  <table className="rp-icc-sig-tbl">
+                    <tbody>
+                      <tr>
+                        <td style={{ width: "45%", fontSize: "11pt", verticalAlign: "top" }}>
+                          <b><i>Nơi nhận:</i></b><br />
+                          {(config.recipients || "- Ban Giám đốc ICC (để b/c);\n- Lưu: VT, Hồ sơ cá nhân.")
+                            .split("\n")
+                            .map((line, i) => (
+                              <span key={i}>
+                                {line}<br />
+                              </span>
+                            ))}
+                        </td>
+                        <td style={{ width: "55%", textAlign: "center", verticalAlign: "top" }}>
+                          <b>{config.creatorSignLabel || "NGƯỜI BÁO CÁO"}</b><br />
+                          <i>{config.creatorSignNote || "(Ký và ghi rõ họ tên)"}</i>
+                          <div style={{ height: "55px" }} />
+                          <b>{config.creatorName}</b>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                )}
               </div>
             ) : (
               /* ─── XEM TRƯỚC DẠNG BẢNG CHI TIẾT ─── */

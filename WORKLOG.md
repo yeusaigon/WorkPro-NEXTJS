@@ -572,6 +572,43 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - Bổ sung khối địa chỉ làm việc cơ quan với icon định vị bản đồ rõ ràng, hiển thị đầy đủ Tầng 4 Tòa nhà T và địa chỉ Nhà trường.
 - **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm tra build tĩnh thành công 16/16 static pages và tự động commit Git cục bộ.
 
+#### 38. Loại bỏ hoàn toàn Email cơ quan trong Tab Liên hệ (/admin/settings/)
+- **Yêu cầu tinh chỉnh**: Bỏ phần Email cơ quan (`thongtintruyenthong@iuh.edu.vn`) trong tab Liên hệ của Cài đặt hệ thống, chỉ giữ lại Email liên hệ cá nhân `vietnam.tri@gmail.com`.
+- **Giải pháp xử lý ([app/admin/settings/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/settings/page.tsx))**:
+  - Gỡ bỏ hoàn toàn thẻ thông tin "Email cơ quan".
+  - Giữ lại duy nhất mục "Email liên hệ: vietnam.tri@gmail.com" kèm địa chỉ trụ sở Trung tâm Thông tin - Truyền thông (Tầng 4, Tòa nhà T, Trường ĐH Công nghiệp TP.HCM, Số 12 Nguyễn Văn Bảo, phường Hạnh Thông, Thành phố Hồ Chí Minh).
+- **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm tra giao diện sạch sẽ, trực quan.
+
+#### 39. Tự động Gom Các Sự kiện Cùng Nội dung Kéo Dài Nhiều Ngày (Multi-day Events)
+- **Vấn đề thực tế**:
+  - Khi Nhà trường hoặc đơn vị tổ chức các sự kiện diễn ra liên tục nhiều ngày (ví dụ: "Tham gia hoạt động tham quan học tập cùng Nhà trường" từ 13/11 đến 16/11), trên lịch công tác của trường mỗi ngày sẽ xuất hiện 1 dòng trùng lặp.
+  - Khi cào dữ liệu hoặc xuất báo cáo, các dòng này bị lặp lại 4 lần gây rối mắt, chiếm diện tích văn bản báo cáo.
+- **Giải pháp đồng bộ toàn diện trên toàn hệ thống ([lib/icc.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/icc.ts), [icc-workflow-extension/content.js](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/icc-workflow-extension/content.js), [app/admin/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/page.tsx), [app/admin/report/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/page.tsx))**:
+  - Xây dựng thuật toán `mergeMultiDayEvents`:
+    - Chuẩn hóa tiêu đề (`normalizeEventTitle`), bóc tách ngày bắt đầu/kết thúc sang timestamp.
+    - Nhận diện các sự kiện có cùng nội dung diễn ra liên tiếp hoặc trong cùng một đợt công tác, tự động gom thành 1 mục duy nhất với `startDate` là ngày bắt đầu đợt và `endDate` là ngày kết thúc.
+    - Định dạng hiển thị chuyên nghiệp: `Từ 13/11 - 16/11/2026 - tại Đà Lạt`.
+  - **Tích hợp đồng bộ ở mọi khâu**:
+    - *Extension v2.1*: Tự động gom khi cào lịch và xuất file Excel (.xlsx) có cột Bắt đầu - Kết thúc chuẩn xác; cập nhật bản zip [public/downloads/icc-workflow-extension.zip](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/public/downloads/icc-workflow-extension.zip).
+    - *Nhập việc / Quản trị (/admin/)*: Tự động gom khi nhận dữ liệu từ extension qua hash `#import_icc=...` hoặc khi dán từ Clipboard.
+    - *Báo cáo tháng (/admin/report/)*: Tự động gom trong danh sách xem trước (Preview), bản in PDF và file Word (.docx).
+
+#### 40. Khắc phục Triệt để Lỗi Không Cuộn Được & Nâng cấp Toàn diện Tùy chỉnh Báo cáo (4 Tabs)
+- **Khắc phục lỗi không thể cuộn panel Drawer**:
+  - *Nguyên nhân*: Trước đây toàn bộ các phần (Nội dung, Thông tin chung, Đề xuất) nằm trong một drawer dài, danh sách kéo thả có thanh cuộn cục bộ (`.rp-sort-list`) chiếm nhiều diện tích khiến người dùng bị kẹt cuộn, không thể nhìn thấy hoặc sửa phần Thông tin chung & Người ký bên dưới.
+  - *Giải pháp*:
+    - Mở rộng chiều rộng drawer lên `560px` thoáng đãng.
+    - Tách biệt hoàn toàn thành **4 Tab điều hướng chuyên biệt**:
+      1. `Nội dung & Nhóm việc`: Đếm số lượng việc được chọn, nút Khung chuẩn ICC, nút Chọn tất cả / Bỏ chọn, thêm nhóm mới và danh sách kéo thả sắp xếp thứ tự.
+      2. `Thông tin & Nơi nhận`: Tùy biến linh hoạt Tên cơ quan chủ quản, Đơn vị báo cáo, Số hiệu văn bản, Địa danh ngày tháng, Tiêu đề chính báo cáo và Nơi nhận (textarea nhiều dòng tự tách dòng chuẩn Nghị định 30).
+      3. `Người ký duyệt`: Bật/tắt hiển thị người ký duyệt (Toggle switch); tùy biến Chức danh duyệt, Tên người duyệt, Ghi chú ký; tùy biến Tiêu đề người lập, Chức danh chuyên môn, Tên người lập và Ghi chú ký.
+      4. `Kế hoạch & Đề xuất`: Bổ sung ô nhập trực tiếp **Kế hoạch công tác tháng tới (Mục II)** kèm nút "Gợi ý chuẩn ICC", và ô nhập **Kiến nghị / Đề xuất (Mục III)** kèm nút "Gợi ý tự động".
+    - Áp dụng `overflow-y: auto !important; overscroll-behavior: contain;` cho thân drawer, cuộn mượt mà 100% trên mọi kích thước màn hình.
+- **Hỗ trợ Chân trang Chữ ký 2 cột hoặc 3 cột chuẩn Nghị định 30/2020/NĐ-CP**:
+  - Khi không bật ký duyệt: Chân trang chia 2 cột gồm *Nơi nhận* (bên trái) và *Người lập báo cáo* (bên phải).
+  - Khi bật ký duyệt: Chân trang chia 3 cột gồm *Nơi nhận* (bên trái), *Người lập báo cáo* (ở giữa) và *Người ký duyệt* (bên phải). Áp dụng đồng bộ cho Xem trước, Bản in PDF và File Word (.docx).
+- **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm thử `npm run build` thành công xuất sắc 16/16 routes tĩnh.
+
 
 
 

@@ -37,3 +37,5 @@ next-env.d.ts
 # generated
 public/admin/report/firebase-config.js
 node_modules
+*.docx
+*.xlsx

@@ -348,23 +348,9 @@ export default function SettingsPage() {
                   <MailIcon />
                 </div>
                 <div className="settings-cl-body">
-                  <span className="settings-cl-label">Email chuyên viên phụ trách</span>
+                  <span className="settings-cl-label">Email liên hệ</span>
                   <span className="settings-cl-value">vietnam.tri@gmail.com</span>
                   <span className="settings-cl-hint">Phan Minh Trí — Chuyên viên Truyền thông &amp; Media</span>
-                </div>
-                <svg className="settings-cl-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="m9 18 6-6-6-6" />
-                </svg>
-              </a>
-
-              <a href="mailto:thongtintruyenthong@iuh.edu.vn" className="settings-contact-link">
-                <div className="settings-cl-icon-wrap settings-cl-email">
-                  <MailIcon />
-                </div>
-                <div className="settings-cl-body">
-                  <span className="settings-cl-label">Email cơ quan</span>
-                  <span className="settings-cl-value">thongtintruyenthong@iuh.edu.vn</span>
-                  <span className="settings-cl-hint">Trung tâm Thông tin – Truyền thông (ICC)</span>
                 </div>
                 <svg className="settings-cl-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="m9 18 6-6-6-6" />

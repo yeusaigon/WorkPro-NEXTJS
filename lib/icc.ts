@@ -264,3 +264,162 @@ export function detectICCCategory(title: string = ''): string {
 
   return 'khac';
 }
+
+/**
+ * Chuẩn hóa chuỗi tiêu đề để so sánh trùng lặp sự kiện
+ */
+export function normalizeEventTitle(title: string = ''): string {
+  return title
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .replace(/[\.\,\;\:\-]+$/, '')
+    .trim();
+}
+
+/**
+ * Phân tích chuỗi ngày (hỗ trợ DD/MM/YYYY, YYYY-MM-DD, hoặc timestamp) thành số timestamp
+ */
+export function parseDateToTimestamp(dateStr?: string): number {
+  if (!dateStr) return 0;
+  if (dateStr.includes('/')) {
+    const parts = dateStr.split('/');
+    if (parts.length >= 3) {
+      const [d, m, y] = parts;
+      return new Date(parseInt(y, 10), parseInt(m, 10) - 1, parseInt(d, 10)).getTime();
+    }
+  }
+  const d = new Date(dateStr);
+  return isNaN(d.getTime()) ? 0 : d.getTime();
+}
+
+/**
+ * Định dạng ngày dạng DD/MM/YYYY
+ */
+export function formatTimestampToDMY(ts: number): string {
+  const d = new Date(ts);
+  const day = String(d.getDate()).padStart(2, '0');
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const year = d.getFullYear();
+  return `${day}/${month}/${year}`;
+}
+
+/**
+ * Định dạng ngày dạng YYYY-MM-DD
+ */
+export function formatTimestampToYMD(ts: number): string {
+  const d = new Date(ts);
+  const day = String(d.getDate()).padStart(2, '0');
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const year = d.getFullYear();
+  return `${year}-${month}-${day}`;
+}
+
+/**
+ * Tự động gom các sự kiện cùng nội dung nhưng diễn ra liên tiếp nhiều ngày
+ * Ví dụ: "Tham gia hoạt động tham quan học tập cùng Nhà trường" từ ngày 13/11 đến 16/11
+ */
+export function mergeMultiDayEvents<T extends {
+  title: string;
+  date?: string;
+  startDate?: string;
+  endDate?: string;
+  time?: string;
+  location?: string;
+  loc?: string;
+  collaborator?: string;
+  assignee?: string;
+  description?: string;
+  category?: string;
+}>(events: T[]): T[] {
+  if (!events || events.length <= 1) return events;
+
+  // Nhóm các event theo normalized title
+  const groups = new Map<string, Array<{ item: T; startTs: number; endTs: number }>>();
+
+  for (const item of events) {
+    const normTitle = normalizeEventTitle(item.title);
+    if (!normTitle) continue;
+
+    // Xác định timestamp bắt đầu và kết thúc của item
+    const rawStart = item.startDate || item.date || item.endDate || '';
+    const rawEnd = item.endDate || item.date || item.startDate || '';
+
+    const startTs = parseDateToTimestamp(rawStart);
+    const endTs = parseDateToTimestamp(rawEnd) || startTs;
+
+    if (!groups.has(normTitle)) {
+      groups.set(normTitle, []);
+    }
+    groups.get(normTitle)!.push({ item, startTs, endTs });
+  }
+
+  const result: T[] = [];
+  const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+
+  for (const [, list] of groups.entries()) {
+    // Sắp xếp các item của cùng 1 title theo thời gian tăng dần
+    list.sort((a, b) => a.startTs - b.startTs);
+
+    let currentBlock = list[0];
+    let mergedStartTs = currentBlock.startTs;
+    let mergedEndTs = currentBlock.endTs;
+    let mergedLoc = currentBlock.item.location || currentBlock.item.loc || '';
+    let mergedTime = currentBlock.item.time || 'Cả ngày';
+
+    for (let i = 1; i < list.length; i++) {
+      const next = list[i];
+      // Nếu sự kiện kế tiếp cách sự kiện hiện tại <= 3 ngày (kể cả thứ 6 đến thứ 2)
+      if (next.startTs - mergedEndTs <= 3 * ONE_DAY_MS && next.startTs >= mergedStartTs) {
+        mergedEndTs = Math.max(mergedEndTs, next.endTs);
+        if (!mergedLoc && (next.item.location || next.item.loc)) {
+          mergedLoc = next.item.location || next.item.loc || '';
+        }
+        if (next.item.time && next.item.time !== 'Cả ngày' && mergedTime === 'Cả ngày') {
+          mergedTime = next.item.time;
+        }
+      } else {
+        const isMulti = mergedStartTs !== mergedEndTs;
+        const mergedItem: any = {
+          ...currentBlock.item,
+          startDate: formatTimestampToYMD(mergedStartTs),
+          endDate: formatTimestampToYMD(mergedEndTs),
+          date: isMulti 
+            ? `${formatTimestampToDMY(mergedStartTs)} - ${formatTimestampToDMY(mergedEndTs)}`
+            : formatTimestampToDMY(mergedStartTs),
+          location: mergedLoc,
+          loc: mergedLoc,
+          time: mergedTime,
+          isMultiDay: isMulti,
+        };
+        result.push(mergedItem);
+
+        currentBlock = next;
+        mergedStartTs = next.startTs;
+        mergedEndTs = next.endTs;
+        mergedLoc = next.item.location || next.item.loc || '';
+        mergedTime = next.item.time || 'Cả ngày';
+      }
+    }
+
+    const isMulti = mergedStartTs !== mergedEndTs;
+    const finalMerged: any = {
+      ...currentBlock.item,
+      startDate: formatTimestampToYMD(mergedStartTs),
+      endDate: formatTimestampToYMD(mergedEndTs),
+      date: isMulti 
+        ? `${formatTimestampToDMY(mergedStartTs)} - ${formatTimestampToDMY(mergedEndTs)}`
+        : formatTimestampToDMY(mergedStartTs),
+      location: mergedLoc,
+      loc: mergedLoc,
+      time: mergedTime,
+      isMultiDay: isMulti,
+    };
+    result.push(finalMerged);
+  }
+
+  return result.sort((a, b) => {
+    const tsA = parseDateToTimestamp(a.startDate || a.date || a.endDate);
+    const tsB = parseDateToTimestamp(b.startDate || b.date || b.endDate);
+    return tsA - tsB;
+  });
+}

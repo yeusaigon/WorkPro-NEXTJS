@@ -14,13 +14,14 @@ import {
 } from 'firebase/firestore';
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase';
-import { ICC_CATEGORIES, detectICCCategory, getICCCategoryShortLabel, getICCSectionTitle } from '@/lib/icc';
+import { ICC_CATEGORIES, detectICCCategory, getICCCategoryShortLabel, getICCSectionTitle, mergeMultiDayEvents } from '@/lib/icc';
 
 type Task = {
   id: string;
   title: string;
   category?: string;
   priority?: string;
+  startDate?: string;
   endDate?: string;
   description?: string;
   location?: string;
@@ -286,15 +287,16 @@ export default function AdminPage() {
         try {
           const parsed = JSON.parse(decodeURIComponent(rawImport));
           if (Array.isArray(parsed) && parsed.length > 0) {
+            const merged = mergeMultiDayEvents(parsed);
             setParsedEvents(
-              parsed.map((e) => ({
+              merged.map((e) => ({
                 ...e,
                 checked: true,
                 category: e.category || detectICCCategory(e.title),
               }))
             );
             setPasteModalOpen(true);
-            showToast(`Đã nhận ${parsed.length} sự kiện từ Lịch ICC Online!`);
+            showToast(`Đã nhận ${merged.length} sự kiện từ Lịch ICC Online (Đã tự động gom các sự kiện dài ngày)!`);
           }
           // Dọn sạch URL, xóa query và hash để bảo mật và giữ URL gọn đẹp
           window.history.replaceState(null, '', window.location.pathname);
@@ -535,7 +537,7 @@ export default function AdminPage() {
       }
     }
 
-    return result;
+    return mergeMultiDayEvents(result);
   };
 
   const handleReadClipboard = async () => {
@@ -572,10 +574,28 @@ export default function AdminPage() {
       const nowIso = new Date().toISOString();
 
       for (const ev of selected) {
-        let formattedDate = nowIso.slice(0, 10);
-        if (ev.date && ev.date.includes('/')) {
-          const [d, m, y] = ev.date.split('/');
-          formattedDate = `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+        let startFormatted = nowIso.slice(0, 10);
+        let endFormatted = nowIso.slice(0, 10);
+
+        if (ev.startDate && ev.endDate) {
+          startFormatted = ev.startDate;
+          endFormatted = ev.endDate;
+        } else if (ev.date) {
+          if (ev.date.includes(' - ')) {
+            const [d1, d2] = ev.date.split(' - ');
+            if (d1.includes('/')) {
+              const [d, m, y] = d1.split('/');
+              startFormatted = `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+            }
+            if (d2.includes('/')) {
+              const [d, m, y] = d2.split('/');
+              endFormatted = `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+            }
+          } else if (ev.date.includes('/')) {
+            const [d, m, y] = ev.date.split('/');
+            startFormatted = `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+            endFormatted = startFormatted;
+          }
         }
 
         const taskRef = doc(tasksCol);
@@ -583,9 +603,10 @@ export default function AdminPage() {
           title: ev.title,
           category: ev.category || 'khac',
           priority: 'Quan trọng',
-          endDate: formattedDate,
-          location: ev.loc || '',
-          collaborator: ev.assignee || 'Phan Minh Trí',
+          startDate: startFormatted,
+          endDate: endFormatted,
+          location: ev.loc || ev.location || '',
+          collaborator: ev.assignee || ev.collaborator || 'Phan Minh Trí',
           description: `Trích xuất từ Lịch công tác ICC Online (${ev.time || 'Cả ngày'})`,
           status: importStatus,
           isRecurring: false,
