@@ -14,7 +14,7 @@ import {
 } from 'firebase/firestore';
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase';
-import { ICC_CATEGORIES, getICCCategoryShortLabel } from '@/lib/icc';
+import { ICC_CATEGORIES, getICCCategoryShortLabel, getICCSectionTitle } from '@/lib/icc';
 
 type Task = {
   id: string;
@@ -540,12 +540,14 @@ export default function AdminPage() {
               <button
                 type="button"
                 className="work-control"
-                style={{ padding: '0 10px', minWidth: 'auto', cursor: 'pointer', fontWeight: 'bold' }}
+                style={{ padding: '0 10px', minWidth: 'auto', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
                 onClick={() => setFilterMonth('')}
                 title="Xem tất cả các tháng"
                 aria-label="Xem tất cả các tháng"
               >
-                ✕
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
               </button>
             )}
           </div>
@@ -725,185 +727,258 @@ export default function AdminPage() {
             if (e.target === e.currentTarget && !isSaving) setOpen(false);
           }}
         >
-          <div className="dialog-card">
-            <div className="dialog-head">
-              <h3 className="dialog-title">{editingId ? 'Sửa công việc' : 'Tạo công việc'}</h3>
+          <div className="task-dialog-card">
+            <div className="task-modal-header">
+              <div className="task-modal-header-left">
+                <div className="task-modal-header-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 20h9" />
+                    <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 className="task-modal-title">{editingId ? 'Chỉnh sửa công việc' : 'Tạo công việc mới'}</h3>
+                  <p className="task-modal-subtitle">Phân loại chuẩn ICC &bull; Tự động đưa vào báo cáo tháng</p>
+                </div>
+              </div>
               <button
                 type="button"
-                className="btn btn-secondary"
+                className="task-modal-close"
                 disabled={isSaving}
                 onClick={() => setOpen(false)}
+                title="Đóng hộp thoại"
+                aria-label="Đóng"
               >
-                Đóng
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
               </button>
             </div>
 
             {formError && (
-              <div style={{ padding: '8px 12px', background: '#fee2e2', color: '#b91c1c', borderRadius: 8, fontSize: 13, fontWeight: 600 }}>
+              <div style={{ padding: '8px 12px', background: '#fee2e2', color: '#b91c1c', borderRadius: 8, fontSize: 13, fontWeight: 600, marginBottom: 12 }}>
                 {formError}
               </div>
             )}
 
             <div className="dialog-grid">
-              <input
-                className="input"
-                placeholder="Tiêu đề (bắt buộc)"
-                value={form.title}
-                disabled={isSaving}
-                onChange={(e) => {
-                  setForm((prev) => ({ ...prev, title: e.target.value }));
-                  if (formError) setFormError(null);
-                }}
-              />
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <label style={{ fontSize: 13, fontWeight: 600, color: '#334155' }}>
-                  Nhóm công việc theo khuôn chuẩn ICC (Báo cáo tháng):
+              {/* Tiêu đề công việc */}
+              <div className="task-form-section">
+                <label className="task-form-label">
+                  Tiêu đề công việc <span style={{ color: '#ef4444' }}>*</span>
                 </label>
-                <select
+                <input
                   className="input"
-                  value={form.category}
+                  placeholder="Ví dụ: Chụp hình Lễ khai giảng, Viết bài hội thảo..."
+                  value={form.title}
                   disabled={isSaving}
-                  onChange={(e) => setForm((prev) => ({ ...prev, category: e.target.value }))}
-                  style={{
-                    width: '100%',
-                    fontWeight: form.category ? 600 : 400,
-                    color: form.category ? '#0369a1' : '#64748b',
-                    borderColor: form.category ? '#7dd3fc' : undefined,
-                    backgroundColor: form.category ? '#f0f9ff' : undefined,
+                  onChange={(e) => {
+                    setForm((prev) => ({ ...prev, title: e.target.value }));
+                    if (formError) setFormError(null);
                   }}
-                >
-                  <option value="">-- Chọn nhóm khuôn chuẩn ICC (Tự động đưa vào báo cáo) --</option>
-                  <optgroup label="1. Hoạt động truyền thông">
-                    <option value="chup_hinh">1. Chụp hình sự kiện &amp; đoàn công tác</option>
-                    <option value="tin_bai">1. Bài viết tin tức đăng website trường</option>
-                  </optgroup>
-                  <optgroup label="2. Hoạt động hỗ trợ tuyển sinh">
-                    <option value="tuyen_sinh">2. Hoạt động hỗ trợ tuyển sinh</option>
-                  </optgroup>
-                  <optgroup label="3. Tổ chức sự kiện tại trường">
-                    <option value="tot_nghiep">3. Chụp hình Lễ tốt nghiệp &amp; Sự kiện trường</option>
-                  </optgroup>
-                  <optgroup label="4. Phối hợp với các đơn vị">
-                    <option value="phoi_hop">4. Hoạt động phối hợp với các đơn vị trong trường</option>
-                  </optgroup>
-                  <optgroup label="5. Đảng viên &amp; Việc khác">
-                    <option value="dang_vien">5. Công tác Đảng viên &amp; Chi bộ</option>
-                    <option value="thiet_bi">5. Quản trị thiết bị, Studio &amp; Kỹ thuật</option>
-                    <option value="sang_kien">5. Sáng kiến, giải pháp phát triển</option>
-                  </optgroup>
-                  <optgroup label="Kế hoạch &amp; Khác">
-                    <option value="ke_hoach">Kế hoạch công tác tháng tới</option>
-                    <option value="khac">Công việc thường xuyên / Việc khác</option>
-                  </optgroup>
-                </select>
+                  autoFocus
+                />
               </div>
 
+              {/* Phân loại nhóm việc ICC */}
+              <div className="task-form-section">
+                <div className="task-form-label">
+                  <span>Nhóm công việc</span>
+                  {form.category && (
+                    <button
+                      type="button"
+                      style={{ background: 'none', border: 'none', color: '#64748b', fontSize: 12, cursor: 'pointer', textDecoration: 'underline' }}
+                      onClick={() => setForm((prev) => ({ ...prev, category: '' }))}
+                    >
+                      Bỏ chọn
+                    </button>
+                  )}
+                </div>
+
+                {/* Quick-Pick Pill Grid */}
+                <div className="task-pill-grid">
+                  {ICC_CATEGORIES.map((cat) => {
+                    const isSelected = form.category === cat.id;
+                    return (
+                      <button
+                        type="button"
+                        key={cat.id}
+                        className={`task-pill ${isSelected ? 'active' : ''}`}
+                        disabled={isSaving}
+                        onClick={() =>
+                          setForm((prev) => ({
+                            ...prev,
+                            category: isSelected ? '' : cat.id,
+                          }))
+                        }
+                        title={cat.label}
+                      >
+                        {cat.shortLabel}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Dynamic Feedback on Monthly Report Destination */}
+                <div className="task-category-feedback">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 16v-4M12 8h.01" />
+                  </svg>
+                  <span>
+                    <b>Mục báo cáo tháng:</b>{' '}
+                    {form.category
+                      ? getICCSectionTitle(form.category)
+                      : 'Chưa phân loại (mặc định đưa vào mục 1. Hoạt động truyền thông)'}
+                  </span>
+                </div>
+              </div>
+
+              {/* Hạn hoàn thành & Mức độ ưu tiên */}
               <div className="dialog-two-col">
-                <select
-                  className="input"
-                  value={form.priority}
-                  disabled={isSaving}
-                  onChange={(e) => setForm((prev) => ({ ...prev, priority: e.target.value }))}
-                >
-                  <option>Thường</option>
-                  <option>Quan trọng</option>
-                  <option>Khẩn cấp</option>
-                </select>
-                <input
-                  className="input"
-                  type="date"
-                  value={form.endDate}
-                  disabled={isSaving}
-                  onChange={(e) => setForm((prev) => ({ ...prev, endDate: e.target.value }))}
-                />
+                <div className="task-form-section">
+                  <label className="task-form-label">Hạn hoàn thành</label>
+                  <input
+                    className="input"
+                    type="date"
+                    value={form.endDate}
+                    disabled={isSaving}
+                    onChange={(e) => setForm((prev) => ({ ...prev, endDate: e.target.value }))}
+                  />
+                </div>
+                <div className="task-form-section">
+                  <label className="task-form-label">Mức độ ưu tiên</label>
+                  <select
+                    className="input"
+                    value={form.priority}
+                    disabled={isSaving}
+                    onChange={(e) => setForm((prev) => ({ ...prev, priority: e.target.value }))}
+                  >
+                    <option>Thường</option>
+                    <option>Quan trọng</option>
+                    <option>Khẩn cấp</option>
+                  </select>
+                </div>
               </div>
-              <input
-                className="input"
-                placeholder="Mô tả"
-                value={form.description}
-                disabled={isSaving}
-                onChange={(e) => setForm((prev) => ({ ...prev, description: e.target.value }))}
-              />
+
+              {/* Địa điểm & Người phối hợp */}
               <div className="dialog-two-col">
+                <div className="task-form-section">
+                  <label className="task-form-label">Địa điểm</label>
+                  <input
+                    className="input"
+                    placeholder="Hội trường E2, NC3, Sân trường..."
+                    value={form.location}
+                    disabled={isSaving}
+                    onChange={(e) => setForm((prev) => ({ ...prev, location: e.target.value }))}
+                  />
+                </div>
+                <div className="task-form-section">
+                  <label className="task-form-label">Người phối hợp</label>
+                  <input
+                    className="input"
+                    placeholder="Phan Minh Trí, CTV..."
+                    value={form.collaborator}
+                    disabled={isSaving}
+                    onChange={(e) => setForm((prev) => ({ ...prev, collaborator: e.target.value }))}
+                  />
+                </div>
+              </div>
+
+              {/* Mô tả chi tiết */}
+              <div className="task-form-section">
+                <label className="task-form-label">Mô tả chi tiết / Ghi chú</label>
                 <input
                   className="input"
-                  placeholder="Địa điểm"
-                  value={form.location}
+                  placeholder="Ghi chú chi tiết về sự kiện, nội dung tác nghiệp..."
+                  value={form.description}
                   disabled={isSaving}
-                  onChange={(e) => setForm((prev) => ({ ...prev, location: e.target.value }))}
-                />
-                <input
-                  className="input"
-                  placeholder="Người phối hợp"
-                  value={form.collaborator}
-                  disabled={isSaving}
-                  onChange={(e) => setForm((prev) => ({ ...prev, collaborator: e.target.value }))}
+                  onChange={(e) => setForm((prev) => ({ ...prev, description: e.target.value }))}
                 />
               </div>
 
-              <div className="subtask-builder">
-                <input
-                  className="input"
-                  placeholder="Tên bước... (Enter để thêm)"
-                  value={subtaskInput}
-                  disabled={isSaving}
-                  onChange={(e) => setSubtaskInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      handleAddSubtask();
-                    }
-                  }}
-                />
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  disabled={isSaving}
-                  onClick={handleAddSubtask}
-                >
-                  Thêm
-                </button>
-              </div>
+              {/* Checklist các bước thực hiện */}
+              <div className="task-form-section">
+                <label className="task-form-label">
+                  <span>Các bước thực hiện (Checklist)</span>
+                  {subtasks.length > 0 && (
+                    <span style={{ fontSize: 12, color: '#64748b', fontWeight: 500 }}>
+                      Hoàn thành {subtasks.filter((s) => s.isCompleted).length}/{subtasks.length}
+                    </span>
+                  )}
+                </label>
 
-              {subtasks.map((item, idx) => (
-                <div key={`${item.title}-${idx}`} className="subtask-row">
-                  <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', flex: 1, textDecoration: item.isCompleted ? 'line-through' : 'none', opacity: item.isCompleted ? 0.6 : 1 }}>
-                    <input
-                      type="checkbox"
-                      checked={item.isCompleted}
-                      disabled={isSaving}
-                      onChange={(e) => {
-                        const checked = e.target.checked;
-                        setSubtasks((prev) => prev.map((s, i) => (i === idx ? { ...s, isCompleted: checked } : s)));
-                      }}
-                    />
-                    <span>{item.title}</span>
-                  </label>
+                <div className="subtask-builder">
+                  <input
+                    className="input"
+                    placeholder="Tên bước... (Enter để thêm)"
+                    value={subtaskInput}
+                    disabled={isSaving}
+                    onChange={(e) => setSubtaskInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleAddSubtask();
+                      }
+                    }}
+                  />
                   <button
                     type="button"
                     className="btn btn-secondary"
-                    style={{ minHeight: 30, padding: '0 8px', fontSize: 12 }}
                     disabled={isSaving}
-                    onClick={() => setSubtasks((prev) => prev.filter((_, i) => i !== idx))}
-                    title="Xóa bước này"
+                    onClick={handleAddSubtask}
                   >
-                    ✕
+                    Thêm bước
                   </button>
                 </div>
-              ))}
 
-              <label className="check-row">
+                {subtasks.length > 0 && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 4 }}>
+                    {subtasks.map((item, idx) => (
+                      <div key={`${item.title}-${idx}`} className="task-subtask-row">
+                        <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', flex: 1, textDecoration: item.isCompleted ? 'line-through' : 'none', opacity: item.isCompleted ? 0.6 : 1, fontSize: 13 }}>
+                          <input
+                            type="checkbox"
+                            checked={item.isCompleted}
+                            disabled={isSaving}
+                            onChange={(e) => {
+                              const checked = e.target.checked;
+                              setSubtasks((prev) => prev.map((s, i) => (i === idx ? { ...s, isCompleted: checked } : s)));
+                            }}
+                          />
+                          <span>{item.title}</span>
+                        </label>
+                        <button
+                          type="button"
+                          className="task-subtask-del"
+                          disabled={isSaving}
+                          onClick={() => setSubtasks((prev) => prev.filter((_, i) => i !== idx))}
+                          title="Xóa bước này"
+                          aria-label="Xóa bước này"
+                        >
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M18 6 6 18M6 6l12 12" />
+                          </svg>
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Định kỳ hằng tháng */}
+              <label className="check-row" style={{ marginTop: 2 }}>
                 <input
                   type="checkbox"
                   checked={form.isRecurring}
                   disabled={isSaving}
                   onChange={(e) => setForm((prev) => ({ ...prev, isRecurring: e.target.checked }))}
                 />
-                <span>Lặp lại hằng tháng</span>
+                <span style={{ fontSize: 13, fontWeight: 500 }}>Lặp lại hằng tháng (Công việc thường kỳ)</span>
               </label>
 
-              <div className="dialog-actions">
+              {/* Actions */}
+              <div className="dialog-actions" style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid #f1f5f9' }}>
                 <button
                   type="button"
                   className="btn btn-secondary"
@@ -917,8 +992,9 @@ export default function AdminPage() {
                   className="btn btn-primary"
                   disabled={isSaving}
                   onClick={saveTask}
+                  style={{ minWidth: 110, justifyContent: 'center' }}
                 >
-                  {isSaving ? 'Đang lưu...' : 'Lưu'}
+                  {isSaving ? 'Đang lưu...' : editingId ? 'Cập nhật' : 'Tạo việc'}
                 </button>
               </div>
             </div>

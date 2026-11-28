@@ -476,8 +476,12 @@ export default function TemplatesPage() {
                     className="templates-search-clear"
                     onClick={() => setSearchTerm('')}
                     title="Xóa tìm kiếm"
+                    aria-label="Xóa tìm kiếm"
+                    style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
                   >
-                    ✕
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M18 6 6 18M6 6l12 12" />
+                    </svg>
                   </button>
                 )}
               </div>

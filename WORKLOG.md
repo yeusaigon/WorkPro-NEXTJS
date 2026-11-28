@@ -120,6 +120,18 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - Chuyển chế độ mặc định của `/admin/schedule/` sang hiển thị toàn bộ lịch công tác trong tuần của toàn thể nhân sự ICC (`onlyMine = false`).
   - Nguồn dữ liệu tự động đồng bộ từ Google Sheet phân công chính thức của Trung tâm.
   - Người dùng có thể nhấn nút `Đang lọc: Lịch của tôi` nếu muốn tập trung xem riêng lịch cá nhân bất kỳ lúc nào.
+
+#### 9. Hiện đại hóa Modal Tạo/Sửa công việc & Tối ưu phân loại nhóm ICC
+- **Lược bỏ mô tả dài dòng & Loại bỏ toàn bộ emoji/ký tự unicode thừa**:
+  - Xóa bỏ câu mô tả rườm rà `Nhóm công việc theo khuôn chuẩn ICC (Báo cáo tháng):`, thay bằng nhãn ngắn gọn, tinh tế `Nhóm công việc`.
+  - Thay thế toàn bộ ký tự `✕` bằng biểu tượng vector SVG đơn sắc hiện đại trong bộ tìm kiếm và danh sách checklist.
+- **Thiết kế lại trải nghiệm chọn nhóm công việc (Quick-Pick Pill Selector)**:
+  - Loại bỏ hoàn toàn các tiền tố số thứ tự gây khó hiểu (`1.`, `2.`, `3.`, `5.`) khỏi danh mục chọn việc.
+  - Thiết kế bảng chọn dạng thẻ Pill/Badge 1 chạm với 10 phân loại thực tế của ICC: `Chụp hình`, `Tin bài`, `Tốt nghiệp`, `Tuyển sinh`, `Phối hợp`, `Thiết bị & Studio`, `Đảng & Chi bộ`, `Sáng kiến`, `Kế hoạch`, `Việc khác`.
+  - Bổ sung chỉ dẫn trực quan: khi bấm chọn bất kỳ nhóm nào, hệ thống lập tức hiển thị mục báo cáo tháng tương ứng (ví dụ: `Mục báo cáo tháng: 1. Hoạt động truyền thông (Chụp hình & Tin bài)`).
+- **Hiện đại hóa toàn diện giao diện Modal**:
+  - Tái cấu trúc phân khu rõ ràng: Thông tin tiêu đề, Nhóm phân loại, Thời hạn & Độ ưu tiên (2 cột cân đối), Địa điểm & Người phối hợp, Ghi chú chi tiết, Danh sách bước thực hiện (kèm đếm tiến độ) và tùy chọn lặp lại định kỳ.
+  - Nút bấm bo góc nhẹ nhàng, hiệu ứng focus xanh cyan thanh lịch, chuẩn mực hành chính của cơ quan.
 - **Kiểm thử chất lượng**: TypeScript không phát sinh lỗi, toàn bộ 14 routes Next.js hoàn thành biên dịch chuẩn xác.
 
 ---
