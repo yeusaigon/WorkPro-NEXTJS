@@ -108,8 +108,77 @@
 .sched-control-left {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
+}
+
+/* Week Navigator (Google Calendar Style) */
+.sched-week-nav-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sched-week-nav-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #475569;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.sched-week-nav-btn:hover:not(:disabled) {
+  background: #f1f5f9;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+.sched-week-nav-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.sched-week-select {
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.sched-week-select:focus {
+  border-color: #0284c7;
+  background: #ffffff;
+}
+
+.sched-btn-this-week {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid #bae6fd;
+  background: #f0f9ff;
+  color: #0284c7;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.sched-btn-this-week:hover {
+  background: #0284c7;
+  color: #ffffff;
 }
 
 .sched-week-label {
@@ -216,6 +285,12 @@
   border-bottom: none;
 }
 
+/* Today Highlight (Nhấn mạnh ngày hiện tại theo yêu cầu người dùng) */
+.sched-day-block.today {
+  border-left: 4px solid #0284c7;
+  background-color: #fafcff;
+}
+
 /* Day Bar */
 .sched-day-bar {
   display: flex;
@@ -225,6 +300,12 @@
   padding: 10px 18px;
   background: #f8fafc;
   border-top: 1px solid #f1f5f9;
+}
+
+.sched-day-bar.today {
+  background: #eff6ff;
+  border-top-color: #bfdbfe;
+  border-bottom: 1px solid #dbeafe;
 }
 
 .sched-day-block:first-child .sched-day-bar {
@@ -254,12 +335,26 @@
 .sched-date-circle.today {
   background: #0284c7;
   color: #ffffff;
+  box-shadow: 0 2px 6px rgba(2, 132, 199, 0.35);
 }
 
 .sched-weekday-name {
   font-size: 14px;
   font-weight: 700;
   color: #0f172a;
+}
+
+.sched-today-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #0284c7;
+  color: #ffffff;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
 }
 
 .sched-date-sub {

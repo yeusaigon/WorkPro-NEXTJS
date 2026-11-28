@@ -123,3 +123,91 @@ export function getICCSectionTitle(id?: string): string {
   const item = ICC_CATEGORIES.find((c) => c.id === id);
   return item ? item.sectionTitle : '1. Hoạt động truyền thông (Chụp hình & Tin bài)';
 }
+
+/**
+ * Tự động nhận diện và phân loại nhóm việc ICC từ tiêu đề/nội dung công việc
+ * Hỗ trợ bóc tách lịch từ ICC Online và Google Sheet
+ */
+export function detectICCCategory(title: string = ''): string {
+  const t = title.toLowerCase();
+  if (
+    t.includes('tốt nghiệp') ||
+    t.includes('bế giảng') ||
+    t.includes('trao bằng') ||
+    t.includes('khai giảng')
+  ) {
+    return 'tot_nghiep';
+  }
+  if (
+    t.includes('thiết bị') ||
+    t.includes('tài sản') ||
+    t.includes('mua sắm') ||
+    t.includes('studio') ||
+    t.includes('kỹ thuật') ||
+    t.includes('máy quay') ||
+    t.includes('máy ảnh') ||
+    t.includes('bảo trì') ||
+    t.includes('phòng thu')
+  ) {
+    return 'thiet_bi';
+  }
+  if (
+    t.includes('tin bài') ||
+    t.includes('bài viết') ||
+    t.includes('bản tin') ||
+    t.includes('website') ||
+    t.includes('cổng thông tin')
+  ) {
+    return 'tin_bai';
+  }
+  if (
+    t.includes('tuyển sinh') ||
+    t.includes('tư vấn') ||
+    t.includes('hướng nghiệp') ||
+    t.includes('ngày hội')
+  ) {
+    return 'tuyen_sinh';
+  }
+  if (
+    t.includes('chi bộ') ||
+    t.includes('đảng') ||
+    t.includes('đảng viên') ||
+    t.includes('học tập nghị quyết')
+  ) {
+    return 'dang_vien';
+  }
+  if (
+    t.includes('sáng kiến') ||
+    t.includes('giải pháp') ||
+    t.includes('cải tiến')
+  ) {
+    return 'sang_kien';
+  }
+  if (
+    t.includes('phối hợp') ||
+    t.includes('khoa ') ||
+    t.includes('viện ') ||
+    t.includes('phòng ') ||
+    t.includes('đoàn trường')
+  ) {
+    return 'phoi_hop';
+  }
+  if (
+    t.includes('kế hoạch') ||
+    t.includes('dự thảo') ||
+    t.includes('phương hướng')
+  ) {
+    return 'ke_hoach';
+  }
+  if (
+    t.includes('chụp hình') ||
+    t.includes('nhiếp ảnh') ||
+    t.includes('media') ||
+    t.includes('quay phim') ||
+    t.includes('chụp ảnh')
+  ) {
+    return 'chup_hinh';
+  }
+  return 'khac';
+}
+

@@ -294,6 +294,35 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - Tích hợp liên kết `<Link href="/" ...>` trực tiếp vào khối Logo + Tên thương hiệu `aWorkPro` ở đầu thanh Sidebar (`.admin-sidebar-header`) hiển thị trên cả desktop và mobile drawer.
   - Cập nhật styles cho `.admin-sidebar-header`, `.admin-sidebar-brand`, `.admin-sidebar-brand-mark`, `.admin-sidebar-brand-title` trong [app/admin/sidebar.css](file:///c:/Users/Minh%20Tri/Documents/GitHub/WorkPro-NEXTJS/app/admin/sidebar.css).
 
+#### 15. Tự động nhận diện Tuần hiện tại (Tuần 48), Bộ chọn tuần Google Calendar & Nhấn mạnh ngày hôm nay
+- **Vấn đề đã xử lý**: Google Sheet quản lý lịch nhiếp ảnh ICC (`1KErvUkgKwXwgfXdabd_-Z05OnbIgh9iw99eDwWVnJbs`) có 50 tab riêng biệt cho 50 tuần (mỗi tuần có một GID khác nhau). Trước đó hệ thống bị cố định GID của Tuần 45.
+- **Giải pháp triển khai**:
+  - **Danh mục 50 tuần (`ICC_WEEKS_CATALOG`)**: Trích xuất toàn bộ 50 tab tuần và GID tương ứng trong [lib/schedule-parser.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/schedule-parser.ts).
+  - **Hàm tự động khớp ngày `findWeekByDate()`**: So sánh ngày hiện tại với dải ngày của từng tuần để tự động chọn đúng Tuần 48 (23/11 - 29/11/2026, GID `1583548984`) làm mặc định khi mở trang.
+  - **Bộ điều khiển tuần phong cách Google Calendar**:
+    - Nút `‹` (Tuần trước) và `›` (Tuần tiếp theo).
+    - Hộp chọn thả xuống (Dropdown) hiển thị đầy đủ 50 tuần với khoảng ngày rõ ràng.
+    - Nút nhảy nhanh `Về tuần này`.
+  - **Nhấn mạnh ngày hôm nay (Today Highlight)**:
+    - Hiển thị viền xanh accent bên trái, nền xanh dịu `#eff6ff` và huy hiệu `Hôm nay`.
+    - Tự động cuộn đến khu vực ngày hôm nay với neo `id="today-section"`.
+
+#### 16. Bóc tách Lịch công tác cá nhân ICC Online (`icc.iuh.edu.vn`) và Tự động phân loại nhóm việc ICC
+- **Phân tích giao diện thực tế**: Dựa trên ảnh chụp thực tế màn hình phân hệ Lịch công tác cá nhân của đồng chí Phan Minh Trí tại `icc.iuh.edu.vn/online/modules/lichcongtac/` (Week 48, 2026):
+  - Bảng dữ liệu có ô ngày chứa `rowspan` (ví dụ Thứ Hai 23/11 có 2 ca chụp hình, Thứ Ba 24/11 có 3 ca).
+  - Cột chứa giá trị `(null)` ở địa điểm khi không có sân khấu/hội trường cụ thể.
+- **Nâng cấp giải pháp đồng bộ 1-Click (Bookmarklet & Backend)**:
+  - **Bộ phân tích cú pháp thông minh (Rowspan-aware parser)**: Nhận diện chính xác các dòng có ô ngày gộp để không bị xô lệch cột. Tự động loại bỏ chuỗi `(null)`.
+  - **Phân loại nhóm việc ICC tự động (`detectICCCategory` trong [lib/icc.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/icc.ts))**:
+    - Nhận diện các sự kiện tốt nghiệp/bế giảng gán vào nhóm `tot_nghiep` (Mục 3 báo cáo tháng).
+    - Nhận diện mua sắm thiết bị, tài sản, studio gán vào nhóm `thiet_bi` (Mục 5 báo cáo tháng).
+    - Nhận diện chụp hình/quay phim gán vào nhóm `chup_hinh` (Mục 1 báo cáo tháng).
+    - Các ngày lễ, sự kiện nội bộ gán vào nhóm `khac`.
+  - **Banner duyệt xem trước trực quan**: Khi nhận dữ liệu từ Bookmarklet hoặc đồng bộ portal, hiển thị danh sách các mục kèm nhãn phân nhóm tự động chuẩn ICC để người dùng rà soát trước khi bấm `Nạp tất cả vào Báo cáo tháng`.
+  - **Nút kiểm tra dữ liệu mẫu (Tuần 48)**: Tích hợp ngay trong hộp thoại Bookmarklet giúp kiểm tra luồng nạp dữ liệu tức thì.
+  - **Tuân thủ triệt để nguyên tắc không sử dụng emoji** và **không tự ý git push**.
+
+
 
 
 

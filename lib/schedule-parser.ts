@@ -30,8 +30,106 @@ export interface ScheduleMeta {
   sourceUrl: string;
 }
 
+export interface SheetWeekInfo {
+  gid: string;
+  name: string;
+  week: number;
+  startDate: string; // "DD/MM"
+  endDate: string;   // "DD/MM"
+}
+
+export const ICC_WEEKS_CATALOG: SheetWeekInfo[] = [
+  { gid: '714606147', name: 'Tuần 50 (07/12-13/12)', week: 50, startDate: '07/12', endDate: '13/12' },
+  { gid: '50511002', name: 'Tuần 49 (30/11-06/12)', week: 49, startDate: '30/11', endDate: '06/12' },
+  { gid: '1583548984', name: 'Tuần 48 (23/11-29/11)', week: 48, startDate: '23/11', endDate: '29/11' },
+  { gid: '1564334281', name: 'Tuần 47 (16/11-22/11)', week: 47, startDate: '16/11', endDate: '22/11' },
+  { gid: '854221709', name: 'Tuần 46 (09/11-15/11)', week: 46, startDate: '09/11', endDate: '15/11' },
+  { gid: '387279232', name: 'Tuần 45 (02/11-08/11)', week: 45, startDate: '02/11', endDate: '08/11' },
+  { gid: '846525801', name: 'Tuần 44 (26/10-01/11)', week: 44, startDate: '26/10', endDate: '01/11' },
+  { gid: '233043314', name: 'Tuần 43 (19/10-25/10)', week: 43, startDate: '19/10', endDate: '25/10' },
+  { gid: '276582942', name: 'Tuần 42 (12/10-18/10)', week: 42, startDate: '12/10', endDate: '18/10' },
+  { gid: '374023836', name: 'Tuần 41 (05/10-11/10)', week: 41, startDate: '05/10', endDate: '11/10' },
+  { gid: '1132975446', name: 'Tuần 40 (28/09-04/10)', week: 40, startDate: '28/09', endDate: '04/10' },
+  { gid: '266710528', name: 'Tuần 39 (21/09-27/09)', week: 39, startDate: '21/09', endDate: '27/09' },
+  { gid: '268077672', name: 'Tuần 38 (14/09-20/09)', week: 38, startDate: '14/09', endDate: '20/09' },
+  { gid: '1859170275', name: 'Tuần 37 (07/09-13/09)', week: 37, startDate: '07/09', endDate: '13/09' },
+  { gid: '1413709054', name: 'Tuần 36 (31/08-06/09)', week: 36, startDate: '31/08', endDate: '06/09' },
+  { gid: '565675830', name: 'Tuần 35 (24/08-30/08)', week: 35, startDate: '24/08', endDate: '30/08' },
+  { gid: '66359624', name: 'Tuần 34 (17/08-23/08)', week: 34, startDate: '17/08', endDate: '23/08' },
+  { gid: '1357954918', name: 'Tuần 33 (10/08-16/08)', week: 33, startDate: '10/08', endDate: '16/08' },
+  { gid: '1707182543', name: 'Tuần 32 (03/08-09/08)', week: 32, startDate: '03/08', endDate: '09/08' },
+  { gid: '2022001762', name: 'Tuần 31 (27/07-02/08)', week: 31, startDate: '27/07', endDate: '02/08' },
+  { gid: '344051564', name: 'Tuần 30 (20/07-26/07)', week: 30, startDate: '20/07', endDate: '26/07' },
+  { gid: '889753190', name: 'Tuần 29 (13/07-19/07)', week: 29, startDate: '13/07', endDate: '19/07' },
+  { gid: '1811390810', name: 'Tuần 28 (06/07-12/07)', week: 28, startDate: '06/07', endDate: '12/07' },
+  { gid: '212655712', name: 'Tuần 27 (29/06-05/07)', week: 27, startDate: '29/06', endDate: '05/07' },
+  { gid: '1966782453', name: 'Tuần 26 (22/06-28/06)', week: 26, startDate: '22/06', endDate: '28/06' },
+  { gid: '2080516898', name: 'Tuần 25 (15/06-21/06)', week: 25, startDate: '15/06', endDate: '21/06' },
+  { gid: '682867558', name: 'Tuần 24 (08/06-14/06)', week: 24, startDate: '08/06', endDate: '14/06' },
+  { gid: '1700964432', name: 'Tuần 23 (01/06-07/06)', week: 23, startDate: '01/06', endDate: '07/06' },
+  { gid: '1104178314', name: 'Tuần 22 (25/05-31/05)', week: 22, startDate: '25/05', endDate: '31/05' },
+  { gid: '1616297457', name: 'Tuần 21 (18/05-24/05)', week: 21, startDate: '18/05', endDate: '24/05' },
+  { gid: '227863610', name: 'Tuần 20 (11/05-17/05)', week: 20, startDate: '11/05', endDate: '17/05' },
+  { gid: '481768397', name: 'Tuần 19 (04/05-10/05)', week: 19, startDate: '04/05', endDate: '10/05' },
+  { gid: '2132468406', name: 'Tuần 18 (27/04-03/05)', week: 18, startDate: '27/04', endDate: '03/05' },
+  { gid: '1029758032', name: 'Tuần 17 (20/04-26/04)', week: 17, startDate: '20/04', endDate: '26/04' },
+  { gid: '1562592780', name: 'Tuần 16 (13/04-19/04)', week: 16, startDate: '13/04', endDate: '19/04' },
+  { gid: '858074193', name: 'Tuần 15 (06/04-12/04)', week: 15, startDate: '06/04', endDate: '12/04' },
+  { gid: '895059256', name: 'Tuần 14 (30/03-05/04)', week: 14, startDate: '30/03', endDate: '05/04' },
+  { gid: '132662830', name: 'Tuần 13 (23/03-29/03)', week: 13, startDate: '23/03', endDate: '29/03' },
+  { gid: '298986546', name: 'Tuần 12 (16/03-22/03)', week: 12, startDate: '16/03', endDate: '22/03' },
+  { gid: '9539262', name: 'Tuần 11 (09/03-15/03)', week: 11, startDate: '09/03', endDate: '15/03' },
+  { gid: '2112959270', name: 'Tuần 10 (02/03-08/03)', week: 10, startDate: '02/03', endDate: '08/03' },
+  { gid: '1687521737', name: 'Tuần 09 (23/02-01/03)', week: 9, startDate: '23/02', endDate: '01/03' },
+  { gid: '134523457', name: 'Tuần 08 (16/02-22/02)', week: 8, startDate: '16/02', endDate: '22/02' },
+  { gid: '136655341', name: 'Tuần 07 (09/02-15/02)', week: 7, startDate: '09/02', endDate: '15/02' },
+  { gid: '94692429', name: 'Tuần 06 (02/02-08/02)', week: 6, startDate: '02/02', endDate: '08/02' },
+  { gid: '313683370', name: 'Tuần 05 (26/01-01/02)', week: 5, startDate: '26/01', endDate: '01/02' },
+  { gid: '314279261', name: 'Tuần 04 (19/01-25/01)', week: 4, startDate: '19/01', endDate: '25/01' },
+  { gid: '1716519187', name: 'Tuần 03 (12/01-18/01)', week: 3, startDate: '12/01', endDate: '18/01' },
+  { gid: '647847956', name: 'Tuần 02 (05/01-11/01)', week: 2, startDate: '05/01', endDate: '11/01' },
+  { gid: '1764299502', name: 'Tuần 01 (28/12-04/01)', week: 1, startDate: '28/12', endDate: '04/01' },
+];
+
+/**
+ * Tự động tìm tuần trong Google Sheet khớp với ngày hiện tại (hoặc ngày chỉ định).
+ * Ví dụ: Ngày 28/11/2026 nằm trong khoảng 23/11 - 29/11 -> Khớp Tuần 48 (GID 1583548984).
+ */
+export function findWeekByDate(target: Date = new Date()): SheetWeekInfo {
+  const d = target.getDate();
+  const m = target.getMonth() + 1; // 1-12
+  const y = target.getFullYear();
+
+  const targetTime = new Date(y, m - 1, d).getTime();
+
+  for (const item of ICC_WEEKS_CATALOG) {
+    if (!item.startDate || !item.endDate) continue;
+    const [sDay, sMon] = item.startDate.split('/').map(Number);
+    const [eDay, eMon] = item.endDate.split('/').map(Number);
+
+    let sYear = y;
+    let eYear = y;
+    if (sMon === 12 && eMon === 1) {
+      if (m === 1) sYear = y - 1;
+      else eYear = y + 1;
+    }
+
+    const sTime = new Date(sYear, sMon - 1, sDay, 0, 0, 0).getTime();
+    const eTime = new Date(eYear, eMon - 1, eDay, 23, 59, 59).getTime();
+
+    if (targetTime >= sTime && targetTime <= eTime) {
+      return item;
+    }
+  }
+
+  // Mặc định fallback về Tuần 48
+  const defaultWeek48 = ICC_WEEKS_CATALOG.find((w) => w.week === 48);
+  return defaultWeek48 || ICC_WEEKS_CATALOG[2];
+}
+
 export const SHEET_ID = '1KErvUkgKwXwgfXdabd_-Z05OnbIgh9iw99eDwWVnJbs';
-export const DEFAULT_GID = '387279232';
+export const DEFAULT_CURRENT_WEEK = findWeekByDate();
+export const DEFAULT_GID = DEFAULT_CURRENT_WEEK.gid; // Tự động là GID của tuần hiện tại (1583548984)
 
 export function cleanText(val: string = ''): string {
   return val.replace(/\u200b/g, '').replace(/\xa0/g, ' ').trim();
@@ -176,9 +274,9 @@ export function parseScheduleCSV(csvText: string, gid = DEFAULT_GID): {
   let colRegistered = 5;
   let colNotes = 6;
 
-  for (let i = 0; i < rows.length; i++) {
+  for (let i = 0; i < Math.min(rows.length, 6); i++) {
     const rowNorm = rows[i].map(normalizeNoAccent);
-    if (rowNorm.some((c) => c === 'THOI GIAN' || c.startsWith('THOI GIAN'))) {
+    if (rowNorm.some((c) => c.includes('THOI GIAN') || c.includes('DIA DIEM') || c.includes('CHUONG TRINH'))) {
       headerIdx = i;
       rows[i].forEach((col, idx) => {
         const n = normalizeNoAccent(col);
@@ -193,7 +291,7 @@ export function parseScheduleCSV(csvText: string, gid = DEFAULT_GID): {
   }
 
   if (headerIdx === -1) {
-    headerIdx = 1;
+    headerIdx = 0;
   }
 
   const events: ScheduleEvent[] = [];

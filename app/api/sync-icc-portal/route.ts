@@ -102,34 +102,33 @@ export async function POST(req: NextRequest) {
 
       if (tdMatches.length < 3) continue;
 
-      // Cấu trúc bảng theo ảnh chụp:
-      // THỜI GIAN (Thứ, ngày) | GIỜ | NỘI DUNG | ĐỊA ĐIỂM | THÀNH PHẦN
-      // Có thể ô đầu tiên có rowspan nên các hàng con chỉ có 4 cột
+      // Cấu trúc bảng theo ảnh chụp hệ thống ICC:
+      // Hàng có ngày: THỜI GIAN (Thứ, ngày) | GIỜ | NỘI DUNG | ĐỊA ĐIỂM | THÀNH PHẦN | THAO TÁC
+      // Hàng con (rowspan): GIỜ | NỘI DUNG | ĐỊA ĐIỂM | THÀNH PHẦN | THAO TÁC
       let time = '';
       let title = '';
       let location = '';
       let assignee = '';
 
-      if (tdMatches.length >= 5) {
-        const dayCell = tdMatches[0];
-        const dateMatch = dayCell.match(/(Thứ\s*[A-Za-z0-9]+|Chủ\s*nhật|CN)\s*\(?(\d{1,2}\/\d{1,2}\/\d{4})\)?/i);
-        if (dateMatch) {
-          currentWeekday = dateMatch[1];
-          currentDate = dateMatch[2];
-        } else if (dayCell.includes('/')) {
-          currentDate = dayCell;
+      const firstCell = tdMatches[0] || '';
+      const dateMatch = firstCell.match(/(\d{1,2}\/\d{1,2}\/\d{4})/);
+
+      if (dateMatch) {
+        currentDate = dateMatch[1];
+        const dayMatch = firstCell.match(/(Thứ\s*[^\(\n\+]+|CN|Chủ\s*nhật)/i);
+        if (dayMatch) {
+          currentWeekday = dayMatch[1].trim();
         }
 
-        time = tdMatches[1];
-        title = tdMatches[2];
-        location = tdMatches[3] === '(null)' ? '' : tdMatches[3];
-        assignee = tdMatches[4];
-      } else if (tdMatches.length === 4) {
-        // Dòng con trong cùng ngày
-        time = tdMatches[0];
-        title = tdMatches[1];
-        location = tdMatches[2] === '(null)' ? '' : tdMatches[2];
-        assignee = tdMatches[3];
+        time = tdMatches[1] || '';
+        title = tdMatches[2] || '';
+        location = (tdMatches[3] || '').replace(/\(null\)/gi, '').trim();
+        assignee = tdMatches[4] || '';
+      } else {
+        time = firstCell;
+        title = tdMatches[1] || '';
+        location = (tdMatches[2] || '').replace(/\(null\)/gi, '').trim();
+        assignee = tdMatches[3] || '';
       }
 
       if (title && title !== 'NỘI DUNG') {

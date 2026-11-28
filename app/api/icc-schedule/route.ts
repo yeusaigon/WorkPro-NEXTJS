@@ -1,14 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
   DEFAULT_GID,
+  ICC_WEEKS_CATALOG,
   SHEET_ID,
+  findWeekByDate,
   parseScheduleCSV,
   type DutyItem,
   type ScheduleEvent,
   type ScheduleMeta,
+  type SheetWeekInfo,
 } from '@/lib/schedule-parser';
 
-export type { DutyItem, ScheduleEvent, ScheduleMeta };
+export type { DutyItem, ScheduleEvent, ScheduleMeta, SheetWeekInfo };
 
 let memoryCache: {
   key: string;
@@ -26,7 +29,8 @@ const CACHE_TTL_MS = 5 * 60 * 1000;
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const gid = searchParams.get('gid') || DEFAULT_GID;
+    const currentWeekInfo = findWeekByDate();
+    const gid = searchParams.get('gid') || currentWeekInfo.gid;
     const force = searchParams.get('force') === 'true';
 
     const cacheKey = `sched_${gid}`;
@@ -36,6 +40,9 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({
         success: true,
         cached: true,
+        availableWeeks: ICC_WEEKS_CATALOG,
+        currentWeekGid: currentWeekInfo.gid,
+        selectedGid: gid,
         ...memoryCache.data,
       });
     }
@@ -64,6 +71,9 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       success: true,
       cached: false,
+      availableWeeks: ICC_WEEKS_CATALOG,
+      currentWeekGid: currentWeekInfo.gid,
+      selectedGid: gid,
       ...parsed,
     });
   } catch (error: any) {
