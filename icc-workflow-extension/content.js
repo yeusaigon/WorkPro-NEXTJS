@@ -25,14 +25,18 @@
     localStorage.setItem(STORAGE_KEY_DEST, url);
   }
 
-  // Bộ 100+ kịch bản từ khóa phân loại chuẩn ICC
+  // Bộ 100+ kịch bản từ khóa phân loại chuẩn ICC (trả về Category ID chuẩn của hệ thống)
   const ICC_RULES = [
     {
-      cat: '3. Tổ chức sự kiện tại trường (Chụp hình tốt nghiệp)',
+      cat: 'tot_nghiep',
       keywords: [
         'tốt nghiệp', 'lễ tốt nghiệp', 'trao bằng', 'bế giảng', 'nhận bằng',
+        'cử nhân', 'kỹ sư', 'thạc sĩ', 'tiến sĩ',
         'khoa may - tt', 'khoa may - thời trang', 'chấm áo cưới', 'áo cưới',
         'khai giảng', 'lễ khai giảng', 'năm học mới',
+        'khánh thành', 'lễ khánh thành', 'công trình thể dục', 'thể dục thể thao sinh viên',
+        'lễ trao tặng xe', 'trao tặng xe', 'ngân hàng agribank', 'agribank', 'tài trợ xe ô tô',
+        'khởi công', 'lễ khởi công', 'cất nóc', 'lễ công bố', 'lễ ra mắt',
         'kỷ niệm thành lập trường', '70 năm iuh', 'kỷ niệm 70 năm', 'ngày truyền thống',
         'ngày nhà giáo', 'ngày nhà giáo việt nam', '20/11', 'tri ân thầy cô',
         'họp btc', 'ban tổ chức lễ', 'ban tổ chức sự kiện', 'tổng duyệt lễ',
@@ -43,40 +47,37 @@
       ],
     },
     {
-      cat: '2. Hoạt động hỗ trợ tuyển sinh',
+      cat: 'tuyen_sinh',
       keywords: [
         'tuyển sinh', 'tư vấn tuyển sinh', 'ngày hội tuyển sinh', 'open day',
         'hướng nghiệp', 'tư vấn hướng nghiệp', 'thpt tham quan', 'học sinh tham quan',
         'tiếp đoàn thpt', 'đón trường thpt', 'đoàn học sinh',
         'cẩm nang tuyển sinh', 'quảng bá tuyển sinh', 'livestream tuyển sinh',
         'giới thiệu ngành', 'chương trình đào tạo iuh', 'đề án tuyển sinh',
-        'xét tuyển', 'ngày hội việc làm',
+        'xét tuyển', 'ngày hội việc làm & tuyển sinh', 'ngày hội việc làm',
       ],
     },
     {
-      cat: 'Kế hoạch công tác tháng tới',
+      cat: 'dang_vien',
       keywords: [
-        'kế hoạch công tác tháng tới', 'kế hoạch tháng tới', 'kế hoạch công việc tháng',
-        'làm báo cáo tháng', 'dự thảo kế hoạch', 'phương hướng công tác',
-      ],
-    },
-    {
-      cat: '5. Công tác Đảng viên & các hoạt động khác',
-      keywords: [
-        'chi bộ', 'chi bộ 1', 'chi bộ 2', 'chi bộ 3', 'đảng viên', 'đảng ủy',
+        'chi bộ', 'chi bộ 1', 'chi bộ 2', 'chi bộ 3', 'đảng viên', 'đảng ủy', 'đảng bộ',
         'họp chi bộ', 'sinh hoạt chi bộ', 'kiểm điểm đảng viên', 'báo cáo kiểm điểm',
-        'học tập nghị quyết', 'kết nạp đảng', 'chuyển đảng chính thức',
-        'màn hình led', 'cấu hình thiết bị', 'bảo trì máy ảnh', 'thiết bị media',
-        'mua sắm thiết bị', 'tài sản năm', 'studio', 'phòng thu', 'thiết bị esec',
-        'thẻ nhớ', 'pin máy ảnh', 'ống kính', 'camera', 'micro', 'chân máy',
-        'nghỉ lễ', 'nghỉ bù', 'ngày văn hóa việt nam', 'tham quan học tập',
-        'dã ngoại', 'đà lạt', 'khánh thành công trình', 'lễ trao tặng xe',
-        'thể dục thể thao', 'hội thao', 'văn nghệ', 'hiến máu', 'trực văn phòng',
-        'trực cơ quan', 'họp giao ban', 'điểm danh nhân sự', 'sáng kiến',
+        'học tập nghị quyết', 'nghị quyết trung ương', 'kết nạp đảng', 'chuyển đảng chính thức',
+        'đánh giá đảng viên', 'phân loại đảng viên',
       ],
     },
     {
-      cat: '4. Hoạt động phối hợp với các đơn vị trong trường',
+      cat: 'thiet_bi',
+      keywords: [
+        'màn hình led', 'màn hình led nhà h', 'màn hình led nhà e', 'cấu hình thiết bị',
+        'bảo trì máy ảnh', 'thiết bị media', 'mua sắm thiết bị', 'tài sản năm',
+        'studio', 'phòng thu', 'phòng studio', 'thiết bị esec', 'test cấu hình',
+        'thẻ nhớ', 'pin máy ảnh', 'ống kính', 'camera', 'micro', 'chân máy',
+        'bảo dưỡng máy tính', 'kiểm kê tài sản', 'thanh lý thiết bị',
+      ],
+    },
+    {
+      cat: 'phoi_hop',
       keywords: [
         'phối hợp', 'hỗ trợ khoa', 'hỗ trợ viện', 'hỗ trợ phòng',
         'viện khoa học công nghệ', 'khoa khoa học sức khoẻ', 'khoa công nghệ thông tin',
@@ -92,17 +93,39 @@
       ],
     },
     {
-      cat: '1. Hoạt động truyền thông (Chụp hình & Tin bài)',
+      cat: 'tin_bai',
       keywords: [
         'cập nhật tin tức', 'tin tức trên website', 'viết bài', 'tin bài',
         'website iuh', 'cổng thông tin', 'bản tin nội bộ', 'thông cáo báo chí',
-        'bài viết tuyên truyền', 'đưa tin', 'biên tập tin tức',
+        'bài viết tuyên truyền', 'đưa tin', 'biên tập tin tức', 'duyệt bài', 'đăng bài',
+      ],
+    },
+    {
+      cat: 'chup_hinh',
+      keywords: [
         'chụp hình', 'chụp ảnh', 'nhiếp ảnh', 'quay phim', 'ghi hình',
         'dựng video', 'recap video', 'clip tuyên truyền', 'trailer', 'teaser',
         'livestream', 'phát sóng trực tiếp', 'thiết kế poster', 'thiết kế banner',
         'thiết kế backdrop', 'standee', 'infographic', 'chọn hình ảnh',
         'chụp đón khách', 'chụp lãnh đạo', 'chụp toàn cảnh', 'bộ ảnh sự kiện',
         'xử lý ảnh', 'retouch', 'flycam', 'media', 'phóng sự ảnh',
+      ],
+    },
+    {
+      cat: 'ke_hoach',
+      keywords: [
+        'kế hoạch công tác tháng tới', 'kế hoạch tháng tới', 'kế hoạch công việc tháng',
+        'làm báo cáo tháng', 'dự thảo kế hoạch', 'phương hướng công tác', 'kế hoạch tuần tới',
+      ],
+    },
+    {
+      cat: 'khac',
+      keywords: [
+        'tiếp nhận công việc', 'đơn vị mới', 'nhận việc', 'bàn giao công việc',
+        'nhận bàn giao', 'nhận nhiệm vụ', 'họp giao ban', 'điểm danh nhân sự', 'điểm danh',
+        'trực văn phòng', 'trực cơ quan', 'nghỉ lễ', 'nghỉ bù', 'ngày văn hóa việt nam', 'nghỉ tết',
+        'tham quan học tập', 'dã ngoại', 'đà lạt', 'thể dục thể thao', 'hội thao', 'văn nghệ', 'hiến máu',
+        'sáng kiến', 'sáng kiến kinh nghiệm', 'giải pháp cải tiến',
       ],
     },
   ];
@@ -117,10 +140,13 @@
         }
       }
     }
-    if (t.includes('ảnh') || t.includes('hình') || t.includes('video') || t.includes('bài')) {
-      return '1. Hoạt động truyền thông (Chụp hình & Tin bài)';
+    if (t.includes('bài') || t.includes('tin tức') || t.includes('website')) {
+      return 'tin_bai';
     }
-    return '5. Công tác Đảng viên & các hoạt động khác';
+    if (t.includes('ảnh') || t.includes('hình') || t.includes('video') || t.includes('media')) {
+      return 'chup_hinh';
+    }
+    return 'khac';
   }
 
   // Chuẩn hóa tiêu đề

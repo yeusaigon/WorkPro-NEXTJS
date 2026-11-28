@@ -130,9 +130,13 @@ export const ICC_CLASSIFICATION_RULES = [
   {
     category: 'tot_nghiep',
     keywords: [
-      'tốt nghiệp', 'lễ tốt nghiệp', 'trao bằng', 'bế giảng', 'nhận bằng tốt nghiệp',
+      'tốt nghiệp', 'lễ tốt nghiệp', 'trao bằng', 'bế giảng', 'nhận bằng tốt nghiệp', 'nhận bằng',
+      'cử nhân', 'kỹ sư', 'thạc sĩ', 'tiến sĩ',
       'khoa may - tt', 'khoa may - thời trang', 'chấm áo cưới', 'áo cưới',
       'khai giảng', 'lễ khai giảng', 'năm học mới',
+      'khánh thành', 'lễ khánh thành', 'công trình thể dục', 'thể dục thể thao sinh viên',
+      'lễ trao tặng xe', 'trao tặng xe', 'ngân hàng agribank', 'agribank', 'tài trợ xe ô tô',
+      'khởi công', 'lễ khởi công', 'cất nóc', 'lễ công bố', 'lễ ra mắt',
       'kỷ niệm thành lập trường', '70 năm iuh', 'kỷ niệm 70 năm', 'ngày truyền thống',
       'ngày nhà giáo', 'ngày nhà giáo việt nam', '20/11', 'tri ân thầy cô',
       'họp btc', 'ban tổ chức lễ', 'ban tổ chức sự kiện', 'tổng duyệt lễ',
@@ -152,17 +156,7 @@ export const ICC_CLASSIFICATION_RULES = [
       'tiếp đoàn thpt', 'đón trường thpt', 'đoàn học sinh',
       'cẩm nang tuyển sinh', 'quảng bá tuyển sinh', 'livestream tuyển sinh',
       'giới thiệu ngành', 'chương trình đào tạo iuh', 'đề án tuyển sinh',
-      'xét tuyển', 'ngày hội việc làm & tuyển sinh',
-    ],
-  },
-
-  // ─── KẾ HOẠCH CÔNG TÁC THÁNG TỚI ───
-  {
-    category: 'ke_hoach',
-    keywords: [
-      'kế hoạch công tác tháng tới', 'kế hoạch tháng tới', 'kế hoạch công việc tháng',
-      'làm báo cáo tháng', 'báo cáo tháng 11 + kế hoạch', 'báo cáo tháng 12 + kế hoạch',
-      'dự thảo kế hoạch', 'phương hướng công tác', 'kế hoạch tuần tới',
+      'xét tuyển', 'ngày hội việc làm & tuyển sinh', 'ngày hội việc làm',
     ],
   },
 
@@ -170,10 +164,10 @@ export const ICC_CLASSIFICATION_RULES = [
   {
     category: 'dang_vien',
     keywords: [
-      'chi bộ', 'chi bộ 1', 'chi bộ 2', 'chi bộ 3', 'đảng viên', 'đảng ủy',
-      'họp chi bộ', 'sinh hoạt chi bộ', 'kiểm điểm đảng viên', 'báo cáo kiểm điểm cá nhân',
+      'chi bộ', 'chi bộ 1', 'chi bộ 2', 'chi bộ 3', 'đảng viên', 'đảng ủy', 'đảng bộ',
+      'họp chi bộ', 'sinh hoạt chi bộ', 'kiểm điểm đảng viên', 'báo cáo kiểm điểm cá nhân', 'báo cáo kiểm điểm',
       'học tập nghị quyết', 'nghị quyết trung ương', 'kết nạp đảng', 'chuyển đảng chính thức',
-      'đánh giá đảng viên', 'phân loại đảng viên',
+      'đánh giá đảng viên', 'phân loại đảng viên', 'bồi dưỡng lý luận',
     ],
   },
 
@@ -186,19 +180,6 @@ export const ICC_CLASSIFICATION_RULES = [
       'studio', 'phòng thu', 'phòng studio', 'thiết bị esec', 'test cấu hình',
       'thẻ nhớ', 'pin máy ảnh', 'ống kính', 'camera', 'micro', 'chân máy',
       'bảo dưỡng máy tính', 'kiểm kê tài sản', 'thanh lý thiết bị',
-    ],
-  },
-
-  // ─── NHÓM 5C: HOẠT ĐỘNG KHÁC, ĐOÀN THỂ, NGHỈ LỄ, HỌC TẬP ───
-  {
-    category: 'khac',
-    keywords: [
-      'nghỉ lễ', 'nghỉ bù', 'ngày văn hóa việt nam', 'nghỉ tết',
-      'tham quan học tập', 'dã ngoại', 'đà lạt', 'khánh thành công trình',
-      'lễ trao tặng xe', 'ngân hàng agribank', 'tài trợ xe ô tô',
-      'thể dục thể thao', 'hội thao', 'văn nghệ', 'hiến máu nhân đạo',
-      'trực văn phòng', 'trực cơ quan', 'họp giao ban', 'điểm danh nhân sự',
-      'sáng kiến kinh nghiệm', 'giải pháp cải tiến',
     ],
   },
 
@@ -220,15 +201,17 @@ export const ICC_CLASSIFICATION_RULES = [
     ],
   },
 
-  // ─── NHÓM 1: HOẠT ĐỘNG TRUYỀN THÔNG (CHỤP HÌNH, TIN BÀI, MEDIA, WEBSITE) ───
+  // ─── NHÓM 1B: BIÊN TẬP TIN BÀI & WEBSITE ───
   {
     category: 'tin_bai',
     keywords: [
       'cập nhật tin tức', 'tin tức trên website', 'viết bài', 'tin bài',
       'website iuh', 'cổng thông tin', 'bản tin nội bộ', 'thông cáo báo chí',
-      'bài viết tuyên truyền', 'đưa tin', 'biên tập tin tức', 'duyệt bài',
+      'bài viết tuyên truyền', 'đưa tin', 'biên tập tin tức', 'duyệt bài', 'đăng bài',
     ],
   },
+
+  // ─── NHÓM 1A: CHỤP HÌNH & MEDIA ───
   {
     category: 'chup_hinh',
     keywords: [
@@ -238,6 +221,36 @@ export const ICC_CLASSIFICATION_RULES = [
       'thiết kế backdrop', 'standee', 'infographic', 'chọn hình ảnh',
       'chụp đón khách', 'chụp lãnh đạo', 'chụp toàn cảnh', 'bộ ảnh sự kiện',
       'xử lý ảnh', 'retouch', 'flycam', 'media', 'phóng sự ảnh',
+    ],
+  },
+
+  // ─── KẾ HOẠCH CÔNG TÁC THÁNG TỚI ───
+  {
+    category: 'ke_hoach',
+    keywords: [
+      'kế hoạch công tác tháng tới', 'kế hoạch tháng tới', 'kế hoạch công việc tháng',
+      'làm báo cáo tháng', 'báo cáo tháng 11 + kế hoạch', 'báo cáo tháng 12 + kế hoạch',
+      'dự thảo kế hoạch', 'phương hướng công tác', 'kế hoạch tuần tới',
+    ],
+  },
+
+  // ─── SÁNG KIẾN & GIẢI PHÁP PHÁT TRIỂN ───
+  {
+    category: 'sang_kien',
+    keywords: [
+      'sáng kiến kinh nghiệm', 'giải pháp cải tiến', 'sáng kiến', 'đề tài sáng kiến',
+      'cải tiến quy trình', 'nghiên cứu khoa học',
+    ],
+  },
+
+  // ─── NHÓM 5C: HOẠT ĐỘNG KHÁC, ĐƠN VỊ MỚI, ĐOÀN THỂ, NGHỈ LỄ, HỌC TẬP ───
+  {
+    category: 'khac',
+    keywords: [
+      'tiếp nhận công việc', 'đơn vị mới', 'nhận việc', 'bàn giao công việc',
+      'nhận bàn giao', 'nhận nhiệm vụ', 'họp giao ban', 'điểm danh nhân sự', 'điểm danh',
+      'trực văn phòng', 'trực cơ quan', 'nghỉ lễ', 'nghỉ bù', 'ngày văn hóa việt nam', 'nghỉ tết',
+      'tham quan học tập', 'dã ngoại', 'đà lạt', 'thể dục thể thao', 'hội thao', 'văn nghệ', 'hiến máu',
     ],
   },
 ];
@@ -263,6 +276,64 @@ export function detectICCCategory(title: string = ''): string {
   }
 
   return 'khac';
+}
+
+/**
+ * Chuẩn hóa mã nhóm việc ICC (category ID) từ bất kỳ nguồn nào:
+ * Hỗ trợ chuyển đổi từ ID hợp lệ, chuỗi dài tiếng Việt từ Extension cũ, hoặc tự phân loại theo tiêu đề
+ */
+export function normalizeICCCategory(rawCategory?: string, title: string = ''): string {
+  const validIds = new Set(ICC_CATEGORIES.map((c) => c.id));
+
+  // 1. Nếu rawCategory đã là 1 ID chuẩn hợp lệ
+  if (rawCategory && validIds.has(rawCategory)) {
+    // Nếu ID là 'khac' nhưng title lại chứa từ khóa chuyên môn rõ nét hơn -> ưu tiên phân loại theo title
+    if (rawCategory === 'khac' && title) {
+      const detected = detectICCCategory(title);
+      if (detected !== 'khac') return detected;
+    }
+    return rawCategory;
+  }
+
+  // 2. Nếu rawCategory là chuỗi dài từ Extension cũ hoặc text phân loại tiếng Việt
+  if (rawCategory) {
+    const rawLower = rawCategory.toLowerCase();
+    if (rawLower.includes('tốt nghiệp') || rawLower.includes('mục 3') || rawLower.includes('sự kiện tại trường')) {
+      return 'tot_nghiep';
+    }
+    if (rawLower.includes('tuyển sinh') || rawLower.includes('mục 2')) {
+      return 'tuyen_sinh';
+    }
+    if (rawLower.includes('phối hợp') || rawLower.includes('mục 4')) {
+      return 'phoi_hop';
+    }
+    if (rawLower.includes('đảng viên') || rawLower.includes('chi bộ')) {
+      return 'dang_vien';
+    }
+    if (rawLower.includes('thiết bị') || rawLower.includes('studio') || rawLower.includes('kỹ thuật')) {
+      return 'thiet_bi';
+    }
+    if (rawLower.includes('sáng kiến')) {
+      return 'sang_kien';
+    }
+    if (rawLower.includes('kế hoạch')) {
+      return 'ke_hoach';
+    }
+    if (rawLower.includes('truyền thông') || rawLower.includes('mục 1')) {
+      if (title && (title.toLowerCase().includes('bài') || title.toLowerCase().includes('tin tức') || title.toLowerCase().includes('website'))) {
+        return 'tin_bai';
+      }
+      return 'chup_hinh';
+    }
+    if (rawLower.includes('khác') || rawLower.includes('mục 5')) {
+      // Nhóm 5 cũ gom chung: kiểm tra qua title để xếp vào dang_vien, thiet_bi hoặc khac
+      if (title) return detectICCCategory(title);
+      return 'khac';
+    }
+  }
+
+  // 3. Tự động nhận diện từ tiêu đề
+  return detectICCCategory(title);
 }
 
 /**

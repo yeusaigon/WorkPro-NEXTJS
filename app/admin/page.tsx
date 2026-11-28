@@ -14,7 +14,7 @@ import {
 } from 'firebase/firestore';
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase';
-import { ICC_CATEGORIES, detectICCCategory, getICCCategoryShortLabel, getICCSectionTitle, mergeMultiDayEvents } from '@/lib/icc';
+import { ICC_CATEGORIES, detectICCCategory, getICCCategoryShortLabel, getICCSectionTitle, mergeMultiDayEvents, normalizeICCCategory } from '@/lib/icc';
 
 type Task = {
   id: string;
@@ -71,58 +71,18 @@ const priorityOrder: Record<string, number> = {
   Thường: 0,
 };
 
-const SAMPLE_ICC_EVENTS = [
-  {
-    date: '23/11/2026',
-    day: 'Thứ Hai',
-    time: '09:00',
-    title: 'Chụp hình khoảnh khắc (vinh danh, cảm xúc, dấu ấn) tại Lễ Bế giảng và Trao bằng Tốt nghiệp IUH năm 2026 Khoa Luật và Khoa học Chính trị',
-    loc: 'Sân trường',
-    assignee: 'Phan Minh Trí',
-    category: 'tot_nghiep',
-    checked: true,
-  },
-  {
-    date: '23/11/2026',
-    day: 'Thứ Hai',
-    time: '14:00',
-    title: 'Chụp hình khoảnh khắc (vinh danh, cảm xúc, dấu ấn) tại Lễ Bế giảng và Trao bằng Tốt nghiệp IUH năm 2026 Khoa Công nghệ Hoá học',
-    loc: 'Sân trường',
-    assignee: 'Phan Minh Trí',
-    category: 'tot_nghiep',
-    checked: true,
-  },
-  {
-    date: '24/11/2026',
-    day: 'Thứ Ba',
-    time: 'Cả ngày',
-    title: 'Nghỉ lễ ngày Văn hóa Việt Nam 24/11',
-    loc: '',
-    assignee: 'Phan Minh Trí',
-    category: 'khac',
-    checked: true,
-  },
-  {
-    date: '24/11/2026',
-    day: 'Thứ Ba',
-    time: '08:00',
-    title: 'Thực hiện cập nhật mua sắm thiết bị, tài sản năm 2027 cá nhân',
-    loc: 'Văn phòng',
-    assignee: 'Phan Minh Trí',
-    category: 'thiet_bi',
-    checked: true,
-  },
-  {
-    date: '24/11/2026',
-    day: 'Thứ Ba',
-    time: '09:00',
-    title: 'Chụp hình khoảnh khắc (vinh danh, cảm xúc, dấu ấn) tại Lễ Bế giảng và Trao bằng Tốt nghiệp IUH năm 2026',
-    loc: 'Sân trường',
-    assignee: 'Phan Minh Trí',
-    category: 'tot_nghiep',
-    checked: true,
-  },
-];
+const CATEGORY_BADGE_STYLES: Record<string, { bg: string; text: string; border: string }> = {
+  tot_nghiep: { bg: '#faf5ff', text: '#6b21a8', border: '#d8b4fe' }, // Tím
+  tuyen_sinh: { bg: '#fff7ed', text: '#c2410c', border: '#fdba74' }, // Cam
+  phoi_hop: { bg: '#f0fdf4', text: '#15803d', border: '#86efac' }, // Lục
+  chup_hinh: { bg: '#eff6ff', text: '#1d4ed8', border: '#93c5fd' }, // Xanh dương
+  tin_bai: { bg: '#ecfeff', text: '#0e7490', border: '#67e8f9' }, // Cyan
+  dang_vien: { bg: '#fff1f2', text: '#be123c', border: '#fda4af' }, // Đỏ hồng
+  thiet_bi: { bg: '#f8fafc', text: '#334155', border: '#cbd5e1' }, // Xám đậm
+  sang_kien: { bg: '#fefce8', text: '#a16207', border: '#fde047' }, // Vàng
+  ke_hoach: { bg: '#f5f3ff', text: '#5b21b6', border: '#c4b5fd' }, // Chàm
+  khac: { bg: '#f8fafc', text: '#475569', border: '#cbd5e1' }, // Xám slate
+};
 
 const toLocalDateKey = (date = new Date()) =>
   [
@@ -292,7 +252,7 @@ export default function AdminPage() {
               merged.map((e) => ({
                 ...e,
                 checked: true,
-                category: e.category || detectICCCategory(e.title),
+                category: normalizeICCCategory(e.category, e.title),
               }))
             );
             setPasteModalOpen(true);
@@ -480,7 +440,7 @@ export default function AdminPage() {
           return parsed.map((e) => ({
             ...e,
             checked: true,
-            category: e.category || detectICCCategory(e.title),
+            category: normalizeICCCategory(e.category, e.title),
           }));
         }
       } catch (e) {}
@@ -531,7 +491,7 @@ export default function AdminPage() {
           title,
           loc,
           assignee: 'Phan Minh Trí',
-          category: detectICCCategory(title),
+          category: normalizeICCCategory(undefined, title),
           checked: true,
         });
       }
@@ -1337,35 +1297,24 @@ export default function AdminPage() {
 
             <div style={{ fontSize: 14, color: '#334155', lineHeight: 1.6, display: 'flex', flexDirection: 'column', gap: 14 }}>
               <p style={{ margin: 0, color: '#475569' }}>
-                Trên trang ICC Online (<code>icc.iuh.edu.vn</code>), bạn chỉ cần bôi đen bảng lịch rồi bấm <b>Ctrl+C (hoặc Cmd+C)</b>, sau đó bấm nút bên dưới:
+                Trên trang ICC Online (<code>icc.iuh.edu.vn</code>), bôi đen bảng lịch rồi bấm <b>Ctrl+C (hoặc Cmd+C)</b>, sau đó bấm nút bên dưới:
               </p>
 
-              <div style={{ display: 'flex', gap: 8 }}>
+              <div>
                 <button
                   type="button"
                   className="btn btn-primary"
                   onClick={handleReadClipboard}
-                  style={{ flex: 1, justifyContent: 'center' }}
+                  style={{ width: '100%', justifyContent: 'center', padding: '10px 16px', fontSize: 14, fontWeight: 700 }}
                 >
                   Dán nhanh từ Bộ nhớ tạm (Clipboard)
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={() => {
-                    setParsedEvents(SAMPLE_ICC_EVENTS);
-                    showToast('Đã nạp 5 lịch mẫu (Tuần 48) từ ảnh chụp ICC để bạn kiểm tra!');
-                  }}
-                  style={{ borderColor: '#bfdbfe', background: '#eff6ff', color: '#1e40af' }}
-                >
-                  Dán 5 lịch mẫu (Tuần 48)
                 </button>
               </div>
 
               <textarea
                 className="input"
-                rows={4}
-                placeholder="Hoặc dán trực tiếp (Ctrl+V) nội dung bảng hoặc chuỗi JSON từ ICC vào đây..."
+                rows={3}
+                placeholder="Hoặc dán trực tiếp (Ctrl+V) nội dung bảng lịch đã sao chép từ ICC vào đây..."
                 value={pasteInputText}
                 onChange={(e) => {
                   const val = e.target.value;
@@ -1396,59 +1345,99 @@ export default function AdminPage() {
                     </button>
                   </div>
 
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 220, overflowY: 'auto' }}>
-                    {parsedEvents.map((ev, idx) => (
-                      <div
-                        key={idx}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 10,
-                          padding: '8px 12px',
-                          background: '#ffffff',
-                          borderRadius: 8,
-                          border: '1px solid #e2e8f0',
-                          fontSize: 13,
-                        }}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={ev.checked}
-                          onChange={(e) => {
-                            const updated = [...parsedEvents];
-                            updated[idx].checked = e.target.checked;
-                            setParsedEvents(updated);
+                  {/* Dải thống kê tóm tắt theo từng nhóm việc */}
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, fontSize: 11 }}>
+                    {ICC_CATEGORIES.map((cat) => {
+                      const count = parsedEvents.filter((e) => (e.category || 'khac') === cat.id).length;
+                      if (count === 0) return null;
+                      const badge = CATEGORY_BADGE_STYLES[cat.id] || { bg: '#f1f5f9', text: '#475569', border: '#cbd5e1' };
+                      return (
+                        <span
+                          key={cat.id}
+                          style={{
+                            padding: '2px 8px',
+                            borderRadius: 999,
+                            background: badge.bg,
+                            color: badge.text,
+                            border: `1px solid ${badge.border}`,
+                            fontWeight: 700,
                           }}
-                          style={{ width: 16, height: 16, cursor: 'pointer' }}
-                        />
-                        <span style={{ fontWeight: 700, color: '#1d4ed8', whiteSpace: 'nowrap' }}>
-                          {ev.date}
-                        </span>
-                        <span style={{ padding: '2px 6px', borderRadius: 4, background: '#f1f5f9', fontWeight: 600, fontSize: 11, whiteSpace: 'nowrap' }}>
-                          {ev.time}
-                        </span>
-                        <span style={{ color: '#1e293b', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                          {ev.title}
-                        </span>
-                        <select
-                          className="work-control"
-                          value={ev.category || 'khac'}
-                          onChange={(e) => {
-                            const updated = [...parsedEvents];
-                            updated[idx].category = e.target.value;
-                            setParsedEvents(updated);
-                          }}
-                          style={{ padding: '2px 6px', fontSize: 11, height: 26, width: 130 }}
-                          title="Chọn nhóm chuẩn ICC"
                         >
-                          {ICC_CATEGORIES.map((c) => (
-                            <option key={c.id} value={c.id}>
-                              {c.shortLabel}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    ))}
+                          {cat.shortLabel}: {count}
+                        </span>
+                      );
+                    })}
+                  </div>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 250, overflowY: 'auto' }}>
+                    {parsedEvents.map((ev, idx) => {
+                      const curCat = ev.category || 'khac';
+                      const badgeStyle = CATEGORY_BADGE_STYLES[curCat] || { bg: '#f8fafc', text: '#475569', border: '#cbd5e1' };
+
+                      return (
+                        <div
+                          key={idx}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 10,
+                            padding: '8px 12px',
+                            background: '#ffffff',
+                            borderRadius: 8,
+                            border: '1px solid #e2e8f0',
+                            fontSize: 13,
+                          }}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={ev.checked}
+                            onChange={(e) => {
+                              const updated = [...parsedEvents];
+                              updated[idx].checked = e.target.checked;
+                              setParsedEvents(updated);
+                            }}
+                            style={{ width: 16, height: 16, cursor: 'pointer' }}
+                          />
+                          <span style={{ fontWeight: 700, color: '#1d4ed8', whiteSpace: 'nowrap' }}>
+                            {ev.date}
+                          </span>
+                          <span style={{ padding: '2px 6px', borderRadius: 4, background: '#f1f5f9', fontWeight: 600, fontSize: 11, whiteSpace: 'nowrap' }}>
+                            {ev.time}
+                          </span>
+                          <span style={{ color: '#1e293b', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={ev.title}>
+                            {ev.title}
+                          </span>
+                          <select
+                            className="work-control"
+                            value={curCat}
+                            onChange={(e) => {
+                              const updated = [...parsedEvents];
+                              updated[idx].category = e.target.value;
+                              setParsedEvents(updated);
+                            }}
+                            style={{
+                              padding: '2px 8px',
+                              fontSize: 11,
+                              height: 28,
+                              width: 135,
+                              fontWeight: 700,
+                              borderRadius: 6,
+                              background: badgeStyle.bg,
+                              color: badgeStyle.text,
+                              border: `1px solid ${badgeStyle.border}`,
+                              cursor: 'pointer',
+                            }}
+                            title="Nhấp để đổi nhóm phân loại ICC"
+                          >
+                            {ICC_CATEGORIES.map((c) => (
+                              <option key={c.id} value={c.id}>
+                                {c.shortLabel}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      );
+                    })}
                   </div>
 
                   {/* Lựa chọn trạng thái nạp */}

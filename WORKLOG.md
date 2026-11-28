@@ -609,26 +609,30 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - Khi bật ký duyệt: Chân trang chia 3 cột gồm *Nơi nhận* (bên trái), *Người lập báo cáo* (ở giữa) và *Người ký duyệt* (bên phải). Áp dụng đồng bộ cho Xem trước, Bản in PDF và File Word (.docx).
 - **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm thử `npm run build` thành công xuất sắc 16/16 routes tĩnh.
 
-#### 42. Rà Soát Toàn Diện 50 Kịch Bản Vận Hành Thực Tế & Xây Dựng Hệ Thống Thông Báo / Hướng Dẫn
-- **Rà soát 50 kịch bản vận hành thực tế qua toàn bộ phân hệ**:
-  - *Extension v2.1*: Quét cả tháng, xử lý timeout mạng, chuẩn hóa ký tự HTML, dải ngày liên tiếp, xuất file Excel gọn gàng.
-  - *Nhập liệu & Quản trị (/admin/)*: Khắc phục lỗi URL Header HTTP 431 qua URL Hash, phân tích Clipboard, chống trùng lặp công việc, tìm kiếm tiếng Việt không dấu.
-  - *Báo cáo tháng (/admin/report/)*: Phân loại 5 nhóm chuẩn ICC, gộp sự kiện dài ngày (13/11-16/11), tùy biến 4 Tabs toàn màn hình, 2 hoặc 3 cột chữ ký, xuất Word chuẩn Nghị định 30.
-- **Tối ưu giải thuật phân tích thời gian ([lib/icc.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/icc.ts))**:
-  - Nâng cấp `parseDateToTimestamp` hỗ trợ linh hoạt: ngày dạng `DD/MM` (tự động lấy năm hiện tại), dải ngày `DD/MM/YYYY - DD/MM/YYYY`, năm 2 chữ số (`DD/MM/YY`), và định dạng ISO.
-  - Nâng cấp `normalizeEventTitle` tự động lọc bỏ các tiền tố hệ thống như `Sự kiện: `, `Hoạt động: `, `Lịch công tác: ` để so sánh trùng lặp chuẩn xác 100%.
-- **Xây dựng Hệ thống Toast Notification Hiện Đại ([app/admin/report/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/page.tsx))**:
-  - Thông báo đa cấp độ: *Thành công (Success - xanh lá)*, *Cảnh báo (Warning - vàng cam)*, *Lỗi (Error - đỏ)*, *Thông tin (Info - xanh dương)*.
-  - Tự động ẩn sau 3.8 giây, có nút đóng thủ công, xuất hiện ở góc dưới bên phải màn hình không làm cản trở thao tác.
-  - Phát hiện và thông báo ngay khi trình duyệt chặn Pop-up in ấn: *"Trình duyệt đang chặn Pop-up. Vui lòng bấm vào biểu tượng Pop-up trên thanh địa chỉ URL để cho phép In!"*.
-  - Thông báo phản hồi rõ ràng khi xuất Word thành công, áp dụng Khung chuẩn ICC, chọn tất cả / bỏ chọn, làm mới dữ liệu.
-- **Bổ sung Modal Hướng Dẫn Nhanh 3 Bước (Quick Cheatsheet)**:
-  - Tích hợp nút `?` (Hướng dẫn) ngay trên thanh công cụ báo cáo.
-  - Tóm tắt 3 bước nhanh để hoàn thành một bản báo cáo tháng chuẩn ICC chỉ trong 30 giây:
-    1. Đồng bộ dữ liệu lịch cả tháng từ Extension.
-    2. Bấm "Tùy chỉnh" -> "Áp dụng khung chuẩn ICC" để tự động phân nhóm và gom lịch dài ngày.
-    3. Nhập Kế hoạch tháng tới (Mục II) -> Bấm "Xuất Word (.docx)" hoặc "In / PDF".
+#### 43. Tự Động Nhận Diện Loại Công Việc Chuẩn Xác & Làm Sạch Giao Diện Cho Người Dùng Mới
+- **Khắc phục lỗi gốc (Root Cause) hiển thị sai toàn bộ công việc thành "Chụp hình"**:
+  - *Nguyên nhân*: Extension truyền chuỗi phân loại tiếng Việt dài (ví dụ: `5. Công tác Đảng viên & các hoạt động khác`) qua URL Hash `#import_icc=...`. Khi vào thẻ `<select>` của modal nhập lịch, do không khớp với bất kỳ mã ID rút gọn nào (`chup_hinh`, `tot_nghiep`, `khac`), trình duyệt tự động fallback về option đầu tiên là `Chụp hình` (`chup_hinh`).
+  - *Giải pháp*: Xây dựng hàm `normalizeICCCategory(rawCategory, title)` trong [lib/icc.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/icc.ts), chuẩn hóa mọi chuỗi phân loại dài/tiếng Việt cũ hoặc tự động phân tích tiêu đề theo hơn 100 kịch bản từ khóa chính xác.
+- **Nâng cấp Bộ Kịch Bản Nhận Diện Công Việc Tác Nghiệp Thực Tế ([lib/icc.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/icc.ts))**:
+  - `khac` (Việc khác): Tiếp nhận công việc, đơn vị mới, nhận việc, bàn giao công việc, nhận nhiệm vụ, trực cơ quan, điểm danh nhân sự, nghỉ lễ, nghỉ bù, tham quan học tập... Nhận diện chính xác sự kiện *"Tiếp nhận công việc tại đơn vị mới"*.
+  - `tot_nghiep` (Tốt nghiệp & Sự kiện trường): Lễ trao tặng xe ô tô do Ngân hàng Agribank tài trợ, Lễ khánh thành công trình thể dục thể thao, Lễ tốt nghiệp, Trao bằng, Khai giảng, 20/11, Hội nghị viên chức... Nhận diện chính xác *"Lễ trao tặng xe ô tô do Ngân hàng Agribank tài trợ..."* và *"Lễ Khánh thành Công trình thể dục thể thao sinh viên"*.
+  - `tuyen_sinh` (Tuyển sinh & Hướng nghiệp): Tư vấn tuyển sinh, ngày hội tuyển sinh, open day, cẩm nang tuyển sinh, livestream tuyển sinh, xét tuyển...
+  - `phoi_hop` (Phối hợp đơn vị): Ký kết MOU, tiếp đoàn doanh nghiệp, kiểm định AUN-QA, ABET, MOET, hỗ trợ các khoa viện...
+  - `dang_vien` (Đảng & Chi bộ): Chi bộ, đảng viên, đảng ủy, họp chi bộ, sinh hoạt chi bộ, kiểm điểm cá nhân, học tập nghị quyết...
+  - `thiet_bi` (Thiết bị & Studio): Màn hình LED, bảo trì máy ảnh, thiết bị media, phòng studio, thẻ nhớ, pin máy ảnh, ống kính...
+  - `tin_bai` (Tin bài & Website): Biên tập tin tức, viết bài website, thông cáo báo chí, bài viết tuyên truyền...
+  - `chup_hinh` (Chụp hình & Media): Chụp hình, chụp ảnh sự kiện, phóng sự ảnh, quay phim, dựng video clip recap, thiết kế backdrop/poster...
+- **Cập nhật Tiện ích Extension v2.2 ([icc-workflow-extension/content.js](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/icc-workflow-extension/content.js)) & Đóng gói Zip**:
+  - Quy chuẩn toàn bộ `ICC_RULES` trả về đúng Category ID chuẩn của hệ thống.
+  - Tự động đóng gói lại [public/downloads/icc-workflow-extension.zip](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/public/downloads/icc-workflow-extension.zip).
+- **Làm Sạch Giao Diện Modal Dán Lịch & Tối Ưu Cho Người Dùng Mới ([app/admin/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/page.tsx))**:
+  - Gỡ bỏ hoàn toàn nút và dữ liệu thử nghiệm `Dán 5 lịch mẫu (Tuần 48)` tránh gây nhầm lẫn cho người mới.
+  - Nâng cấp nút `Dán nhanh từ Bộ nhớ tạm (Clipboard)` thành nút chính nổi bật, mở rộng toàn chiều ngang, thao tác 1 chạm tiện lợi.
+  - Loại bỏ các thuật ngữ kỹ thuật khó hiểu như "chuỗi JSON" trong ô nhập liệu.
+  - Tích hợp **Huy hiệu (Badges) màu sắc trực quan** và thanh thống kê số lượng theo từng nhóm việc giúp người dùng kiểm tra tỷ lệ nhận diện tức thì.
+  - Tạo kiểu màu sắc chuyên nghiệp cho thẻ `<select>` theo từng loại nhóm việc.
 - **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm thử `npm run build` thành công xuất sắc 16/16 routes tĩnh.
+
 
 #### 41. Mở Rộng Toàn Màn Hình (Fullscreen Mode) & Bố Cục 2 Cột Bảng Tùy Chỉnh Báo Cáo (/admin/report/)
 - **Yêu cầu thực tế**:
@@ -650,26 +654,30 @@ Stack: **Next.js + React + TypeScript + Firebase**
     - Cả ở thanh tiêu đề và thanh chân trang đều có sẵn các nút: **Đóng & Xem trước**, **Xuất Word (.docx)** và **In / Xuất PDF**.
 - **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm thử `npm run build` thành công xuất sắc 16/16 routes tĩnh.
 
-#### 42. Rà Soát Toàn Diện 50 Kịch Bản Vận Hành Thực Tế & Xây Dựng Hệ Thống Thông Báo / Hướng Dẫn
-- **Rà soát 50 kịch bản vận hành thực tế qua toàn bộ phân hệ**:
-  - *Extension v2.1*: Quét cả tháng, xử lý timeout mạng, chuẩn hóa ký tự HTML, dải ngày liên tiếp, xuất file Excel gọn gàng.
-  - *Nhập liệu & Quản trị (/admin/)*: Khắc phục lỗi URL Header HTTP 431 qua URL Hash, phân tích Clipboard, chống trùng lặp công việc, tìm kiếm tiếng Việt không dấu.
-  - *Báo cáo tháng (/admin/report/)*: Phân loại 5 nhóm chuẩn ICC, gộp sự kiện dài ngày (13/11-16/11), tùy biến 4 Tabs toàn màn hình, 2 hoặc 3 cột chữ ký, xuất Word chuẩn Nghị định 30.
-- **Tối ưu giải thuật phân tích thời gian ([lib/icc.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/icc.ts))**:
-  - Nâng cấp `parseDateToTimestamp` hỗ trợ linh hoạt: ngày dạng `DD/MM` (tự động lấy năm hiện tại), dải ngày `DD/MM/YYYY - DD/MM/YYYY`, năm 2 chữ số (`DD/MM/YY`), và định dạng ISO.
-  - Nâng cấp `normalizeEventTitle` tự động lọc bỏ các tiền tố hệ thống như `Sự kiện: `, `Hoạt động: `, `Lịch công tác: ` để so sánh trùng lặp chuẩn xác 100%.
-- **Xây dựng Hệ thống Toast Notification Hiện Đại ([app/admin/report/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/page.tsx))**:
-  - Thông báo đa cấp độ: *Thành công (Success - xanh lá)*, *Cảnh báo (Warning - vàng cam)*, *Lỗi (Error - đỏ)*, *Thông tin (Info - xanh dương)*.
-  - Tự động ẩn sau 3.8 giây, có nút đóng thủ công, xuất hiện ở góc dưới bên phải màn hình không làm cản trở thao tác.
-  - Phát hiện và thông báo ngay khi trình duyệt chặn Pop-up in ấn: *"Trình duyệt đang chặn Pop-up. Vui lòng bấm vào biểu tượng Pop-up trên thanh địa chỉ URL để cho phép In!"*.
-  - Thông báo phản hồi rõ ràng khi xuất Word thành công, áp dụng Khung chuẩn ICC, chọn tất cả / bỏ chọn, làm mới dữ liệu.
-- **Bổ sung Modal Hướng Dẫn Nhanh 3 Bước (Quick Cheatsheet)**:
-  - Tích hợp nút `?` (Hướng dẫn) ngay trên thanh công cụ báo cáo.
-  - Tóm tắt 3 bước nhanh để hoàn thành một bản báo cáo tháng chuẩn ICC chỉ trong 30 giây:
-    1. Đồng bộ dữ liệu lịch cả tháng từ Extension.
-    2. Bấm "Tùy chỉnh" -> "Áp dụng khung chuẩn ICC" để tự động phân nhóm và gom lịch dài ngày.
-    3. Nhập Kế hoạch tháng tới (Mục II) -> Bấm "Xuất Word (.docx)" hoặc "In / PDF".
+#### 43. Tự Động Nhận Diện Loại Công Việc Chuẩn Xác & Làm Sạch Giao Diện Cho Người Dùng Mới
+- **Khắc phục lỗi gốc (Root Cause) hiển thị sai toàn bộ công việc thành "Chụp hình"**:
+  - *Nguyên nhân*: Extension truyền chuỗi phân loại tiếng Việt dài (ví dụ: `5. Công tác Đảng viên & các hoạt động khác`) qua URL Hash `#import_icc=...`. Khi vào thẻ `<select>` của modal nhập lịch, do không khớp với bất kỳ mã ID rút gọn nào (`chup_hinh`, `tot_nghiep`, `khac`), trình duyệt tự động fallback về option đầu tiên là `Chụp hình` (`chup_hinh`).
+  - *Giải pháp*: Xây dựng hàm `normalizeICCCategory(rawCategory, title)` trong [lib/icc.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/icc.ts), chuẩn hóa mọi chuỗi phân loại dài/tiếng Việt cũ hoặc tự động phân tích tiêu đề theo hơn 100 kịch bản từ khóa chính xác.
+- **Nâng cấp Bộ Kịch Bản Nhận Diện Công Việc Tác Nghiệp Thực Tế ([lib/icc.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/icc.ts))**:
+  - `khac` (Việc khác): Tiếp nhận công việc, đơn vị mới, nhận việc, bàn giao công việc, nhận nhiệm vụ, trực cơ quan, điểm danh nhân sự, nghỉ lễ, nghỉ bù, tham quan học tập... Nhận diện chính xác sự kiện *"Tiếp nhận công việc tại đơn vị mới"*.
+  - `tot_nghiep` (Tốt nghiệp & Sự kiện trường): Lễ trao tặng xe ô tô do Ngân hàng Agribank tài trợ, Lễ khánh thành công trình thể dục thể thao, Lễ tốt nghiệp, Trao bằng, Khai giảng, 20/11, Hội nghị viên chức... Nhận diện chính xác *"Lễ trao tặng xe ô tô do Ngân hàng Agribank tài trợ..."* và *"Lễ Khánh thành Công trình thể dục thể thao sinh viên"*.
+  - `tuyen_sinh` (Tuyển sinh & Hướng nghiệp): Tư vấn tuyển sinh, ngày hội tuyển sinh, open day, cẩm nang tuyển sinh, livestream tuyển sinh, xét tuyển...
+  - `phoi_hop` (Phối hợp đơn vị): Ký kết MOU, tiếp đoàn doanh nghiệp, kiểm định AUN-QA, ABET, MOET, hỗ trợ các khoa viện...
+  - `dang_vien` (Đảng & Chi bộ): Chi bộ, đảng viên, đảng ủy, họp chi bộ, sinh hoạt chi bộ, kiểm điểm cá nhân, học tập nghị quyết...
+  - `thiet_bi` (Thiết bị & Studio): Màn hình LED, bảo trì máy ảnh, thiết bị media, phòng studio, thẻ nhớ, pin máy ảnh, ống kính...
+  - `tin_bai` (Tin bài & Website): Biên tập tin tức, viết bài website, thông cáo báo chí, bài viết tuyên truyền...
+  - `chup_hinh` (Chụp hình & Media): Chụp hình, chụp ảnh sự kiện, phóng sự ảnh, quay phim, dựng video clip recap, thiết kế backdrop/poster...
+- **Cập nhật Tiện ích Extension v2.2 ([icc-workflow-extension/content.js](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/icc-workflow-extension/content.js)) & Đóng gói Zip**:
+  - Quy chuẩn toàn bộ `ICC_RULES` trả về đúng Category ID chuẩn của hệ thống.
+  - Tự động đóng gói lại [public/downloads/icc-workflow-extension.zip](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/public/downloads/icc-workflow-extension.zip).
+- **Làm Sạch Giao Diện Modal Dán Lịch & Tối Ưu Cho Người Dùng Mới ([app/admin/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/page.tsx))**:
+  - Gỡ bỏ hoàn toàn nút và dữ liệu thử nghiệm `Dán 5 lịch mẫu (Tuần 48)` tránh gây nhầm lẫn cho người mới.
+  - Nâng cấp nút `Dán nhanh từ Bộ nhớ tạm (Clipboard)` thành nút chính nổi bật, mở rộng toàn chiều ngang, thao tác 1 chạm tiện lợi.
+  - Loại bỏ các thuật ngữ kỹ thuật khó hiểu như "chuỗi JSON" trong ô nhập liệu.
+  - Tích hợp **Huy hiệu (Badges) màu sắc trực quan** và thanh thống kê số lượng theo từng nhóm việc giúp người dùng kiểm tra tỷ lệ nhận diện tức thì.
+  - Tạo kiểu màu sắc chuyên nghiệp cho thẻ `<select>` theo từng loại nhóm việc.
 - **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm thử `npm run build` thành công xuất sắc 16/16 routes tĩnh.
+
 
 
 
