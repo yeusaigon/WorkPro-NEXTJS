@@ -546,6 +546,14 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - Thay thế nhãn hiển thị ưu tiên trên thẻ công việc thành **Nhãn nhóm việc chuẩn ICC** (`work-card-kicker`), giúp người dùng nhận biết ngay nhóm việc phân loại.
 - **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, ghi chép nhật ký công việc đầy đủ, kiểm tra build tĩnh thành công và tự động commit Git cục bộ.
 
+#### 35. Tinh chỉnh Mô tả Phân hệ Team Tin tức - Truyền thông (/admin/news/)
+- **Yêu cầu tinh chỉnh**: Rút gọn phần mô tả bên trong trang Team Tin tức theo đúng mục tiêu thực tế: thống kê tin tức tự động và đưa vào báo cáo cá nhân.
+- **Giải pháp xử lý ([app/admin/news/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/news/page.tsx))**:
+  - Cập nhật tiêu đề phân hệ: `Thống kê tin tức tự động & Đưa vào báo cáo cá nhân`.
+  - Cập nhật mô tả ngắn gọn: `Phân hệ hỗ trợ theo dõi, thống kê tin tức tự động và tổng hợp trực tiếp vào báo cáo cá nhân định kỳ.`
+- **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm tra build tĩnh thành công và tự động commit Git cục bộ.
+
+
 
 
 

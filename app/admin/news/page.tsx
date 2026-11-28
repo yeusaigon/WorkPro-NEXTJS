@@ -41,8 +41,8 @@ export default function NewsPage() {
   return (
     <TeamDevPage
       teamName="Team Tin tức - Truyền thông"
-      heroTitle="Phân hệ Tác nghiệp & Quản lý Tin tức Truyền thông IUH"
-      heroDesc="Phân hệ được thiết kế nhằm số hóa toàn diện quy trình tiếp nhận đề cương, phân công biên tập viên, kiểm duyệt tin bài và tự động hóa xuất bản đa kênh cho Cổng thông tin IUH (iuh.edu.vn) cùng Bản tin nội bộ ICC."
+      heroTitle="Thống kê tin tức tự động & Đưa vào báo cáo cá nhân"
+      heroDesc="Phân hệ hỗ trợ theo dõi, thống kê tin tức tự động và tổng hợp trực tiếp vào báo cáo cá nhân định kỳ."
       features={NEWS_FEATURES}
       phaseName="Triển khai Phân hệ Team Tin tức - Truyền thông"
     />
