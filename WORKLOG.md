@@ -655,6 +655,31 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - Build tĩnh Next.js (`npm run build`) vượt qua kiểm tra TypeScript và sinh thành công 16/16 routes tĩnh mà không có bất kỳ cảnh báo lỗi nào.
   - Tuân thủ nghiêm ngặt quy chuẩn: Không dùng emoji trong mã nguồn và giao diện, tạo link liên kết markdown chuẩn `file://`, duy trì commit Git cục bộ.
 
+### 47. Tích hợp hệ thống cào Tin tức & Thông báo IUH theo tháng và nạp vào Báo cáo công tác (2026-11-28)
+- **Mục tiêu & Yêu cầu nghiệp vụ**:
+  - Tận dụng mã nguồn cào dữ liệu trước đây từ dự án `DATA ICC` (`_he-thong/cong-cu/lich-icc/build_news.py`) để giải quyết bài toán nghiệp vụ cho **Team Tin tức - Truyền thông** tại `http://localhost:3000/admin/news/`.
+  - Cổng thông tin chính thức Trường ĐH Công nghiệp TP.HCM (`iuh.edu.vn`) có 2 chuyên mục trọng điểm:
+    1. Mục Tin tức: `https://iuh.edu.vn/vi/tin-tuc.html`
+    2. Mục Thông báo: `https://iuh.edu.vn/vi/thong-bao.html`
+  - Cán bộ truyền thông cần theo dõi toàn bộ tin tức và thông báo được xuất bản theo từng tháng cụ thể, nhận biết bài viết nào thuộc phạm vi mình phụ trách/cập nhật, và đưa ngay vào Báo cáo công tác tháng (Mục I.1: Hoạt động truyền thông - Cập nhật tin tức trên Website IUH) mà không cần nhập liệu thủ công.
+- **Thu thập & Chuẩn hóa dữ liệu ([scripts/crawl-iuh-news.py](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/scripts/crawl-iuh-news.py), [public/data/iuh_news.json](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/public/data/iuh_news.json))**:
+  - Phát triển script crawler độc lập `scripts/crawl-iuh-news.py` trang bị User-Agent chuẩn trình duyệt để vượt rào cản WAF của IUH.
+  - Cào đồng thời cả 2 chuyên mục: Tin tức và Thông báo qua nhiều trang phân trang (`/p=1`, `/p=2`, ...).
+  - Tự động phân loại từng bài viết theo 10 Trụ cột chiến lược của IUH (Đào tạo, Tuyển sinh, Nghiên cứu, Doanh nghiệp, Hợp tác quốc tế, CSVC, Sinh viên, Đảng bộ, Xếp hạng, Kỷ niệm 70 năm).
+  - Xuất 210 bài viết mẫu chuẩn định dạng JSON tĩnh vào `public/data/iuh_news.json` phục vụ kiến trúc `output: 'export'` tĩnh của Cloudflare Pages.
+- **Xây dựng Giao diện Quản lý Tin tức IUH ([app/admin/news/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/news/page.tsx), [app/admin/news/news.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/news/news.css))**:
+  - **Bộ lọc thời gian**: Chọn năm và tháng (mặc định tháng hiện tại: Tháng 11/2026), tự động lọc các bài viết xuất bản trong tháng tương ứng.
+  - **Phân loại chuyên mục**: Nút chuyển đổi mượt mà giữa "Tất cả", "Tin tức" và "Thông báo" kèm số lượng bài đếm theo thời gian thực.
+  - **Lọc theo Trụ cột & Tìm kiếm tức thì**: Lọc theo 10 trụ cột chiến lược IUH và tìm kiếm nhanh theo tiêu đề hoặc từ khóa.
+  - **Nạp trực tiếp vào Báo cáo tháng (1-Click)**: Mỗi thẻ bài viết có nút "+ Đưa vào Báo cáo". Khi bấm, hệ thống tự động ghi nhận công việc vào Firestore với danh mục `tin_bai`, trạng thái `done` và ngày xuất bản. Dữ liệu này tự động xuất hiện ở Mục I.1 của Báo cáo tháng (`/admin/report/`).
+  - **Thao tác hàng loạt (Batch Actions)**: Hỗ trợ chọn nhiều bài viết qua checkbox, hiển thị thanh công cụ nổi phía dưới màn hình với các chức năng:
+    - *Nạp vào Báo cáo tháng (N việc)*: Đưa hàng loạt bài viết vào danh sách công việc.
+    - *Xem trước chuỗi*: Mở modal xem trước chuỗi văn bản báo cáo ghép theo chuẩn `+ Cập nhật tin tức trên Website IUH: [Tên bài] ([Ngày])`.
+    - *Sao chép văn bản*: Sao chép nhanh chuỗi văn bản vào bộ nhớ tạm để dán trực tiếp vào file Word hoặc email.
+- **Kiểm thử & Tương thích Static Export**:
+  - `npm run build` vượt qua 100% kiểm tra TypeScript và sinh tĩnh toàn bộ 16 routes, bao gồm `/admin/news`.
+  - Tuân thủ nghiêm ngặt quy tắc không sử dụng emoji, định dạng liên kết `file://` chuẩn mực.
+
 
 
 
@@ -724,6 +749,31 @@ Stack: **Next.js + React + TypeScript + Firebase**
 - **Kiểm thử & Đóng gói**:
   - Build tĩnh Next.js (`npm run build`) vượt qua kiểm tra TypeScript và sinh thành công 16/16 routes tĩnh mà không có bất kỳ cảnh báo lỗi nào.
   - Tuân thủ nghiêm ngặt quy chuẩn: Không dùng emoji trong mã nguồn và giao diện, tạo link liên kết markdown chuẩn `file://`, duy trì commit Git cục bộ.
+
+### 47. Tích hợp hệ thống cào Tin tức & Thông báo IUH theo tháng và nạp vào Báo cáo công tác (2026-11-28)
+- **Mục tiêu & Yêu cầu nghiệp vụ**:
+  - Tận dụng mã nguồn cào dữ liệu trước đây từ dự án `DATA ICC` (`_he-thong/cong-cu/lich-icc/build_news.py`) để giải quyết bài toán nghiệp vụ cho **Team Tin tức - Truyền thông** tại `http://localhost:3000/admin/news/`.
+  - Cổng thông tin chính thức Trường ĐH Công nghiệp TP.HCM (`iuh.edu.vn`) có 2 chuyên mục trọng điểm:
+    1. Mục Tin tức: `https://iuh.edu.vn/vi/tin-tuc.html`
+    2. Mục Thông báo: `https://iuh.edu.vn/vi/thong-bao.html`
+  - Cán bộ truyền thông cần theo dõi toàn bộ tin tức và thông báo được xuất bản theo từng tháng cụ thể, nhận biết bài viết nào thuộc phạm vi mình phụ trách/cập nhật, và đưa ngay vào Báo cáo công tác tháng (Mục I.1: Hoạt động truyền thông - Cập nhật tin tức trên Website IUH) mà không cần nhập liệu thủ công.
+- **Thu thập & Chuẩn hóa dữ liệu ([scripts/crawl-iuh-news.py](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/scripts/crawl-iuh-news.py), [public/data/iuh_news.json](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/public/data/iuh_news.json))**:
+  - Phát triển script crawler độc lập `scripts/crawl-iuh-news.py` trang bị User-Agent chuẩn trình duyệt để vượt rào cản WAF của IUH.
+  - Cào đồng thời cả 2 chuyên mục: Tin tức và Thông báo qua nhiều trang phân trang (`/p=1`, `/p=2`, ...).
+  - Tự động phân loại từng bài viết theo 10 Trụ cột chiến lược của IUH (Đào tạo, Tuyển sinh, Nghiên cứu, Doanh nghiệp, Hợp tác quốc tế, CSVC, Sinh viên, Đảng bộ, Xếp hạng, Kỷ niệm 70 năm).
+  - Xuất 210 bài viết mẫu chuẩn định dạng JSON tĩnh vào `public/data/iuh_news.json` phục vụ kiến trúc `output: 'export'` tĩnh của Cloudflare Pages.
+- **Xây dựng Giao diện Quản lý Tin tức IUH ([app/admin/news/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/news/page.tsx), [app/admin/news/news.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/news/news.css))**:
+  - **Bộ lọc thời gian**: Chọn năm và tháng (mặc định tháng hiện tại: Tháng 11/2026), tự động lọc các bài viết xuất bản trong tháng tương ứng.
+  - **Phân loại chuyên mục**: Nút chuyển đổi mượt mà giữa "Tất cả", "Tin tức" và "Thông báo" kèm số lượng bài đếm theo thời gian thực.
+  - **Lọc theo Trụ cột & Tìm kiếm tức thì**: Lọc theo 10 trụ cột chiến lược IUH và tìm kiếm nhanh theo tiêu đề hoặc từ khóa.
+  - **Nạp trực tiếp vào Báo cáo tháng (1-Click)**: Mỗi thẻ bài viết có nút "+ Đưa vào Báo cáo". Khi bấm, hệ thống tự động ghi nhận công việc vào Firestore với danh mục `tin_bai`, trạng thái `done` và ngày xuất bản. Dữ liệu này tự động xuất hiện ở Mục I.1 của Báo cáo tháng (`/admin/report/`).
+  - **Thao tác hàng loạt (Batch Actions)**: Hỗ trợ chọn nhiều bài viết qua checkbox, hiển thị thanh công cụ nổi phía dưới màn hình với các chức năng:
+    - *Nạp vào Báo cáo tháng (N việc)*: Đưa hàng loạt bài viết vào danh sách công việc.
+    - *Xem trước chuỗi*: Mở modal xem trước chuỗi văn bản báo cáo ghép theo chuẩn `+ Cập nhật tin tức trên Website IUH: [Tên bài] ([Ngày])`.
+    - *Sao chép văn bản*: Sao chép nhanh chuỗi văn bản vào bộ nhớ tạm để dán trực tiếp vào file Word hoặc email.
+- **Kiểm thử & Tương thích Static Export**:
+  - `npm run build` vượt qua 100% kiểm tra TypeScript và sinh tĩnh toàn bộ 16 routes, bao gồm `/admin/news`.
+  - Tuân thủ nghiêm ngặt quy tắc không sử dụng emoji, định dạng liên kết `file://` chuẩn mực.
 
 
 
