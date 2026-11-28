@@ -30,7 +30,7 @@ const navGroups: NavGroup[] = [
     title: 'Tác nghiệp',
     items: [
       { href: '/admin/', label: 'Tổng quan', icon: DashboardIcon, badgeKey: 'doing' },
-      { href: '/admin/schedule/', label: 'Lịch tác nghiệp', icon: CameraIcon },
+      { href: '/admin/schedule/', label: 'Team Nhiếp ảnh', icon: CameraIcon },
     ],
   },
   {

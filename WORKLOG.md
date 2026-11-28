@@ -385,6 +385,29 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - Bổ sung các lớp CSS chuyên dụng trong [app/admin/settings/settings.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/settings/settings.css).
 - **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, giao diện tinh giản hiện đại, giữ cam kết chỉ commit local.
 
+#### 20. Đổi tên thành Team Nhiếp ảnh, Tích hợp Lộ trình các Tổ tác nghiệp ICC và Tinh giản giao diện Lịch
+- **Đổi tên "Lịch tác nghiệp" thành "Team Nhiếp ảnh"**:
+  - Cập nhật mục Sidebar Menu trong [app/admin/layout.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/layout.tsx) từ `Lịch tác nghiệp` thành `Team Nhiếp ảnh`.
+  - Cập nhật tiêu đề trang và bộ chuyển đổi tổ tác nghiệp tại [app/admin/schedule/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/page.tsx).
+- **Xây dựng Thanh chuyển đổi Tổ tác nghiệp (ICC Teams Roadmap)**:
+  - Thiết kế thanh điều hướng phân hệ tổ tác nghiệp chuẩn Google:
+    - `Team Nhiếp ảnh` (Chính thức hoạt động)
+    - `Team Tin tức - Truyền thông` (Đang phát triển)
+    - `Team Video & Đa phương tiện` (Đang phát triển)
+    - `Team Cộng tác viên Media` (Đang phát triển)
+  - Khi người dùng bấm vào các tổ đang phát triển, hệ thống hiển thị thẻ trạng thái tinh tế kèm lộ trình số hóa và nút quay về Team Nhiếp ảnh.
+- **Loại bỏ triệt để các modal và nút bấm rườm rà tại `/admin/schedule/`**:
+  - Loại bỏ hoàn toàn modal "Đồng bộ từ ICC Online", modal "Bookmarklet 1-Click" và modal "Dán dữ liệu lịch" cũ.
+  - Thu gọn thanh công cụ trên đầu trang chỉ giữ lại 3 tính năng tinh gọn:
+    - `Dán lịch ICC (Tổng quan)`: Điều hướng người dùng sang trang Tổng quan (`/admin/?paste=1`) để sử dụng bảng xem lại (Review Table) chuẩn hóa với tính năng chọn lọc và tùy biến nhóm công việc ICC.
+    - `Tải .ics`: Xuất lịch iCalendar đồng bộ Google Calendar / Apple Calendar.
+    - `Làm mới`: Đọc và cập nhật trực tiếp dữ liệu từ Google Sheet của ICC IUH.
+- **Tối ưu luồng Extension và URL Query Parameter**:
+  - Cập nhật tiện ích Chrome [icc-workflow-extension/content.js](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/icc-workflow-extension/content.js) đẩy dữ liệu thẳng về `/admin/?import_icc=...`.
+  - Bổ sung logic tại [app/admin/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/page.tsx) tự động bắt tham số `import_icc` và `paste` từ URL để mở modal xem lại ngay lập tức.
+  - Đóng gói lại file nén [public/downloads/icc-workflow-extension.zip](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/public/downloads/icc-workflow-extension.zip).
+
+
 
 
 

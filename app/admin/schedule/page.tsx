@@ -3,9 +3,9 @@
 import './schedule.css';
 import { onAuthStateChanged } from 'firebase/auth';
 import { addDoc, collection, doc, getDocs, query, setDoc, where } from 'firebase/firestore';
+import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase';
-import { detectICCCategory, getICCCategoryShortLabel } from '@/lib/icc';
 import {
   DEFAULT_CURRENT_WEEK,
   DEFAULT_GID,
@@ -18,49 +18,6 @@ import {
   type SheetWeekInfo,
 } from '@/lib/schedule-parser';
 
-const SAMPLE_ICC_EVENTS = [
-  {
-    date: '23/11/2026',
-    day: 'Thứ Hai',
-    time: '09:00',
-    title: 'Chụp hình khoảnh khắc (vinh danh, cảm xúc, dấu ấn) tại Lễ Bế giảng và Trao bằng Tốt nghiệp IUH năm 2026 Khoa Luật và Khoa học Chính trị',
-    loc: 'Sân trường',
-    assignee: 'Phan Minh Trí',
-  },
-  {
-    date: '23/11/2026',
-    day: 'Thứ Hai',
-    time: '14:00',
-    title: 'Chụp hình khoảnh khắc (vinh danh, cảm xúc, dấu ấn) tại Lễ Bế giảng và Trao bằng Tốt nghiệp IUH năm 2026 Khoa Công nghệ Hoá học',
-    loc: 'Sân trường',
-    assignee: 'Phan Minh Trí',
-  },
-  {
-    date: '24/11/2026',
-    day: 'Thứ Ba',
-    time: 'Cả ngày',
-    title: 'Nghỉ lễ ngày Văn hóa Việt Nam 24/11',
-    loc: '',
-    assignee: 'Phan Minh Trí',
-  },
-  {
-    date: '24/11/2026',
-    day: 'Thứ Ba',
-    time: '08:00',
-    title: 'Thực hiện cập nhật mua sắm thiết bị, tài sản năm 2027 cá nhân',
-    loc: 'Văn phòng',
-    assignee: 'Phan Minh Trí',
-  },
-  {
-    date: '24/11/2026',
-    day: 'Thứ Ba',
-    time: '09:00',
-    title: 'Chụp hình khoảnh khắc (vinh danh, cảm xúc, dấu ấn) tại Lễ Bế giảng và Trao bằng Tốt nghiệp IUH năm 2026',
-    loc: 'Sân trường',
-    assignee: 'Phan Minh Trí',
-  },
-];
-
 export default function SchedulePage() {
   const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -68,6 +25,9 @@ export default function SchedulePage() {
   const [events, setEvents] = useState<ScheduleEvent[]>([]);
   const [duties, setDuties] = useState<DutyItem[]>([]);
   const [people, setPeople] = useState<string[]>([]);
+
+  // Active Team (Roadmap for ICC Teams)
+  const [activeTeam, setActiveTeam] = useState<'photo' | 'news' | 'video' | 'ctv'>('photo');
 
   // Week selection (Default to current week: Week 48 for Nov 2026)
   const [selectedGid, setSelectedGid] = useState<string>(DEFAULT_CURRENT_WEEK.gid);
@@ -78,27 +38,10 @@ export default function SchedulePage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [periodFilter, setPeriodFilter] = useState<'all' | 'morning' | 'afternoon'>('all');
 
-  // Sync / Modal states
-  const [syncModalOpen, setSyncModalOpen] = useState(false);
-  const [bookmarkletModalOpen, setBookmarkletModalOpen] = useState(false);
-  const [pasteModalOpen, setPasteModalOpen] = useState(false);
-  const [pasteInputText, setPasteInputText] = useState('');
-  const [portalUsername, setPortalUsername] = useState(() => {
-    if (typeof window !== 'undefined') return localStorage.getItem('icc_portal_user') || '';
-    return '';
-  });
-  const [portalPassword, setPortalPassword] = useState('');
-  const [isSyncingPortal, setIsSyncingPortal] = useState(false);
-  const [portalSyncError, setPortalSyncError] = useState<string | null>(null);
-  const [portalEvents, setPortalEvents] = useState<any[]>([]);
-
   // Task integration tracking (IDs of added events)
   const [addedEventIds, setAddedEventIds] = useState<Set<string>>(new Set());
   const [addingId, setAddingId] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-
-  // URL import from Bookmarklet
-  const [bookmarkletImportEvents, setBookmarkletImportEvents] = useState<any[] | null>(null);
 
   const auth = useMemo(() => getFirebaseAuth(), []);
   const db = useMemo(() => getFirebaseDb(), []);
@@ -225,22 +168,18 @@ export default function SchedulePage() {
     handleSelectWeek(currentWeekGid);
   };
 
-  /* ── Check if URL has Bookmarklet import payload ── */
+  /* ── Check URL parameters (team & import) ── */
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
+      const teamParam = params.get('team');
+      if (teamParam && ['photo', 'news', 'video', 'ctv'].includes(teamParam)) {
+        setActiveTeam(teamParam as any);
+      }
       const rawImport = params.get('import_icc');
       if (rawImport) {
-        try {
-          const parsed = JSON.parse(decodeURIComponent(rawImport));
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            setBookmarkletImportEvents(parsed);
-          }
-          // Clean URL
-          window.history.replaceState(null, '', window.location.pathname);
-        } catch (e) {
-          console.error('Lỗi đọc dữ liệu Bookmarklet:', e);
-        }
+        window.location.href = `/admin/?import_icc=${encodeURIComponent(rawImport)}`;
+        return;
       }
     }
   }, []);
@@ -278,163 +217,6 @@ export default function SchedulePage() {
       showToast('Không thể nạp công việc. Vui lòng thử lại!');
     } finally {
       setAddingId(null);
-    }
-  };
-
-  /* ── Xử lý nạp sự kiện từ Bookmarklet ── */
-  const handleSaveBookmarkletEvents = async () => {
-    if (!user || !bookmarkletImportEvents) return;
-    try {
-      const tasksCol = collection(db, 'users', user.uid, 'tasks');
-      for (const ev of bookmarkletImportEvents) {
-        // Chuyển ngày DD/MM/YYYY sang YYYY-MM-DD
-        let formattedDate = new Date().toISOString().slice(0, 10);
-        if (ev.date && ev.date.includes('/')) {
-          const [d, m, y] = ev.date.split('/');
-          formattedDate = `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
-        }
-
-        const autoCategory = detectICCCategory(ev.title);
-
-        await addDoc(tasksCol, {
-          title: ev.title,
-          category: autoCategory,
-          priority: 'Quan trọng',
-          endDate: formattedDate,
-          location: ev.loc || '',
-          collaborator: ev.assignee || '',
-          description: `Đồng bộ từ Lịch công tác cá nhân ICC Online (${ev.time || 'Cả ngày'})`,
-          status: 'doing',
-          isRecurring: false,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-        });
-      }
-
-      showToast(`Đã nạp thành công ${bookmarkletImportEvents.length} sự kiện vào Báo cáo tháng!`);
-      setBookmarkletImportEvents(null);
-      fetchSchedule();
-    } catch (err: any) {
-      showToast('Lỗi khi lưu danh sách sự kiện.');
-    }
-  };
-
-  /* ── Đồng bộ ngầm qua API Portal ── */
-  const handleSyncPortal = async () => {
-    if (!portalUsername.trim() || !portalPassword) {
-      setPortalSyncError('Vui lòng nhập đầy đủ mã nhân sự và mật khẩu.');
-      return;
-    }
-
-    setIsSyncingPortal(true);
-    setPortalSyncError(null);
-
-    try {
-      localStorage.setItem('icc_portal_user', portalUsername.trim());
-      const res = await fetch('/api/sync-icc-portal', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          username: portalUsername.trim(),
-          password: portalPassword,
-        }),
-      });
-
-      const data = await res.json();
-      if (data.success) {
-        setPortalEvents(data.events || []);
-        showToast(`Tìm thấy ${data.count} sự kiện trên ICC Online!`);
-      } else {
-        setPortalSyncError(data.error || 'Đăng nhập không thành công.');
-      }
-    } catch (err: any) {
-      setPortalSyncError('Lỗi kết nối máy chủ ICC. Vui lòng thử lại.');
-    } finally {
-      setIsSyncingPortal(false);
-    }
-  };
-
-  /* ── Phân tích dữ liệu lịch từ Clipboard / Text dán vào ── */
-  const parseClipboardSchedule = (rawText: string) => {
-    const text = rawText.trim();
-    if (!text) return [];
-
-    // 1. Thử parse nếu là JSON
-    if (text.startsWith('[') && text.endsWith(']')) {
-      try {
-        const parsed = JSON.parse(text);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      } catch (e) {}
-    }
-
-    // 2. Parse text bảng sao chép trực tiếp từ web ICC
-    const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
-    const result: any[] = [];
-    let curDate = '';
-    let curDay = '';
-
-    for (const line of lines) {
-      if (
-        line.toUpperCase().includes('THỜI GIAN') &&
-        line.toUpperCase().includes('NỘI DUNG')
-      ) {
-        continue;
-      }
-
-      const dateMatch = line.match(/(\d{1,2}\/\d{1,2}\/\d{4})/);
-      if (dateMatch) {
-        curDate = dateMatch[1];
-        const dayMatch = line.match(/(Thứ\s*[^\(\n\+]+|CN|Chủ\s*nhật)/i);
-        if (dayMatch) curDay = dayMatch[1].trim();
-      }
-
-      const timeMatch = line.match(/(\b\d{1,2}:\d{2}\b|Cả ngày)/i);
-      const timeStr = timeMatch ? timeMatch[1] : '';
-
-      const parts = line.split(/\t+|\s{3,}/).map((p) => p.trim()).filter(Boolean);
-      let title = '';
-      let loc = '';
-
-      for (const p of parts) {
-        if (p === curDate || p === curDay || p === timeStr || p === `(${curDate})`) continue;
-        if (['(null)', 'Sân trường', 'Văn phòng', 'Hội trường A', 'Hội trường E'].includes(p)) {
-          loc = p === '(null)' ? '' : p;
-        } else if (p.length > title.length && !p.match(/^\d{1,2}:\d{2}$/)) {
-          title = p;
-        }
-      }
-
-      if (title && title.length > 3 && title.toUpperCase() !== 'NỘI DUNG') {
-        result.push({
-          date: curDate,
-          day: curDay,
-          time: timeStr || 'Cả ngày',
-          title,
-          loc,
-          assignee: 'Phan Minh Trí',
-        });
-      }
-    }
-
-    return result;
-  };
-
-  const handleReadClipboard = async () => {
-    try {
-      const text = await navigator.clipboard.readText();
-      if (text) {
-        setPasteInputText(text);
-        const parsed = parseClipboardSchedule(text);
-        if (parsed.length > 0) {
-          setBookmarkletImportEvents(parsed);
-          setPasteModalOpen(false);
-          showToast(`Đã nhận diện thành công ${parsed.length} sự kiện từ bộ nhớ tạm!`);
-        } else {
-          showToast('Chưa tìm thấy dòng sự kiện nào trong bộ nhớ tạm.');
-        }
-      }
-    } catch (err) {
-      showToast('Vui lòng dán trực tiếp nội dung vào ô bên dưới.');
     }
   };
 
@@ -536,8 +318,6 @@ export default function SchedulePage() {
     return Array.from(dayMap.values()).sort((a, b) => a.date.localeCompare(b.date));
   }, [filteredEvents, duties]);
 
-  const bookmarkletCode = `javascript:(function(){try{var allTables=[document];document.querySelectorAll('iframe').forEach(function(f){try{if(f.contentDocument)allTables.push(f.contentDocument);}catch(e){}});var events=[];var curDay='',curDate='';allTables.forEach(function(d){d.querySelectorAll('table tr').forEach(function(r){var tds=Array.from(r.querySelectorAll('td'));if(!tds.length)return;var time='',title='',loc='',assignee='';var firstText=tds[0].innerText.trim();var dateMatch=firstText.match(/(\\d{1,2}\\/\\d{1,2}\\/\\d{4})/);if(dateMatch){curDate=dateMatch[1];var dm=firstText.match(/(Th\\u1ee9\\s*[^\\(\\n\\+]+|CN|Ch\\u1ee7\\s*nh\\u1eadt)/i);if(dm)curDay=dm[1].trim();time=(tds[1]?tds[1].innerText:'').trim();title=(tds[2]?tds[2].innerText:'').trim();loc=(tds[3]?tds[3].innerText:'').trim().replace(/\\(null\\)/gi,'').trim();assignee=(tds[4]?tds[4].innerText:'').trim();}else{time=firstText;title=(tds[1]?tds[1].innerText:'').trim();loc=(tds[2]?tds[2].innerText:'').trim().replace(/\\(null\\)/gi,'').trim();assignee=(tds[3]?tds[3].innerText:'').trim();}if(!title||title.toUpperCase()==='N\\u1ed8I DUNG'||title==='---'||title.length<3)return;events.push({date:curDate,day:curDay,time:time||'C\\u1ea3 ng\\u00e0y',title:title,loc:loc,assignee:assignee||'Phan Minh Tr\\u00ed'});});});if(!events.length){alert('Kh\\u00f4ng t\\u00ecm th\\u1ea5y b\\u1ea3ng l\\u1ecbch c\\u00f4ng t\\u00e1c n\\u00e0o tr\\u00ean trang n\\u00e0y!');return;}var jsonStr=JSON.stringify(events);try{navigator.clipboard.writeText(jsonStr);}catch(e){}var old=document.getElementById('wp-hud');if(old)old.remove();var box=document.createElement('div');box.id='wp-hud';box.style.cssText='position:fixed;bottom:20px;right:20px;z-index:9999999;width:360px;background:#fff;border:2px solid #0284c7;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,0.25);font-family:sans-serif;padding:16px;color:#0f172a;';box.innerHTML='<div style=\"display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;\"><b style=\"color:#0369a1;font-size:15px;\">WorkPro: \u0110\u00e3 b\u00f3c t\u00e1ch '+events.length+' l\u1ecbch!</b><button id=\"wp-x\" style=\"border:none;background:#f1f5f9;border-radius:50%;width:22px;height:22px;cursor:pointer;\">\u2715</button></div><p style=\"font-size:12px;color:#475569;margin:0 0 10px;\">\u0110\u00e3 t\u1ef1 \u0111\u1ed9ng sao ch\u00e9p v\u00e0o b\u1ed9 nh\u1edb t\u1ea1m. B\u1ea1n h\u00e3y b\u1ea5m n\u00fat b\u00ean d\u01b0\u1edbi \u0111\u1ec3 n\u1ea1p:</p><div style=\"display:flex;gap:6px;\"><button id=\"wp-go\" style=\"flex:1;padding:8px;background:#0284c7;color:#fff;border:none;border-radius:6px;font-weight:700;font-size:12px;cursor:pointer;\">M\u1edf WorkPro \u0111\u1ec3 n\u1ea1p</button><button id=\"wp-cp\" style=\"flex:1;padding:8px;background:#f8fafc;color:#0369a1;border:1px solid #bae6fd;border-radius:6px;font-weight:600;font-size:12px;cursor:pointer;\">Sao ch\u00e9p JSON</button></div>';document.body.appendChild(box);document.getElementById('wp-x').onclick=function(){box.remove();};document.getElementById('wp-cp').onclick=function(){navigator.clipboard.writeText(jsonStr);alert('\u0110\u00e3 sao ch\u00e9p JSON! V\u00e0o WorkPro b\u1ea5m D\u00e1n d\u1eef li\u1ec7u.');};document.getElementById('wp-go').onclick=function(){window.open('http://localhost:3000/admin/schedule/?import_icc='+encodeURIComponent(jsonStr),'_blank');};try{window.open('http://localhost:3000/admin/schedule/?import_icc='+encodeURIComponent(jsonStr),'_blank');}catch(e){}}catch(e){alert('L\\u1ed7i b\\u00f3c t\\u00e1ch: '+e.message);}})();`;
-
   return (
     <section className="sched-container">
       {/* Toast Notification */}
@@ -547,129 +327,85 @@ export default function SchedulePage() {
         </div>
       )}
 
-      {/* Banner Import từ Bookmarklet */}
-      {bookmarkletImportEvents && (
-        <div style={{ padding: '16px 20px', background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: 14, display: 'flex', flexDirection: 'column', gap: 14, marginBottom: 20 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-            <div>
-              <h4 style={{ margin: 0, color: '#1e3a8a', fontSize: 16, fontWeight: 700 }}>
-                Phát hiện {bookmarkletImportEvents.length} sự kiện từ Lịch ICC Online!
-              </h4>
-              <p style={{ margin: '4px 0 0', color: '#3b82f6', fontSize: 13 }}>
-                Đã tự động nhận diện và phân loại nhóm việc ICC chuẩn cho từng mục.
-              </p>
-            </div>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <button type="button" className="sched-btn" onClick={() => setBookmarkletImportEvents(null)}>
-                Bỏ qua
-              </button>
-              <button type="button" className="sched-btn sched-btn-primary" onClick={handleSaveBookmarkletEvents}>
-                Nạp tất cả {bookmarkletImportEvents.length} mục vào Báo cáo tháng
-              </button>
-            </div>
-          </div>
-
-          {/* Danh sách xem trước chi tiết */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 240, overflowY: 'auto' }}>
-            {bookmarkletImportEvents.map((ev, idx) => {
-              const catKey = detectICCCategory(ev.title);
-              const catLabel = getICCCategoryShortLabel(catKey);
-              return (
-                <div
-                  key={idx}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: 12,
-                    padding: '8px 14px',
-                    background: '#ffffff',
-                    borderRadius: 10,
-                    border: '1px solid #dbeafe',
-                    fontSize: 13,
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 1, minWidth: 0 }}>
-                    <span style={{ fontWeight: 700, color: '#1d4ed8', whiteSpace: 'nowrap' }}>
-                      {ev.day ? `${ev.day} ` : ''}({ev.date})
-                    </span>
-                    <span style={{ padding: '2px 8px', borderRadius: 6, background: '#f1f5f9', fontWeight: 600, fontSize: 12, whiteSpace: 'nowrap' }}>
-                      {ev.time}
-                    </span>
-                    <span style={{ color: '#1e293b', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>
-                      {ev.title}
-                    </span>
-                    {ev.loc && (
-                      <span style={{ color: '#64748b', fontSize: 12, whiteSpace: 'nowrap' }}>
-                        [{ev.loc}]
-                      </span>
-                    )}
-                  </div>
-                  <span
-                    style={{
-                      padding: '3px 10px',
-                      borderRadius: 12,
-                      background: '#e0f2fe',
-                      color: '#0369a1',
-                      fontWeight: 600,
-                      fontSize: 11,
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    {catLabel}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
+      {/* ─── Team Switcher (Lộ trình các tổ tác nghiệp ICC) ─── */}
+      <div className="sched-team-tabs">
+        <button
+          type="button"
+          className={`sched-team-tab ${activeTeam === 'photo' ? 'active' : ''}`}
+          onClick={() => setActiveTeam('photo')}
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M14.5 4h-5L7.7 6.5H4.5A2.5 2.5 0 0 0 2 9v9.5A2.5 2.5 0 0 0 4.5 21h15a2.5 2.5 0 0 0 2.5-2.5V9a2.5 2.5 0 0 0-2.5-2.5h-3.2L14.5 4Z" />
+            <circle cx="12" cy="13.5" r="3.75" />
+          </svg>
+          Team Nhiếp ảnh
+        </button>
+        <button
+          type="button"
+          className={`sched-team-tab ${activeTeam === 'news' ? 'active' : ''}`}
+          onClick={() => setActiveTeam('news')}
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2" />
+            <path d="M18 14h-8" />
+            <path d="M15 18h-5" />
+            <path d="M10 6h8v4h-8V6Z" />
+          </svg>
+          Team Tin tức - Truyền thông
+          <span className="sched-team-badge-dev">Đang phát triển</span>
+        </button>
+        <button
+          type="button"
+          className={`sched-team-tab ${activeTeam === 'video' ? 'active' : ''}`}
+          onClick={() => setActiveTeam('video')}
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="m22 8-6 4 6 4V8Z" />
+            <rect width="14" height="12" x="2" y="6" rx="2" ry="2" />
+          </svg>
+          Team Video
+          <span className="sched-team-badge-dev">Đang phát triển</span>
+        </button>
+        <button
+          type="button"
+          className={`sched-team-tab ${activeTeam === 'ctv' ? 'active' : ''}`}
+          onClick={() => setActiveTeam('ctv')}
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+          Team Cộng tác viên
+          <span className="sched-team-badge-dev">Đang phát triển</span>
+        </button>
+      </div>
 
       {/* ─── 1. Header ─── */}
       <header className="sched-header">
         <div className="sched-header-title">
-          <h1>Lịch tác nghiệp &amp; Nhiếp ảnh</h1>
+          <h1>
+            {activeTeam === 'photo' && 'Team Nhiếp ảnh'}
+            {activeTeam === 'news' && 'Team Tin tức - Truyền thông'}
+            {activeTeam === 'video' && 'Team Video & Đa phương tiện'}
+            {activeTeam === 'ctv' && 'Team Cộng tác viên Media'}
+          </h1>
           <span className="sched-badge-unit">ICC - IUH</span>
         </div>
 
         <div className="sched-header-tools">
-          <button
-            type="button"
+          <Link
+            href="/admin/?paste=1"
             className="sched-tool-btn"
-            onClick={() => setSyncModalOpen(true)}
-            title="Đồng bộ trực tiếp từ website ICC Online"
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-              <path d="M3 3v5h5" />
-              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
-              <path d="M16 16h5v5" />
-            </svg>
-            Đồng bộ ICC Online
-          </button>
-          <button
-            type="button"
-            className="sched-tool-btn"
-            onClick={() => setBookmarkletModalOpen(true)}
-            title="Sử dụng tiện ích Bookmarklet trên trình duyệt"
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
-            </svg>
-            Bookmarklet
-          </button>
-          <button
-            type="button"
-            className="sched-tool-btn"
-            onClick={() => setPasteModalOpen(true)}
-            title="Dán dữ liệu từ ICC (Clipboard hoặc Text)"
+            title="Chuyển sang trang Tổng quan để Dán lịch ICC"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
               <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
             </svg>
-            Dán dữ liệu
-          </button>
+            Dán lịch ICC (Tổng quan)
+          </Link>
           <button
             type="button"
             className="sched-tool-btn"
@@ -712,7 +448,35 @@ export default function SchedulePage() {
         </div>
       </header>
 
-      {/* ─── 2. Google-Style Unified Control Bar ─── */}
+      {/* ─── Roadmap Placeholder for In-Development Teams ─── */}
+      {activeTeam !== 'photo' ? (
+        <div className="sched-team-dev-card">
+          <div className="sched-team-dev-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 14 14" />
+            </svg>
+          </div>
+          <h3 className="sched-team-dev-title">
+            {activeTeam === 'news' && 'Team Tin tức & Truyền thông'}
+            {activeTeam === 'video' && 'Team Video & Đa phương tiện'}
+            {activeTeam === 'ctv' && 'Team Cộng tác viên Media'}
+          </h3>
+          <p className="sched-team-dev-desc">
+            Phân hệ này đang được hoàn thiện theo lộ trình số hóa quy trình tác nghiệp của Trung tâm Thông tin - Truyền thông (ICC - IUH). Vui lòng sử dụng phân hệ Team Nhiếp ảnh trong thời gian cấu hình dữ liệu.
+          </p>
+          <button
+            type="button"
+            className="sched-tool-btn sched-tool-btn-primary"
+            onClick={() => setActiveTeam('photo')}
+            style={{ marginTop: 8 }}
+          >
+            Quay về Team Nhiếp ảnh
+          </button>
+        </div>
+      ) : (
+        <>
+          {/* ─── 2. Google-Style Unified Control Bar ─── */}
       <div className="sched-control-bar">
         <div className="sched-control-left">
           {/* Week Navigator */}
@@ -983,229 +747,7 @@ export default function SchedulePage() {
           })}
         </div>
       )}
-
-      {/* ═══ MODAL ĐỒNG BỘ TỪ ICC ONLINE (GIẢI PHÁP 1) ═══ */}
-      {syncModalOpen && (
-        <div className="dialog-backdrop" onClick={(e) => e.target === e.currentTarget && setSyncModalOpen(false)}>
-          <div className="dialog-card" style={{ maxWidth: 540 }}>
-            <div className="dialog-head">
-              <h3 className="dialog-title">Đồng bộ từ ICC Online (icc.iuh.edu.vn)</h3>
-              <button type="button" className="btn btn-secondary" onClick={() => setSyncModalOpen(false)}>
-                Đóng
-              </button>
-            </div>
-
-            <p style={{ margin: '0 0 16px', fontSize: 13, color: '#64748b' }}>
-              Nhập tài khoản cổng thông tin nội bộ của bạn để trích xuất lịch trực tiếp từ hệ thống trường.
-            </p>
-
-            {portalSyncError && (
-              <div style={{ padding: '8px 12px', background: '#fee2e2', color: '#b91c1c', borderRadius: 8, fontSize: 13, fontWeight: 600, marginBottom: 12 }}>
-                {portalSyncError}
-              </div>
-            )}
-
-            <div className="dialog-grid">
-              <input
-                className="input"
-                placeholder="Mã số nhân sự (username)"
-                value={portalUsername}
-                onChange={(e) => setPortalUsername(e.target.value)}
-              />
-              <input
-                className="input"
-                type="password"
-                placeholder="Mật khẩu"
-                value={portalPassword}
-                onChange={(e) => setPortalPassword(e.target.value)}
-              />
-
-              <button
-                type="button"
-                className="btn btn-primary"
-                disabled={isSyncingPortal}
-                onClick={handleSyncPortal}
-                style={{ width: '100%', justifyContent: 'center' }}
-              >
-                {isSyncingPortal ? 'Đang kết nối ICC Online...' : 'Đăng nhập & Trích xuất lịch'}
-              </button>
-
-              {portalEvents.length > 0 && (
-                <div style={{ marginTop: 14, padding: 12, background: '#f8fafc', borderRadius: 10, border: '1px solid #e2e8f0' }}>
-                  <div style={{ fontWeight: 700, fontSize: 14, color: '#0f172a', marginBottom: 8 }}>
-                    Tìm thấy {portalEvents.length} sự kiện:
-                  </div>
-                  <div style={{ maxHeight: 200, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
-                    {portalEvents.map((ev, i) => (
-                      <div key={i} style={{ fontSize: 12, padding: '4px 8px', background: '#fff', borderRadius: 6, border: '1px solid #e2e8f0' }}>
-                        <b>{ev.time} {ev.weekday} ({ev.date}):</b> {ev.title} {ev.location ? `[${ev.location}]` : ''}
-                      </div>
-                    ))}
-                  </div>
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    style={{ width: '100%', marginTop: 12, justifyContent: 'center' }}
-                    onClick={async () => {
-                      setBookmarkletImportEvents(portalEvents);
-                      setSyncModalOpen(false);
-                    }}
-                  >
-                    Nạp danh sách này vào Báo cáo tháng
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ═══ MODAL BOOKMARKLET 1-CLICK (GIẢI PHÁP 2) ═══ */}
-      {bookmarkletModalOpen && (
-        <div className="dialog-backdrop" onClick={(e) => e.target === e.currentTarget && setBookmarkletModalOpen(false)}>
-          <div className="dialog-card" style={{ maxWidth: 580 }}>
-            <div className="dialog-head">
-              <h3 className="dialog-title">Tiện ích Bookmarklet 1-Click</h3>
-              <button type="button" className="btn btn-secondary" onClick={() => setBookmarkletModalOpen(false)}>
-                Đóng
-              </button>
-            </div>
-
-            <div style={{ fontSize: 14, color: '#334155', lineHeight: 1.6, display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <p style={{ margin: 0 }}>
-                <b>Không cần nhập mật khẩu:</b> Giải pháp này cho phép bạn xuất dữ liệu ngay lập tức khi đang xem trang lịch trên trình duyệt!
-              </p>
-
-              <div style={{ padding: '16px', background: '#eff6ff', borderRadius: 12, border: '2px dashed #93c5fd', textAlign: 'center' }}>
-                <p style={{ margin: '0 0 10px', fontSize: 13, color: '#1e40af', fontWeight: 600 }}>
-                  Kéo nút màu xanh này thả lên <b>Thanh Dấu trang (Bookmarks bar)</b> của Chrome:
-                </p>
-                <a
-                  href={bookmarkletCode}
-                  className="btn btn-primary"
-                  onClick={(e) => e.preventDefault()}
-                  style={{ display: 'inline-flex', padding: '10px 20px', fontSize: 14, fontWeight: 700, cursor: 'grab', boxShadow: '0 4px 12px rgba(2, 132, 199, 0.3)' }}
-                >
-                  Đẩy sang WorkPro
-                </a>
-              </div>
-
-              <div style={{ background: '#f8fafc', padding: '12px 16px', borderRadius: 10, border: '1px solid #e2e8f0', fontSize: 13 }}>
-                <b>Cách dùng:</b>
-                <ol style={{ margin: '6px 0 0', paddingLeft: 20 }}>
-                  <li>Mở trang <code>https://icc.iuh.edu.vn/online/modules/lichcongtac/</code> trên trình duyệt.</li>
-                  <li>Click vào nút bookmark <b>`Đẩy sang WorkPro`</b> trên thanh dấu trang.</li>
-                  <li>Toàn bộ lịch trên màn hình sẽ tự động chuyển thẳng sang WorkPro để làm báo cáo!</li>
-                </ol>
-              </div>
-
-              <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  style={{ flex: 1, justifyContent: 'center' }}
-                  onClick={() => {
-                    navigator.clipboard.writeText(bookmarkletCode);
-                    showToast('Đã sao chép mã Bookmarklet vào bộ nhớ tạm!');
-                  }}
-                >
-                  Sao chép mã JavaScript
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  style={{ flex: 1, justifyContent: 'center', borderColor: '#bfdbfe', background: '#eff6ff', color: '#1e40af' }}
-                  onClick={() => {
-                    setBookmarkletImportEvents(SAMPLE_ICC_EVENTS);
-                    setBookmarkletModalOpen(false);
-                    showToast('Đã nạp 5 lịch mẫu (Tuần 48) để bạn kiểm tra!');
-                  }}
-                >
-                  Thử nạp 5 lịch mẫu (Tuần 48)
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ═══ MODAL DÁN DỮ LIỆU LỊCH NHANH (GIẢI PHÁP 3) ═══ */}
-      {pasteModalOpen && (
-        <div className="dialog-backdrop" onClick={(e) => e.target === e.currentTarget && setPasteModalOpen(false)}>
-          <div className="dialog-card" style={{ maxWidth: 620 }}>
-            <div className="dialog-head">
-              <h3 className="dialog-title">Dán dữ liệu lịch từ ICC (Nhập nhanh)</h3>
-              <button type="button" className="btn btn-secondary" onClick={() => setPasteModalOpen(false)}>
-                Đóng
-              </button>
-            </div>
-
-            <div style={{ fontSize: 14, color: '#334155', lineHeight: 1.6, display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <p style={{ margin: 0 }}>
-                Bạn chỉ cần bôi đen bảng lịch trên trang ICC rồi bấm <b>Ctrl+C (hoặc Cmd+C)</b>, sau đó bấm nút bên dưới hoặc dán vào ô nhập:
-              </p>
-
-              <div style={{ display: 'flex', gap: 8 }}>
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={handleReadClipboard}
-                  style={{ flex: 1, justifyContent: 'center' }}
-                >
-                  Dán nhanh từ Bộ nhớ tạm (Clipboard)
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={() => {
-                    setBookmarkletImportEvents(SAMPLE_ICC_EVENTS);
-                    setPasteModalOpen(false);
-                    showToast('Đã nạp 5 lịch mẫu (Tuần 48) từ ảnh chụp ICC!');
-                  }}
-                  style={{ borderColor: '#bfdbfe', background: '#eff6ff', color: '#1e40af' }}
-                >
-                  Dán 5 lịch mẫu (Tuần 48)
-                </button>
-              </div>
-
-              <textarea
-                className="input"
-                rows={6}
-                placeholder="Hoặc dán trực tiếp (Ctrl+V) nội dung bảng hoặc chuỗi JSON từ ICC vào đây..."
-                value={pasteInputText}
-                onChange={(e) => setPasteInputText(e.target.value)}
-                style={{ width: '100%', fontFamily: 'monospace', fontSize: 12, padding: 10 }}
-              />
-
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={() => setPasteModalOpen(false)}
-                >
-                  Hủy
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  disabled={!pasteInputText.trim()}
-                  onClick={() => {
-                    const parsed = parseClipboardSchedule(pasteInputText);
-                    if (parsed.length > 0) {
-                      setBookmarkletImportEvents(parsed);
-                      setPasteModalOpen(false);
-                      showToast(`Đã nhận diện thành công ${parsed.length} sự kiện!`);
-                    } else {
-                      showToast('Không tìm thấy sự kiện nào trong nội dung đã dán.');
-                    }
-                  }}
-                >
-                  Nhận diện &amp; Nạp vào Báo cáo
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+        </>
       )}
     </section>
   );

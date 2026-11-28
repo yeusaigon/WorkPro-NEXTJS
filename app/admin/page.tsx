@@ -264,6 +264,32 @@ export default function AdminPage() {
           date: date || undefined,
         });
       }
+
+      // Handle import_icc payload or paste trigger
+      const rawImport = params.get('import_icc');
+      const openPaste = params.get('paste');
+      if (rawImport) {
+        try {
+          const parsed = JSON.parse(decodeURIComponent(rawImport));
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            setParsedEvents(
+              parsed.map((e) => ({
+                ...e,
+                checked: true,
+                category: e.category || detectICCCategory(e.title),
+              }))
+            );
+            setPasteModalOpen(true);
+            showToast(`Đã nhận ${parsed.length} sự kiện từ Lịch ICC Online!`);
+          }
+          window.history.replaceState(null, '', window.location.pathname);
+        } catch (e) {
+          console.error('Lỗi đọc dữ liệu import_icc:', e);
+        }
+      } else if (openPaste === '1' || openPaste === 'true') {
+        setPasteModalOpen(true);
+        window.history.replaceState(null, '', window.location.pathname);
+      }
     }
 
     let offTasks: (() => void) | undefined;

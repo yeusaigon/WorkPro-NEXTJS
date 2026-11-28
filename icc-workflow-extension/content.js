@@ -162,7 +162,7 @@
         return;
       }
       const jsonStr = encodeURIComponent(JSON.stringify(events));
-      window.open('http://localhost:3000/admin/schedule/?import_icc=' + jsonStr, '_blank');
+      window.open('http://localhost:3000/admin/?import_icc=' + jsonStr, '_blank');
     };
 
     // Nút 2: Xuất file Excel
