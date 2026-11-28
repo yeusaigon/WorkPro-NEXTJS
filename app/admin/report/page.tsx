@@ -23,12 +23,19 @@ import {
   BorderStyle,
   Packer,
 } from "docx";
+import {
+  ICC_CATEGORIES,
+  ICC_DEFAULT_SECTIONS,
+  getICCCategoryShortLabel,
+  getICCSectionTitle,
+} from "@/lib/icc";
 
 /* ─── Types ─── */
 
 interface TaskItem {
   id: string;
   title: string;
+  category?: string;
   description?: string;
   collaborator?: string;
   priority?: string;
@@ -45,6 +52,7 @@ interface ReportItem {
   title: string;
   isGroup: boolean;
   reportInclude: boolean;
+  category?: string;
   description?: string;
   collaborator?: string;
   startDate?: string;
@@ -187,6 +195,7 @@ export default function ReportPage() {
             return t
               ? {
                   ...i,
+                  category: t.category,
                   description: t.description,
                   collaborator: t.collaborator,
                   startDate: t.startDate,
@@ -214,6 +223,7 @@ export default function ReportPage() {
               ...uniqueNewTasks.map((t) => ({
                 id: t.id,
                 title: t.title,
+                category: t.category,
                 isGroup: false,
                 reportInclude: true,
                 description: t.description,
@@ -234,19 +244,50 @@ export default function ReportPage() {
             uniqueMonthTasks.push(t);
           }
         }
-        items = uniqueMonthTasks
-          .sort((a, b) => new Date(a.startDate || "").getTime() - new Date(b.startDate || "").getTime())
-          .map((t) => ({
-            id: t.id,
-            title: t.title,
-            isGroup: false,
-            reportInclude: true,
-            description: t.description,
-            collaborator: t.collaborator,
-            startDate: t.startDate,
-            endDate: t.endDate,
-            status: t.status,
-          }));
+        
+        // Sắp xếp theo ngày
+        const sorted = uniqueMonthTasks.sort((a, b) => new Date(a.startDate || a.endDate || "").getTime() - new Date(b.startDate || b.endDate || "").getTime());
+        
+        // Tự động phân nhóm công việc vào các phần chuẩn ICC
+        const sec1Tasks = sorted.filter((t) => !t.category || t.category === "chup_hinh" || t.category === "tin_bai");
+        const sec2Tasks = sorted.filter((t) => t.category === "tuyen_sinh");
+        const sec3Tasks = sorted.filter((t) => t.category === "tot_nghiep");
+        const sec4Tasks = sorted.filter((t) => t.category === "phoi_hop");
+        const sec5Tasks = sorted.filter((t) => t.category === "dang_vien" || t.category === "thiet_bi" || t.category === "sang_kien" || t.category === "khac");
+        const secKeHoachTasks = sorted.filter((t) => t.category === "ke_hoach");
+
+        const toReportItem = (t: TaskItem): ReportItem => ({
+          id: t.id,
+          title: t.title,
+          category: t.category,
+          isGroup: false,
+          reportInclude: true,
+          description: t.description,
+          collaborator: t.collaborator,
+          startDate: t.startDate,
+          endDate: t.endDate,
+          status: t.status,
+        });
+
+        items = [
+          { id: `grp_icc_1_${Date.now()}`, title: "1. Hoạt động truyền thông (Chụp hình & Tin bài)", isGroup: true, reportInclude: true },
+          ...sec1Tasks.map(toReportItem),
+          { id: `grp_icc_2_${Date.now()}`, title: "2. Hoạt động hỗ trợ tuyển sinh", isGroup: true, reportInclude: true },
+          ...sec2Tasks.map(toReportItem),
+          { id: `grp_icc_3_${Date.now()}`, title: "3. Tổ chức sự kiện tại trường (Chụp hình tốt nghiệp)", isGroup: true, reportInclude: true },
+          ...sec3Tasks.map(toReportItem),
+          { id: `grp_icc_4_${Date.now()}`, title: "4. Hoạt động phối hợp với các đơn vị trong trường", isGroup: true, reportInclude: true },
+          ...sec4Tasks.map(toReportItem),
+          { id: `grp_icc_5_${Date.now()}`, title: "5. Công tác Đảng viên & các hoạt động khác", isGroup: true, reportInclude: true },
+          ...sec5Tasks.map(toReportItem),
+        ];
+
+        if (secKeHoachTasks.length > 0) {
+          items.push(
+            { id: `grp_icc_kehoach_${Date.now()}`, title: "Kế hoạch công tác tháng tới", isGroup: true, reportInclude: true },
+            ...secKeHoachTasks.map(toReportItem)
+          );
+        }
       }
 
       // Đảm bảo không trùng ID
@@ -367,30 +408,39 @@ export default function ReportPage() {
     [saveLayout]
   );
 
-  // Mẫu khung chuẩn ICC nhanh 1-Click
+  // Mẫu khung chuẩn ICC nhanh 1-Click: Tự động gom nhóm các việc theo category
   const applyICCPresets = useCallback(() => {
-    if (!confirm("Tự động áp dụng khung các phần chuẩn ICC cho báo cáo tháng này?")) return;
-    const iccSections = [
-      "1. Hoạt động truyền thông (Chụp hình & Tin bài)",
-      "2. Hoạt động hỗ trợ tuyển sinh",
-      "3. Tổ chức sự kiện tại trường (Chụp hình tốt nghiệp)",
-      "4. Hoạt động phối hợp với các đơn vị trong trường",
-      "5. Công tác Đảng viên & các hoạt động khác",
-    ];
+    if (!confirm("Tự động gom nhóm toàn bộ công việc theo khuôn chuẩn ICC?")) return;
     setReportItems((prev) => {
       const currentTasks = prev.filter((i) => !i.isGroup);
-      const newItems: ReportItem[] = [];
-      iccSections.forEach((secName, idx) => {
-        newItems.push({
-          id: `grp_icc_${idx}_${Date.now()}`,
-          title: secName,
-          isGroup: true,
-          reportInclude: true,
-        });
-        if (idx === 0) {
-          newItems.push(...currentTasks);
-        }
-      });
+
+      const sec1Tasks = currentTasks.filter((t) => !t.category || t.category === "chup_hinh" || t.category === "tin_bai");
+      const sec2Tasks = currentTasks.filter((t) => t.category === "tuyen_sinh");
+      const sec3Tasks = currentTasks.filter((t) => t.category === "tot_nghiep");
+      const sec4Tasks = currentTasks.filter((t) => t.category === "phoi_hop");
+      const sec5Tasks = currentTasks.filter((t) => t.category === "dang_vien" || t.category === "thiet_bi" || t.category === "sang_kien" || t.category === "khac");
+      const secKeHoachTasks = currentTasks.filter((t) => t.category === "ke_hoach");
+
+      const newItems: ReportItem[] = [
+        { id: `grp_icc_1_${Date.now()}`, title: "1. Hoạt động truyền thông (Chụp hình & Tin bài)", isGroup: true, reportInclude: true },
+        ...sec1Tasks,
+        { id: `grp_icc_2_${Date.now()}`, title: "2. Hoạt động hỗ trợ tuyển sinh", isGroup: true, reportInclude: true },
+        ...sec2Tasks,
+        { id: `grp_icc_3_${Date.now()}`, title: "3. Tổ chức sự kiện tại trường (Chụp hình tốt nghiệp)", isGroup: true, reportInclude: true },
+        ...sec3Tasks,
+        { id: `grp_icc_4_${Date.now()}`, title: "4. Hoạt động phối hợp với các đơn vị trong trường", isGroup: true, reportInclude: true },
+        ...sec4Tasks,
+        { id: `grp_icc_5_${Date.now()}`, title: "5. Công tác Đảng viên & các hoạt động khác", isGroup: true, reportInclude: true },
+        ...sec5Tasks,
+      ];
+
+      if (secKeHoachTasks.length > 0) {
+        newItems.push(
+          { id: `grp_icc_kehoach_${Date.now()}`, title: "Kế hoạch công tác tháng tới", isGroup: true, reportInclude: true },
+          ...secKeHoachTasks
+        );
+      }
+
       return newItems;
     });
     setTimeout(() => saveLayout(), 50);
@@ -927,11 +977,16 @@ export default function ReportPage() {
                       <span
                         className={`rp-item-title ${!item.reportInclude ? "rp-line-through" : ""}`}
                         onClick={item.isGroup ? () => renameGroup(idx, item.title) : undefined}
-                        style={item.isGroup ? { cursor: "pointer" } : undefined}
+                        style={item.isGroup ? { cursor: "pointer", fontWeight: 700 } : undefined}
                         title={item.isGroup ? "Nhấp để đổi tên nhóm" : item.title}
                       >
                         {item.title}
                       </span>
+                      {item.category && !item.isGroup ? (
+                        <span style={{ fontSize: 11, padding: "1px 6px", borderRadius: 4, background: "#f0f9ff", color: "#0369a1", fontWeight: 600, border: "1px solid #bae6fd", whiteSpace: "nowrap" }}>
+                          {getICCCategoryShortLabel(item.category)}
+                        </span>
+                      ) : null}
                       {item.isGroup && (
                         <button
                           className="rp-delete-btn"

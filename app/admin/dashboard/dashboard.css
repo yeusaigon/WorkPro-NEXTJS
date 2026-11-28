@@ -490,8 +490,14 @@
   .work-toolbar-filters {
     width: 100%;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 6px;
+  }
+
+  .work-toolbar-filters > * {
+    flex: 1 1 130px;
+    min-width: 0;
   }
 
   .work-control {

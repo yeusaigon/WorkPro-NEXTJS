@@ -14,10 +14,12 @@ import {
 } from 'firebase/firestore';
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase';
+import { ICC_CATEGORIES, getICCCategoryShortLabel } from '@/lib/icc';
 
 type Task = {
   id: string;
   title: string;
+  category?: string;
   priority?: string;
   endDate?: string;
   description?: string;
@@ -43,6 +45,7 @@ type TaskStats = {
 
 const emptyForm = {
   title: '',
+  category: '',
   priority: 'Thường',
   endDate: '',
   description: '',
@@ -146,6 +149,7 @@ export default function AdminPage() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterMonth, setFilterMonth] = useState('');
+  const [filterCategory, setFilterCategory] = useState('');
   const [sortBy, setSortBy] = useState('priority_desc');
   const [activeFilter, setActiveFilter] = useState<'doing' | 'overdue' | 'completed'>('doing');
   const [subtasks, setSubtasks] = useState<{ title: string; isCompleted: boolean }[]>([]);
@@ -308,6 +312,10 @@ export default function AdminPage() {
       list = list.filter((task) => (task.endDate || '').startsWith(filterMonth));
     }
 
+    if (filterCategory) {
+      list = list.filter((task) => task.category === filterCategory);
+    }
+
     list = list.filter((task) => {
       const effectiveStatus = getEffectiveTaskStatus(task, todayKey);
       return effectiveStatus === activeFilter;
@@ -357,6 +365,7 @@ export default function AdminPage() {
       setEditingId(task.id);
       setForm({
         title: task.title || '',
+        category: task.category || '',
         priority: task.priority || 'Thường',
         endDate: task.endDate || '',
         description: task.description || '',
@@ -395,6 +404,7 @@ export default function AdminPage() {
     try {
       const payload = {
         title: form.title.trim(),
+        category: form.category || '',
         priority: form.priority,
         endDate: form.endDate,
         description: form.description.trim(),
@@ -542,6 +552,22 @@ export default function AdminPage() {
 
           <select
             className="work-control"
+            value={filterCategory}
+            onChange={(e) => setFilterCategory(e.target.value)}
+            aria-label="Lọc theo nhóm ICC"
+            title="Lọc theo nhóm công việc chuẩn ICC"
+            style={{ flex: 1, minWidth: 0 }}
+          >
+            <option value="">Tất cả nhóm việc ICC</option>
+            {ICC_CATEGORIES.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.shortLabel}
+              </option>
+            ))}
+          </select>
+
+          <select
+            className="work-control"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
             aria-label="Sắp xếp công việc"
@@ -585,13 +611,14 @@ export default function AdminPage() {
             <h3 className="work-empty-title">Không có công việc phù hợp</h3>
             <p className="work-empty-copy">Hãy đổi từ khóa, tháng hoặc trạng thái để xem kết quả khác.</p>
             <div style={{ display: 'flex', gap: 10, justifyContent: 'center', marginTop: 12 }}>
-              {(searchTerm || filterMonth) && (
+              {(searchTerm || filterMonth || filterCategory) && (
                 <button
                   type="button"
                   className="btn btn-secondary"
                   onClick={() => {
                     setSearchTerm('');
                     setFilterMonth('');
+                    setFilterCategory('');
                   }}
                 >
                   Xóa bộ lọc
@@ -619,6 +646,20 @@ export default function AdminPage() {
                 <p className="work-card-desc">{task.description || 'Chưa có mô tả'}</p>
 
                 <div className="work-card-meta">
+                  {task.category ? (
+                    <span
+                      className="work-chip"
+                      style={{
+                        fontWeight: 700,
+                        color: '#0369a1',
+                        backgroundColor: '#f0f9ff',
+                        borderColor: '#bae6fd',
+                      }}
+                      title="Nhóm công việc theo chuẩn Báo cáo ICC"
+                    >
+                      {getICCCategoryShortLabel(task.category)}
+                    </span>
+                  ) : null}
                   {task.endDate ? <span className="work-chip">{formatDateLabel(task.endDate)}</span> : null}
                   {task.location ? <span className="work-chip">{task.location}</span> : null}
                   {task.collaborator ? <span className="work-chip">{task.collaborator}</span> : null}
@@ -714,6 +755,50 @@ export default function AdminPage() {
                   if (formError) setFormError(null);
                 }}
               />
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                <label style={{ fontSize: 13, fontWeight: 600, color: '#334155' }}>
+                  Nhóm công việc theo khuôn chuẩn ICC (Báo cáo tháng):
+                </label>
+                <select
+                  className="input"
+                  value={form.category}
+                  disabled={isSaving}
+                  onChange={(e) => setForm((prev) => ({ ...prev, category: e.target.value }))}
+                  style={{
+                    width: '100%',
+                    fontWeight: form.category ? 600 : 400,
+                    color: form.category ? '#0369a1' : '#64748b',
+                    borderColor: form.category ? '#7dd3fc' : undefined,
+                    backgroundColor: form.category ? '#f0f9ff' : undefined,
+                  }}
+                >
+                  <option value="">-- Chọn nhóm khuôn chuẩn ICC (Tự động đưa vào báo cáo) --</option>
+                  <optgroup label="1. Hoạt động truyền thông">
+                    <option value="chup_hinh">📸 1. Chụp hình sự kiện &amp; đoàn công tác</option>
+                    <option value="tin_bai">✍️ 1. Bài viết tin tức đăng website trường</option>
+                  </optgroup>
+                  <optgroup label="2. Hoạt động hỗ trợ tuyển sinh">
+                    <option value="tuyen_sinh">🎯 2. Hoạt động hỗ trợ tuyển sinh</option>
+                  </optgroup>
+                  <optgroup label="3. Tổ chức sự kiện tại trường">
+                    <option value="tot_nghiep">🎓 3. Chụp hình Lễ tốt nghiệp &amp; Sự kiện trường</option>
+                  </optgroup>
+                  <optgroup label="4. Phối hợp với các đơn vị">
+                    <option value="phoi_hop">🤝 4. Hoạt động phối hợp với các đơn vị trong trường</option>
+                  </optgroup>
+                  <optgroup label="5. Đảng viên &amp; Việc khác">
+                    <option value="dang_vien">🚩 5. Công tác Đảng viên &amp; Chi bộ</option>
+                    <option value="thiet_bi">🛠️ 5. Quản trị thiết bị, Studio &amp; Kỹ thuật</option>
+                    <option value="sang_kien">💡 5. Sáng kiến, giải pháp phát triển</option>
+                  </optgroup>
+                  <optgroup label="Kế hoạch &amp; Khác">
+                    <option value="ke_hoach">📅 Kế hoạch công tác tháng tới</option>
+                    <option value="khac">📌 Công việc thường xuyên / Việc khác</option>
+                  </optgroup>
+                </select>
+              </div>
+
               <div className="dialog-two-col">
                 <select
                   className="input"

@@ -62,6 +62,30 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - `- Ban Giám đốc ICC (để b/c);`
   - `- Lưu: VT, Hồ sơ cá nhân.`
 
+#### 6. Tích hợp Nhóm công việc chuẩn ICC vào Tạo/Sửa công việc & Tự động gom nhóm Báo cáo tháng
+- **Modal Tạo / Sửa công việc (`/admin`)**:
+  - Thêm trường chọn `Nhóm công việc theo khuôn chuẩn ICC (Báo cáo tháng)` với các `<optgroup>` phân loại rõ ràng:
+    - 📸 1. Chụp hình sự kiện & đoàn công tác
+    - ✍️ 1. Bài viết tin tức đăng website trường
+    - 🎯 2. Hoạt động hỗ trợ tuyển sinh
+    - 🎓 3. Chụp hình Lễ tốt nghiệp & Sự kiện trường
+    - 🤝 4. Hoạt động phối hợp với các đơn vị trong trường
+    - 🚩 5. Công tác Đảng viên & Chi bộ
+    - 🛠️ 5. Quản trị thiết bị, Studio & Kỹ thuật
+    - 💡 5. Sáng kiến, giải pháp phát triển
+    - 📅 Kế hoạch công tác tháng tới
+    - 📌 Công việc thường xuyên / Việc khác
+- **Thẻ công việc (Work Card)**:
+  - Bổ sung chip/badge trực quan hiển thị nhóm tác nghiệp (`📸 Chụp hình`, `✍️ Tin bài`, `🎯 Tuyển sinh`, `🎓 Tốt nghiệp`...) trên từng thẻ công việc.
+- **Thanh công cụ Toolbar**:
+  - Bổ sung bộ lọc theo nhóm ICC, thiết kế co giãn mượt mà responsive (`flex-wrap: wrap`) trên màn hình di động, tablet và desktop.
+- **Trang Báo cáo tháng (`/admin/report`)**:
+  - Tự động phân bổ các đầu việc vào đúng 5 mục chuẩn của ICC dựa trên `task.category`.
+  - Nâng cấp nút `⚡ Khung ICC` tự động gom nhóm việc theo category mà không dồn toàn bộ vào mục 1 như phiên bản cũ.
+  - Bổ sung nhãn nhóm ICC bên cạnh tiêu đề công việc trong Drawer sắp xếp nội dung.
+- **Module dùng chung**: Tạo file chuẩn `lib/icc.ts` định nghĩa toàn bộ danh mục, hàm ánh xạ nhãn và cấu trúc nhóm báo cáo.
+- **Kiểm thử chất lượng**: TypeScript không có lỗi, Next.js 16.4.6 build thành công 11/11 routes tĩnh.
+
 ---
 
 ### [2026-09-07]
