@@ -609,29 +609,20 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - Khi bật ký duyệt: Chân trang chia 3 cột gồm *Nơi nhận* (bên trái), *Người lập báo cáo* (ở giữa) và *Người ký duyệt* (bên phải). Áp dụng đồng bộ cho Xem trước, Bản in PDF và File Word (.docx).
 - **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm thử `npm run build` thành công xuất sắc 16/16 routes tĩnh.
 
-#### 44. Nâng Cấp Hệ Thống 150+ Kịch Bản Nhận Diện Thông Minh & Mở Rộng Modal Xem Trước Đẳng Cấp
-- **Tái cấu trúc cốt lõi giải thuật phân loại (Heuristics & Truth Source)**:
-  - *Nguyên nhân sự cố trước*: Khi Extension gửi chuỗi `5. Công tác Đảng viên & các hoạt động khác`, hàm chuẩn hóa kiểm tra chuỗi có từ "đảng viên" nên đã gán nhầm mọi sự kiện (như Lễ trao tặng xe ô tô, Lễ khánh thành) vào nhóm Đảng.
-  - *Giải pháp kiến trúc mới*: Đặt tiêu đề công việc (`title`) làm nguồn chân lý duy nhất và cao nhất. Quét trực tiếp tiêu đề qua bộ 150+ quy tắc từ khóa chi tiết; nếu xác định được nhóm việc chuyên môn rõ ràng thì áp dụng ngay lập tức, không để bất kỳ chuỗi thô nào từ ngoài ghi đè.
-- **Xây dựng Hệ thống 150+ Kịch Bản Từ Khóa Tác Nghiệp Chuẩn ICC - IUH ([lib/icc.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/icc.ts))**:
-  - `tot_nghiep` (Tổ chức sự kiện tại trường): Lễ trao tặng xe ô tô do Ngân hàng Agribank tài trợ, Lễ khánh thành công trình thể dục thể thao, Lễ tốt nghiệp, Trao bằng cử nhân/kỹ sư, Khai giảng năm học mới, Kỷ niệm 70 năm, Ngày 20/11, Chấm áo cưới khoa May - Thời trang, Đại hội viên chức... Nhận diện chính xác 100% không bị nhầm sang Đảng.
-  - `khac` (Công việc thường xuyên khác): Tiếp nhận công việc tại đơn vị mới, bàn giao công việc, nhận nhiệm vụ, họp giao ban, điểm danh nhân sự, trực cơ quan, nghỉ lễ ngày Văn hóa, tham quan học tập tại Đà Lạt... Nhận diện chính xác 100% không bị nhầm sang Kế hoạch hay Đảng.
-  - `dang_vien` (Đảng & Chi bộ): Chỉ nhận diện khi thực sự là sự kiện Đảng: Họp chi bộ, sinh hoạt chi bộ, kiểm điểm đảng viên, học tập nghị quyết trung ương, kết nạp đảng...
-  - `thiet_bi` (Thiết bị & Studio): Màn hình LED nhà H/nhà E, bảo trì máy ảnh, lens studio, thẻ nhớ, pin máy ảnh, cấu hình thiết bị media...
-  - `tuyen_sinh` (Tuyển sinh & Hướng nghiệp): Tư vấn tuyển sinh THPT, Open Day, hướng nghiệp, cẩm nang tuyển sinh, livestream tuyển sinh, ngày hội việc làm...
-  - `phoi_hop` (Phối hợp đơn vị): Kiểm định AUN-QA, ABET, MOET, ký kết MOU, tiếp đoàn doanh nghiệp, học bổng doanh nghiệp, hội thảo khoa học quốc tế...
-  - `tin_bai` (Biên tập tin bài): Viết bài website IUH, đăng tin cổng thông tin, bản tin nội bộ, thông cáo báo chí...
-  - `chup_hinh` (Chụp hình & Media): Chụp hình sự kiện, phóng sự ảnh, quay phim, dựng video clip recap, thiết kế backdrop, poster, flycam...
-  - `sang_kien` (Sáng kiến phát triển): Sáng kiến kinh nghiệm, giải pháp cải tiến, đề tài sáng kiến, cải tiến quy trình...
-  - `ke_hoach` (Kế hoạch công tác): Kế hoạch công tác tháng tới, làm báo cáo tháng, dự thảo kế hoạch...
-- **Thiết Kế Lại Modal Dán & Nhập Lịch ICC Online Mở Rộng Rộng Rãi ([app/admin/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/page.tsx))**:
-  - Mở rộng kích thước Modal lên chuẩn Desktop `maxWidth: 1040px, width: 95vw, maxHeight: 92vh`, loại bỏ hoàn toàn tình trạng co cụm, chật chội.
-  - **Hiển thị đầy đủ tên công việc**: Font 13.5px rõ nét, không bị cắt dấu `...`, hiển thị trọn vẹn cả địa điểm, thứ ngày, giờ giấc.
-  - **Thanh Badges Lọc Tương Tác (Interactive Filter Pills)**: Cho phép người dùng nhấp trực tiếp vào từng badge nhóm việc (Tất cả, Tốt nghiệp & Sự kiện, Tuyển sinh, Phối hợp, Chụp hình...) để lọc danh sách hiển thị tức thì.
-  - **Ô Tìm kiếm nhanh**: Lọc trực tiếp công việc theo từ khóa gõ vào.
-  - **Đổi nhóm hàng loạt (Bulk Category Change)**: Cho phép tick chọn nhiều việc và đổi nhóm đồng loạt trong 1 click.
-  - **Đảm bảo mặc định tick chọn tất cả (`checked: true`)**: Hiển thị rõ số lượng việc được chọn ở chân trang (`Đang chọn: 38/38 công việc`).
-- **Kiểm Thử Toàn Diện**: Chạy thành công bộ kiểm thử tự động 30/30 kịch bản thực tế (đạt 100%), biên dịch Next.js 16/16 routes thành công trong 298ms.
+#### 45. Tinh Chỉnh Gỡ Bỏ In Đậm Hàng Loạt Nội Dung Công Việc Báo Cáo Tháng
+- **Khắc phục lỗi in đậm hàng loạt nội dung công việc ([app/admin/report/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/page.tsx), [app/admin/report/report.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/report.css))**:
+  - *Hiện trạng phát hiện*: Trong bản xem trước báo cáo A4 và bản in PDF, tất cả các dòng đầu việc (bắt đầu bằng dấu `+`) đều bị bao bọc trong thẻ `<b>{item.title}</b>` và thông tin thời gian địa điểm `fullMeta` mang `font-weight: 600`. Hệ quả là 100% dòng công việc bị in đậm đen kịt, gây mất thẩm mỹ và không đúng quy chuẩn thể thức văn bản hành chính Nghị định 30/2020/NĐ-CP.
+  - *Quy chuẩn văn bản chuẩn mực*:
+    - **In đậm (`bold` / `700`)**: Tiêu đề văn bản, tên đơn vị/cơ quan, tiêu đề phần lớn (`I. BÁO CÁO KẾT QUẢ...`, `II. KẾ HOẠCH...`, `III. KIẾN NGHỊ...`), tiêu đề các nhóm việc chuyên môn (`1. Hoạt động truyền thông...`, `2. Hoạt động hỗ trợ tuyển sinh...`, `3. Tổ chức sự kiện tại trường...`), chức danh người ký duyệt.
+    - **Chữ thường (`normal` / `400`)**: Toàn bộ nội dung chi tiết từng đầu việc (các dòng có dấu `+`), thông tin ngày giờ địa điểm đi kèm và phần mô tả công việc.
+  - *Các vị trí đã tinh chỉnh*:
+    1. **Bản xem trước trực tiếp trên màn hình**: Gỡ bỏ thẻ `<b>` quanh `{item.title}` và bỏ `fontWeight: 600` ở `fullMeta`.
+    2. **Bản In ấn & Xuất PDF (`handlePrint`)**: Gỡ bỏ thẻ `<b>` quanh `${item.title}`, bỏ `font-weight: 600` trong `metaSpan`, và bổ sung quy tắc CSS `@style .item-line { font-weight: normal; }`.
+    3. **File Word (.docx) (`handleExportWord`)**: Đặt toàn bộ các đoạn văn nội dung công việc con ở chế độ chữ thường `bold: false`.
+    4. **Thể thức Bảng chi tiết**: Gỡ bỏ thẻ `<b>` quanh tên công việc ở cột nội dung của cả HTML in và JSX xem trước.
+    5. **CSS [app/admin/report/report.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/report.css)**: Bổ sung thuộc tính `font-weight: normal;` cho class `.rp-icc-indent`.
+- **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm thử `npm run build` thành công xuất sắc 16/16 routes tĩnh.
+
 
 
 
@@ -655,29 +646,20 @@ Stack: **Next.js + React + TypeScript + Firebase**
     - Cả ở thanh tiêu đề và thanh chân trang đều có sẵn các nút: **Đóng & Xem trước**, **Xuất Word (.docx)** và **In / Xuất PDF**.
 - **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm thử `npm run build` thành công xuất sắc 16/16 routes tĩnh.
 
-#### 44. Nâng Cấp Hệ Thống 150+ Kịch Bản Nhận Diện Thông Minh & Mở Rộng Modal Xem Trước Đẳng Cấp
-- **Tái cấu trúc cốt lõi giải thuật phân loại (Heuristics & Truth Source)**:
-  - *Nguyên nhân sự cố trước*: Khi Extension gửi chuỗi `5. Công tác Đảng viên & các hoạt động khác`, hàm chuẩn hóa kiểm tra chuỗi có từ "đảng viên" nên đã gán nhầm mọi sự kiện (như Lễ trao tặng xe ô tô, Lễ khánh thành) vào nhóm Đảng.
-  - *Giải pháp kiến trúc mới*: Đặt tiêu đề công việc (`title`) làm nguồn chân lý duy nhất và cao nhất. Quét trực tiếp tiêu đề qua bộ 150+ quy tắc từ khóa chi tiết; nếu xác định được nhóm việc chuyên môn rõ ràng thì áp dụng ngay lập tức, không để bất kỳ chuỗi thô nào từ ngoài ghi đè.
-- **Xây dựng Hệ thống 150+ Kịch Bản Từ Khóa Tác Nghiệp Chuẩn ICC - IUH ([lib/icc.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/icc.ts))**:
-  - `tot_nghiep` (Tổ chức sự kiện tại trường): Lễ trao tặng xe ô tô do Ngân hàng Agribank tài trợ, Lễ khánh thành công trình thể dục thể thao, Lễ tốt nghiệp, Trao bằng cử nhân/kỹ sư, Khai giảng năm học mới, Kỷ niệm 70 năm, Ngày 20/11, Chấm áo cưới khoa May - Thời trang, Đại hội viên chức... Nhận diện chính xác 100% không bị nhầm sang Đảng.
-  - `khac` (Công việc thường xuyên khác): Tiếp nhận công việc tại đơn vị mới, bàn giao công việc, nhận nhiệm vụ, họp giao ban, điểm danh nhân sự, trực cơ quan, nghỉ lễ ngày Văn hóa, tham quan học tập tại Đà Lạt... Nhận diện chính xác 100% không bị nhầm sang Kế hoạch hay Đảng.
-  - `dang_vien` (Đảng & Chi bộ): Chỉ nhận diện khi thực sự là sự kiện Đảng: Họp chi bộ, sinh hoạt chi bộ, kiểm điểm đảng viên, học tập nghị quyết trung ương, kết nạp đảng...
-  - `thiet_bi` (Thiết bị & Studio): Màn hình LED nhà H/nhà E, bảo trì máy ảnh, lens studio, thẻ nhớ, pin máy ảnh, cấu hình thiết bị media...
-  - `tuyen_sinh` (Tuyển sinh & Hướng nghiệp): Tư vấn tuyển sinh THPT, Open Day, hướng nghiệp, cẩm nang tuyển sinh, livestream tuyển sinh, ngày hội việc làm...
-  - `phoi_hop` (Phối hợp đơn vị): Kiểm định AUN-QA, ABET, MOET, ký kết MOU, tiếp đoàn doanh nghiệp, học bổng doanh nghiệp, hội thảo khoa học quốc tế...
-  - `tin_bai` (Biên tập tin bài): Viết bài website IUH, đăng tin cổng thông tin, bản tin nội bộ, thông cáo báo chí...
-  - `chup_hinh` (Chụp hình & Media): Chụp hình sự kiện, phóng sự ảnh, quay phim, dựng video clip recap, thiết kế backdrop, poster, flycam...
-  - `sang_kien` (Sáng kiến phát triển): Sáng kiến kinh nghiệm, giải pháp cải tiến, đề tài sáng kiến, cải tiến quy trình...
-  - `ke_hoach` (Kế hoạch công tác): Kế hoạch công tác tháng tới, làm báo cáo tháng, dự thảo kế hoạch...
-- **Thiết Kế Lại Modal Dán & Nhập Lịch ICC Online Mở Rộng Rộng Rãi ([app/admin/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/page.tsx))**:
-  - Mở rộng kích thước Modal lên chuẩn Desktop `maxWidth: 1040px, width: 95vw, maxHeight: 92vh`, loại bỏ hoàn toàn tình trạng co cụm, chật chội.
-  - **Hiển thị đầy đủ tên công việc**: Font 13.5px rõ nét, không bị cắt dấu `...`, hiển thị trọn vẹn cả địa điểm, thứ ngày, giờ giấc.
-  - **Thanh Badges Lọc Tương Tác (Interactive Filter Pills)**: Cho phép người dùng nhấp trực tiếp vào từng badge nhóm việc (Tất cả, Tốt nghiệp & Sự kiện, Tuyển sinh, Phối hợp, Chụp hình...) để lọc danh sách hiển thị tức thì.
-  - **Ô Tìm kiếm nhanh**: Lọc trực tiếp công việc theo từ khóa gõ vào.
-  - **Đổi nhóm hàng loạt (Bulk Category Change)**: Cho phép tick chọn nhiều việc và đổi nhóm đồng loạt trong 1 click.
-  - **Đảm bảo mặc định tick chọn tất cả (`checked: true`)**: Hiển thị rõ số lượng việc được chọn ở chân trang (`Đang chọn: 38/38 công việc`).
-- **Kiểm Thử Toàn Diện**: Chạy thành công bộ kiểm thử tự động 30/30 kịch bản thực tế (đạt 100%), biên dịch Next.js 16/16 routes thành công trong 298ms.
+#### 45. Tinh Chỉnh Gỡ Bỏ In Đậm Hàng Loạt Nội Dung Công Việc Báo Cáo Tháng
+- **Khắc phục lỗi in đậm hàng loạt nội dung công việc ([app/admin/report/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/page.tsx), [app/admin/report/report.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/report.css))**:
+  - *Hiện trạng phát hiện*: Trong bản xem trước báo cáo A4 và bản in PDF, tất cả các dòng đầu việc (bắt đầu bằng dấu `+`) đều bị bao bọc trong thẻ `<b>{item.title}</b>` và thông tin thời gian địa điểm `fullMeta` mang `font-weight: 600`. Hệ quả là 100% dòng công việc bị in đậm đen kịt, gây mất thẩm mỹ và không đúng quy chuẩn thể thức văn bản hành chính Nghị định 30/2020/NĐ-CP.
+  - *Quy chuẩn văn bản chuẩn mực*:
+    - **In đậm (`bold` / `700`)**: Tiêu đề văn bản, tên đơn vị/cơ quan, tiêu đề phần lớn (`I. BÁO CÁO KẾT QUẢ...`, `II. KẾ HOẠCH...`, `III. KIẾN NGHỊ...`), tiêu đề các nhóm việc chuyên môn (`1. Hoạt động truyền thông...`, `2. Hoạt động hỗ trợ tuyển sinh...`, `3. Tổ chức sự kiện tại trường...`), chức danh người ký duyệt.
+    - **Chữ thường (`normal` / `400`)**: Toàn bộ nội dung chi tiết từng đầu việc (các dòng có dấu `+`), thông tin ngày giờ địa điểm đi kèm và phần mô tả công việc.
+  - *Các vị trí đã tinh chỉnh*:
+    1. **Bản xem trước trực tiếp trên màn hình**: Gỡ bỏ thẻ `<b>` quanh `{item.title}` và bỏ `fontWeight: 600` ở `fullMeta`.
+    2. **Bản In ấn & Xuất PDF (`handlePrint`)**: Gỡ bỏ thẻ `<b>` quanh `${item.title}`, bỏ `font-weight: 600` trong `metaSpan`, và bổ sung quy tắc CSS `@style .item-line { font-weight: normal; }`.
+    3. **File Word (.docx) (`handleExportWord`)**: Đặt toàn bộ các đoạn văn nội dung công việc con ở chế độ chữ thường `bold: false`.
+    4. **Thể thức Bảng chi tiết**: Gỡ bỏ thẻ `<b>` quanh tên công việc ở cột nội dung của cả HTML in và JSX xem trước.
+    5. **CSS [app/admin/report/report.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/report.css)**: Bổ sung thuộc tính `font-weight: normal;` cho class `.rp-icc-indent`.
+- **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm thử `npm run build` thành công xuất sắc 16/16 routes tĩnh.
+
 
 
 

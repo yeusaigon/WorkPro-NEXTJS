@@ -1514,6 +1514,8 @@
   margin: 3px 0;
   font-size: 13pt;
   line-height: 1.35;
+  font-weight: normal;
+  text-align: justify;
 }
 
 .rp-icc-sig-tbl {
