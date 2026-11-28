@@ -33,9 +33,9 @@ const navGroups: NavGroup[] = [
     items: [
       { href: '/admin/', label: 'Tổng quan', icon: DashboardIcon, badgeKey: 'doing' },
       { href: '/admin/schedule/?team=photo', label: 'Team Nhiếp ảnh', icon: CameraIcon, teamKey: 'photo' },
-      { href: '/admin/schedule/?team=news', label: 'Team Tin tức - TT', icon: NewsIcon, teamKey: 'news', badgeText: 'Đang phát triển' },
-      { href: '/admin/schedule/?team=video', label: 'Team Video', icon: VideoIcon, teamKey: 'video', badgeText: 'Đang phát triển' },
-      { href: '/admin/schedule/?team=ctv', label: 'Team Cộng tác viên', icon: UsersIcon, teamKey: 'ctv', badgeText: 'Đang phát triển' },
+      { href: '/admin/schedule/?team=news', label: 'Team Tin tức - TT', icon: NewsIcon, teamKey: 'news' },
+      { href: '/admin/schedule/?team=video', label: 'Team Video', icon: VideoIcon, teamKey: 'video' },
+      { href: '/admin/schedule/?team=ctv', label: 'Team Cộng tác viên', icon: UsersIcon, teamKey: 'ctv' },
     ],
   },
   {
@@ -379,9 +379,6 @@ export default function AdminLayout({
                         <Icon />
                       </span>
                       <span className="admin-nav-item-label">{item.label}</span>
-                      {item.badgeText && (
-                        <span className="admin-nav-pill-dev">{item.badgeText}</span>
-                      )}
                       {showBadge && (
                         <span className="admin-nav-badge">{badgeCount}</span>
                       )}

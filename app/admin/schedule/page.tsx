@@ -349,7 +349,7 @@ export default function SchedulePage() {
           <span className="sched-badge-unit">ICC - IUH</span>
         </div>
 
-        {activeTeam === 'photo' && (
+        {activeTeam === 'photo' ? (
           <div className="sched-header-tools">
             <Link
               href="/admin/?paste=1"
@@ -402,101 +402,274 @@ export default function SchedulePage() {
               Làm mới
             </button>
           </div>
+        ) : (
+          <div className="sched-header-tools">
+            <Link
+              href="/admin/"
+              className="sched-tool-btn"
+              title="Về Bàn làm việc Tổng quan"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                <polyline points="9 22 9 12 15 12 15 22" />
+              </svg>
+              Bàn làm việc Tổng quan
+            </Link>
+            <Link
+              href="/admin/schedule/?team=photo"
+              className="sched-tool-btn sched-tool-btn-primary"
+              title="Xem lịch công tác của Team Nhiếp ảnh"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M14.5 4h-5L7.7 6.5H4.5A2.5 2.5 0 0 0 2 9v9.5A2.5 2.5 0 0 0 4.5 21h15a2.5 2.5 0 0 0 2.5-2.5V9a2.5 2.5 0 0 0-2.5-2.5h-3.2L14.5 4Z" />
+                <circle cx="12" cy="13.5" r="3.75" />
+              </svg>
+              Xem Team Nhiếp ảnh
+            </Link>
+          </div>
         )}
       </header>
 
-      {/* ─── Roadmap Placeholder for In-Development Teams ─── */}
+      {/* ─── Trang Thông báo Đang phát triển & Lộ trình Nghiệp vụ Chuyên biệt ─── */}
       {activeTeam !== 'photo' ? (
-        <div className="sched-team-dev-card">
-          <div className="sched-team-dev-icon">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="10" />
-              <polyline points="12 6 12 12 14 14" />
-            </svg>
-          </div>
-          <h3 className="sched-team-dev-title">
-            {activeTeam === 'news' && 'Team Tin tức & Truyền thông'}
-            {activeTeam === 'video' && 'Team Video & Đa phương tiện'}
-            {activeTeam === 'ctv' && 'Team Cộng tác viên Media'}
-          </h3>
-          <p className="sched-team-dev-desc">
-            {activeTeam === 'news' && 'Phân hệ tiếp nhận, biên tập và điều phối xuất bản tin bài truyền thông cho Cổng thông tin IUH (iuh.edu.vn) và các kênh truyền thông chính thống của Nhà trường.'}
-            {activeTeam === 'video' && 'Phân hệ quản lý kế hoạch ghi hình, sản xuất video sự kiện, talkshow, recap clip và điều phối trang thiết bị ghi hình chất lượng cao của ICC.'}
-            {activeTeam === 'ctv' && 'Phân hệ quản lý danh sách cộng tác viên sinh viên Media ICC, phân ca trực tác nghiệp sự kiện, chấm công và đánh giá hoạt động định kỳ.'}
-          </p>
+        <div className="sched-dev-page">
+          {/* Banner thông báo trạng thái */}
+          <div className="sched-dev-hero">
+            <div className="sched-dev-hero-top">
+              <span className="sched-dev-pill-status">
+                <span className="sched-dev-pill-dot" />
+                Đang phát triển · Lộ trình Quý 1/2027
+              </span>
+              <span className="sched-dev-pill-phase">Giai đoạn 2: Số hóa Quy trình ICC</span>
+            </div>
 
-          <div className="sched-team-grid">
-            {activeTeam === 'news' && (
-              <>
-                <div className="sched-team-feature">
-                  <div className="sched-team-feature-title">1. Quản lý luồng tin bài</div>
-                  <p className="sched-team-feature-desc">Tiếp nhận đề tài sự kiện từ các Khoa/Viện/Phòng ban và phân công phóng viên viết bài.</p>
-                </div>
-                <div className="sched-team-feature">
-                  <div className="sched-team-feature-title">2. Quy trình kiểm duyệt</div>
-                  <p className="sched-team-feature-desc">Kiểm duyệt nội dung, hình ảnh và phê duyệt trước khi xuất bản lên cổng thông tin IUH.</p>
-                </div>
-                <div className="sched-team-feature">
-                  <div className="sched-team-feature-title">3. Lịch đăng đa kênh</div>
-                  <p className="sched-team-feature-desc">Đồng bộ lịch phát hành nội dung trên Website IUH, Fanpage IUH và ICC Media.</p>
-                </div>
-                <div className="sched-team-feature">
-                  <div className="sched-team-feature-title">4. Đo lường tương tác</div>
-                  <p className="sched-team-feature-desc">Báo cáo lượt đọc, lượt tương tác và số lượng tin bài hoàn thành trong tháng.</p>
-                </div>
-              </>
-            )}
+            <h2 className="sched-dev-hero-title">
+              {activeTeam === 'news' && 'Phân hệ Tác nghiệp & Quản lý Tin tức Truyền thông IUH'}
+              {activeTeam === 'video' && 'Phân hệ Sản xuất & Hậu kỳ Video Đa phương tiện'}
+              {activeTeam === 'ctv' && 'Phân hệ Điều phối & Quản trị Đội ngũ Cộng tác viên Media'}
+            </h2>
 
-            {activeTeam === 'video' && (
-              <>
-                <div className="sched-team-feature">
-                  <div className="sched-team-feature-title">1. Kế hoạch ghi hình</div>
-                  <p className="sched-team-feature-desc">Lên lịch quay phóng sự, lễ khai giảng, tốt nghiệp, hội thảo quốc tế và sự kiện trọng điểm.</p>
-                </div>
-                <div className="sched-team-feature">
-                  <div className="sched-team-feature-title">2. Tiến độ hậu kỳ</div>
-                  <p className="sched-team-feature-desc">Theo dõi các mốc dựng thô (Rough Cut), chỉnh màu (Color Grading), âm thanh và hiệu ứng.</p>
-                </div>
-                <div className="sched-team-feature">
-                  <div className="sched-team-feature-title">3. Quản lý thiết bị</div>
-                  <p className="sched-team-feature-desc">Kiểm soát tình trạng xuất nhập máy quay, flycam, gimbal, micro không dây và đèn chiếu sáng.</p>
-                </div>
-                <div className="sched-team-feature">
-                  <div className="sched-team-feature-title">4. Kho lưu trữ Footage</div>
-                  <p className="sched-team-feature-desc">Lưu trữ source video gốc và video thành phẩm phân giải 4K theo từng năm học.</p>
-                </div>
-              </>
-            )}
-
-            {activeTeam === 'ctv' && (
-              <>
-                <div className="sched-team-feature">
-                  <div className="sched-team-feature-title">1. Hồ sơ Cộng tác viên</div>
-                  <p className="sched-team-feature-desc">Quản lý danh sách sinh viên năng khiếu thuộc các mảng Nhiếp ảnh, Quay dựng, MC và Viết tin.</p>
-                </div>
-                <div className="sched-team-feature">
-                  <div className="sched-team-feature-title">2. Phân ca trực sự kiện</div>
-                  <p className="sched-team-feature-desc">Hệ thống đăng ký nhận ca trực tự động theo thời gian biểu học tập của sinh viên.</p>
-                </div>
-                <div className="sched-team-feature">
-                  <div className="sched-team-feature-title">3. Chấm công & Khen thưởng</div>
-                  <p className="sched-team-feature-desc">Tính điểm tích lũy tác nghiệp, chấm công tự động và xuất báo cáo thù lao hàng tháng.</p>
-                </div>
-                <div className="sched-team-feature">
-                  <div className="sched-team-feature-title">4. Đào tạo nghiệp vụ</div>
-                  <p className="sched-team-feature-desc">Tổ chức các buổi workshop hướng dẫn kỹ năng tác nghiệp báo chí và truyền thông thực chiến.</p>
-                </div>
-              </>
-            )}
+            <p className="sched-dev-hero-desc">
+              {activeTeam === 'news' &&
+                'Phân hệ được thiết kế nhằm số hóa toàn diện quy trình tiếp nhận đề cương, phân công biên tập viên, kiểm duyệt tin bài và tự động hóa xuất bản đa kênh cho Cổng thông tin IUH (iuh.edu.vn) cùng Bản tin nội bộ ICC.'}
+              {activeTeam === 'video' &&
+                'Phân hệ chuyên biệt phục vụ công tác tổ chức ghi hình, điều phối trang thiết bị kỹ thuật số, quản lý tiến độ hậu kỳ dựng phim chất lượng cao và kho lưu trữ dữ liệu truyền thông số của Nhà trường.'}
+              {activeTeam === 'ctv' &&
+                'Phân hệ xây dựng nền tảng gắn kết và điều phối đội ngũ sinh viên cộng tác viên năng khiếu, số hóa quy trình đăng ký ca trực tác nghiệp sự kiện, chấm công tự động và vinh danh khen thưởng định kỳ.'}
+            </p>
           </div>
 
-          <Link
-            href="/admin/schedule/?team=photo"
-            className="sched-tool-btn sched-tool-btn-primary"
-            style={{ marginTop: 8 }}
-          >
-            Xem lịch tác nghiệp Team Nhiếp ảnh
-          </Link>
+          {/* Khối gợi ý tính năng tương lai sẽ bổ sung */}
+          <div className="sched-dev-section">
+            <div className="sched-dev-section-head">
+              <h3 className="sched-dev-section-title">Nội dung & Tính năng dự kiến bổ sung</h3>
+              <p className="sched-dev-section-sub">
+                Được nghiên cứu và hoạch định chi tiết dựa trên quy chuẩn nghiệp vụ thực tế của Trung tâm Thông tin - Truyền thông (ICC - IUH).
+              </p>
+            </div>
+
+            <div className="sched-dev-features-grid">
+              {activeTeam === 'news' && (
+                <>
+                  <div className="sched-dev-card">
+                    <div className="sched-dev-card-index">01</div>
+                    <h4 className="sched-dev-card-title">Hộp thư Đề tài & Đặt hàng Tin bài</h4>
+                    <p className="sched-dev-card-desc">
+                      Cổng tiếp nhận yêu cầu đưa tin hội thảo khoa học, sự kiện phong trào và thành tựu từ các Khoa/Viện/Phòng ban. Tự động gom nhóm theo mức độ ưu tiên và chuyển giao cho biên tập viên phụ trách.
+                    </p>
+                    <div className="sched-dev-card-tag">Quy trình tiếp nhận đề tài</div>
+                  </div>
+
+                  <div className="sched-dev-card">
+                    <div className="sched-dev-card-index">02</div>
+                    <h4 className="sched-dev-card-title">Quy trình Biên tập & Duyệt bài 3 bước</h4>
+                    <p className="sched-dev-card-desc">
+                      Luồng duyệt chuyên nghiệp: Phóng viên soạn thảo tin nhanh & liên kết ảnh sự kiện từ Team Nhiếp ảnh -&gt; Biên tập viên hiệu đính -&gt; Lãnh đạo ICC phê duyệt xuất bản điện tử.
+                    </p>
+                    <div className="sched-dev-card-tag">Kiểm duyệt nội dung</div>
+                  </div>
+
+                  <div className="sched-dev-card">
+                    <div className="sched-dev-card-index">03</div>
+                    <h4 className="sched-dev-card-title">Xuất bản Đa kênh (Omnichannel)</h4>
+                    <p className="sched-dev-card-desc">
+                      Hỗ trợ định dạng và phát hành tin bài tự động đồng thời lên Cổng thông tin chính thức Trường ĐH Công nghiệp TP.HCM (iuh.edu.vn), Fanpage IUH, Bản tin sinh viên và Zalo OA.
+                    </p>
+                    <div className="sched-dev-card-tag">Đồng bộ truyền thông</div>
+                  </div>
+
+                  <div className="sched-dev-card">
+                    <div className="sched-dev-card-index">04</div>
+                    <h4 className="sched-dev-card-title">Thư viện Tài liệu Báo chí (Press Kit)</h4>
+                    <p className="sched-dev-card-desc">
+                      Kho tài nguyên tập trung chứa bộ nhận diện thương hiệu IUH chuẩn, mẫu thông cáo báo chí, hồ sơ sự kiện và tư liệu phát ngôn dành riêng cho các cơ quan thông tấn báo chí.
+                    </p>
+                    <div className="sched-dev-card-tag">Quan hệ báo chí</div>
+                  </div>
+
+                  <div className="sched-dev-card">
+                    <div className="sched-dev-card-index">05</div>
+                    <h4 className="sched-dev-card-title">Bảng Chỉ số Tương tác & Độc giả</h4>
+                    <p className="sched-dev-card-desc">
+                      Biểu đồ trực quan thống kê lượt đọc, tỷ lệ tương tác, tần suất phủ sóng truyền thông theo từng tháng để tự động tổng hợp vào Báo cáo công tác tháng của ICC.
+                    </p>
+                    <div className="sched-dev-card-tag">Phân tích & Đo lường</div>
+                  </div>
+                </>
+              )}
+
+              {activeTeam === 'video' && (
+                <>
+                  <div className="sched-dev-card">
+                    <div className="sched-dev-card-index">01</div>
+                    <h4 className="sched-dev-card-title">Lịch Sản xuất & Phân bổ Kíp quay</h4>
+                    <p className="sched-dev-card-desc">
+                      Điều phối lịch ghi hình các sự kiện quy mô lớn (Khai giảng, Bế giảng, Tọa đàm khoa học); chỉ định cụ thể kíp tác nghiệp gồm Đạo diễn, Quay phim chính, Quay Flycam và Kỹ thuật viên âm thanh.
+                    </p>
+                    <div className="sched-dev-card-tag">Kế hoạch sản xuất</div>
+                  </div>
+
+                  <div className="sched-dev-card">
+                    <div className="sched-dev-card-index">02</div>
+                    <h4 className="sched-dev-card-title">Kiểm kê & Điều phối Thiết bị Chuyên dụng</h4>
+                    <p className="sched-dev-card-desc">
+                      Quản lý nhật ký mượn - trả và kiểm tra tình trạng vận hành của máy quay cinema/mirrorless, ống kính prime/zoom, flycam, gimbal chống rung, micro không dây và hệ thống đèn studio.
+                    </p>
+                    <div className="sched-dev-card-tag">Quản trị tài sản kỹ thuật</div>
+                  </div>
+
+                  <div className="sched-dev-card">
+                    <div className="sched-dev-card-index">03</div>
+                    <h4 className="sched-dev-card-title">Quy trình Hậu kỳ & Phiên bản Video</h4>
+                    <p className="sched-dev-card-desc">
+                      Theo dõi tiến độ từ giai đoạn Dựng thô (Rough Cut), Chỉnh màu điện ảnh (Color Grading), Đồ họa kỹ xảo (Motion Graphics), Thu âm lồng tiếng đến Phê duyệt bản Master 4K cuối cùng.
+                    </p>
+                    <div className="sched-dev-card-tag">Quy trình hậu kỳ</div>
+                  </div>
+
+                  <div className="sched-dev-card">
+                    <div className="sched-dev-card-index">04</div>
+                    <h4 className="sched-dev-card-title">Kho Lưu trữ Footage & Master (MAM)</h4>
+                    <p className="sched-dev-card-desc">
+                      Hệ thống lưu trữ dữ liệu thô (Source Footage) và video thành phẩm phân giải cao phân loại theo năm học, danh mục đề tài, hỗ trợ tìm kiếm nhanh tư liệu lịch sử cho các dịp kỷ niệm lớn.
+                    </p>
+                    <div className="sched-dev-card-tag">Kho tư liệu số</div>
+                  </div>
+
+                  <div className="sched-dev-card">
+                    <div className="sched-dev-card-index">05</div>
+                    <h4 className="sched-dev-card-title">Kế hoạch Sản xuất Video Ngắn (Shorts/Reels)</h4>
+                    <p className="sched-dev-card-desc">
+                      Chuyên trang định hướng các nội dung video ngắn bắt nhịp xu hướng nhằm giới thiệu ngành học, đời sống sinh viên năng động và quảng bá tuyển sinh hiệu quả trên TikTok & Reels.
+                    </p>
+                    <div className="sched-dev-card-tag">Truyền thông số trẻ</div>
+                  </div>
+                </>
+              )}
+
+              {activeTeam === 'ctv' && (
+                <>
+                  <div className="sched-dev-card">
+                    <div className="sched-dev-card-index">01</div>
+                    <h4 className="sched-dev-card-title">Hồ sơ & Danh bạ Kỹ năng CTV Sinh viên</h4>
+                    <p className="sched-dev-card-desc">
+                      Hệ thống quản lý dữ liệu thành viên Câu lạc bộ Truyền thông / CTV ICC, phân loại chuyên môn năng khiếu: Nhiếp ảnh gia, Quay phim, Dựng bài recap, MC dẫn hiện trường, Biên tập viên.
+                    </p>
+                    <div className="sched-dev-card-tag">Quản trị nhân lực</div>
+                  </div>
+
+                  <div className="sched-dev-card">
+                    <div className="sched-dev-card-index">02</div>
+                    <h4 className="sched-dev-card-title">Phân ca Trực & Đăng ký Tác nghiệp Tự động</h4>
+                    <p className="sched-dev-card-desc">
+                      Thuật toán khớp thời gian biểu rảnh của sinh viên với lịch công tác sự kiện thực tế của Trường; hỗ trợ sinh viên nhận ca nhanh và quét mã QR xác nhận có mặt tại hiện trường.
+                    </p>
+                    <div className="sched-dev-card-tag">Điều phối ca trực</div>
+                  </div>
+
+                  <div className="sched-dev-card">
+                    <div className="sched-dev-card-index">03</div>
+                    <h4 className="sched-dev-card-title">Chấm công Tác nghiệp & Đề xuất Thù lao</h4>
+                    <p className="sched-dev-card-desc">
+                      Tự động tổng hợp số buổi trực, số hình ảnh/sản phẩm đã giao nộp; kết xuất bảng đề xuất thanh toán thù lao hỗ trợ học tập theo đúng quy định tài chính của Nhà trường.
+                    </p>
+                    <div className="sched-dev-card-tag">Chấm công & Tài chính</div>
+                  </div>
+
+                  <div className="sched-dev-card">
+                    <div className="sched-dev-card-index">04</div>
+                    <h4 className="sched-dev-card-title">Tích lũy Điểm Cống hiến & Vinh danh Khen thưởng</h4>
+                    <p className="sched-dev-card-desc">
+                      Xếp hạng mức độ cống hiến, cấp giấy chứng nhận CTV xuất sắc phục vụ cộng điểm rèn luyện sinh viên và đề xuất giấy khen của Ban Giám hiệu Nhà trường cuối năm học.
+                    </p>
+                    <div className="sched-dev-card-tag">Đánh giá & Khen thưởng</div>
+                  </div>
+
+                  <div className="sched-dev-card">
+                    <div className="sched-dev-card-index">05</div>
+                    <h4 className="sched-dev-card-title">Cẩm nang Nghiệp vụ & Khóa Đào tạo Nội bộ</h4>
+                    <p className="sched-dev-card-desc">
+                      Trung tâm tài nguyên cung cấp cẩm nang tác nghiệp chuẩn ICC IUH, tài liệu đào tạo kỹ năng chụp ảnh báo chí, quay phim sự kiện và lịch các buổi workshop chuyên đề.
+                    </p>
+                    <div className="sched-dev-card-tag">Đào tạo & Phát triển</div>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+
+          {/* Lộ trình triển khai */}
+          <div className="sched-dev-roadmap-card">
+            <h4 className="sched-dev-roadmap-title">Lộ trình Phát triển Hệ sinh thái ICC WorkFlow</h4>
+            <div className="sched-dev-roadmap-steps">
+              <div className="sched-dev-step done">
+                <div className="sched-dev-step-dot" />
+                <div className="sched-dev-step-content">
+                  <span className="sched-dev-step-time">Giai đoạn 1 (Đã hoàn thành)</span>
+                  <span className="sched-dev-step-name">Số hóa Bàn làm việc & Team Nhiếp ảnh ICC</span>
+                  <span className="sched-dev-step-desc">Đồng bộ lịch công tác từ Google Sheet, Dán lịch ICC nhanh, Quản lý tác nghiệp & Báo cáo tháng.</span>
+                </div>
+              </div>
+
+              <div className="sched-dev-step current">
+                <div className="sched-dev-step-dot" />
+                <div className="sched-dev-step-content">
+                  <span className="sched-dev-step-time">Giai đoạn 2 (Quý 1/2027 - Đang phát triển)</span>
+                  <span className="sched-dev-step-name">
+                    {activeTeam === 'news' && 'Triển khai Phân hệ Team Tin tức - Truyền thông'}
+                    {activeTeam === 'video' && 'Triển khai Phân hệ Team Video & Đa phương tiện'}
+                    {activeTeam === 'ctv' && 'Triển khai Phân hệ Quản trị Cộng tác viên Media'}
+                  </span>
+                  <span className="sched-dev-step-desc">Thiết kế biểu mẫu dữ liệu, xây dựng quy trình duyệt bài và quản lý thiết bị/ca trực thực tế.</span>
+                </div>
+              </div>
+
+              <div className="sched-dev-step upcoming">
+                <div className="sched-dev-step-dot" />
+                <div className="sched-dev-step-content">
+                  <span className="sched-dev-step-time">Giai đoạn 3 (Quý 2/2027)</span>
+                  <span className="sched-dev-step-name">Tích hợp Toàn diện & Ban hành Cổng Tác nghiệp Nội bộ</span>
+                  <span className="sched-dev-step-desc">Đồng bộ liên thông 4 tổ tác nghiệp thành một nền tảng điều phối nghiệp vụ truyền thông duy nhất.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Điều hướng chuyển trang */}
+          <div className="sched-dev-actions">
+            <Link
+              href="/admin/schedule/?team=photo"
+              className="sched-tool-btn sched-tool-btn-primary"
+            >
+              Xem lịch tác nghiệp Team Nhiếp ảnh
+            </Link>
+            <Link
+              href="/admin/"
+              className="sched-tool-btn"
+            >
+              Về Bàn làm việc Tổng quan
+            </Link>
+          </div>
         </div>
       ) : (
         <>

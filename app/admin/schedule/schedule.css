@@ -575,130 +575,257 @@
   }
 }
 
-/* ─── Team Switcher Tabs (ICC Teams Roadmap) ─── */
-.sched-team-tabs {
+
+
+/* ══════════════════════════════════════════════════════════════════════
+   DEDICATED COMING SOON & FEATURE ROADMAP SHOWCASE (ICC WORKFLOW)
+   ══════════════════════════════════════════════════════════════════════ */
+
+.sched-dev-page {
   display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px;
-  background: #f1f5f9;
-  border-radius: 12px;
-  border: 1px solid #e2e8f0;
-  overflow-x: auto;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
 }
 
-.sched-team-tab {
+.sched-dev-hero {
+  padding: 32px 28px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #ffffff 0%, #f0f7ff 100%);
+  border: 1px solid #bae6fd;
+  box-shadow: 0 10px 30px rgba(2, 86, 199, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sched-dev-hero-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sched-dev-pill-status {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 14px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  border: none;
-  background: transparent;
-  color: #64748b;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
 }
 
-.sched-team-tab:hover {
-  color: #0f172a;
-  background: rgba(255, 255, 255, 0.7);
-}
-
-.sched-team-tab.active {
-  background: #ffffff;
-  color: #0284c7;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-}
-
-.sched-team-badge-dev {
-  font-size: 10px;
-  font-weight: 600;
-  padding: 1px 6px;
-  border-radius: 4px;
-  background: #f8fafc;
-  border: 1px solid #cbd5e1;
-  color: #64748b;
-}
-
-.sched-team-tab.active .sched-team-badge-dev {
-  background: #e0f2fe;
-  border-color: #bae6fd;
-  color: #0369a1;
-}
-
-/* Placeholder card for upcoming teams */
-.sched-team-dev-card {
-  padding: 56px 24px;
-  border-radius: 16px;
-  background: #ffffff;
-  border: 1px dashed #cbd5e1;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  margin-top: 8px;
-}
-
-.sched-team-dev-icon {
-  width: 52px;
-  height: 52px;
+.sched-dev-pill-dot {
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
+  background: #16a34a;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+}
+
+.sched-dev-pill-phase {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
   background: #f0f9ff;
   border: 1px solid #bae6fd;
   color: #0284c7;
-  display: grid;
-  place-items: center;
 }
 
-.sched-team-dev-title {
+.sched-dev-hero-title {
+  margin: 4px 0 0;
+  font-size: 22px;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+}
+
+.sched-dev-hero-desc {
   margin: 0;
-  font-size: 18px;
+  font-size: 14.5px;
+  color: #475569;
+  line-height: 1.65;
+  max-width: 860px;
+}
+
+.sched-dev-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sched-dev-section-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sched-dev-section-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.01em;
+}
+
+.sched-dev-section-sub {
+  margin: 0;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.sched-dev-features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 14px;
+}
+
+.sched-dev-card {
+  padding: 20px 22px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.sched-dev-card:hover {
+  transform: translateY(-2px);
+  border-color: #cbd5e1;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+}
+
+.sched-dev-card-index {
+  font-size: 11px;
+  font-weight: 800;
+  color: #0284c7;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sched-dev-card-title {
+  margin: 0;
+  font-size: 15.5px;
   font-weight: 700;
+  color: #0f172a;
+  line-height: 1.4;
+}
+
+.sched-dev-card-desc {
+  margin: 0;
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.6;
+  flex: 1;
+}
+
+.sched-dev-card-tag {
+  align-self: flex-start;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #f1f5f9;
+  color: #475569;
+  margin-top: 6px;
+}
+
+.sched-dev-roadmap-card {
+  padding: 24px 26px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sched-dev-roadmap-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
   color: #0f172a;
 }
 
-.sched-team-dev-desc {
-  margin: 0;
-  font-size: 14px;
-  color: #64748b;
-  max-width: 580px;
-  line-height: 1.6;
-}
-
-.sched-team-grid {
+.sched-dev-roadmap-steps {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 12px;
-  width: 100%;
-  max-width: 780px;
-  margin: 10px 0 8px;
-  text-align: left;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
 }
 
-.sched-team-feature {
-  padding: 14px 16px;
+.sched-dev-step {
+  padding: 16px 18px;
   border-radius: 12px;
   background: #f8fafc;
   border: 1px solid #e2e8f0;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: relative;
 }
 
-.sched-team-feature-title {
+.sched-dev-step.done {
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+}
+
+.sched-dev-step.current {
+  border-color: #bae6fd;
+  background: #f0f9ff;
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.1);
+}
+
+.sched-dev-step-time {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+}
+
+.sched-dev-step.done .sched-dev-step-time {
+  color: #16a34a;
+}
+
+.sched-dev-step.current .sched-dev-step-time {
+  color: #0284c7;
+}
+
+.sched-dev-step-name {
   font-size: 13.5px;
   font-weight: 700;
   color: #0f172a;
-  margin-bottom: 4px;
+  line-height: 1.35;
 }
 
-.sched-team-feature-desc {
-  font-size: 12.5px;
+.sched-dev-step-desc {
+  font-size: 12px;
   color: #64748b;
   line-height: 1.5;
-  margin: 0;
+}
+
+.sched-dev-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 0 16px;
+}
+
+@media (max-width: 860px) {
+  .sched-dev-roadmap-steps {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
 }
 

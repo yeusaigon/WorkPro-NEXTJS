@@ -1,3 +1,21 @@
+# Project Rules & Guidelines - ICC WorkFlow
+
+## 1. Mandatory Worklog Rule (Bắt buộc cập nhật Nhật ký công việc)
+- **LUÔN LUÔN ghi chép đầy đủ vào `WORKLOG.md`** ngay sau khi hoàn thành bất kỳ một tính năng, cập nhật, tinh chỉnh giao diện hay sửa lỗi nào.
+- Ghi chép rõ ràng: Mục số thứ tự, vấn đề người dùng yêu cầu, giải pháp kỹ thuật, danh sách tệp thay đổi và kết quả kiểm thử.
+
+## 2. Design Standards (Quy chuẩn thiết kế giao diện)
+- **Tuyệt đối KHÔNG sử dụng emoji** trong mã nguồn, giao diện web UI và tin nhắn trao đổi.
+- Thiết kế theo triết lý tinh giản, hiện đại (Google / Apple), phân cấp thị giác rõ ràng, sạch sẽ, không rối mắt.
+- Tông màu chủ đạo là xanh Cobalt Studio (`#0256c7`, `#0284c7`) đồng bộ nhận diện của Trung tâm Thông tin - Truyền thông (ICC), Trường Đại học Công nghiệp TP.HCM (IUH).
+
+## 3. Git Protocol
+- Chỉ tạo commit cục bộ (Local Git) với thông điệp rõ ràng theo chuẩn Conventional Commits.
+- **Tuyệt đối KHÔNG tự ý `git push`** trừ khi người dùng đưa ra yêu cầu rõ ràng.
+
+## 4. Quality Assurance & Build
+- Luôn kiểm tra tính toàn vẹn bằng TypeScript (`tsc --noEmit`) và Next.js production build (`npm run build`) trước khi phản hồi người dùng.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 # This is NOT the Next.js you know
