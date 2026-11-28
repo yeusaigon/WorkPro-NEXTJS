@@ -27,14 +27,19 @@ type NavGroup = {
 
 const navGroups: NavGroup[] = [
   {
-    title: 'Tác nghiệp',
+    title: 'Tác nghiệp chuyên môn',
     items: [
       { href: '/admin/', label: 'Tổng quan', icon: DashboardIcon, badgeKey: 'doing' },
       { href: '/admin/schedule/', label: 'Team Nhiếp ảnh', icon: CameraIcon },
       { href: '/admin/news/', label: 'Team Tin tức - TT', icon: NewsIcon },
       { href: '/admin/video/', label: 'Team Video', icon: VideoIcon },
-      { href: '/admin/ctv/', label: 'Team Cộng tác viên', icon: UsersIcon },
       { href: '/admin/business/', label: 'Team Sự kiện Doanh nghiệp', icon: BusinessIcon },
+      { href: '/admin/ctv/', label: 'Team Cộng tác viên', icon: UsersIcon },
+    ],
+  },
+  {
+    title: 'Đoàn thể & Tổ chức',
+    items: [
       { href: '/admin/union/', label: 'Tổ Công đoàn', icon: UnionIcon },
     ],
   },
@@ -272,6 +277,23 @@ export default function AdminLayout({
     return item?.label || '';
   }, [currentPath, isActive]);
 
+  /* ─── Accordion State: Mở nhóm này sẽ đóng nhóm kia ─── */
+
+  const activeGroupTitle = useMemo(() => {
+    const found = navGroups.find((g) => g.items.some((item) => isActive(item.href)));
+    return found ? found.title : navGroups[0].title;
+  }, [isActive]);
+
+  const [openGroupTitle, setOpenGroupTitle] = useState<string>('');
+
+  useEffect(() => {
+    setOpenGroupTitle(activeGroupTitle);
+  }, [activeGroupTitle]);
+
+  const handleToggleGroup = (title: string) => {
+    setOpenGroupTitle((prev) => (prev === title ? '' : title));
+  };
+
   /* ─── User label ─── */
 
   useEffect(() => {
@@ -345,35 +367,66 @@ export default function AdminLayout({
           </div>
 
           <nav className="admin-nav">
-            {navGroups.map((group) => (
-              <div key={group.title} className="admin-nav-group">
-                <span className="admin-nav-group-title">{group.title}</span>
-                {group.items.map((item) => {
-                  const Icon = item.icon;
-                  const active = isActive(item.href);
-                  const badgeCount = item.badgeKey ? badgeCounts[item.badgeKey] : undefined;
-                  const showBadge = badgeCount !== undefined && badgeCount > 0;
+            {navGroups.map((group) => {
+              const isOpen = openGroupTitle === group.title;
+              const hasActiveChild = group.items.some((item) => isActive(item.href));
 
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      className={`admin-nav-item${active ? ' active' : ''}`}
-                      aria-current={active ? 'page' : undefined}
-                      onClick={() => setMobileNavOpen(false)}
+              return (
+                <div key={group.title} className={`admin-nav-group${isOpen ? ' open' : ' collapsed'}`}>
+                  <button
+                    type="button"
+                    className="admin-nav-group-header"
+                    onClick={() => handleToggleGroup(group.title)}
+                    aria-expanded={isOpen}
+                    title={`${isOpen ? 'Thu gọn' : 'Mở rộng'} nhóm ${group.title}`}
+                  >
+                    <span className="admin-nav-group-title">
+                      {group.title}
+                      {!isOpen && hasActiveChild && <span className="admin-nav-group-dot" />}
+                    </span>
+                    <svg
+                      className="admin-nav-group-chevron"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                      aria-hidden="true"
                     >
-                      <span className="admin-nav-item-icon">
-                        <Icon />
-                      </span>
-                      <span className="admin-nav-item-label">{item.label}</span>
-                      {showBadge && (
-                        <span className="admin-nav-badge">{badgeCount}</span>
-                      )}
-                    </Link>
-                  );
-                })}
-              </div>
-            ))}
+                      <path
+                        fillRule="evenodd"
+                        d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                  </button>
+
+                  <div className={`admin-nav-group-items${isOpen ? ' expanded' : ' collapsed'}`}>
+                    {group.items.map((item) => {
+                      const Icon = item.icon;
+                      const active = isActive(item.href);
+                      const badgeCount = item.badgeKey ? badgeCounts[item.badgeKey] : undefined;
+                      const showBadge = badgeCount !== undefined && badgeCount > 0;
+
+                      return (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          className={`admin-nav-item${active ? ' active' : ''}`}
+                          aria-current={active ? 'page' : undefined}
+                          onClick={() => setMobileNavOpen(false)}
+                        >
+                          <span className="admin-nav-item-icon">
+                            <Icon />
+                          </span>
+                          <span className="admin-nav-item-label">{item.label}</span>
+                          {showBadge && (
+                            <span className="admin-nav-badge">{badgeCount}</span>
+                          )}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
           </nav>
 
           {/* Bottom block: user + logout + copyright */}

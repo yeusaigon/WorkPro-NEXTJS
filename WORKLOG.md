@@ -704,6 +704,27 @@ Stack: **Next.js + React + TypeScript + Firebase**
 - **Kiểm thử & Đóng gói**:
   - Next.js build (`npm run build`) hoàn tất xuất sắc, sinh tĩnh thành công 17/17 routes (bao gồm `/admin/union`).
 
+### 49. Xóa dữ liệu mẫu Công đoàn, Tái cấu trúc Menu & Triển khai Accordion Sidebar mượt mà (2026-11-28)
+- **Xóa toàn bộ dữ liệu mẫu trong tab Công đoàn ([app/admin/union/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/union/page.tsx))**:
+  - Loại bỏ hoàn toàn các hằng số mẫu giả lập `DEFAULT_MEMBERS` và `DEFAULT_ACTIVITIES`.
+  - Kết nối trực tiếp với Firestore: lưu trữ và đọc dữ liệu hoạt động thực tế (`union_activities`) và danh sách đoàn viên thực tế (`union_members`) theo từng tài khoản người dùng và từng kỳ tháng/năm.
+  - Thiết kế trạng thái rỗng (Empty State) tinh gọn, trang nhã: hướng dẫn người dùng bấm "+ Thêm hoạt động" hoặc "+ Thêm đoàn viên" khi chưa có dữ liệu.
+  - Hỗ trợ thao tác xóa hoạt động, xóa đoàn viên linh hoạt.
+- **Tái cấu trúc & Sắp xếp lại các nhóm Menu Sidebar ([app/admin/layout.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/layout.tsx))**:
+  - Phân tách khoa học thành 4 nhóm rõ ràng:
+    1. *Tác nghiệp chuyên môn*: Tổng quan, Team Nhiếp ảnh, Team Tin tức - TT, Team Video, Team Sự kiện Doanh nghiệp, Team Cộng tác viên.
+    2. *Đoàn thể & Tổ chức*: Tổ Công đoàn.
+    3. *Quản lý công việc*: Nhật ký công việc, Lịch định kỳ.
+    4. *Báo cáo & Hệ thống*: Báo cáo tháng, Cài đặt hệ thống.
+- **Cơ chế Thu gọn Accordion Sidebar "Mở nhóm này sẽ đóng nhóm kia" ([app/admin/layout.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/layout.tsx), [app/admin/sidebar.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/sidebar.css))**:
+  - Tự động nhận diện nhóm chứa trang đang truy cập và mở nhóm đó mặc định khi tải trang.
+  - Khi người dùng bấm vào tiêu đề của nhóm khác, nhóm đó sẽ mở ra và các nhóm còn lại tự động đóng lại (Accordion chuẩn Native App).
+  - Hiệu ứng chuyển động mượt mà (Cubic-bezier transition cho `max-height`, `opacity`, và xoay mũi tên Chevron 180 độ).
+  - Hiển thị chấm tròn chỉ báo màu xanh (`admin-nav-group-dot`) trên tiêu đề nhóm khi nhóm đó đang đóng nhưng có chứa trang đang hoạt động.
+- **Kiểm thử**:
+  - `npm run build` hoàn thành với 0 lỗi, kiểm tra TypeScript và sinh tĩnh toàn bộ 17 routes thành công.
+
+
 
 
 
@@ -823,6 +844,27 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - Thêm menu `Tổ Công đoàn` cùng biểu tượng đoàn thể `UnionIcon` vào nhóm Tác nghiệp trên Sidebar.
 - **Kiểm thử & Đóng gói**:
   - Next.js build (`npm run build`) hoàn tất xuất sắc, sinh tĩnh thành công 17/17 routes (bao gồm `/admin/union`).
+
+### 49. Xóa dữ liệu mẫu Công đoàn, Tái cấu trúc Menu & Triển khai Accordion Sidebar mượt mà (2026-11-28)
+- **Xóa toàn bộ dữ liệu mẫu trong tab Công đoàn ([app/admin/union/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/union/page.tsx))**:
+  - Loại bỏ hoàn toàn các hằng số mẫu giả lập `DEFAULT_MEMBERS` và `DEFAULT_ACTIVITIES`.
+  - Kết nối trực tiếp với Firestore: lưu trữ và đọc dữ liệu hoạt động thực tế (`union_activities`) và danh sách đoàn viên thực tế (`union_members`) theo từng tài khoản người dùng và từng kỳ tháng/năm.
+  - Thiết kế trạng thái rỗng (Empty State) tinh gọn, trang nhã: hướng dẫn người dùng bấm "+ Thêm hoạt động" hoặc "+ Thêm đoàn viên" khi chưa có dữ liệu.
+  - Hỗ trợ thao tác xóa hoạt động, xóa đoàn viên linh hoạt.
+- **Tái cấu trúc & Sắp xếp lại các nhóm Menu Sidebar ([app/admin/layout.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/layout.tsx))**:
+  - Phân tách khoa học thành 4 nhóm rõ ràng:
+    1. *Tác nghiệp chuyên môn*: Tổng quan, Team Nhiếp ảnh, Team Tin tức - TT, Team Video, Team Sự kiện Doanh nghiệp, Team Cộng tác viên.
+    2. *Đoàn thể & Tổ chức*: Tổ Công đoàn.
+    3. *Quản lý công việc*: Nhật ký công việc, Lịch định kỳ.
+    4. *Báo cáo & Hệ thống*: Báo cáo tháng, Cài đặt hệ thống.
+- **Cơ chế Thu gọn Accordion Sidebar "Mở nhóm này sẽ đóng nhóm kia" ([app/admin/layout.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/layout.tsx), [app/admin/sidebar.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/sidebar.css))**:
+  - Tự động nhận diện nhóm chứa trang đang truy cập và mở nhóm đó mặc định khi tải trang.
+  - Khi người dùng bấm vào tiêu đề của nhóm khác, nhóm đó sẽ mở ra và các nhóm còn lại tự động đóng lại (Accordion chuẩn Native App).
+  - Hiệu ứng chuyển động mượt mà (Cubic-bezier transition cho `max-height`, `opacity`, và xoay mũi tên Chevron 180 độ).
+  - Hiển thị chấm tròn chỉ báo màu xanh (`admin-nav-group-dot`) trên tiêu đề nhóm khi nhóm đó đang đóng nhưng có chứa trang đang hoạt động.
+- **Kiểm thử**:
+  - `npm run build` hoàn thành với 0 lỗi, kiểm tra TypeScript và sinh tĩnh toàn bộ 17 routes thành công.
+
 
 
 
