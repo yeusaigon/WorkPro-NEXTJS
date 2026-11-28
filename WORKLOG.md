@@ -407,6 +407,13 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - Bổ sung logic tại [app/admin/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/page.tsx) tự động bắt tham số `import_icc` và `paste` từ URL để mở modal xem lại ngay lập tức.
   - Đóng gói lại file nén [public/downloads/icc-workflow-extension.zip](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/public/downloads/icc-workflow-extension.zip).
 
+#### 21. Tinh giản giao diện Bàn làm việc Tổng quan: Bỏ nút cộng thêm việc trên PC
+- **Loại bỏ nút cộng thêm việc trên giao diện PC**:
+  - Gỡ bỏ hoàn toàn nút bấm vuông màu xanh `.work-create-button` chứa biểu tượng dấu cộng (`+`) nằm ở góc phải thanh công cụ tìm kiếm và lọc trên trang Tổng quan ([app/admin/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/page.tsx)).
+  - Giúp thanh công cụ điều khiển trên desktop trở nên thoáng đãng, đồng bộ và gọn gàng, tập trung luồng thao tác vào tính năng **"Dán lịch ICC"** chuẩn hóa của Trung tâm Thông tin - Truyền thông (ICC).
+- **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm thử build thành công, duy trì commit Git cục bộ và không git push.
+
+
 
 
 

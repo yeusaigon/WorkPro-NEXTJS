@@ -865,18 +865,6 @@ export default function AdminPage() {
           </svg>
           <span>Dán lịch ICC</span>
         </button>
-
-        <button
-          type="button"
-          className="work-create-button"
-          onClick={() => openForm()}
-          aria-label="Thêm mới"
-          title="Thêm mới"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-        </button>
       </div>
 
       {/* Task list */}
