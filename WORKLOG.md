@@ -444,6 +444,23 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - Loại bỏ hoàn toàn các điều kiện rẽ nhánh `activeTeam` trong [app/admin/schedule/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/page.tsx), tập trung tối đa vào dữ liệu Lịch công tác Google Sheet của ICC IUH.
 - **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm thử production build thành công 17/17 static pages, ghi chép nhật ký công việc đầy đủ, duy trì commit Git cục bộ và không tự ý git push.
 
+#### 27. Bổ sung Phân hệ Team Sự kiện Doanh nghiệp (Khai thác Quảng cáo & Mặt bằng IUH)
+- **Nghiệp vụ thực tế theo yêu cầu**:
+  - Quản lý các hoạt động hợp tác giữa Trung tâm Thông tin - Truyền thông (ICC) với các đối tác doanh nghiệp, nhãn hàng ngoài trường: Đặt quảng cáo (Pano, billboard, standee, màn hình LED), thuê mặt bằng tổ chức sự kiện tuyển dụng, workshop, tài trợ học bổng.
+- **Xây dựng Route và Giao diện Độc lập ([app/admin/business/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/business/page.tsx))**:
+  - Đường dẫn truy cập: [http://localhost:3000/admin/business/](http://localhost:3000/admin/business/)
+  - Hoạch định chi tiết 5 nhóm tính năng chuyên biệt:
+    1. *Hồ sơ Yêu cầu Hợp tác & Thông tin Đầu mối*: Quản lý doanh nghiệp, người đại diện liên hệ, số điện thoại, email, nhu cầu tổ chức sự kiện/quảng bá.
+    2. *Bản đồ Mặt bằng & Vị trí Quảng cáo IUH*: Quản lý vị trí cho thuê (Sân trường, sảnh nhà A, E, H, V, hành lang trung tâm), diện tích (m2), kích thước ấn phẩm và thời lượng phát sóng LED.
+    3. *Lịch Thuê, Thời lượng & Quản lý Xung đột Lịch*: Theo dõi số lượng ngày, khung giờ lắp đặt - tháo dỡ; tự động cảnh báo xung đột lịch giữa sự kiện Nhà trường và doanh nghiệp.
+    4. *Giám sát Tiến độ Triển khai & Nghiệm thu Mặt bằng*: Quy trình 5 bước: Tiếp nhận hồ sơ -> Thẩm định nội dung quảng cáo -> Bàn giao mặt bằng -> Giám sát hiện trường -> Nghiệm thu hoàn trả mặt bằng.
+    5. *Quản trị Báo giá, Hợp đồng & Doanh thu Thực tế*: Biểu phí cho thuê theo quy chế ICC IUH, theo dõi hợp đồng, tiến độ thanh toán, hóa đơn và tổng hợp doanh thu theo tháng/quý.
+- **Tích hợp vào Thanh điều hướng Sidebar ([app/admin/layout.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/layout.tsx))**:
+  - Bổ sung biểu tượng tòa nhà đối tác thương mại `BusinessIcon`.
+  - Thêm mục `Team Sự kiện Doanh nghiệp` vào nhóm menu Tác nghiệp, đảm bảo hiển thị hài hòa, thanh lịch và nhận diện active tức thì.
+- **Tuân thủ quy chuẩn dự án**: Tuyệt đối không dùng emoji, kiểm thử production build thành công 18/18 static pages, ghi chép nhật ký công việc đầy đủ, duy trì commit Git cục bộ và không tự ý git push.
+
+
 
 
 
