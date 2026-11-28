@@ -736,6 +736,18 @@ Stack: **Next.js + React + TypeScript + Firebase**
 - **Kiểm thử & Đóng gói**:
   - `npm run build` thành công 100%, sinh tĩnh đầy đủ 17 routes mà không phát sinh lỗi.
 
+### 51. Tự động cuộn đến ngày hiện tại và Rút gọn tên nút Xuất dữ liệu nhiếp ảnh (2026-11-28)
+- **Tự động cuộn đến ngày hiện tại ([app/admin/schedule/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/page.tsx), [app/admin/schedule/schedule.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/schedule.css))**:
+  - Tự động nhận diện chính xác ngày hiện tại theo giờ địa phương (`YYYY-MM-DD`).
+  - Khi tải xong dữ liệu lịch từ Google Sheet, hệ thống tự động cuộn êm ái (`smooth scroll`) đến khối ngày hiện tại (`#today-section`) giúp người dùng định vị ngay công việc hôm nay mà không bị lạc giữa danh sách dài.
+  - Cấu hình `scroll-margin-top: 80px` để chừa khoảng đệm thoáng đãng dưới thanh điều khiển.
+  - Tích hợp nút nhanh `Hôm nay` trên thanh điều hướng tuần: bấm để cuộn ngay đến ngày hiện tại (hoặc tự động chuyển về tuần hiện tại nếu đang ở tuần khác).
+- **Rút gọn nhãn nút công cụ**:
+  - Đổi tên nút công cụ từ `Báo cáo Nhiếp ảnh đặc thù (.docx)` thành `Xuất dữ liệu nhiếp ảnh` ngắn gọn, trực quan, chuyên nghiệp.
+- **Kiểm thử & Đóng gói**:
+  - `npm run build` hoàn thành với 0 lỗi, sinh tĩnh thành công 17 routes.
+
+
 
 
 
@@ -889,6 +901,18 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - Giữ nguyên và tối ưu ô tìm kiếm đa năng tức thì `Tìm sự kiện, địa điểm, nhân sự...` cùng bộ lọc buổi `Cả ngày | Buổi sáng | Buổi chiều`.
 - **Kiểm thử & Đóng gói**:
   - `npm run build` thành công 100%, sinh tĩnh đầy đủ 17 routes mà không phát sinh lỗi.
+
+### 51. Tự động cuộn đến ngày hiện tại và Rút gọn tên nút Xuất dữ liệu nhiếp ảnh (2026-11-28)
+- **Tự động cuộn đến ngày hiện tại ([app/admin/schedule/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/page.tsx), [app/admin/schedule/schedule.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/schedule.css))**:
+  - Tự động nhận diện chính xác ngày hiện tại theo giờ địa phương (`YYYY-MM-DD`).
+  - Khi tải xong dữ liệu lịch từ Google Sheet, hệ thống tự động cuộn êm ái (`smooth scroll`) đến khối ngày hiện tại (`#today-section`) giúp người dùng định vị ngay công việc hôm nay mà không bị lạc giữa danh sách dài.
+  - Cấu hình `scroll-margin-top: 80px` để chừa khoảng đệm thoáng đãng dưới thanh điều khiển.
+  - Tích hợp nút nhanh `Hôm nay` trên thanh điều hướng tuần: bấm để cuộn ngay đến ngày hiện tại (hoặc tự động chuyển về tuần hiện tại nếu đang ở tuần khác).
+- **Rút gọn nhãn nút công cụ**:
+  - Đổi tên nút công cụ từ `Báo cáo Nhiếp ảnh đặc thù (.docx)` thành `Xuất dữ liệu nhiếp ảnh` ngắn gọn, trực quan, chuyên nghiệp.
+- **Kiểm thử & Đóng gói**:
+  - `npm run build` hoàn thành với 0 lỗi, sinh tĩnh thành công 17 routes.
+
 
 
 

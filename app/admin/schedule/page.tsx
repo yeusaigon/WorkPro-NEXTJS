@@ -454,7 +454,12 @@ export default function SchedulePage() {
 
   /* ── Gom nhóm sự kiện theo ngày (Thứ 2 đến Chủ nhật) ── */
   const groupedByDay = useMemo(() => {
-    const todayISO = new Date().toISOString().slice(0, 10);
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    const todayISO = `${y}-${m}-${d}`;
+
     const dayMap = new Map<string, { weekday: string; date: string; isToday: boolean; events: ScheduleEvent[]; duties: DutyItem[] }>();
 
     // Tạo sẵn 7 ngày trong tuần nếu có meta
@@ -480,6 +485,33 @@ export default function SchedulePage() {
 
     return Array.from(dayMap.values()).sort((a, b) => a.date.localeCompare(b.date));
   }, [filteredEvents, duties]);
+
+  /* ── Tự động cuộn đến ngày hiện tại khi tải xong dữ liệu để người dùng không bị lạc ── */
+  useEffect(() => {
+    if (loading || groupedByDay.length === 0) return;
+
+    const timer = setTimeout(() => {
+      const todayEl = document.getElementById('today-section');
+      if (todayEl) {
+        todayEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 280);
+
+    return () => clearTimeout(timer);
+  }, [loading, selectedGid, groupedByDay.length]);
+
+  const handleScrollToToday = () => {
+    if (selectedGid !== currentWeekGid) {
+      handleJumpThisWeek();
+    } else {
+      const todayEl = document.getElementById('today-section');
+      if (todayEl) {
+        todayEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        showToast('Ngày hôm nay không nằm trong lịch tuần này.');
+      }
+    }
+  };
 
   return (
     <section className="sched-container">
@@ -513,14 +545,14 @@ export default function SchedulePage() {
             type="button"
             className="sched-tool-btn sched-tool-btn-photo"
             onClick={() => setOpenPhotoModal(true)}
-            title="Xuất Báo cáo Nhiếp ảnh đặc thù chuẩn file Word (.docx) từ Google Sheet"
+            title="Xuất dữ liệu nhiếp ảnh chuẩn file Word (.docx) từ Google Sheet"
           >
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
               <polyline points="14 2 14 8 20 8"/>
               <circle cx="12" cy="14" r="3"/>
             </svg>
-            Báo cáo Nhiếp ảnh đặc thù (.docx)
+            Xuất dữ liệu nhiếp ảnh
           </button>
           <button
             type="button"
@@ -609,16 +641,14 @@ export default function SchedulePage() {
               </svg>
             </button>
 
-            {selectedGid !== currentWeekGid && (
-              <button
-                type="button"
-                className="sched-btn-this-week"
-                onClick={handleJumpThisWeek}
-                title="Quay lại tuần hiện tại"
-              >
-                Về tuần này
-              </button>
-            )}
+            <button
+              type="button"
+              className="sched-btn-this-week"
+              onClick={handleScrollToToday}
+              title="Cuộn ngay đến ngày hôm nay"
+            >
+              Hôm nay
+            </button>
           </div>
 
           <span style={{ fontSize: 12, color: '#64748b' }}>
@@ -814,7 +844,7 @@ export default function SchedulePage() {
                     <polyline points="14 2 14 8 20 8"/>
                     <circle cx="12" cy="14" r="3"/>
                   </svg>
-                  Xuất dữ liệu & Báo cáo Nhiếp ảnh đặc thù (.docx)
+                  Xuất dữ liệu nhiếp ảnh (.docx)
                 </h2>
                 <p>Tự động quét toàn bộ Google Sheet cả tháng, gom dải ngày thông minh và xuất file Word chuẩn mẫu chuyên viên Nhiếp ảnh ICC</p>
               </div>

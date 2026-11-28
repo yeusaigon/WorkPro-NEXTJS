@@ -286,9 +286,11 @@
 }
 
 /* Today Highlight (Nhấn mạnh ngày hiện tại theo yêu cầu người dùng) */
-.sched-day-block.today {
+.sched-day-block.today,
+#today-section {
   border-left: 4px solid #0284c7;
   background-color: #fafcff;
+  scroll-margin-top: 80px;
 }
 
 /* Day Bar */
