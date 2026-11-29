@@ -1288,6 +1288,7 @@ export default function AdminPage() {
 
       {/* ═══ MODAL DÁN & NHẬP LỊCH ICC ONLINE ═══ */}
       {pasteModalOpen && (() => {
+        const hasParsed = parsedEvents.length > 0;
         const visibleEvents = parsedEvents.filter((ev) => {
           const matchCat = pasteFilterCategory === 'ALL' || (ev.category || 'khac') === pasteFilterCategory;
           const matchQuery = !pasteSearchQuery.trim() || ev.title.toLowerCase().includes(pasteSearchQuery.toLowerCase());
@@ -1297,7 +1298,16 @@ export default function AdminPage() {
 
         return (
           <div className="dialog-backdrop" onClick={(e) => e.target === e.currentTarget && setPasteModalOpen(false)}>
-            <div className="dialog-card" style={{ maxWidth: 1040, width: '95vw', maxHeight: '92vh', overflowY: 'auto' }}>
+            <div
+              className="dialog-card"
+              style={{
+                maxWidth: hasParsed ? 1040 : 580,
+                width: hasParsed ? 'min(95vw, 1040px)' : 'min(92vw, 580px)',
+                maxHeight: '92vh',
+                overflowY: 'auto',
+                transition: 'max-width 0.28s cubic-bezier(0.16, 1, 0.3, 1), width 0.28s cubic-bezier(0.16, 1, 0.3, 1)',
+              }}
+            >
               <div className="dialog-head" style={{ paddingBottom: 12, borderBottom: '1px solid #e2e8f0' }}>
                 <div>
                   <h3 className="dialog-title" style={{ fontSize: 18, fontWeight: 700, color: '#0f172a' }}>
@@ -1314,8 +1324,8 @@ export default function AdminPage() {
 
               <div style={{ fontSize: 14, color: '#334155', lineHeight: 1.6, display: 'flex', flexDirection: 'column', gap: 14, paddingTop: 14 }}>
                 {/* Khối hướng dẫn và nhập liệu */}
-                <div style={{ background: '#f8fafc', padding: 14, borderRadius: 10, border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  <p style={{ margin: 0, fontSize: 13, color: '#475569' }}>
+                <div style={{ background: '#f8fafc', padding: 16, borderRadius: 12, border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: 12 }}>
+                  <p style={{ margin: 0, fontSize: 13, color: '#475569', lineHeight: 1.5 }}>
                     <b>Cách 1:</b> Trên trang ICC Online (<code>icc.iuh.edu.vn</code>), bôi đen bảng lịch rồi bấm <b>Ctrl+C (hoặc Cmd+C)</b>, sau đó bấm nút:
                   </p>
                   <div>
@@ -1328,9 +1338,14 @@ export default function AdminPage() {
                       Dán nhanh từ Bộ nhớ tạm (Clipboard)
                     </button>
                   </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '2px 0' }}>
+                    <div style={{ flex: 1, height: 1, background: '#e2e8f0' }} />
+                    <span style={{ fontSize: 12, color: '#94a3b8', fontWeight: 600, textTransform: 'uppercase' }}>hoặc</span>
+                    <div style={{ flex: 1, height: 1, background: '#e2e8f0' }} />
+                  </div>
                   <textarea
                     className="input"
-                    rows={2}
+                    rows={hasParsed ? 2 : 3}
                     placeholder="Cách 2: Hoặc dán trực tiếp (Ctrl+V) nội dung bảng lịch đã sao chép từ ICC vào đây..."
                     value={pasteInputText}
                     onChange={(e) => {
@@ -1339,7 +1354,7 @@ export default function AdminPage() {
                       const parsed = parseClipboardSchedule(val);
                       if (parsed.length > 0) setParsedEvents(parsed);
                     }}
-                    style={{ width: '100%', fontFamily: 'monospace', fontSize: 12, padding: 8 }}
+                    style={{ width: '100%', fontFamily: 'monospace', fontSize: 12.5, padding: 10, borderRadius: 8 }}
                   />
                 </div>
 
