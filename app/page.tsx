@@ -352,7 +352,8 @@ export default function HomePage() {
                     </svg>
                   </div>
                   <div className="text-wrap">
-                    <span>Tầng 4, Tòa nhà T, Số 12 Nguyễn Văn Bảo, Phường Hạnh Thông, Quận Gò Vấp, TP. Hồ Chí Minh</span>
+                    <span>Tầng 4, Tòa nhà T, Đại học Công nghiệp Thành phố Hồ Chí Minh</span>
+                    <span className="sub-address">Số 12 Nguyễn Văn Bảo, phường Hạnh Thông, Thành phố Hồ Chí Minh</span>
                   </div>
                 </div>
                 <div className="iuh-contact-item">
@@ -362,7 +363,7 @@ export default function HomePage() {
                     </svg>
                   </div>
                   <div className="text-wrap">
-                    <span>Điện thoại: (028) 38940 390 · Nội bộ: 829 &amp; 111</span>
+                    <span>Điện thoại: <a href="tel:02838940390">0283.8940 390 - 829</a></span>
                   </div>
                 </div>
                 <div className="iuh-contact-item">
@@ -372,7 +373,7 @@ export default function HomePage() {
                     </svg>
                   </div>
                   <div className="text-wrap">
-                    <span>Email: <a href="mailto:dhcn@iuh.edu.vn">dhcn@iuh.edu.vn</a> · <a href="mailto:icc@iuh.edu.vn">icc@iuh.edu.vn</a></span>
+                    <span>Email: <a href="mailto:dhcn@iuh.edu.vn">dhcn@iuh.edu.vn</a></span>
                   </div>
                 </div>
               </div>
@@ -387,65 +388,6 @@ export default function HomePage() {
                 <li><a href="https://eoffice.iuh.edu.vn" target="_blank" rel="noopener noreferrer">Hệ thống E-Office IUH ↗</a></li>
                 <li><a href="https://sv.iuh.edu.vn" target="_blank" rel="noopener noreferrer">Cổng thông tin Sinh viên ↗</a></li>
               </ul>
-            </div>
-
-            {/* Cột 3: Đồ họa Vector Kết nối Truyền thông (Mô phỏng đồ họa từ site ICC) */}
-            <div className="iuh-footer-col col-media-hub">
-              <h4 className="iuh-col-title">KẾT NỐI TRUYỀN THÔNG</h4>
-              <div className="icc-vector-card">
-                <div className="icc-vector-head">
-                  <div className="icc-vector-icon">
-                    <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <rect width="36" height="36" rx="8" fill="rgba(252, 182, 37, 0.12)" stroke="#fcb625" strokeWidth="1.2" />
-                      <circle cx="18" cy="18" r="7" stroke="#fcb625" strokeWidth="1.6" />
-                      <circle cx="18" cy="18" r="3" fill="#fcb625" />
-                      <path d="M12 9.5L14.5 7H21.5L24 9.5" stroke="#fcb625" strokeWidth="1.4" strokeLinecap="round" />
-                      <path d="M26.5 13.5V14" stroke="#8ed8f8" strokeWidth="2" strokeLinecap="round" />
-                      <path d="M9 27C11.5 24.5 14.5 23.5 18 23.5C21.5 23.5 24.5 24.5 27 27" stroke="#8ed8f8" strokeWidth="1.2" strokeLinecap="round" strokeDasharray="2 2" />
-                    </svg>
-                  </div>
-                  <div>
-                    <div className="icc-vector-title">TRUYỀN THÔNG SỐ ICC</div>
-                    <div className="icc-vector-sub">Cổng kết nối nội dung số đa nền tảng</div>
-                  </div>
-                </div>
-
-                <div className="icc-social-channels">
-                  <a
-                    href="https://www.facebook.com/iccenter.iuh"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="icc-social-item fb"
-                  >
-                    <svg viewBox="0 0 24 24" fill="currentColor" width="17" height="17">
-                      <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-                    </svg>
-                    <div className="icc-social-meta">
-                      <span className="channel-name">Fanpage ICC IUH</span>
-                      <span className="channel-tag">facebook.com/iccenter.iuh</span>
-                    </div>
-                    <span className="channel-arrow">↗</span>
-                  </a>
-
-                  <a
-                    href="https://icc.iuh.edu.vn/web/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="icc-social-item portal"
-                  >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="17" height="17">
-                      <circle cx="12" cy="12" r="10" />
-                      <line x1="2" y1="12" x2="22" y2="12" />
-                      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-                    </svg>
-                    <div className="icc-social-meta">
-                      <span className="channel-name">Trang tin tức ICC</span>
-                      <span className="channel-tag">icc.iuh.edu.vn</span>
-                    </div>
-                    <span className="channel-arrow">↗</span>
-                  </a>
-                </div>
-              </div>
             </div>
           </div>
 
