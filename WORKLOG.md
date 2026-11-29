@@ -831,6 +831,24 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - Cập nhật CSS [app/page.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.css): Căn giữa trang nhã, phông chữ 13px tinh tế với đường viền mỏng trên nền trắng sạch sẽ.
 - **Kiểm thử**: `npm run build` hoàn thành với 0 lỗi, sinh tĩnh 17/17 routes tối ưu.
 
+### 57. Tái thiết kế Khu vực Album ảnh Sự kiện gần nhất theo Phong cách Spotlight Media Card Trẻ trung & Lung linh (2026-11-29)
+- **Tích hợp Hình ảnh Đại diện Sự kiện Thực tế ([public/images/latest-event-cover.jpg](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/public/images/latest-event-cover.jpg), [app/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.tsx))**:
+  - Tải và nạp ảnh thực tế từ sự kiện Lễ Bế giảng Viện Tài chính Kế toán (27/11/2026) vào hệ thống thư mục ảnh tĩnh giúp hiển thị tức thì, sắc nét.
+- **Phong cách Thiết kế Spotlight Media Card ([app/page.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.css))**:
+  - Thiết kế bố cục ngang phong cách điện ảnh (Cinematic Media Card) với 2 cột cân xứng:
+    - Cột trái: Khung ảnh đại diện bo góc 18px, lớp phủ gradient tương phản mượt mà, huy hiệu nổi `1,088 ảnh` và điểm sáng nhấp nháy xanh ngọc `Mới nhất`, hiệu ứng zoom nhẹ (`scale 1.05`) khi di chuột.
+    - Cột phải: Thẻ danh mục `Lễ Khai giảng & Tốt nghiệp`, nhãn ca tác nghiệp `Buổi sáng • 07:30`, tiêu đề sự kiện ấn tượng và dòng thời gian - địa điểm (27/11/2026 • Hội trường E4).
+  - Quầng sáng nền xanh hoàng gia lung linh (`ambient backlight glow: 0 0 50px -15px rgba(37, 99, 235, 0.22)`), viền kính mờ hiện đại và hiệu ứng nâng thẻ 3D nhẹ khi hover.
+- **Lược bỏ Dòng Thông báo Thừa theo Yêu cầu**:
+  - Loại bỏ hoàn toàn dòng chữ `Dữ liệu 894+ album được kiểm tra live tự động từ cổng thông tin icc.iuh.edu.vn` để giữ cho giao diện gọn gàng, súc tích và tập trung 100% vào nghiệp vụ lấy link.
+- **Tối ưu 3 Nút Bấm Tác nghiệp Nhanh**:
+  - `Google Photos`: Nút gradient xanh Google nổi bật, mở trực tiếp album ảnh công khai.
+  - `Bài viết ICC`: Nút kính mờ viền sáng, mở bài viết cổng thông tin icc.iuh.edu.vn.
+  - `Sao chép link`: Nút sao chép 1-chạm tích hợp icon SVG và phản hồi hoạt họa tức thì `Đã sao chép!`.
+- **Hỗ trợ Đa Màn hình (Responsive)**: Tự động chuyển đổi thành dạng thẻ dọc liền mạch trên điện thoại di động và máy tính bảng mà không bị tràn viền hay che khuất thông tin.
+- **Kiểm thử**: `npm run build` hoàn thành với 0 lỗi, sinh tĩnh 17/17 routes trong 5.0 giây.
+
+
 
 
 
@@ -1083,6 +1101,24 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - Rút gọn cấu trúc JSX chân trang trong [app/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.tsx): loại bỏ logo IUH, vạch ngăn cách, dòng Trung tâm Thông tin - Truyền thông (ICC) và các đoạn phụ.
   - Cập nhật CSS [app/page.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.css): Căn giữa trang nhã, phông chữ 13px tinh tế với đường viền mỏng trên nền trắng sạch sẽ.
 - **Kiểm thử**: `npm run build` hoàn thành với 0 lỗi, sinh tĩnh 17/17 routes tối ưu.
+
+### 57. Tái thiết kế Khu vực Album ảnh Sự kiện gần nhất theo Phong cách Spotlight Media Card Trẻ trung & Lung linh (2026-11-29)
+- **Tích hợp Hình ảnh Đại diện Sự kiện Thực tế ([public/images/latest-event-cover.jpg](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/public/images/latest-event-cover.jpg), [app/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.tsx))**:
+  - Tải và nạp ảnh thực tế từ sự kiện Lễ Bế giảng Viện Tài chính Kế toán (27/11/2026) vào hệ thống thư mục ảnh tĩnh giúp hiển thị tức thì, sắc nét.
+- **Phong cách Thiết kế Spotlight Media Card ([app/page.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.css))**:
+  - Thiết kế bố cục ngang phong cách điện ảnh (Cinematic Media Card) với 2 cột cân xứng:
+    - Cột trái: Khung ảnh đại diện bo góc 18px, lớp phủ gradient tương phản mượt mà, huy hiệu nổi `1,088 ảnh` và điểm sáng nhấp nháy xanh ngọc `Mới nhất`, hiệu ứng zoom nhẹ (`scale 1.05`) khi di chuột.
+    - Cột phải: Thẻ danh mục `Lễ Khai giảng & Tốt nghiệp`, nhãn ca tác nghiệp `Buổi sáng • 07:30`, tiêu đề sự kiện ấn tượng và dòng thời gian - địa điểm (27/11/2026 • Hội trường E4).
+  - Quầng sáng nền xanh hoàng gia lung linh (`ambient backlight glow: 0 0 50px -15px rgba(37, 99, 235, 0.22)`), viền kính mờ hiện đại và hiệu ứng nâng thẻ 3D nhẹ khi hover.
+- **Lược bỏ Dòng Thông báo Thừa theo Yêu cầu**:
+  - Loại bỏ hoàn toàn dòng chữ `Dữ liệu 894+ album được kiểm tra live tự động từ cổng thông tin icc.iuh.edu.vn` để giữ cho giao diện gọn gàng, súc tích và tập trung 100% vào nghiệp vụ lấy link.
+- **Tối ưu 3 Nút Bấm Tác nghiệp Nhanh**:
+  - `Google Photos`: Nút gradient xanh Google nổi bật, mở trực tiếp album ảnh công khai.
+  - `Bài viết ICC`: Nút kính mờ viền sáng, mở bài viết cổng thông tin icc.iuh.edu.vn.
+  - `Sao chép link`: Nút sao chép 1-chạm tích hợp icon SVG và phản hồi hoạt họa tức thì `Đã sao chép!`.
+- **Hỗ trợ Đa Màn hình (Responsive)**: Tự động chuyển đổi thành dạng thẻ dọc liền mạch trên điện thoại di động và máy tính bảng mà không bị tràn viền hay che khuất thông tin.
+- **Kiểm thử**: `npm run build` hoàn thành với 0 lỗi, sinh tĩnh 17/17 routes trong 5.0 giây.
+
 
 
 

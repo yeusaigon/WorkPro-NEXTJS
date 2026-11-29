@@ -465,7 +465,7 @@
 }
 
 /* ──────────────────────────────────────────────────────────────────────
-   4. BẢNG TIỆN ÍCH THỰC TẾ: TRA CỨU & LẤY NHANH LINK ẢNH SỰ KIỆN GẦN NHẤT
+   4. SPOTLIGHT CINEMATIC MEDIA CARD (LUNG LINH, ẤN TƯỢNG, TRẺ TRUNG)
    ────────────────────────────────────────────────────────────────────── */
 
 .live-feed-section {
@@ -477,183 +477,281 @@
 .live-feed-container {
   max-width: 960px;
   width: 100%;
-  background: var(--wp-bg-card);
-  border: 1px solid var(--wp-border);
-  border-radius: var(--wp-radius-lg);
-  padding: 26px 28px;
-  box-shadow: var(--wp-shadow-sm);
-  transition: all 0.2s ease;
-}
-
-.live-feed-container:hover {
-  border-color: var(--wp-border-hover);
-  box-shadow: var(--wp-shadow-md);
 }
 
 .live-feed-header {
   margin-bottom: 20px;
+  text-align: center;
 }
 
 .live-feed-badge {
   display: inline-block;
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   color: var(--wp-primary);
   background: var(--wp-primary-light);
-  padding: 3px 8px;
-  border-radius: var(--wp-radius-sm);
+  padding: 4px 10px;
+  border-radius: var(--wp-radius-pill);
   margin-bottom: 8px;
 }
 
 .live-feed-title {
-  font-size: 18px;
-  font-weight: 700;
+  font-size: 20px;
+  font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--wp-text-main);
   margin: 0 0 4px;
 }
 
 .live-feed-desc {
-  font-size: 13px;
+  font-size: 13.5px;
   line-height: 1.5;
   color: var(--wp-text-muted);
   margin: 0;
 }
 
-/* Thẻ Album Ảnh (Dark card) */
-.mockup-photo-card {
-  background: #0f172a;
-  color: #ffffff;
-  border-radius: var(--wp-radius-md);
-  padding: 20px 22px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.12);
+/* Spotlight Card Container */
+.spotlight-media-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 28px;
+  background: linear-gradient(145deg, #090e1a 0%, #0f172a 60%, #172554 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 24px;
+  padding: 22px;
+  box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.28), 0 0 50px -15px rgba(37, 99, 235, 0.22);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
 }
 
-.mockup-photo-top-bar {
+.spotlight-media-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 26px 54px -10px rgba(15, 23, 42, 0.35), 0 0 65px -10px rgba(37, 99, 235, 0.32);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+/* Khối hình ảnh đại diện */
+.spotlight-image-wrap {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  height: 230px;
+  background: #1e293b;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+.spotlight-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.45s ease;
+}
+
+.spotlight-media-card:hover .spotlight-cover-img {
+  transform: scale(1.05);
+}
+
+.spotlight-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 40%, rgba(15, 23, 42, 0.75) 100%);
+  pointer-events: none;
+}
+
+.spotlight-floating-badges {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 2;
+}
+
+.spotlight-count-pill {
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #60a5fa;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: var(--wp-radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.spotlight-live-pill {
+  background: rgba(16, 185, 129, 0.22);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #34d399;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: var(--wp-radius-pill);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.spotlight-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 8px #34d399;
+}
+
+/* Nội dung chi tiết */
+.spotlight-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  padding-right: 6px;
+}
+
+.spotlight-category-strip {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
 }
 
-.mockup-photo-tag {
-  font-size: 10px;
+.spotlight-cat-tag {
+  font-size: 10.5px;
   font-weight: 700;
   text-transform: uppercase;
-  background: rgba(255, 255, 255, 0.14);
-  padding: 2px 7px;
-  border-radius: var(--wp-radius-sm);
+  letter-spacing: 0.05em;
+  background: rgba(96, 165, 250, 0.16);
+  color: #93c5fd;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(147, 197, 253, 0.25);
+}
+
+.spotlight-session-tag {
+  font-size: 11px;
+  font-weight: 600;
   color: #cbd5e1;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 3px 8px;
+  border-radius: 6px;
 }
 
-.mockup-photo-status {
-  font-size: 10.5px;
-  font-weight: 700;
-  color: #34d399;
-  background: rgba(52, 211, 153, 0.15);
-  padding: 2px 7px;
-  border-radius: var(--wp-radius-sm);
+.spotlight-event-title {
+  font-size: 17.5px;
+  font-weight: 800;
+  line-height: 1.4;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+  margin: 0;
 }
 
-.mockup-photo-count {
-  font-size: 10.5px;
-  font-weight: 700;
-  color: #60a5fa;
-  background: rgba(96, 165, 250, 0.15);
-  padding: 2px 7px;
-  border-radius: var(--wp-radius-sm);
-  margin-left: auto;
-}
-
-.mockup-photo-title {
-  font-size: 14.5px;
-  font-weight: 700;
-  line-height: 1.45;
-  color: #f8fafc;
-}
-
-.mockup-photo-date {
-  font-size: 12px;
+.spotlight-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
   color: #94a3b8;
 }
 
-.mockup-photo-actions {
+.spotlight-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.spotlight-meta-dot {
+  color: #475569;
+}
+
+/* Các nút bấm thao tác nhanh */
+.spotlight-actions {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-top: 2px;
+  margin-top: 4px;
+  flex-wrap: wrap;
 }
 
-.mockup-btn-photo-link {
+.spotlight-btn-photos {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
   color: #ffffff;
-  background: #2563eb;
-  padding: 6px 14px;
+  background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+  padding: 7px 16px;
   border-radius: var(--wp-radius-pill);
   text-decoration: none;
-  transition: background 0.15s ease;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+  transition: all 0.2s ease;
 }
 
-.mockup-btn-photo-link:hover {
-  background: #1d4ed8;
+.spotlight-btn-photos:hover {
+  background: linear-gradient(135deg, #1e40af 0%, #1d4ed8 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.45);
 }
 
-.mockup-btn-web-link {
-  font-size: 12px;
+.spotlight-btn-web {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
   font-weight: 600;
   color: #e2e8f0;
-  background: rgba(255, 255, 255, 0.12);
-  padding: 6px 14px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  padding: 7px 15px;
   border-radius: var(--wp-radius-pill);
   text-decoration: none;
-  transition: background 0.15s ease;
+  transition: all 0.2s ease;
 }
 
-.mockup-btn-web-link:hover {
-  background: rgba(255, 255, 255, 0.2);
+.spotlight-btn-web:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
 }
 
-.mockup-btn-copy {
-  font-size: 12px;
+.spotlight-btn-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
   font-weight: 600;
-  color: #94a3b8;
-  background: transparent;
+  color: #cbd5e1;
+  background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.15);
-  padding: 5px 12px;
+  padding: 7px 14px;
   border-radius: var(--wp-radius-pill);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all 0.2s ease;
 }
 
-.mockup-btn-copy:hover {
+.spotlight-btn-copy:hover {
   color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
   border-color: rgba(255, 255, 255, 0.3);
 }
 
-.mockup-photo-sync-indicator {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 11px;
-  color: #64748b;
-  padding-top: 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.mockup-live-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #34d399;
+.spotlight-btn-copy.copied {
+  color: #34d399;
+  background: rgba(52, 211, 153, 0.15);
+  border-color: rgba(52, 211, 153, 0.4);
 }
 
 /* ──────────────────────────────────────────────────────────────────────
@@ -694,6 +792,20 @@
 @media (max-width: 900px) {
   .island-dock {
     grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .spotlight-media-card {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding: 16px;
+  }
+  .spotlight-image-wrap {
+    height: 200px;
+  }
+  .spotlight-content {
+    padding-right: 0;
   }
 }
 

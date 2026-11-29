@@ -188,7 +188,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ─── 4. Tiện ích thực tế duy nhất: Lấy nhanh Link Album ảnh sự kiện gần nhất ─── */}
+      {/* ─── 4. Tiện ích thực tế: Album ảnh sự kiện gần nhất (Spotlight Media Card) ─── */}
       <section className="live-feed-section">
         <div className="live-feed-container">
           <div className="live-feed-header">
@@ -199,57 +199,108 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="mockup-photo-card">
-            <div className="mockup-photo-top-bar">
-              <span className="mockup-photo-tag">Lễ tốt nghiệp 2026</span>
-              <span className="mockup-photo-status">Khớp chính xác</span>
-              <span className="mockup-photo-count">1,088 ảnh</span>
+          <div className="spotlight-media-card">
+            {/* Hình ảnh đại diện sự kiện */}
+            <div className="spotlight-image-wrap">
+              <img
+                src="/images/latest-event-cover.jpg"
+                alt="Lễ Bế giảng Viện TCKT"
+                className="spotlight-cover-img"
+              />
+              <div className="spotlight-overlay" />
+              <div className="spotlight-floating-badges">
+                <span className="spotlight-count-pill">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                    <circle cx="12" cy="13" r="4"/>
+                  </svg>
+                  1,088 ảnh
+                </span>
+                <span className="spotlight-live-pill">
+                  <span className="spotlight-live-dot" />
+                  Mới nhất
+                </span>
+              </div>
             </div>
 
-            <div className="mockup-photo-title">
-              Lễ Bế giảng và Trao bằng Tốt nghiệp IUH năm 2026 Viện Tài chính Kế toán (Buổi sáng)
-            </div>
+            {/* Chi tiết & Lối tắt tác nghiệp nhanh */}
+            <div className="spotlight-content">
+              <div className="spotlight-category-strip">
+                <span className="spotlight-cat-tag">Lễ Khai giảng & Tốt nghiệp</span>
+                <span className="spotlight-session-tag">Buổi sáng • 07:30</span>
+              </div>
 
-            <div className="mockup-photo-date">
-              Ngày: 27/11/2026 • Địa điểm: Hội trường E4 • Ca: 07:30
-            </div>
+              <h4 className="spotlight-event-title">
+                Lễ Bế giảng và Trao bằng Tốt nghiệp IUH năm 2026 Viện Tài chính Kế toán
+              </h4>
 
-            <div className="mockup-photo-actions">
-              <a
-                href="https://photos.app.goo.gl/gRLn8NLKwVZ3KmAT8"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mockup-btn-photo-link"
-              >
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                  <polyline points="15 3 21 3 21 9" />
-                  <line x1="10" y1="14" x2="21" y2="3" />
-                </svg>
-                Google Photos
-              </a>
+              <div className="spotlight-meta-row">
+                <span className="spotlight-meta-item">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                    <line x1="16" y1="2" x2="16" y2="6"/>
+                    <line x1="8" y1="2" x2="8" y2="6"/>
+                    <line x1="3" y1="10" x2="21" y2="10"/>
+                  </svg>
+                  27/11/2026
+                </span>
+                <span className="spotlight-meta-dot">•</span>
+                <span className="spotlight-meta-item">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                    <circle cx="12" cy="10" r="3"/>
+                  </svg>
+                  Hội trường E4
+                </span>
+              </div>
 
-              <a
-                href="https://icc.iuh.edu.vn/web/27-11-2026-le-be-giang-va-trao-bang-tot-nghiep-iuh-nam-2026-vien-tai-chinh-ke-toan-buoi-sang/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mockup-btn-web-link"
-              >
-                Bài viết Web ICC
-              </a>
+              <div className="spotlight-actions">
+                <a
+                  href="https://photos.app.goo.gl/gRLn8NLKwVZ3KmAT8"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="spotlight-btn-photos"
+                >
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                    <polyline points="15 3 21 3 21 9" />
+                    <line x1="10" y1="14" x2="21" y2="3" />
+                  </svg>
+                  Google Photos
+                </a>
 
-              <button
-                type="button"
-                onClick={handleCopySample}
-                className="mockup-btn-copy"
-              >
-                {copiedLink ? 'Đã sao chép!' : 'Sao chép link'}
-              </button>
-            </div>
+                <a
+                  href="https://icc.iuh.edu.vn/web/27-11-2026-le-be-giang-va-trao-bang-tot-nghiep-iuh-nam-2026-vien-tai-chinh-ke-toan-buoi-sang/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="spotlight-btn-web"
+                >
+                  Bài viết ICC
+                </a>
 
-            <div className="mockup-photo-sync-indicator">
-              <span className="mockup-live-dot" />
-              <span>Dữ liệu 894+ album được kiểm tra live tự động từ cổng thông tin icc.iuh.edu.vn</span>
+                <button
+                  type="button"
+                  onClick={handleCopySample}
+                  className={`spotlight-btn-copy ${copiedLink ? 'copied' : ''}`}
+                >
+                  {copiedLink ? (
+                    <>
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                      Đã sao chép!
+                    </>
+                  ) : (
+                    <>
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                      </svg>
+                      Sao chép link
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
           </div>
         </div>
