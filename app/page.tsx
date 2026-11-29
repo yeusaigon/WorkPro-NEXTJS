@@ -255,34 +255,14 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ─── 5. Chân trang Tinh gọn Chuẩn cơ quan ─── */}
+      {/* ─── 5. Chân trang Tinh gọn ─── */}
       <footer className="footer-section">
-        <div className="footer-inner">
-          <div className="footer-brand">
-            <Image
-              src="/iuh-logo.svg"
-              alt="IUH"
-              width={100}
-              height={32}
-              className="footer-logo"
-            />
-            <span className="footer-divider" />
-            <div className="footer-brand-title">
-              Trung tâm Thông tin - Truyền thông (ICC)
-            </div>
-          </div>
-
-          <p className="footer-copyright">
-            Bản quyền &copy; {year} Phan Minh Trí (Sonic) • Trường Đại học Công nghiệp TP. Hồ Chí Minh (IUH).
-          </p>
-
-          <p className="footer-sub">
-            Phát triển bởi{' '}
-            <a href="https://www.appsviet.com/" target="_blank" rel="noopener noreferrer">
-              AppsViet Projects
-            </a>
-          </p>
-        </div>
+        <p className="footer-text">
+          Bản quyền &copy; {year} Phan Minh Trí. Phát triển bởi{' '}
+          <a href="https://www.appsviet.com/" target="_blank" rel="noopener noreferrer">
+            AppsViet Projects
+          </a>.
+        </p>
       </footer>
     </div>
   );

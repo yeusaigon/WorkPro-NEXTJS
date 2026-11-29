@@ -823,6 +823,15 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - Kiểm tra trực quan bằng browser subagent trên cả Desktop (`1280x900`) và Mobile (`334x961`): Không còn bất kỳ thành phần thừa hay liên kết trùng lặp nào.
   - `npm run build` hoàn thành với 0 lỗi, sinh tĩnh 17/17 routes trong 3.5 giây.
 
+### 56. Tinh giản Chân trang (Footer) Trang chủ ([app/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.tsx), [app/page.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.css)) (2026-11-29)
+- **Yêu cầu người dùng**: Tinh giản tối đa phần chân trang thành một dòng duy nhất, không dùng logo, thanh chia hay các dòng mô tả dài dòng:
+  `Bản quyền © 2026 Phan Minh Trí. Phát triển bởi AppsViet Projects.`
+- **Thực hiện**:
+  - Rút gọn cấu trúc JSX chân trang trong [app/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.tsx): loại bỏ logo IUH, vạch ngăn cách, dòng Trung tâm Thông tin - Truyền thông (ICC) và các đoạn phụ.
+  - Cập nhật CSS [app/page.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.css): Căn giữa trang nhã, phông chữ 13px tinh tế với đường viền mỏng trên nền trắng sạch sẽ.
+- **Kiểm thử**: `npm run build` hoàn thành với 0 lỗi, sinh tĩnh 17/17 routes tối ưu.
+
+
 
 
 
@@ -1066,6 +1075,15 @@ Stack: **Next.js + React + TypeScript + Firebase**
 - **Kiểm thử Hiển thị Thực tế & Đóng gói**:
   - Kiểm tra trực quan bằng browser subagent trên cả Desktop (`1280x900`) và Mobile (`334x961`): Không còn bất kỳ thành phần thừa hay liên kết trùng lặp nào.
   - `npm run build` hoàn thành với 0 lỗi, sinh tĩnh 17/17 routes trong 3.5 giây.
+
+### 56. Tinh giản Chân trang (Footer) Trang chủ ([app/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.tsx), [app/page.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.css)) (2026-11-29)
+- **Yêu cầu người dùng**: Tinh giản tối đa phần chân trang thành một dòng duy nhất, không dùng logo, thanh chia hay các dòng mô tả dài dòng:
+  `Bản quyền © 2026 Phan Minh Trí. Phát triển bởi AppsViet Projects.`
+- **Thực hiện**:
+  - Rút gọn cấu trúc JSX chân trang trong [app/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.tsx): loại bỏ logo IUH, vạch ngăn cách, dòng Trung tâm Thông tin - Truyền thông (ICC) và các đoạn phụ.
+  - Cập nhật CSS [app/page.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.css): Căn giữa trang nhã, phông chữ 13px tinh tế với đường viền mỏng trên nền trắng sạch sẽ.
+- **Kiểm thử**: `npm run build` hoàn thành với 0 lỗi, sinh tĩnh 17/17 routes tối ưu.
+
 
 
 
