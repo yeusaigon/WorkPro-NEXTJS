@@ -91,11 +91,6 @@ export default function HomePage() {
         <div className="hero-glow-back" />
 
         <div className="hero-container">
-          <div className="hero-badge">
-            <span className="hero-badge-dot" />
-            <span>Trạm Tác nghiệp &amp; Quản trị</span>
-          </div>
-
           <h1 className="hero-headline">
             ICC WorkFlow
           </h1>
