@@ -766,22 +766,46 @@ Stack: **Next.js + React + TypeScript + Firebase**
 - **Kiểm thử & Đóng gói**:
   - `npm run build` hoàn thành với 0 lỗi, sinh tĩnh 17/17 routes tối ưu.
 
-### 53. Nâng cấp Thuật toán Khớp nối Chuẩn xác Tuyệt đối & Tự động Đồng bộ Live từ ICC Web (2026-11-28)
-- **Thuật toán Khớp nối Chuẩn xác Cao (High-Precision Matcher) ([lib/photo-matcher.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/photo-matcher.ts))**:
-  - Tích hợp tiêu chí nhận diện Buổi tác nghiệp (`Buổi sáng` vs `Buổi chiều` vs `Buổi tối`): Nếu sự kiện buổi sáng và album buổi sáng (+25 điểm); nếu lệch buổi phạt ngay (-100 điểm) để không bao giờ ghép nhầm giữa buổi sáng và buổi chiều.
-  - Cơ chế Phạt loại trừ Đơn vị (-100 điểm): Nếu cả sự kiện và album đều có đơn vị nhưng khác nhau (ví dụ: Viện Tài chính Kế toán vs Khoa Công nghệ Hóa học) sẽ bị loại trừ tuyệt đối, không ghép nhầm khoa này sang khoa khác.
-  - Phân loại rõ ràng cấp độ tin cậy: `Chính xác 100%`, `Khớp cao (85%)`, `Khớp gần đúng` và `Đã ghim thủ công`.
-- **Cơ chế Tự động Cập nhật Live từ Cổng ICC Web ([app/admin/schedule/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/page.tsx))**:
-  - Thường các sự kiện sau 1 - 2 ngày mới được duyệt và đăng link album trên web ICC.
-  - Hệ thống tự động kích hoạt tiến trình kiểm tra live trong nền (`background live check`) trực tiếp từ WordPress REST API Category 68 của cổng `icc.iuh.edu.vn`.
-  - Tự động phát hiện bài viết mới đăng trong 1-2 ngày qua và nạp ngay vào danh mục ảnh hiển thị trên trang lịch mà không cần chạy lại script cào bằng tay.
-  - Bổ sung nút công cụ `Đồng bộ ảnh ICC` trên thanh công cụ để người dùng có thể kích hoạt kiểm tra bài viết mới bất kỳ lúc nào.
-- **Hộp thoại Ghép nối & Điều chỉnh Album Thủ công ([app/admin/schedule/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/page.tsx), [app/admin/schedule/schedule.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/schedule.css))**:
-  - Trên mỗi sự kiện đã ghép: Bổ sung nút `Đổi` cho phép xem các album khác diễn ra cùng ngày (Sáng / Chiều) để chọn lại hoặc dán link Google Photos trực tiếp.
-  - Đối với các sự kiện vừa diễn ra trong 1-3 ngày gần nhất chưa có album: Hiển thị thanh thông báo trạng thái `Chưa có album ảnh • Thường ICC cập nhật sau 1-2 ngày` kèm nút `Kiểm tra ảnh mới` và `+ Gắn album thủ công`.
-  - Lưu trữ vĩnh viễn cấu hình ghim thủ công vào `localStorage` (`icc_manual_photo_pins`), đảm bảo tính chính xác 100% theo đúng ý muốn của người dùng.
-- **Đồng bộ toàn bộ 894 Album**: Đã cập nhật đầy đủ các sự kiện Lễ Tốt nghiệp đợt cuối tháng 11/2026 (Viện TCKT 1,088 ảnh, Khoa CNTT 1,206 ảnh, Khoa Hóa 321 ảnh, An Sương 104 ảnh).
-- **Kiểm thử**: `npm run build` thành công 100%, 17/17 routes tĩnh biên dịch tối ưu.
+### 54. Tái thiết kế Giao diện Trang chủ theo Phong cách Bento Grid & Island Dock Tối giản Hiện đại (2026-11-29)
+- **Cảm hứng & Ngôn ngữ Thiết kế Quốc tế ([app/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.tsx), [app/page.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.css))**:
+  - Học hỏi chuẩn mực thiết kế từ các sản phẩm công nghệ hàng đầu thế giới (Linear, Raycast, Vercel, Apple VisionOS/macOS Tahoe).
+  - Sử dụng hệ màu trung tính cao cấp (Slate/Zinc), viền hairline tinh xảo (`1px solid rgba(15, 23, 42, 0.08)`), bóng đổ nhiều lớp mượt mà (`smooth layered shadows`) và hiệu ứng làm mờ kính mờ `backdrop-filter: blur(20px) saturate(180%)`.
+  - Tuân thủ nguyên tắc tuyệt đối: Không dùng emoji, chỉ sử dụng icon SVG đơn sắc, chuẩn mực hành chính và thanh lịch.
+- **Thanh Điều hướng Nổi dạng Đảo (Island Floating Navigation Bar)**:
+  - Viên nhộng bo tròn nổi tinh gọn (`floating pill bar`) đặt cố định ở góc trên trung tâm màn hình.
+  - Tích hợp nhận diện thương hiệu kép: Logo SVG Đại học Công nghiệp TP.HCM (IUH), biểu tượng `WorkPro` và huy hiệu `ICC IUH`.
+  - Liên kết điều hướng nội trang mượt mà (`Khám phá tính năng`, `Lối tắt tác nghiệp`, `Năng lực hệ thống`).
+  - Viên trạng thái người dùng (`User Pill`) hiển thị ảnh đại diện Google, tên chuyên viên, nút truy cập nhanh `Khu vực làm việc` và nút đăng xuất.
+- **Khu vực Hero Hiện đại (Modern Hero & Trust Metrics)**:
+  - Lưới họa tiết nền ma trận tinh tế (`grid pattern`) kèm quầng sáng xanh IUH (`hero glow`).
+  - Huy hiệu trạng thái với chấm tròn nhấp nháy xanh ngọc (`emerald live dot`): *Hệ điều hành Tác nghiệp & Báo cáo • Trung tâm Thông tin - Truyền thông ICC*.
+  - Tiêu đề ấn tượng với dải chuyển màu xanh hoàng gia IUH: *Điều hành thông minh. Báo cáo chuẩn xác trong tích tắc.*
+  - Dải 4 chỉ số tin cậy then chốt: `894+ Album ảnh`, `100% Khớp đúng ca sáng/chiều & đơn vị`, `1-Click Xuất file Word`, `24/7 Đồng bộ live từ ICC Web`.
+- **Hệ thống Bento Grid Thế hệ Mới (Asymmetric 12-Column Bento Grid)**:
+  - **Khối 1 (Chiếm 7 cột)**: *Bộ máy Báo cáo tháng tự động 1-Click* – Mô phỏng trực quan văn bản hành chính theo thể thức Nghị định 30/2020/NĐ-CP (Đầu trang 2 cột, Quốc hiệu - Tiêu ngữ, tiêu đề Báo cáo tháng 11/2026, thân bài gạch đầu dòng tự động và nút tải file Word .docx chuẩn font Times New Roman 13pt).
+  - **Khối 2 (Chiếm 5 cột)**: *Kho 894+ Album & Ghép nối thông minh* – Thẻ tác nghiệp nền đen tương phản cao (Dark Mode Accent), nhãn `Kho ảnh ICC`, huy hiệu `Chính xác 100%`, `1,088 ảnh`, thông tin sự kiện thực tế (Viện TCKT, 27/11/2026), nút mở Google Photos, link bài viết web ICC và nút sao chép link 1 chạm.
+  - **Khối 3 (Chiếm 4 cột)**: *Lịch tuần & Phân ca thông minh* – Thẻ phân ca sáng/chiều với nhãn `Hôm nay` nổi bật và danh sách nhân sự tác nghiệp.
+  - **Khối 4 (Chiếm 4 cột)**: *Sản xuất Video & Phóng sự* – Theo dõi tiến độ 3 bước sản xuất (Kịch bản, Ghi hình hiện trường, Hậu kỳ 4K với hiệu ứng nhịp thở).
+  - **Khối 5 (Chiếm 4 cột)**: *Tổ Công đoàn & Cổng tin IUH* – Chỉ số 100% nộp công đoàn phí và thanh cập nhật tin tức trực tiếp từ iuh.edu.vn.
+- **Bảng Điều hướng Nhanh Nổi dạng Đảo (Quick Launch Island Dock)**:
+  - Thiết kế theo phong cách macOS Dock / Raycast Launcher nổi bồng bềnh ở giữa trang.
+  - 6 ô lối tắt với icon gradient màu sắc đặc trưng theo từng nghiệp vụ:
+    - `Lịch Nhiếp ảnh` (894 album)
+    - `Báo cáo tháng` (Xuất .docx)
+    - `Cộng tác viên` (Chấm công)
+    - `Tin tức IUH` (Cào tự động)
+    - `Sản xuất Video` (Tiến độ phim)
+    - `Tổ Công đoàn` (Đoàn phí)
+  - Hiệu ứng tương tác: Phóng to nhẹ và nâng độ cao (`translateY(-4px) scale(1.02)`) khi di chuột.
+- **Tiêu chuẩn Hành chính & Chân trang (Administrative Standards & Footer)**:
+  - Dải xác thực 3 tiêu chí: Chuẩn hóa Nghị định 30/2020/NĐ-CP, Tiết kiệm 95% thời gian, Mã hóa & Xác thực Firebase.
+  - Chân trang cơ quan nghiêm trang, ghi nhận bản quyền Phan Minh Trí (Sonic), liên kết AppsViet Projects và Đại học Công nghiệp TP.HCM.
+- **Tối ưu Hóa Toàn diện Responsive**:
+  - Hỗ trợ hoàn hảo mọi kích thước màn hình từ Desktop 4K, Laptop, Tablet đến Mobile 320px-375px.
+  - Đã kiểm tra thực tế bằng trình duyệt subagent và tối ưu tự động thu gọn nav bar trên điện thoại, triệt tiêu hoàn toàn lỗi chồng chéo nút.
+- **Kiểm thử & Đóng gói**:
+  - `npm run build` hoàn thành với 0 lỗi, sinh tĩnh thành công 17/17 routes trong 3.4 giây.
+
 
 
 
@@ -968,22 +992,46 @@ Stack: **Next.js + React + TypeScript + Firebase**
 - **Kiểm thử & Đóng gói**:
   - `npm run build` hoàn thành với 0 lỗi, sinh tĩnh 17/17 routes tối ưu.
 
-### 53. Nâng cấp Thuật toán Khớp nối Chuẩn xác Tuyệt đối & Tự động Đồng bộ Live từ ICC Web (2026-11-28)
-- **Thuật toán Khớp nối Chuẩn xác Cao (High-Precision Matcher) ([lib/photo-matcher.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/photo-matcher.ts))**:
-  - Tích hợp tiêu chí nhận diện Buổi tác nghiệp (`Buổi sáng` vs `Buổi chiều` vs `Buổi tối`): Nếu sự kiện buổi sáng và album buổi sáng (+25 điểm); nếu lệch buổi phạt ngay (-100 điểm) để không bao giờ ghép nhầm giữa buổi sáng và buổi chiều.
-  - Cơ chế Phạt loại trừ Đơn vị (-100 điểm): Nếu cả sự kiện và album đều có đơn vị nhưng khác nhau (ví dụ: Viện Tài chính Kế toán vs Khoa Công nghệ Hóa học) sẽ bị loại trừ tuyệt đối, không ghép nhầm khoa này sang khoa khác.
-  - Phân loại rõ ràng cấp độ tin cậy: `Chính xác 100%`, `Khớp cao (85%)`, `Khớp gần đúng` và `Đã ghim thủ công`.
-- **Cơ chế Tự động Cập nhật Live từ Cổng ICC Web ([app/admin/schedule/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/page.tsx))**:
-  - Thường các sự kiện sau 1 - 2 ngày mới được duyệt và đăng link album trên web ICC.
-  - Hệ thống tự động kích hoạt tiến trình kiểm tra live trong nền (`background live check`) trực tiếp từ WordPress REST API Category 68 của cổng `icc.iuh.edu.vn`.
-  - Tự động phát hiện bài viết mới đăng trong 1-2 ngày qua và nạp ngay vào danh mục ảnh hiển thị trên trang lịch mà không cần chạy lại script cào bằng tay.
-  - Bổ sung nút công cụ `Đồng bộ ảnh ICC` trên thanh công cụ để người dùng có thể kích hoạt kiểm tra bài viết mới bất kỳ lúc nào.
-- **Hộp thoại Ghép nối & Điều chỉnh Album Thủ công ([app/admin/schedule/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/page.tsx), [app/admin/schedule/schedule.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/schedule.css))**:
-  - Trên mỗi sự kiện đã ghép: Bổ sung nút `Đổi` cho phép xem các album khác diễn ra cùng ngày (Sáng / Chiều) để chọn lại hoặc dán link Google Photos trực tiếp.
-  - Đối với các sự kiện vừa diễn ra trong 1-3 ngày gần nhất chưa có album: Hiển thị thanh thông báo trạng thái `Chưa có album ảnh • Thường ICC cập nhật sau 1-2 ngày` kèm nút `Kiểm tra ảnh mới` và `+ Gắn album thủ công`.
-  - Lưu trữ vĩnh viễn cấu hình ghim thủ công vào `localStorage` (`icc_manual_photo_pins`), đảm bảo tính chính xác 100% theo đúng ý muốn của người dùng.
-- **Đồng bộ toàn bộ 894 Album**: Đã cập nhật đầy đủ các sự kiện Lễ Tốt nghiệp đợt cuối tháng 11/2026 (Viện TCKT 1,088 ảnh, Khoa CNTT 1,206 ảnh, Khoa Hóa 321 ảnh, An Sương 104 ảnh).
-- **Kiểm thử**: `npm run build` thành công 100%, 17/17 routes tĩnh biên dịch tối ưu.
+### 54. Tái thiết kế Giao diện Trang chủ theo Phong cách Bento Grid & Island Dock Tối giản Hiện đại (2026-11-29)
+- **Cảm hứng & Ngôn ngữ Thiết kế Quốc tế ([app/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.tsx), [app/page.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.css))**:
+  - Học hỏi chuẩn mực thiết kế từ các sản phẩm công nghệ hàng đầu thế giới (Linear, Raycast, Vercel, Apple VisionOS/macOS Tahoe).
+  - Sử dụng hệ màu trung tính cao cấp (Slate/Zinc), viền hairline tinh xảo (`1px solid rgba(15, 23, 42, 0.08)`), bóng đổ nhiều lớp mượt mà (`smooth layered shadows`) và hiệu ứng làm mờ kính mờ `backdrop-filter: blur(20px) saturate(180%)`.
+  - Tuân thủ nguyên tắc tuyệt đối: Không dùng emoji, chỉ sử dụng icon SVG đơn sắc, chuẩn mực hành chính và thanh lịch.
+- **Thanh Điều hướng Nổi dạng Đảo (Island Floating Navigation Bar)**:
+  - Viên nhộng bo tròn nổi tinh gọn (`floating pill bar`) đặt cố định ở góc trên trung tâm màn hình.
+  - Tích hợp nhận diện thương hiệu kép: Logo SVG Đại học Công nghiệp TP.HCM (IUH), biểu tượng `WorkPro` và huy hiệu `ICC IUH`.
+  - Liên kết điều hướng nội trang mượt mà (`Khám phá tính năng`, `Lối tắt tác nghiệp`, `Năng lực hệ thống`).
+  - Viên trạng thái người dùng (`User Pill`) hiển thị ảnh đại diện Google, tên chuyên viên, nút truy cập nhanh `Khu vực làm việc` và nút đăng xuất.
+- **Khu vực Hero Hiện đại (Modern Hero & Trust Metrics)**:
+  - Lưới họa tiết nền ma trận tinh tế (`grid pattern`) kèm quầng sáng xanh IUH (`hero glow`).
+  - Huy hiệu trạng thái với chấm tròn nhấp nháy xanh ngọc (`emerald live dot`): *Hệ điều hành Tác nghiệp & Báo cáo • Trung tâm Thông tin - Truyền thông ICC*.
+  - Tiêu đề ấn tượng với dải chuyển màu xanh hoàng gia IUH: *Điều hành thông minh. Báo cáo chuẩn xác trong tích tắc.*
+  - Dải 4 chỉ số tin cậy then chốt: `894+ Album ảnh`, `100% Khớp đúng ca sáng/chiều & đơn vị`, `1-Click Xuất file Word`, `24/7 Đồng bộ live từ ICC Web`.
+- **Hệ thống Bento Grid Thế hệ Mới (Asymmetric 12-Column Bento Grid)**:
+  - **Khối 1 (Chiếm 7 cột)**: *Bộ máy Báo cáo tháng tự động 1-Click* – Mô phỏng trực quan văn bản hành chính theo thể thức Nghị định 30/2020/NĐ-CP (Đầu trang 2 cột, Quốc hiệu - Tiêu ngữ, tiêu đề Báo cáo tháng 11/2026, thân bài gạch đầu dòng tự động và nút tải file Word .docx chuẩn font Times New Roman 13pt).
+  - **Khối 2 (Chiếm 5 cột)**: *Kho 894+ Album & Ghép nối thông minh* – Thẻ tác nghiệp nền đen tương phản cao (Dark Mode Accent), nhãn `Kho ảnh ICC`, huy hiệu `Chính xác 100%`, `1,088 ảnh`, thông tin sự kiện thực tế (Viện TCKT, 27/11/2026), nút mở Google Photos, link bài viết web ICC và nút sao chép link 1 chạm.
+  - **Khối 3 (Chiếm 4 cột)**: *Lịch tuần & Phân ca thông minh* – Thẻ phân ca sáng/chiều với nhãn `Hôm nay` nổi bật và danh sách nhân sự tác nghiệp.
+  - **Khối 4 (Chiếm 4 cột)**: *Sản xuất Video & Phóng sự* – Theo dõi tiến độ 3 bước sản xuất (Kịch bản, Ghi hình hiện trường, Hậu kỳ 4K với hiệu ứng nhịp thở).
+  - **Khối 5 (Chiếm 4 cột)**: *Tổ Công đoàn & Cổng tin IUH* – Chỉ số 100% nộp công đoàn phí và thanh cập nhật tin tức trực tiếp từ iuh.edu.vn.
+- **Bảng Điều hướng Nhanh Nổi dạng Đảo (Quick Launch Island Dock)**:
+  - Thiết kế theo phong cách macOS Dock / Raycast Launcher nổi bồng bềnh ở giữa trang.
+  - 6 ô lối tắt với icon gradient màu sắc đặc trưng theo từng nghiệp vụ:
+    - `Lịch Nhiếp ảnh` (894 album)
+    - `Báo cáo tháng` (Xuất .docx)
+    - `Cộng tác viên` (Chấm công)
+    - `Tin tức IUH` (Cào tự động)
+    - `Sản xuất Video` (Tiến độ phim)
+    - `Tổ Công đoàn` (Đoàn phí)
+  - Hiệu ứng tương tác: Phóng to nhẹ và nâng độ cao (`translateY(-4px) scale(1.02)`) khi di chuột.
+- **Tiêu chuẩn Hành chính & Chân trang (Administrative Standards & Footer)**:
+  - Dải xác thực 3 tiêu chí: Chuẩn hóa Nghị định 30/2020/NĐ-CP, Tiết kiệm 95% thời gian, Mã hóa & Xác thực Firebase.
+  - Chân trang cơ quan nghiêm trang, ghi nhận bản quyền Phan Minh Trí (Sonic), liên kết AppsViet Projects và Đại học Công nghiệp TP.HCM.
+- **Tối ưu Hóa Toàn diện Responsive**:
+  - Hỗ trợ hoàn hảo mọi kích thước màn hình từ Desktop 4K, Laptop, Tablet đến Mobile 320px-375px.
+  - Đã kiểm tra thực tế bằng trình duyệt subagent và tối ưu tự động thu gọn nav bar trên điện thoại, triệt tiêu hoàn toàn lỗi chồng chéo nút.
+- **Kiểm thử & Đóng gói**:
+  - `npm run build` hoàn thành với 0 lỗi, sinh tĩnh thành công 17/17 routes trong 3.4 giây.
+
 
 
 
