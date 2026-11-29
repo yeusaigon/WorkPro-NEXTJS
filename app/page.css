@@ -246,12 +246,44 @@
 }
 
 .hero-headline {
-  font-size: clamp(24px, 3.2vw, 32px);
+  font-size: clamp(28px, 3.8vw, 38px);
   font-weight: 800;
   line-height: 1.25;
   letter-spacing: -0.025em;
-  color: #0f172a;
   margin: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.hero-headline-text {
+  display: inline-block;
+  background: linear-gradient(
+    115deg,
+    #0f172a 0%,
+    #153898 25%,
+    #2563eb 42%,
+    #93c5fd 48%,
+    #ffffff 51%,
+    #93c5fd 54%,
+    #2563eb 60%,
+    #153898 80%,
+    #0f172a 100%
+  );
+  background-size: 240% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: lightSweep 4.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  text-shadow: 0 4px 24px rgba(21, 56, 152, 0.12);
+}
+
+@keyframes lightSweep {
+  0% {
+    background-position: 100% center;
+  }
+  35%, 100% {
+    background-position: -40% center;
+  }
 }
 
 /* ──────────────────────────────────────────────────────────────────────
@@ -390,70 +422,75 @@
    ────────────────────────────────────────────────────────────────────── */
 
 .live-feed-section {
-  padding: 0 24px 48px;
+  padding: 8px 24px 54px;
   display: flex;
   justify-content: center;
 }
 
 .live-feed-container {
-  max-width: 960px;
+  max-width: 1040px;
   width: 100%;
 }
 
 .live-feed-header {
-  margin-bottom: 18px;
+  margin-bottom: 20px;
   text-align: center;
-}
-
-.live-feed-badge {
-  display: inline-block;
-  font-size: 11.5px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--wp-primary);
-  background: var(--wp-primary-light);
-  padding: 4px 12px;
-  border-radius: var(--wp-radius-pill);
-  margin-bottom: 8px;
+  display: flex;
+  justify-content: center;
 }
 
 .live-feed-title {
-  font-size: 20px;
+  font-size: clamp(20px, 2.5vw, 24px);
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   color: var(--wp-text-main);
   margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
 }
 
-/* Spotlight Card Container */
+.live-feed-title-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--wp-primary-light);
+  color: var(--wp-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid rgba(21, 56, 152, 0.12);
+}
+
+/* Spotlight Card Container - To hơn, rõ ràng và ấn tượng hơn */
 .spotlight-media-card {
   position: relative;
   display: grid;
-  grid-template-columns: 360px 1fr;
-  gap: 28px;
-  background: linear-gradient(145deg, #090e1a 0%, #0f172a 60%, #172554 100%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 24px;
-  padding: 22px;
-  box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.28), 0 0 50px -15px rgba(37, 99, 235, 0.22);
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  grid-template-columns: 440px 1fr;
+  gap: 32px;
+  background: linear-gradient(145deg, #070c18 0%, #0d172e 50%, #152754 100%);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 26px;
+  padding: 26px;
+  box-shadow: 0 24px 56px -12px rgba(13, 37, 104, 0.42), 0 0 65px -15px rgba(37, 99, 235, 0.28);
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   overflow: hidden;
 }
 
 .spotlight-media-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 26px 54px -10px rgba(15, 23, 42, 0.35), 0 0 65px -10px rgba(37, 99, 235, 0.32);
-  border-color: rgba(255, 255, 255, 0.22);
+  transform: translateY(-4px);
+  box-shadow: 0 32px 68px -10px rgba(13, 37, 104, 0.52), 0 0 80px -10px rgba(37, 99, 235, 0.38);
+  border-color: rgba(255, 255, 255, 0.26);
 }
 
 .spotlight-image-wrap {
   position: relative;
-  border-radius: 18px;
+  border-radius: 20px;
   overflow: hidden;
-  height: 230px;
+  height: 280px;
   background: #1e293b;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
 }
 
 .spotlight-cover-img {
@@ -461,25 +498,25 @@
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 0.45s ease;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .spotlight-media-card:hover .spotlight-cover-img {
-  transform: scale(1.05);
+  transform: scale(1.06);
 }
 
 .spotlight-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 40%, rgba(15, 23, 42, 0.75) 100%);
+  background: linear-gradient(180deg, transparent 45%, rgba(7, 12, 24, 0.85) 100%);
   pointer-events: none;
 }
 
 .spotlight-floating-badges {
   position: absolute;
-  bottom: 12px;
-  left: 12px;
-  right: 12px;
+  bottom: 14px;
+  left: 14px;
+  right: 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -487,35 +524,35 @@
 }
 
 .spotlight-count-pill {
-  background: rgba(15, 23, 42, 0.85);
+  background: rgba(15, 23, 42, 0.88);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   color: #60a5fa;
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 700;
-  padding: 4px 10px;
+  padding: 6px 13px;
   border-radius: var(--wp-radius-pill);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-}
-
-.spotlight-live-pill {
-  background: rgba(16, 185, 129, 0.22);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  color: #34d399;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 4px 9px;
-  border-radius: var(--wp-radius-pill);
-  border: 1px solid rgba(52, 211, 153, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.spotlight-live-pill {
+  background: rgba(16, 185, 129, 0.25);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #34d399;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: var(--wp-radius-pill);
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
 .spotlight-live-dot {
@@ -530,8 +567,8 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 12px;
-  padding-right: 6px;
+  gap: 16px;
+  padding: 6px 10px 6px 0;
 }
 
 .spotlight-category-strip {
@@ -542,30 +579,30 @@
 }
 
 .spotlight-cat-tag {
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  background: rgba(96, 165, 250, 0.16);
+  background: rgba(96, 165, 250, 0.18);
   color: #93c5fd;
-  padding: 3px 8px;
-  border-radius: 6px;
-  border: 1px solid rgba(147, 197, 253, 0.25);
+  padding: 4px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(147, 197, 253, 0.3);
 }
 
 .spotlight-session-tag {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: #cbd5e1;
-  background: rgba(255, 255, 255, 0.08);
-  padding: 3px 8px;
-  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.09);
+  padding: 4px 10px;
+  border-radius: 7px;
 }
 
 .spotlight-event-title {
-  font-size: 17.5px;
+  font-size: clamp(19px, 2.2vw, 22px);
   font-weight: 800;
-  line-height: 1.4;
+  line-height: 1.35;
   color: #ffffff;
   letter-spacing: -0.02em;
   margin: 0;
@@ -574,8 +611,8 @@
 .spotlight-meta-row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 12.5px;
+  gap: 10px;
+  font-size: 13.5px;
   color: #94a3b8;
 }
 
@@ -592,62 +629,63 @@
 .spotlight-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-top: 4px;
+  gap: 12px;
+  margin-top: 6px;
   flex-wrap: wrap;
 }
 
 .spotlight-btn-photos {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 12.5px;
-  font-weight: 600;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
   color: #ffffff;
   background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
-  padding: 7px 16px;
+  padding: 9px 20px;
   border-radius: var(--wp-radius-pill);
   text-decoration: none;
-  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.4);
   transition: all 0.2s ease;
 }
 
 .spotlight-btn-photos:hover {
   background: linear-gradient(135deg, #1e40af 0%, #1d4ed8 100%);
-  transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.45);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(37, 99, 235, 0.52);
 }
 
 .spotlight-btn-web {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 12.5px;
+  gap: 8px;
+  font-size: 13.5px;
   font-weight: 600;
   color: #e2e8f0;
   background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  padding: 7px 15px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  padding: 9px 18px;
   border-radius: var(--wp-radius-pill);
   text-decoration: none;
   transition: all 0.2s ease;
 }
 
 .spotlight-btn-web:hover {
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.2);
   color: #ffffff;
+  transform: translateY(-1px);
 }
 
 .spotlight-btn-copy {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 12.5px;
+  gap: 8px;
+  font-size: 13.5px;
   font-weight: 600;
   color: #cbd5e1;
   background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  padding: 7px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  padding: 9px 18px;
   border-radius: var(--wp-radius-pill);
   cursor: pointer;
   transition: all 0.2s ease;
@@ -655,8 +693,8 @@
 
 .spotlight-btn-copy:hover {
   color: #ffffff;
-  background: rgba(255, 255, 255, 0.14);
-  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.32);
 }
 
 .spotlight-btn-copy.copied {

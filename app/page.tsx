@@ -44,24 +44,6 @@ export default function HomePage() {
             />
           </Link>
 
-          <nav className="oneui-nav-links" aria-label="Menu điều hướng chính">
-            <Link href="/" className="oneui-nav-item active">
-              Trang chủ
-            </Link>
-            <Link href="/admin/schedule/" className="oneui-nav-item">
-              Lịch trực
-            </Link>
-            <Link href="/admin/report/" className="oneui-nav-item">
-              Báo cáo
-            </Link>
-            <Link href="/admin/ctv/" className="oneui-nav-item">
-              Cộng tác viên
-            </Link>
-            <Link href="/admin/news/" className="oneui-nav-item">
-              Tin tức
-            </Link>
-          </nav>
-
           <div className="oneui-header-actions">
             {user ? (
               <div className="oneui-user-pill">
@@ -92,7 +74,7 @@ export default function HomePage() {
 
         <div className="hero-container">
           <h1 className="hero-headline">
-            ICC WorkFlow
+            <span className="hero-headline-text">ICC WorkFlow</span>
           </h1>
         </div>
       </section>
@@ -186,8 +168,15 @@ export default function HomePage() {
       <section className="live-feed-section">
         <div className="live-feed-container">
           <div className="live-feed-header">
-            <span className="live-feed-badge">Kho Tư liệu Nhiếp ảnh Sự kiện</span>
-            <h3 className="live-feed-title">Album ảnh sự kiện gần nhất</h3>
+            <h3 className="live-feed-title">
+              <span className="live-feed-title-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                  <circle cx="12" cy="13" r="4"/>
+                </svg>
+              </span>
+              Album ảnh sự kiện gần nhất
+            </h3>
           </div>
 
           <div className="spotlight-media-card">
