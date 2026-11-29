@@ -727,7 +727,7 @@ export default function SchedulePage() {
       {/* ─── 1. Header ─── */}
       <header className="sched-header">
         <div className="sched-header-title">
-          <h1>Team Nhiếp ảnh</h1>
+          <h1>Nhiếp ảnh sự kiện</h1>
         </div>
 
         <div className="sched-header-tools" ref={settingsMenuRef}>

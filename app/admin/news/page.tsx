@@ -352,7 +352,7 @@ export default function NewsPage() {
       {/* ─── 1. Header ─── */}
       <header className="news-header">
         <div className="news-header-title">
-          <h1>Team Tin tức & Báo chí</h1>
+          <h1>Tin tức và truyền thông</h1>
         </div>
 
         <div className="news-header-tools">

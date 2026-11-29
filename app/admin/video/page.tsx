@@ -1,7 +1,7 @@
 import TeamDevPage from '../_components/TeamDevPage';
 
 export const metadata = {
-  title: 'Team Video & Đa phương tiện | ICC WorkFlow',
+  title: 'Đa phương tiện | ICC WorkFlow',
 };
 
 const VIDEO_FEATURES = [
@@ -40,11 +40,11 @@ const VIDEO_FEATURES = [
 export default function VideoPage() {
   return (
     <TeamDevPage
-      teamName="Team Video & Đa phương tiện"
+      teamName="Đa phương tiện"
       heroTitle="Đang phát triển"
-      heroDesc="Phân hệ Team Video & Đa phương tiện hiện đang trong quá trình phát triển và hoàn thiện."
+      heroDesc="Phân hệ Đa phương tiện hiện đang trong quá trình phát triển và hoàn thiện."
       features={VIDEO_FEATURES}
-      phaseName="Triển khai Phân hệ Team Video & Đa phương tiện"
+      phaseName="Triển khai Phân hệ Đa phương tiện"
     />
   );
 }

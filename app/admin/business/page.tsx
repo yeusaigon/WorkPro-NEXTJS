@@ -1,7 +1,7 @@
 import TeamDevPage from '../_components/TeamDevPage';
 
 export const metadata = {
-  title: 'Team Sự kiện Doanh nghiệp | ICC WorkFlow',
+  title: 'Quan hệ doanh nghiệp | ICC WorkFlow',
 };
 
 const BUSINESS_FEATURES = [
@@ -40,11 +40,11 @@ const BUSINESS_FEATURES = [
 export default function BusinessPage() {
   return (
     <TeamDevPage
-      teamName="Team Sự kiện Doanh nghiệp"
+      teamName="Quan hệ doanh nghiệp"
       heroTitle="Đang phát triển"
-      heroDesc="Phân hệ Team Sự kiện Doanh nghiệp hiện đang trong quá trình phát triển và hoàn thiện."
+      heroDesc="Phân hệ Quan hệ doanh nghiệp hiện đang trong quá trình phát triển và hoàn thiện."
       features={BUSINESS_FEATURES}
-      phaseName="Triển khai Phân hệ Team Sự kiện Doanh nghiệp"
+      phaseName="Triển khai Phân hệ Quan hệ doanh nghiệp"
     />
   );
 }

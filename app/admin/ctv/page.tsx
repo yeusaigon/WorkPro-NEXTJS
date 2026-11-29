@@ -1,7 +1,7 @@
 import TeamDevPage from '../_components/TeamDevPage';
 
 export const metadata = {
-  title: 'Team Cộng tác viên Media | ICC WorkFlow',
+  title: 'Cộng tác viên | ICC WorkFlow',
 };
 
 const CTV_FEATURES = [
@@ -40,11 +40,11 @@ const CTV_FEATURES = [
 export default function CollaboratorsPage() {
   return (
     <TeamDevPage
-      teamName="Team Cộng tác viên Media"
+      teamName="Cộng tác viên"
       heroTitle="Đang phát triển"
-      heroDesc="Phân hệ Team Cộng tác viên Media hiện đang trong quá trình phát triển và hoàn thiện."
+      heroDesc="Phân hệ Cộng tác viên hiện đang trong quá trình phát triển và hoàn thiện."
       features={CTV_FEATURES}
-      phaseName="Triển khai Phân hệ Quản trị Cộng tác viên Media"
+      phaseName="Triển khai Phân hệ Quản trị Cộng tác viên"
     />
   );
 }

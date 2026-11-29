@@ -30,11 +30,11 @@ const navGroups: NavGroup[] = [
     title: 'Tác nghiệp chuyên môn',
     items: [
       { href: '/admin/', label: 'Tổng quan', icon: DashboardIcon, badgeKey: 'doing' },
-      { href: '/admin/schedule/', label: 'Team Nhiếp ảnh', icon: CameraIcon },
-      { href: '/admin/news/', label: 'Team Tin tức - TT', icon: NewsIcon },
-      { href: '/admin/video/', label: 'Team Video', icon: VideoIcon },
-      { href: '/admin/business/', label: 'Team Sự kiện Doanh nghiệp', icon: BusinessIcon },
-      { href: '/admin/ctv/', label: 'Team Cộng tác viên', icon: UsersIcon },
+      { href: '/admin/schedule/', label: 'Nhiếp ảnh sự kiện', icon: CameraIcon },
+      { href: '/admin/news/', label: 'Tin tức và truyền thông', icon: NewsIcon },
+      { href: '/admin/video/', label: 'Đa phương tiện', icon: VideoIcon },
+      { href: '/admin/business/', label: 'Quan hệ doanh nghiệp', icon: BusinessIcon },
+      { href: '/admin/ctv/', label: 'Cộng tác viên', icon: UsersIcon },
     ],
   },
   {

@@ -16,6 +16,16 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-11-29] - CHUẨN HÓA TÊN GỌI CÁC MENU SIDEBAR CHUYÊN NGHIỆP HƠN (/admin/)
+1. **Chuẩn hóa danh mục menu Sidebar nhóm Tác nghiệp chuyên môn**:
+   - `Team Nhiếp ảnh` -> **`Nhiếp ảnh sự kiện`**
+   - `Team Tin tức - TT` -> **`Tin tức và truyền thông`**
+   - `Team Video` -> **`Đa phương tiện`**
+   - `Team Sự kiện Doanh nghiệp` -> **`Quan hệ doanh nghiệp`**
+   - `Team Cộng tác viên` -> **`Cộng tác viên`**
+2. **Đồng bộ tiêu đề trang (Header & Metadata)**:
+   - Cập nhật đồng bộ các tiêu đề chính `h1` và thẻ `title` trong các trang con `/admin/schedule`, `/admin/news`, `/admin/video`, `/admin/business`, `/admin/ctv` tương ứng với tên gọi mới, chuẩn mực hành chính chuyên nghiệp.
+
 ### [2026-11-29] - BỎ CON SỐ NGÀY TRÒN & PHÂN BIỆT MÀU SẮC HOVER THEO NGÀY (/admin/schedule/)
 1. **Loại bỏ con số tròn bên ngoài tiêu đề ngày**:
    - Gỡ bỏ vòng tròn `.sched-date-circle` chứa số ngày (ví dụ `23`), giữ lại tiêu đề sạch sẽ: `Thứ 2 (23/11/2026)`.
