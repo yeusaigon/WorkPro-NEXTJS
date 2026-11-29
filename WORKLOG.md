@@ -16,6 +16,17 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-11-29] - HIỆN ĐẠI HÓA CÁC NÚT TÁC VỤ ALBUM THÀNH ICON NGUYÊN BẢN (/admin/schedule/)
+1. **Chuyển đổi chuỗi text thành Icon Button tinh tế**:
+   - Thay thế cụm nút text dàn trải `[Google Photos] [Bài viết ICC] [Copy link] [Đổi]` thành bộ 4 nút biểu tượng SVG chuẩn mực, hiện đại, kích thước 28x28px (`.sched-album-btn-icon`):
+     - **Google Photos**: Icon Album/Ảnh chuyên dụng (`sched-album-btn-primary`), mở nhanh thư viện ảnh.
+     - **Bài viết ICC**: Icon Bài báo/Trang tin (`sched-album-btn-secondary`), mở cổng tin tức ICC.
+     - **Copy link**: Icon Sao chép/Clipboard (`sched-album-btn-copy`), 1-click lưu link ảnh.
+     - **Đổi**: Icon Bút chỉnh sửa (`sched-album-btn-edit`), mở modal ghim/đổi album phù hợp.
+2. **Trải nghiệm trực quan & Tinh gọn**:
+   - Mỗi nút đều tích hợp tooltip `title` và `aria-label` chi tiết, giao diện thẻ sự kiện trở nên thông thoáng, sang trọng và chuẩn mực.
+   - Bổ sung icon cho các nút thao tác trong danh sách Kho Album hình ảnh modal.
+
 ### [2026-11-29] - CHUYỂN TOÀN DIỆN MODULE TỔ CÔNG ĐOÀN DÀNH RIÊNG CHO TỔ TRƯỞNG & BẢO MẬT MÃ PIN (/admin/union/)
 1. **Chuyên biệt hóa phân hệ chỉ dành cho Tổ trưởng Công đoàn**:
    - Chuyển hẳn toàn bộ module `http://localhost:3000/admin/union/` thành khu vực làm việc dành riêng cho Tổ trưởng Công đoàn.
