@@ -1026,13 +1026,13 @@ export default function SchedulePage() {
                             {/* Trạng thái Báo cáo gộp ngay bên dưới Vị trí */}
                             <div className="sched-side-claim-wrap">
                               {isAdded ? (
-                                <div className="sched-claimed-wrap" title="Đã vào Báo cáo tháng Mục I.1">
-                                  <span className="sched-badge-claimed-icon" aria-label="Đã vào báo cáo">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+                                <div className="sched-claimed-wrap" title="Đã đưa vào Báo cáo tháng">
+                                  <span className="sched-badge-claimed-icon" aria-label="Đã báo cáo">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                                       <path d="M20 6 9 17l-5-5" />
                                     </svg>
                                   </span>
-                                  <span className="sched-claimed-popover-text">Đã vào báo cáo</span>
+                                  <span className="sched-claimed-popover-text">Đã báo cáo</span>
                                 </div>
                               ) : (
                                 <button

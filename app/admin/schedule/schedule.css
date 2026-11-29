@@ -510,26 +510,26 @@
 
 /* Event Left Column: Vị trí (E4) + Báo cáo nằm bên dưới */
 .sched-event-side-col {
-  width: 90px;
+  width: 96px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
+  gap: 6px;
   padding-top: 1px;
 }
 
 .sched-meta-loc {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   background: #eff6ff;
   border: 1px solid #bfdbfe;
   color: #1d4ed8;
-  padding: 2.5px 8px;
+  padding: 3px 8px;
   border-radius: 6px;
   font-weight: 700;
-  font-size: 12px;
+  font-size: 11.5px;
   line-height: 1;
 }
 
@@ -543,7 +543,7 @@
 .sched-side-claim-wrap {
   display: flex;
   align-items: center;
-  min-height: 28px;
+  min-height: 24px;
 }
 
 /* Event Middle: Details */
@@ -569,14 +569,15 @@
   gap: 5px;
   padding: 3px 8px;
   border-radius: 6px;
-  background: #f0f9ff;
-  border: 1px solid #bae6fd;
-  color: #0284c7;
-  font-size: 12.5px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+  font-size: 12px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   flex-shrink: 0;
+  line-height: 1;
 }
 
 .sched-event-title {
@@ -642,18 +643,18 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 4px 10px;
+  padding: 3px 8px;
   border-radius: 6px;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
-  border: 1px solid #bae6fd;
+  border: 1px solid #bfdbfe;
   background: #ffffff;
-  color: #0284c7;
+  color: #1d4ed8;
   cursor: pointer;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
-  transform: translateX(-4px);
+  transform: translateX(-3px);
   transition: opacity 0.2s ease, transform 0.2s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
@@ -664,49 +665,48 @@
 }
 
 .sched-btn-claim:hover {
-  background: #0284c7;
+  background: #1d4ed8;
   color: #ffffff;
-  border-color: #0284c7;
-  box-shadow: 0 2px 4px rgba(2, 132, 199, 0.2);
+  border-color: #1d4ed8;
+  box-shadow: 0 2px 4px rgba(29, 78, 216, 0.2);
 }
 
-/* Đã vào báo cáo: Icon nhận diện tinh gọn, gộp bên dưới vị trí E4 */
+/* Đã báo cáo: Badge/Pill đồng nhất thiết kế nhẹ nhàng, thanh lịch */
 .sched-claimed-wrap {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
+  padding: 2.5px 7px;
+  border-radius: 6px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
   cursor: default;
+  transition: background 0.15s ease;
 }
 
 .sched-badge-claimed-icon {
-  width: 24px;
-  height: 24px;
+  width: 15px;
+  height: 15px;
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #ecfdf5;
-  border: 1.5px solid #10b981;
-  color: #059669;
-  box-shadow: 0 1px 2px rgba(16, 185, 129, 0.12);
-  transition: transform 0.15s ease, background 0.15s ease;
-}
-
-.sched-claimed-wrap:hover .sched-badge-claimed-icon {
-  transform: scale(1.08);
-  background: #d1fae5;
+  background: #10b981;
+  color: #ffffff;
+  flex-shrink: 0;
 }
 
 .sched-claimed-popover-text {
   font-size: 11px;
   font-weight: 600;
-  color: #059669;
+  color: #047857;
   white-space: nowrap;
-  opacity: 0.85;
+  line-height: 1;
 }
 
-.sched-event-row:hover .sched-claimed-popover-text {
-  opacity: 1;
+.sched-claimed-wrap:hover {
+  background: #d1fae5;
+  border-color: #6ee7b7;
 }
 
 /* ─── Responsive (Mobile <= 640px) ─── */

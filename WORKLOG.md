@@ -16,6 +16,13 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-11-29] - ĐỒNG NHẤT THIẾT KẾ ICON & TINH GỌN NHÃN "ĐÃ BÁO CÁO" (/admin/schedule/)
+1. **Rút gọn nhãn trạng thái**:
+   - `Đã vào báo cáo` chuyển thành `Đã báo cáo` ngắn gọn, súc tích, không thừa chữ.
+2. **Đồng nhất ngôn ngữ thiết kế badge & icon**:
+   - Đưa cả 3 badge (Vị trí `E4`, Thời gian `07:00 - 09:00`, và `Đã báo cáo`) về cùng một hệ chuẩn thiết kế: bo góc 6px, padding cân xứng (2.5-3px 8px), strokeWidth 2.2 chuẩn mực, cỡ chữ 11.5-12px hài hòa.
+   - Nhãn `Đã báo cáo` được đóng gói trong một pill viền xanh ngọc nhẹ (`#ecfdf5`, border `#a7f3d0`, text `#047857`) với icon checkmark trắng nền xanh ngọc 15x15px, cân đối hoàn hảo với chip vị trí `E4` nằm ngay phía trên.
+
 ### [2026-11-29] - TÁI BỐ CỤC DÒNG SỰ KIỆN: THỜI GIAN NGANG HÀNG TIÊU ĐỀ & VỊ TRÍ GỘP BÁO CÁO (/admin/schedule/)
 1. **Đưa thời gian (07:00 - 09:00) ngang hàng với tiêu đề sự kiện**:
    - Cấu trúc lại dòng đầu tiên của sự kiện (`.sched-event-header-line`): Time Badge nằm liền kề bên trái tiêu đề sự kiện, tạo luồng đọc tự nhiên "Giờ giấc -> Tên sự kiện".
