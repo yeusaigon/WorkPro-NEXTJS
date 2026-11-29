@@ -23,6 +23,15 @@ export default function UnionPage() {
   const [roleMode, setRoleMode] = useState<'member' | 'leader'>('member');
   const [isApplyingTemplate, setIsApplyingTemplate] = useState(false);
 
+  // Xác thực quyền Tổ trưởng qua Mã PIN
+  const [isLeaderAuth, setIsLeaderAuth] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return sessionStorage.getItem('union_leader_auth') === 'true';
+  });
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [pinInput, setPinInput] = useState('');
+  const [pinError, setPinError] = useState('');
+
   // Real data lists (NO sample/mock data)
   const [members, setMembers] = useState<UnionMember[]>([]);
   const [activities, setActivities] = useState<UnionActivityItem[]>([]);
@@ -423,29 +432,78 @@ export default function UnionPage() {
     }
   };
 
-  /* ── 14b. Khởi tạo danh sách đoàn viên chuẩn ICC (nếu rỗng) ── */
-  const handleInitSampleMembers = async () => {
-    if (!user) return;
-    const sampleMembers = [
-      { name: 'Phan Minh Trí', gender: 'Nam' as const, title: 'Chuyên viên Truyền thông & Media', birthday: '15/11/1990', isPartyMember: true, paidFee: true },
-      { name: 'Nguyễn Văn An', gender: 'Nam' as const, title: 'Chuyên viên Kỹ thuật & Thiết bị', birthday: '20/03/1988', isPartyMember: false, paidFee: true },
-      { name: 'Lê Thị Mai', gender: 'Nữ' as const, title: 'Biên tập viên Bản tin & Website', birthday: '08/05/1992', isPartyMember: false, paidFee: true },
-      { name: 'Trần Quốc Bảo', gender: 'Nam' as const, title: 'Chuyên viên Quay phim & Media', birthday: '12/11/1995', isPartyMember: false, paidFee: true },
-      { name: 'Phạm Thị Hồng', gender: 'Nữ' as const, title: 'Chuyên viên Sự kiện & Hợp tác', birthday: '25/08/1993', isPartyMember: false, paidFee: true },
-    ];
-
-    try {
-      for (const m of sampleMembers) {
-        const docRef = await addDoc(collection(db, 'users', user.uid, 'union_members'), {
-          ...m,
-          createdAt: new Date().toISOString(),
-        });
-        setMembers((prev) => [...prev, { id: docRef.id, ...m }]);
+  /* ── 14b. Chuyển đổi vai trò & Xác thực Mã PIN Tổ trưởng ── */
+  const handleSelectRole = (mode: 'member' | 'leader') => {
+    if (mode === 'member') {
+      setRoleMode('member');
+    } else {
+      if (isLeaderAuth) {
+        setRoleMode('leader');
+      } else {
+        setPinInput('');
+        setPinError('');
+        setAuthModalOpen(true);
       }
-      showToast('Đã khởi tạo danh bạ đoàn viên chuẩn ICC IUH!');
+    }
+  };
+
+  const handleVerifyPin = (e: React.FormEvent) => {
+    e.preventDefault();
+    const correctPin = typeof window !== 'undefined' ? (localStorage.getItem('union_leader_pin') || '123456') : '123456';
+    if (pinInput.trim() === correctPin) {
+      setIsLeaderAuth(true);
+      if (typeof window !== 'undefined') {
+        sessionStorage.setItem('union_leader_auth', 'true');
+      }
+      setRoleMode('leader');
+      setAuthModalOpen(false);
+      showToast('Xác thực quyền Tổ trưởng Công đoàn thành công!');
+    } else {
+      setPinError('Mã PIN không đúng. Mã mặc định là 123456.');
+    }
+  };
+
+  const handleLockLeader = () => {
+    setIsLeaderAuth(false);
+    if (typeof window !== 'undefined') {
+      sessionStorage.removeItem('union_leader_auth');
+    }
+    setRoleMode('member');
+    showToast('Đã khóa quyền quản trị. Trở về chế độ Đoàn viên.');
+  };
+
+  /* ── 14c. Dọn sạch dữ liệu đoàn viên mẫu (khi cần làm sạch) ── */
+  const handleClearAllMembers = async () => {
+    if (!window.confirm('CẢNH BÁO: Bạn có chắc chắn muốn xóa toàn bộ danh sách đoàn viên hiện có để dọn sạch dữ liệu mẫu?')) return;
+    if (!user) return;
+    try {
+      const colRef = collection(db, 'users', user.uid, 'union_members');
+      const snap = await getDocs(colRef);
+      for (const d of snap.docs) {
+        await deleteDoc(d.ref);
+      }
+      setMembers([]);
+      showToast('Đã dọn sạch toàn bộ dữ liệu đoàn viên!');
     } catch (err) {
-      console.error('Lỗi khởi tạo đoàn viên:', err);
-      showToast('Không thể khởi tạo danh sách đoàn viên.');
+      console.error('Lỗi dọn sạch đoàn viên:', err);
+      showToast('Không thể xóa dữ liệu đoàn viên.');
+    }
+  };
+
+  /* ── 14d. Xóa toàn bộ hoạt động trong tháng đang chọn ── */
+  const handleClearMonthlyActivities = async () => {
+    if (!window.confirm(`Xóa tất cả ${activities.length} hoạt động của Tháng ${selectedMonth}/${selectedYear}?`)) return;
+    if (!user) return;
+    try {
+      for (const act of activities) {
+        await deleteDoc(doc(db, 'users', user.uid, 'union_activities', act.id));
+      }
+      setActivities([]);
+      setSelectedItemIds(new Set());
+      showToast(`Đã xóa các hoạt động của Tháng ${selectedMonth}/${selectedYear}.`);
+    } catch (err) {
+      console.error('Lỗi xóa hoạt động tháng:', err);
+      showToast('Không thể xóa hoạt động tháng.');
     }
   };
 
@@ -591,7 +649,7 @@ export default function UnionPage() {
   };
 
   return (
-    <section className="union-container">
+    <section className={`union-container ${roleMode === 'leader' ? 'leader-mode' : 'member-mode'}`}>
       {/* Toast */}
       {toastMessage && (
         <div
@@ -615,53 +673,70 @@ export default function UnionPage() {
       {/* ─── 1. Header ─── */}
       <header className="union-header">
         <div className="union-header-title">
-          <h1>Tổ Công đoàn</h1>
-          {/* Cụm chuyển vai trò: Cán bộ/Đoàn viên vs Tổ trưởng */}
-          <div className="union-role-toggle" title="Chọn vai trò tác nghiệp">
-            <button
-              type="button"
-              className={`union-role-btn ${roleMode === 'member' ? 'active' : ''}`}
-              onClick={() => setRoleMode('member')}
-            >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                <circle cx="12" cy="7" r="4" />
-              </svg>
-              Đoàn viên / Cán bộ
-            </button>
-            <button
-              type="button"
-              className={`union-role-btn ${roleMode === 'leader' ? 'leader-active' : ''}`}
-              onClick={() => setRoleMode('leader')}
-            >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-              </svg>
-              Tổ trưởng Công đoàn
-            </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <h1>Tổ Công đoàn</h1>
+            {roleMode === 'leader' ? (
+              <span className="union-leader-indicator">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                </svg>
+                Quyền Tổ trưởng
+              </span>
+            ) : (
+              <span className="union-member-indicator">
+                Góc nhìn Đoàn viên / Cán bộ
+              </span>
+            )}
+          </div>
+
+          {/* Cụm chuyển vai trò: Cán bộ/Đoàn viên vs Tổ trưởng có xác thực */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div className="union-role-toggle" title="Chọn vai trò tác nghiệp">
+              <button
+                type="button"
+                className={`union-role-btn ${roleMode === 'member' ? 'active' : ''}`}
+                onClick={() => handleSelectRole('member')}
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+                Đoàn viên / Cán bộ
+              </button>
+              <button
+                type="button"
+                className={`union-role-btn ${roleMode === 'leader' ? 'leader-active' : ''}`}
+                onClick={() => handleSelectRole('leader')}
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+                Tổ trưởng Công đoàn {isLeaderAuth ? '✓' : '🔒'}
+              </button>
+            </div>
+
+            {roleMode === 'leader' && (
+              <button
+                type="button"
+                className="union-lock-btn"
+                onClick={handleLockLeader}
+                title="Khóa quyền quản trị và trở về chế độ Đoàn viên"
+              >
+                Khóa quyền
+              </button>
+            )}
           </div>
         </div>
 
         <div className="union-header-tools">
-          {members.length === 0 && (
-            <button
-              type="button"
-              className="union-tool-btn union-tool-btn-primary"
-              onClick={handleInitSampleMembers}
-              title="Khởi tạo danh bạ đoàn viên mẫu chuẩn ICC IUH"
-              style={{ fontWeight: 700 }}
-            >
-              + Khởi tạo danh bạ ICC
-            </button>
-          )}
-
           {roleMode === 'leader' ? (
             <>
               <button
                 type="button"
                 className="union-tool-btn"
                 onClick={() => setOpenAddModal(true)}
-                title="Thêm một hoạt động công đoàn mới"
+                title="Thêm một hoạt động công đoàn mới của tổ"
               >
                 + Thêm hoạt động
               </button>
@@ -673,7 +748,7 @@ export default function UnionPage() {
                 disabled={isApplyingTemplate}
                 title="Tự động nạp bộ 5 hoạt động công đoàn chuẩn mực của tháng"
               >
-                {isApplyingTemplate ? 'Đang nạp mẫu...' : `Áp dụng mẫu tháng ${selectedMonth}`}
+                {isApplyingTemplate ? 'Đang nạp...' : `Mẫu hoạt động tháng ${selectedMonth}`}
               </button>
 
               <button
@@ -687,18 +762,6 @@ export default function UnionPage() {
             </>
           ) : (
             <>
-              {activities.length === 0 && (
-                <button
-                  type="button"
-                  className="union-tool-btn"
-                  onClick={handleApplyMonthlyTemplate}
-                  disabled={isApplyingTemplate}
-                  title="Nạp nhanh các hoạt động công đoàn chuẩn của tháng để chọn vào báo cáo"
-                >
-                  {isApplyingTemplate ? 'Đang nạp mẫu...' : `Nạp mẫu hoạt động tháng ${selectedMonth}`}
-                </button>
-              )}
-
               <button
                 type="button"
                 className="union-tool-btn"
@@ -725,11 +788,11 @@ export default function UnionPage() {
       <div className={`union-process-hint ${roleMode === 'leader' ? 'leader' : ''}`}>
         {roleMode === 'member' ? (
           <div>
-            <b>Quy trình Cán bộ / Đoàn viên:</b> Tích chọn các hoạt động công đoàn bạn đã tham gia trong tháng &rarr; Bấm <b>+ Đưa vào Báo cáo</b> để nạp thẳng vào Mục 5 (Công tác Đảng &amp; Đoàn thể) trong Báo cáo tháng cá nhân của bạn.
+            <b>Không gian Đoàn viên / Cán bộ:</b> Bạn có thể xem lịch hoạt động công đoàn của tổ trong tháng, sau đó tích chọn các hoạt động đã tham gia và bấm <b>+ Đưa vào Báo cáo</b> để tự động nạp vào Mục 5 (Công tác Đảng &amp; Đoàn thể) trong Báo cáo tháng cá nhân của bạn.
           </div>
         ) : (
           <div>
-            <b>Quy trình Tổ trưởng Công đoàn:</b> Theo dõi điểm danh thu đoàn phí &rarr; Khởi tạo các hoạt động chung của tổ &rarr; Bấm <b>Xuất Báo cáo (.docx)</b> để kết xuất văn bản hành chính nộp lên Công đoàn Trường.
+            <b>Bàn làm việc Tổ trưởng Công đoàn:</b> Đã xác thực quyền điều hành. Bạn có toàn quyền điểm danh thu nộp Công đoàn phí, quản trị đoàn viên, ban hành các hoạt động của tổ và <b>Xuất file Word Báo cáo (.docx)</b> nộp Ban Thường vụ Công đoàn Trường.
           </div>
         )}
       </div>
@@ -738,32 +801,16 @@ export default function UnionPage() {
       <div className="union-kpi-grid">
         <div
           className="union-kpi-card"
-          style={{ cursor: 'pointer', transition: 'transform 0.15s ease' }}
+          style={{ cursor: 'pointer' }}
           onClick={() => setCurrentTab('sinh_hoat')}
-          title="Nhấp để xem Bảng danh sách đoàn viên & Điểm danh đoàn phí"
+          title="Nhấp để xem Bảng danh sách đoàn viên"
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span className="union-kpi-label">Tổng đoàn viên</span>
-            {members.length === 0 && (
-              <button
-                type="button"
-                className="union-tool-btn union-tool-btn-primary"
-                style={{ minHeight: 22, padding: '0 8px', fontSize: 11, fontWeight: 700 }}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleInitSampleMembers();
-                }}
-                title="Khởi tạo danh bạ đoàn viên mẫu chuẩn ICC IUH"
-              >
-                + Khởi tạo mẫu ICC
-              </button>
-            )}
-          </div>
+          <span className="union-kpi-label">Tổng đoàn viên</span>
           <span className="union-kpi-val">{members.length} đồng chí</span>
           <span className="union-kpi-sub">
             {members.length > 0
-              ? `Nữ: ${femaleCount} | Nam: ${members.length - femaleCount} (Nhấp xem danh sách)`
-              : 'Chưa có danh sách (Nhấp để nạp mẫu)'}
+              ? `Nữ: ${femaleCount} | Nam: ${members.length - femaleCount}`
+              : 'Chưa có danh sách (Nhấp xem tab Đoàn viên)'}
           </span>
         </div>
 
@@ -771,7 +818,7 @@ export default function UnionPage() {
           className="union-kpi-card"
           style={{ cursor: 'pointer' }}
           onClick={() => setCurrentTab('sinh_hoat')}
-          title="Nhấp để xem Bảng điểm danh thu Công đoàn phí"
+          title="Nhấp để xem tình hình đóng Công đoàn phí"
         >
           <span className="union-kpi-label">Công đoàn phí tháng {selectedMonth}</span>
           <span className="union-kpi-val">{paidCount}/{members.length}</span>
@@ -795,11 +842,11 @@ export default function UnionPage() {
         </div>
 
         <div className="union-kpi-card">
-          <span className="union-kpi-label">Đã nạp vào Báo cáo tháng</span>
+          <span className="union-kpi-label">Đã nạp vào Báo cáo cá nhân</span>
           <span className="union-kpi-val">{claimedCount}/{activities.length}</span>
           <span className="union-kpi-sub">
             <Link href="/admin/report/" style={{ color: '#b91c1c', textDecoration: 'underline' }}>
-              Mục I.5 Báo cáo tháng &rarr;
+              Mục 5 Báo cáo tháng &rarr;
             </Link>
           </span>
         </div>
@@ -901,42 +948,51 @@ export default function UnionPage() {
                 Danh sách theo dõi đóng Công đoàn phí tháng {selectedMonth}/{selectedYear}
               </span>
               <span style={{ fontSize: 11.5, color: '#64748b', marginLeft: 8 }}>
-                {roleMode === 'leader' ? '(Chế độ quản trị: Nhấp trạng thái để cập nhật phí)' : '(Chế độ xem đoàn viên)'}
+                {roleMode === 'leader' ? '(Chế độ quản trị: Nhấp trạng thái để cập nhật phí)' : '(Chế độ tra cứu danh bạ)'}
               </span>
             </div>
             {roleMode === 'leader' && (
-              <button
-                type="button"
-                className="union-tool-btn"
-                style={{ minHeight: 28, padding: '0 10px', fontSize: 12 }}
-                onClick={() => setOpenMemberModal(true)}
-              >
-                + Thêm đoàn viên
-              </button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                {members.length > 0 && (
+                  <button
+                    type="button"
+                    className="union-danger-btn"
+                    onClick={handleClearAllMembers}
+                    title="Xóa toàn bộ đoàn viên mẫu hiện có để nhập dữ liệu mới"
+                  >
+                    Dọn sạch danh bạ
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="union-tool-btn union-tool-btn-primary"
+                  style={{ minHeight: 30, padding: '0 12px', fontSize: 12 }}
+                  onClick={() => setOpenMemberModal(true)}
+                >
+                  + Thêm đoàn viên
+                </button>
+              </div>
             )}
           </div>
 
           {members.length === 0 ? (
-            <div style={{ padding: '28px 16px', textAlign: 'center', color: '#64748b', fontSize: 13, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
-              <span>Chưa có danh sách đoàn viên trong tổ. Bạn có thể khởi tạo danh sách đoàn viên mẫu của ICC IUH hoặc thêm mới thủ công.</span>
-              <div style={{ display: 'flex', gap: 8 }}>
+            <div style={{ padding: '36px 16px', textAlign: 'center', color: '#64748b', fontSize: 13, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
+              <span style={{ fontWeight: 600, color: '#334155' }}>Chưa có danh sách đoàn viên trong tổ.</span>
+              <span style={{ maxWidth: 450, fontSize: 12.5, lineHeight: 1.5 }}>
+                {roleMode === 'leader'
+                  ? 'Bấm nút "+ Thêm đoàn viên" bên trên để thêm từng nhân sự chính thức của tổ vào hệ thống quản lý.'
+                  : 'Tổ trưởng Công đoàn chưa khởi tạo danh sách đoàn viên. Vui lòng liên hệ Tổ trưởng để cập nhật.'}
+              </span>
+              {roleMode === 'leader' && (
                 <button
                   type="button"
                   className="union-tool-btn union-tool-btn-primary"
-                  onClick={handleInitSampleMembers}
+                  onClick={() => setOpenMemberModal(true)}
+                  style={{ marginTop: 4 }}
                 >
-                  Khởi tạo danh bạ đoàn viên chuẩn ICC
+                  + Thêm đoàn viên mới
                 </button>
-                {roleMode === 'leader' && (
-                  <button
-                    type="button"
-                    className="union-tool-btn"
-                    onClick={() => setOpenMemberModal(true)}
-                  >
-                    + Thêm thủ công
-                  </button>
-                )}
-              </div>
+              )}
             </div>
           ) : (
             <table className="union-table">
@@ -1489,6 +1545,77 @@ export default function UnionPage() {
                 {isExportingDocx ? 'Đang tạo file Word...' : 'Tải file Word (.docx)'}
               </button>
             </div>
+          </div>
+        </div>
+      )}
+      {/* ─── 12. Modal: Xác thực Quyền Tổ trưởng Công đoàn ─── */}
+      {authModalOpen && (
+        <div className="union-modal-overlay" onClick={() => setAuthModalOpen(false)}>
+          <div className="union-modal-card" style={{ maxWidth: 420 }} onClick={(e) => e.stopPropagation()}>
+            <div className="union-modal-header" style={{ borderBottom: '1px solid #fecaca', background: '#fff5f5' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#b91c1c" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+                <h3 className="union-modal-title" style={{ color: '#991b1b', margin: 0, fontSize: 16 }}>Xác thực Quyền Tổ trưởng</h3>
+              </div>
+              <button
+                type="button"
+                className="union-tool-btn"
+                style={{ minHeight: 28, padding: '0 8px' }}
+                onClick={() => setAuthModalOpen(false)}
+              >
+                &times;
+              </button>
+            </div>
+
+            <form onSubmit={handleVerifyPin} style={{ padding: '20px 22px', display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <p style={{ margin: 0, fontSize: 13, color: '#475569', lineHeight: 1.5 }}>
+                Chế độ <b>Tổ trưởng Công đoàn</b> cho phép điểm danh đoàn phí, quản trị nhân sự và xuất Báo cáo văn bản chính thức nộp Công đoàn Trường. Vui lòng nhập Mã PIN bảo mật để kích hoạt quyền điều hành.
+              </p>
+
+              <div className="union-auth-pin-box">
+                <input
+                  type="password"
+                  maxLength={6}
+                  autoFocus
+                  className="union-pin-input"
+                  placeholder="••••••"
+                  value={pinInput}
+                  onChange={(e) => {
+                    setPinInput(e.target.value);
+                    setPinError('');
+                  }}
+                />
+                <span style={{ fontSize: 12, color: '#64748b' }}>
+                  Mã PIN quản trị mặc định: <b>123456</b>
+                </span>
+                {pinError && (
+                  <span style={{ fontSize: 12.5, color: '#dc2626', fontWeight: 600 }}>
+                    {pinError}
+                  </span>
+                )}
+              </div>
+
+              <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', paddingTop: 10, borderTop: '1px solid #f1f5f9' }}>
+                <button
+                  type="button"
+                  className="union-tool-btn"
+                  onClick={() => setAuthModalOpen(false)}
+                >
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  className="union-tool-btn union-tool-btn-primary"
+                  style={{ background: '#b91c1c', borderColor: '#b91c1c', fontWeight: 700 }}
+                  disabled={!pinInput.trim()}
+                >
+                  Xác nhận mở quyền
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

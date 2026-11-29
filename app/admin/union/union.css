@@ -10,6 +10,120 @@
   flex-direction: column;
   gap: 18px;
   padding: 0 4px;
+  transition: all 0.25s ease;
+}
+
+/* ─── Mode Specific Shell Styling ─── */
+.union-container.leader-mode {
+  border-top: 3px solid #b91c1c;
+  padding-top: 6px;
+}
+
+.union-container.member-mode {
+  border-top: 3px solid #0284c7;
+  padding-top: 6px;
+}
+
+/* ─── Leader Mode Indicator Badge ─── */
+.union-leader-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.union-member-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  color: #0369a1;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* ─── Lock Button (Thoát quyền Tổ trưởng) ─── */
+.union-lock-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.union-lock-btn:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+/* ─── Danger Button (Dọn sạch dữ liệu) ─── */
+.union-danger-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border: 1px solid #fecaca;
+  background: #fff5f5;
+  color: #b91c1c;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.union-danger-btn:hover {
+  background: #fee2e2;
+  border-color: #fca5a5;
+  color: #991b1b;
+}
+
+/* ─── Modal PIN Auth ─── */
+.union-auth-pin-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  padding: 20px 0 10px;
+}
+
+.union-pin-input {
+  width: 240px;
+  height: 44px;
+  text-align: center;
+  letter-spacing: 0.35em;
+  font-size: 22px;
+  font-weight: 800;
+  border-radius: 10px;
+  border: 2px solid #cbd5e1;
+  background: #f8fafc;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.union-pin-input:focus {
+  border-color: #b91c1c;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.12);
 }
 
 /* ─── 1. Header ─── */

@@ -15,6 +15,17 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-11-29] - BẢO MẬT XÁC THỰC MÃ PIN TỔ TRƯỞNG, PHÂN TÁCH GIAO DIỆN & DỌN DẸP DỮ LIỆU MẪU (/admin/union/)
+1. **Bảo mật Xác thực Quyền Tổ trưởng (Security PIN Gate)**:
+   - Khi nhấp chuyển sang *"Tổ trưởng Công đoàn"*, hệ thống yêu cầu xác thực bằng Mã PIN bảo mật (mặc định: `123456`) để ngăn chặn việc đoàn viên tự ý chuyển đổi quyền điều hành.
+   - Phiên xác thực được lưu vào `sessionStorage`, kèm nút *"Khóa quyền"* trên thanh Header để nhanh chóng quay về chế độ Đoàn viên an toàn.
+2. **Phân tách giao diện & tính năng rõ rệt giữa 2 chế độ**:
+   - **Chế độ Đoàn viên**: Tone màu xanh Slate/Blue nhã nhặn, bảng danh bạ đoàn viên chuyển sang chế độ chỉ đọc hoàn toàn (ẩn nút xóa, ẩn nút sửa phí, ẩn nút thêm đoàn viên). Toàn bộ giao diện tập trung 100% vào việc: Xem hoạt động & bấm `+ Đưa vào Báo cáo` cá nhân.
+   - **Chế độ Tổ trưởng**: Tone màu đỏ cờ/burgundy trang trọng của tổ chức Công đoàn (`#991b1b`). Mở khóa trọn bộ tính năng quản trị: Điểm danh đoàn phí tương tác (Click đổi trạng thái), Thêm/Xóa đoàn viên, Xóa hoạt động của tổ, và Xuất file Word Báo cáo (.docx) nộp Công đoàn Trường.
+3. **Loại bỏ dữ liệu mẫu không cần thiết & Bổ sung công cụ dọn dẹp**:
+   - Gỡ bỏ hoàn toàn việc nạp danh bạ 5 thành viên mẫu ảo.
+   - Bổ sung nút *"Dọn sạch danh bạ"* trong tab Đoàn viên để Tổ trưởng có thể xóa nhanh các dữ liệu mẫu đã nạp thử nghiệm trước đó chỉ bằng 1 click.
+
 ### [2026-11-29] - TÁCH BẠCH VAI TRÒ & BỔ SUNG CÔNG THỨC TÁC NGHIỆP TỔ CÔNG ĐOÀN (/admin/union/)
 1. **Làm rõ 2 vai trò nghiệp vụ (Role Switcher)**:
    - **Chế độ Đoàn viên / Cán bộ**: Dành cho từng cán bộ vào xem hoạt động công đoàn của tổ, kiểm tra sinh nhật đồng nghiệp và **1-Click đưa các hoạt động mình tham gia vào Mục 5 (Công tác Đảng & Đoàn thể) trong Báo cáo tháng cá nhân**. Bảo vệ dữ liệu bằng cách chuyển bảng đoàn viên và trạng thái phí sang dạng xem tĩnh (tránh cán bộ sửa nhầm dữ liệu tổ).
