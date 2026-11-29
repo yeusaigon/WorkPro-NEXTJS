@@ -83,7 +83,7 @@ export default function HomePage() {
       <section className="dock-section">
         <div className="dock-container">
           <div className="dock-header">
-            <h2 className="dock-title">Dashboard Điều hành Quản trị</h2>
+            <h2 className="dock-title">Dashboard</h2>
           </div>
 
           <div className="island-dock">
