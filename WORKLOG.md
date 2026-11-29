@@ -16,6 +16,22 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-11-29] - CHUYỂN TOÀN DIỆN MODULE TỔ CÔNG ĐOÀN DÀNH RIÊNG CHO TỔ TRƯỞNG & BẢO MẬT MÃ PIN (/admin/union/)
+1. **Chuyên biệt hóa phân hệ chỉ dành cho Tổ trưởng Công đoàn**:
+   - Chuyển hẳn toàn bộ module `http://localhost:3000/admin/union/` thành khu vực làm việc dành riêng cho Tổ trưởng Công đoàn.
+   - Loại bỏ hoàn toàn cụm chuyển đổi vai trò (Role Switcher) và chế độ xem "Đoàn viên / Cán bộ", đồng nhất toàn bộ trang vào nghiệp vụ điều hành và xuất báo cáo cấp Tổ.
+2. **Cổng bảo vệ Mã PIN trực tiếp (PIN Gate)**:
+   - Khi truy cập `/admin/union/`, nếu chưa xác thực quyền, hệ thống hiển thị trực tiếp màn hình khóa PIN chuyên nghiệp (`.union-pin-gate-wrap`), ngăn chặn hoàn toàn việc xem hoặc chỉnh sửa dữ liệu của tổ.
+   - Bổ sung nút *"Khóa quyền"* trên thanh Header để Tổ trưởng chủ động khóa phiên làm việc ngay khi hoàn tất tác nghiệp.
+3. **Bảo mật tuyệt đối thông tin Mã PIN**:
+   - Gỡ bỏ hoàn toàn dòng gợi ý *"Mã PIN quản trị mặc định: 123456"* trên toàn bộ giao diện vì lý do an toàn bảo mật.
+   - Khi nhập sai, hệ thống chỉ hiển thị thông báo trung tính: *"Mã PIN không chính xác. Vui lòng thử lại."*, không làm lộ mã mặc định.
+4. **Loại bỏ hoàn toàn phần Công đoàn phí tháng 11 không cần thiết**:
+   - Gỡ bỏ Thẻ KPI Card *"Công đoàn phí tháng 11"* tại khu vực tóm tắt KPI; thay thế bằng Thẻ *"Hoạt động tháng"* thiết thực hơn.
+   - Đổi tên Tab 1 từ *"1. Danh sách đoàn viên & Phí"* thành *"1. Danh bạ đoàn viên"*.
+   - Gỡ bỏ cột *"Trạng thái phí"* (Đã nộp / Chưa nộp) và nút thay đổi trạng thái phí trong Bảng danh bạ đoàn viên.
+   - Thay thế hoạt động thu nộp phí trong bộ mẫu định kỳ tháng bằng hoạt động tuyên truyền, phổ biến chủ trương chỉ đạo của cấp trên.
+
 ### [2026-11-29] - KHẮC CỐT NGUYÊN TẮC KHÔNG MÔ TẢ SÁO RỖNG, TRIỆT TIÊU NỘI DUNG TRÙNG LẶP (/admin/union/)
 1. **Ghi nhớ vĩnh viễn trong Nguyên tắc Phát triển**:
    - Bổ sung Điều 5 vào `WORKFLOW RULES`: Cấm tuyệt đối mô tả sáo rỗng, không cần thiết và cấm lặp lại nội dung/thiết kế trên mọi trang giao diện.

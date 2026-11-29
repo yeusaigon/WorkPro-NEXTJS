@@ -9,19 +9,110 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
-  padding: 0 4px;
+  padding: 6px 4px 0;
+  border-top: 3px solid #b91c1c;
   transition: all 0.25s ease;
 }
 
-/* ─── Mode Specific Shell Styling ─── */
-.union-container.leader-mode {
-  border-top: 3px solid #b91c1c;
-  padding-top: 6px;
+/* ─── PIN Gate Screen for Union Leader ─── */
+.union-pin-gate-wrap {
+  min-height: 55vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 16px;
 }
 
-.union-container.member-mode {
-  border-top: 3px solid #0284c7;
-  padding-top: 6px;
+.union-pin-gate-card {
+  max-width: 420px;
+  width: 100%;
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
+  padding: 36px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.union-pin-gate-badge {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2px;
+}
+
+.union-pin-gate-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.union-pin-gate-desc {
+  margin: 0;
+  font-size: 13.5px;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+.union-pin-gate-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.union-pin-submit-btn {
+  width: 100%;
+  max-width: 240px;
+  height: 42px;
+  border-radius: 8px;
+  border: none;
+  background: #b91c1c;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.union-pin-submit-btn:hover:not(:disabled) {
+  background: #991b1b;
+}
+
+.union-pin-submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.union-pin-error {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #dc2626;
+}
+
+.union-pin-back-link {
+  font-size: 13px;
+  color: #64748b;
+  text-decoration: none;
+  transition: color 0.15s;
+  margin-top: 4px;
+}
+
+.union-pin-back-link:hover {
+  color: #0f172a;
+  text-decoration: underline;
 }
 
 /* ─── Leader Mode Indicator Badge ─── */
