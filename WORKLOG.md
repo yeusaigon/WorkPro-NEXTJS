@@ -15,6 +15,22 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-11-29] - TỐI ƯU HÓA TÍNH THẨM MỸ & TƯƠNG THÍCH MỌI MÀN HÌNH (RESPONSIVE AUDIT)
+1. **Header trên Mobile & Tablet**:
+   - Chuyển `oneui-header-inner` trên di động thành thanh đơn ngang cân đối (Logo trái - User pill phải), loại bỏ tình trạng xếp chồng chiếm dụng chiều cao.
+   - Giới hạn độ dài tên người dùng (`text-overflow: ellipsis`) và tự động co giãn kích thước logo vừa vặn trên các màn hình nhỏ (iPhone, Android).
+2. **Dashboard Bento & Hero Section**:
+   - Máy tính (> 900px): Lưới 6 cột dàn đều hoàn hảo (`repeat(6, 1fr)`).
+   - Máy tính bảng (641px - 900px): Tự động chuyển thành lưới 3 cột x 2 hàng (`repeat(3, 1fr)`).
+   - Điện thoại (<= 640px): Tự động chuyển thành lưới 2 cột x 3 hàng (`repeat(2, 1fr)`), tối ưu kích thước icon và font chữ không bị vỡ hàng.
+3. **Thẻ Kho ảnh sự kiện Spotlight**:
+   - Desktop: Bố cục 2 cột (440px ảnh điện ảnh + cột nội dung thao tác).
+   - Tablet & Mobile: Tự động chuyển sang bố cục dọc (100% full width), ảnh bo góc `14px`, 3 nút bấm tác nghiệp co giãn linh hoạt (`flex-wrap`).
+4. **Chân trang (Footer)**:
+   - Desktop: 2 cột tỷ lệ vàng `1.55fr : 1fr`.
+   - Di động: Tự động xếp chồng 1 cột thanh thoát, khoảng cách đệm `28px`, dải đáy bản quyền căn giữa chuẩn mực.
+   - Đảm bảo 100% không phát sinh hiện tượng tràn ngang màn hình (`overflow-x: hidden`).
+
 ### [2026-11-29] - NÂNG TẦM DANH MỤC THÀNH "DASHBOARD ĐIỀU HÀNH QUẢN TRỊ"
 1. **Chuẩn hóa danh xưng thể hiện vai trò quản trị thiết yếu**:
    - Thay thế cụm từ chức năng thông thường (*"Phân hệ tác nghiệp"*) thành **`Dashboard Điều hành Quản trị`**.
