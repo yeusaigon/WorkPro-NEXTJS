@@ -31,6 +31,7 @@ Stack: **Next.js + React + TypeScript + Firebase**
 4. **Dọn dẹp**: Loại bỏ import và state không sử dụng (`Link`, `DEFAULT_GID`, `people`) trên trang lịch.
 5. **Tệp thay đổi**: `app/admin/schedule/page.tsx`, `lib/schedule-cache.ts` (mới), `lib/photo-matcher.ts`, `WORKLOG.md`.
 6. **Kiểm thử**: `npx tsc --noEmit` không phát sinh lỗi; `npm run build` thành công 16/16 route tĩnh; so sánh kết quả matcher cũ/mới khớp hoàn toàn.
+7. **Đẩy mã nguồn lên Remote**: Thực hiện `git push origin main` theo yêu cầu trực tiếp của người dùng, đồng bộ commit tối ưu lên GitHub.
 
 ### [2026-11-29] - ĐỒNG NHẤT TÊN GỌI TIN TỨC VÀ TRUYỀN THÔNG TOÀN DIỆN & PUSH REMOTE (/admin/news/)
 1. **Đồng nhất tên gọi giao diện và menu**:
