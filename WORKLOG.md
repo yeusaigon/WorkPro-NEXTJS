@@ -15,6 +15,12 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-11-29] - SỬA LỖI PHÂN QUYỀN FIRESTORE TẠI TRANG QUẢN TRỊ TIN TỨC (/admin/news/)
+1. **Khắc phục lỗi `FirebaseError: Missing or insufficient permissions`**:
+   - Nguyên nhân: Trang `app/admin/news/page.tsx` trước đó thực hiện truy vấn trực tiếp vào bộ sưu tập cấp cao `collection(db, 'iuh_news')` trên Firestore - nơi không có quy tắc bảo mật cho phép đọc công khai hoặc chưa được phân quyền.
+   - Xử lý: Loại bỏ truy vấn thừa đến `iuh_news` trên Firestore, chuyển về sử dụng trực tiếp tệp dữ liệu tĩnh tiêu chuẩn `/data/iuh_news.json` (146KB, chứa đầy đủ toàn bộ tin tức chính thức của IUH).
+   - Đảm bảo các chức năng thêm tin tức vào báo cáo (`users/{userId}/tasks`) vẫn hoạt động bình thường qua Firebase Auth.
+
 ### [2026-11-29] - RÚT GỌN TIÊU ĐỀ THÀNH "DASHBOARD"
 1. **Tinh giản danh mục cốt lõi**:
    - Rút gọn tiêu đề thành **`Dashboard`** duy nhất, súc tích, hiện đại và chuẩn mực theo phong cách công nghệ tối giản quốc tế.
