@@ -16,6 +16,15 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-11-29] - TẬP TRUNG THỜI GIAN, BÁO CÁO, ĐỊA ĐIỂM VÀO CHUNG CỘT BÊN NGOÀI (/admin/schedule/)
+1. **Đưa thời gian ra cột bên ngoài (bên trái) theo đúng thứ tự**:
+   - `07:00 - 09:00` (Thời gian có icon đồng hồ nhỏ).
+   - `Đã báo cáo` (Trạng thái có icon checkmark nhỏ / nút `+ Báo cáo` khi rê chuột).
+   - `Địa điểm: E4` (Vị trí có icon bản đồ nhỏ).
+2. **Đồng nhất 100% phong cách thiết kế, màu sắc, icon**:
+   - Cả 3 mục đều nằm chung trong cụm `.sched-event-side-col` rộng 125px, thiết kế phẳng, font chữ thanh thoát (font-size 12px), icon nhỏ 13px đồng bộ nét vẽ.
+   - Trả lại toàn bộ không gian dòng chính cho Tiêu đề sự kiện trải dài tự nhiên, tạo bố cục cân đối và mạch lạc.
+
 ### [2026-11-29] - BỎ THIẾT KẾ BO BỌC: CHUYỂN SANG PHẲNG TINH TẾ (FLAT & MINIMAL) (/admin/schedule/)
 1. **Gỡ bỏ hoàn toàn khung viền & nền bo bọc (Badge/Pill) theo ảnh yêu cầu**:
    - **Vị trí (E4)**: Bỏ khung viền bo bọc màu xanh dương, chỉ để icon bản đồ nhỏ và chữ `E4` màu xanh đậm (`#2563eb`) tinh gọn, không choán chỗ.

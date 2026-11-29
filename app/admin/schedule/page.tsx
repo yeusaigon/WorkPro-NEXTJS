@@ -1003,35 +1003,29 @@ export default function SchedulePage() {
 
                       return (
                         <div key={ev.id} className="sched-event-row">
-                          {/* Left Column: Vị trí (E4) + Trạng thái Báo cáo (Đã vào báo cáo / Nhận việc) */}
+                          {/* Left Column: Cụm đồng nhất Thời gian -> Đã báo cáo -> Địa điểm */}
                           <div className="sched-event-side-col">
-                            {ev.location ? (
-                              <span className="sched-meta-loc" title={`Địa điểm: ${ev.location}`}>
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                                  <circle cx="12" cy="10" r="3" />
-                                </svg>
-                                {ev.location}
+                            {/* 1. Thời gian */}
+                            <span className="sched-side-item sched-side-time" title="Thời gian diễn ra">
+                              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                                <circle cx="12" cy="12" r="10" />
+                                <polyline points="12 6 12 12 16 14" />
+                              </svg>
+                              <span>
+                                {ev.start ? ev.start : 'Cả ngày'}
+                                {ev.end ? ` - ${ev.end}` : ''}
                               </span>
-                            ) : (
-                              <span className="sched-meta-loc empty-loc" title="Chưa có địa điểm cụ thể">
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                  <circle cx="12" cy="12" r="9" />
-                                  <line x1="8" y1="12" x2="16" y2="12" />
-                                </svg>
-                                N/A
-                              </span>
-                            )}
+                            </span>
 
-                            {/* Trạng thái Báo cáo gộp ngay bên dưới Vị trí */}
+                            {/* 2. Đã báo cáo / Nhận việc & Báo cáo */}
                             <div className="sched-side-claim-wrap">
                               {isAdded ? (
-                                <div className="sched-claimed-wrap" title="Đã đưa vào Báo cáo tháng">
-                                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#059669', flexShrink: 0 }}>
+                                <span className="sched-side-item sched-side-claimed" title="Đã đưa vào Báo cáo tháng">
+                                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
                                     <path d="M20 6 9 17l-5-5" />
                                   </svg>
-                                  <span className="sched-claimed-popover-text">Đã báo cáo</span>
-                                </div>
+                                  <span>Đã báo cáo</span>
+                                </span>
                               ) : (
                                 <button
                                   type="button"
@@ -1044,23 +1038,23 @@ export default function SchedulePage() {
                                 </button>
                               )}
                             </div>
+
+                            {/* 3. Địa điểm */}
+                            {ev.location ? (
+                              <span className="sched-side-item sched-side-loc" title={`Địa điểm: ${ev.location}`}>
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                                  <circle cx="12" cy="10" r="3" />
+                                </svg>
+                                <span>Địa điểm: {ev.location}</span>
+                              </span>
+                            ) : null}
                           </div>
 
                           {/* Main Details */}
                           <div className="sched-event-details">
-                            {/* Dòng 1: Thời gian ngang hàng với Tiêu đề sự kiện */}
+                            {/* Dòng 1: Tiêu đề sự kiện */}
                             <div className="sched-event-header-line">
-                              <span className="sched-event-time">
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ opacity: 0.7, flexShrink: 0 }}>
-                                  <circle cx="12" cy="12" r="10" />
-                                  <polyline points="12 6 12 12 16 14" />
-                                </svg>
-                                <span>
-                                  {ev.start ? ev.start : 'Cả ngày'}
-                                  {ev.end ? ` - ${ev.end}` : ''}
-                                </span>
-                              </span>
-
                               <h3 className="sched-event-title">{ev.title}</h3>
                             </div>
 
