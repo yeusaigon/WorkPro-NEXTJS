@@ -877,11 +877,20 @@
    ────────────────────────────────────────────────────────────────────── */
 
 @media (max-width: 900px) {
-  .oneui-nav-links {
-    gap: 16px;
-  }
   .island-dock {
     grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .spotlight-media-card {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    padding: 22px;
+  }
+  .spotlight-image-wrap {
+    height: 240px;
+  }
+  .spotlight-content {
+    padding-right: 0;
   }
   .iuh-footer-grid {
     grid-template-columns: 1fr;
@@ -894,65 +903,118 @@
   }
 }
 
-@media (max-width: 768px) {
-  .spotlight-media-card {
-    grid-template-columns: 1fr;
-    gap: 18px;
-    padding: 16px;
-  }
-  .spotlight-image-wrap {
-    height: 200px;
-  }
-  .spotlight-content {
-    padding-right: 0;
-  }
-}
-
 @media (max-width: 640px) {
   .oneui-header {
-    padding: 10px 14px;
+    padding: 8px 16px;
   }
   .oneui-header-inner {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-  }
-  .oneui-brand-link {
-    justify-content: center;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
   }
   .brand-logo-img {
-    height: 36px;
-    max-width: 250px;
+    height: 32px;
+    max-width: 195px;
   }
-  .oneui-nav-links {
-    justify-content: center;
-    gap: 14px;
-    flex-wrap: wrap;
+  .oneui-user-pill {
+    padding: 3px 8px;
+    font-size: 11px;
+    gap: 5px;
   }
-  .oneui-nav-item {
-    font-size: 13.5px;
-    padding: 4px;
-  }
-  .oneui-header-actions {
-    justify-content: center;
+  .oneui-user-name {
+    max-width: 90px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11.5px;
   }
   .hero-section {
-    padding: 32px 16px 16px;
+    padding: 20px 16px 4px;
   }
-  .hero-badge {
-    font-size: 11px;
-    padding: 4px 10px;
-    text-align: center;
+  .hero-headline {
+    font-size: clamp(24px, 6.5vw, 29px);
+  }
+  .dock-section {
+    padding: 8px 16px 24px;
+  }
+  .dock-title {
+    font-size: 16px;
   }
   .island-dock {
     grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
     padding: 10px;
+    border-radius: 18px;
+  }
+  .dock-item {
+    padding: 12px 6px;
+    border-radius: 14px;
   }
   .dock-icon {
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    margin-bottom: 6px;
   }
-  .live-feed-container {
-    padding: 0;
+  .dock-label {
+    font-size: 12.5px;
+  }
+  .dock-hint {
+    font-size: 10.5px;
+  }
+  .live-feed-section {
+    padding: 0 16px 36px;
+  }
+  .live-feed-title {
+    font-size: 18px;
+    gap: 8px;
+  }
+  .live-feed-title-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+  }
+  .spotlight-media-card {
+    padding: 16px;
+    border-radius: 20px;
+    gap: 16px;
+  }
+  .spotlight-image-wrap {
+    height: 190px;
+    border-radius: 14px;
+  }
+  .spotlight-event-title {
+    font-size: 16.5px;
+    line-height: 1.35;
+  }
+  .spotlight-meta-row {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .spotlight-actions {
+    gap: 8px;
+  }
+  .spotlight-btn-photos,
+  .spotlight-btn-web,
+  .spotlight-btn-copy {
+    font-size: 12px;
+    padding: 7px 14px;
+  }
+  .iuh-footer {
+    padding: 32px 0 0;
+    margin-top: 36px;
+  }
+  .iuh-footer-inner {
+    padding: 0 16px;
+  }
+  .iuh-school-title {
+    font-size: 15px;
+  }
+  .iuh-center-subtitle {
+    font-size: 12.5px;
+  }
+  .iuh-contact-item {
+    font-size: 13px;
   }
 }
