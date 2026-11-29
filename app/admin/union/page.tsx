@@ -846,19 +846,6 @@ export default function UnionPage() {
         </div>
       </header>
 
-      {/* ─── Banner Hướng dẫn Quy trình theo Vai trò ─── */}
-      <div className={`union-process-hint ${roleMode === 'leader' ? 'leader' : ''}`}>
-        {roleMode === 'member' ? (
-          <div>
-            <b>Không gian Đoàn viên / Cán bộ:</b> Bạn có thể xem lịch hoạt động công đoàn của tổ trong tháng, sau đó tích chọn các hoạt động đã tham gia và bấm <b>+ Đưa vào Báo cáo</b> để tự động nạp vào Mục 5 (Công tác Đảng &amp; Đoàn thể) trong Báo cáo tháng cá nhân của bạn.
-          </div>
-        ) : (
-          <div>
-            <b>Bàn làm việc Tổ trưởng Công đoàn:</b> Đã xác thực quyền điều hành. Bạn có toàn quyền điểm danh thu nộp Công đoàn phí, quản trị đoàn viên, ban hành các hoạt động của tổ và <b>Xuất file Word Báo cáo (.docx)</b> nộp Ban Thường vụ Công đoàn Trường.
-          </div>
-        )}
-      </div>
-
       {/* ─── 2. KPI Summary Cards ─── */}
       <div className="union-kpi-grid">
         <div
@@ -1038,21 +1025,15 @@ export default function UnionPage() {
           </div>
 
           {members.length === 0 ? (
-            <div style={{ padding: '36px 16px', textAlign: 'center', color: '#64748b', fontSize: 13, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
-              <span style={{ fontWeight: 600, color: '#334155' }}>Chưa có danh sách đoàn viên trong tổ.</span>
-              <span style={{ maxWidth: 450, fontSize: 12.5, lineHeight: 1.5 }}>
-                {roleMode === 'leader'
-                  ? 'Bấm nút "+ Thêm đoàn viên" bên trên để thêm từng nhân sự chính thức của tổ vào hệ thống quản lý.'
-                  : 'Tổ trưởng Công đoàn chưa khởi tạo danh sách đoàn viên. Vui lòng liên hệ Tổ trưởng để cập nhật.'}
-              </span>
+            <div style={{ padding: '28px 16px', textAlign: 'center', color: '#64748b', fontSize: 13, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
+              <span style={{ color: '#475569' }}>Chưa có danh sách đoàn viên.</span>
               {roleMode === 'leader' && (
                 <button
                   type="button"
                   className="union-tool-btn union-tool-btn-primary"
                   onClick={() => setOpenMemberModal(true)}
-                  style={{ marginTop: 4 }}
                 >
-                  + Thêm đoàn viên mới
+                  + Thêm đoàn viên
                 </button>
               )}
             </div>
@@ -1146,28 +1127,25 @@ export default function UnionPage() {
               background: '#ffffff',
               border: '1px dashed #cbd5e1',
               borderRadius: 12,
-              padding: '36px 20px',
+              padding: '32px 20px',
               textAlign: 'center',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
-              gap: 12,
+              gap: 10,
             }}
           >
-            <div style={{ fontWeight: 700, fontSize: 15, color: '#0f172a' }}>
-              Chưa có hoạt động công đoàn nào trong Tháng {selectedMonth}/{selectedYear}
+            <div style={{ fontWeight: 600, fontSize: 14, color: '#334155' }}>
+              Chưa có hoạt động công đoàn trong Tháng {selectedMonth}/{selectedYear}
             </div>
-            <div style={{ fontSize: 13, color: '#64748b', maxWidth: 520, lineHeight: 1.5 }}>
-              Bạn có thể sử dụng <b>Mẫu chuẩn 5 hoạt động định kỳ</b> (Sinh hoạt tổ, đóng công đoàn phí, chăm lo sinh nhật, thi đua) để nạp nhanh chỉ với 1 click, hoặc tự tạo hoạt động mới.
-            </div>
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center', marginTop: 4 }}>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center', marginTop: 2 }}>
               <button
                 type="button"
                 className="union-tool-btn union-tool-btn-primary"
                 onClick={handleApplyMonthlyTemplate}
                 disabled={isApplyingTemplate}
               >
-                {isApplyingTemplate ? 'Đang nạp...' : `Áp dụng mẫu 5 hoạt động chuẩn Tháng ${selectedMonth}`}
+                {isApplyingTemplate ? 'Đang nạp...' : `Mẫu 5 hoạt động Tháng ${selectedMonth}`}
               </button>
               {roleMode === 'leader' && (
                 <button
@@ -1175,7 +1153,7 @@ export default function UnionPage() {
                   className="union-tool-btn"
                   onClick={() => setOpenAddModal(true)}
                 >
-                  + Thêm hoạt động tùy chỉnh
+                  + Thêm hoạt động
                 </button>
               )}
             </div>
@@ -1214,9 +1192,6 @@ export default function UnionPage() {
                   </div>
 
                   <h3 className="union-item-title">{act.title}</h3>
-                  <p className="union-item-desc">
-                    Phân loại báo cáo: Mục 5 (Công tác Đảng viên, Đoàn thể, Công đoàn & các hoạt động khác)
-                  </p>
                 </div>
 
                 <div className="union-item-actions">
@@ -1632,9 +1607,9 @@ export default function UnionPage() {
               </button>
             </div>
 
-            <form onSubmit={handleVerifyPin} style={{ padding: '20px 22px', display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <p style={{ margin: 0, fontSize: 13, color: '#475569', lineHeight: 1.5 }}>
-                Chế độ <b>Tổ trưởng Công đoàn</b> cho phép điểm danh đoàn phí, quản trị nhân sự và xuất Báo cáo văn bản chính thức nộp Công đoàn Trường. Vui lòng nhập Mã PIN bảo mật để kích hoạt quyền điều hành.
+            <form onSubmit={handleVerifyPin} style={{ padding: '18px 22px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <p style={{ margin: 0, fontSize: 13, color: '#475569' }}>
+                Nhập mã PIN để kích hoạt quyền điều hành Tổ trưởng.
               </p>
 
               <div className="union-auth-pin-box">

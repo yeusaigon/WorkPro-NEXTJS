@@ -10,10 +10,20 @@ Stack: **Next.js + React + TypeScript + Firebase**
 2. **Push Git**: **CHỈ thực hiện `git push` khi người dùng yêu cầu trực tiếp**. Tuyệt đối không tự ý push lên remote.
 3. **Bảo mật**: Không bao giờ commit file chứa thông tin nhạy cảm (`.env.local`, file chứng thực riêng tư).
 4. **Tuyệt đối KHÔNG SỬ DỤNG EMOJI**: Giữ vững ngôn ngữ thiết kế nghiêm túc, chuẩn mực hành chính, tối giản, thanh lịch của cơ quan. Tuyệt đối không dùng các biểu tượng cảm xúc (emoji) trong giao diện, tiêu đề, nút bấm, nhãn danh mục hay văn bản báo cáo. Mọi icon chỉ sử dụng SVG đơn sắc tối giản.
+5. **Tuyệt đối KHÔNG DÙNG MÔ TẢ SÁO RỖNG & KHÔNG TRÙNG LẶP NỘI DUNG**: Không đưa các đoạn văn mô tả dài dòng, sáo rỗng, giải thích điều hiển nhiên vào giao diện (như các banner giải thích quy trình lòng vòng, câu khẩu hiệu chung chung). Các thiết kế, nhãn, nút bấm hoặc nội dung hiển thị KHÔNG ĐƯỢC LẶP LẠI hay trùng lặp nhau giữa các thành phần. Mọi chi tiết trên màn hình phải thực chất, trực quan, tinh gọn và phục vụ trực tiếp cho tác nghiệp chuyên môn của người quản lý.
 
 ---
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
+
+### [2026-11-29] - KHẮC CỐT NGUYÊN TẮC KHÔNG MÔ TẢ SÁO RỖNG, TRIỆT TIÊU NỘI DUNG TRÙNG LẶP (/admin/union/)
+1. **Ghi nhớ vĩnh viễn trong Nguyên tắc Phát triển**:
+   - Bổ sung Điều 5 vào `WORKFLOW RULES`: Cấm tuyệt đối mô tả sáo rỗng, không cần thiết và cấm lặp lại nội dung/thiết kế trên mọi trang giao diện.
+2. **Triệt tiêu toàn bộ mô tả sáo rỗng & trùng lặp tại trang Tổ Công đoàn**:
+   - Gỡ bỏ hoàn toàn banner hướng dẫn quy trình dài dòng `union-process-hint` (để giao diện sạch sẽ, trực quan, người dùng nhìn nhãn là hiểu ngay).
+   - Gỡ bỏ dòng phân loại lặp lại `<p className="union-item-desc">Phân loại báo cáo: Mục 5...</p>` in đi in lại ở từng thẻ hoạt động.
+   - Tinh giản thông báo rỗng (empty-state) của danh sách đoàn viên và hoạt động công đoàn thành các thông báo 1 dòng súc tích, không câu chữ thừa thãi.
+   - Rút gọn lời nhắc trong Modal Xác thực PIN Tổ trưởng thành một câu ngắn gọn, chuẩn mực.
 
 ### [2026-11-29] - BẢO MẬT XÁC THỰC MÃ PIN TỔ TRƯỞNG, PHÂN TÁCH GIAO DIỆN & DỌN DẸP DỮ LIỆU MẪU (/admin/union/)
 1. **Bảo mật Xác thực Quyền Tổ trưởng (Security PIN Gate)**:
