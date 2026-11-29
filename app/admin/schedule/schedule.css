@@ -506,11 +506,34 @@
   font-style: italic;
 }
 
+/* Album Unlinked: Tối giản, chỉ hiển thị khi rê chuột (hover) để giữ giao diện thoáng */
+.sched-album-unlinked {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  transform: translateY(2px);
+}
+
+.sched-event-row:hover .sched-album-unlinked {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
 /* Event Right: Action */
 .sched-event-action-col {
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 36px;
 }
 
+/* Nhận việc & Báo cáo: mặc định ẩn mờ, chỉ hiện khi rê chuột vào dòng sự kiện */
 .sched-btn-claim {
   display: inline-flex;
   align-items: center;
@@ -523,8 +546,17 @@
   background: #ffffff;
   color: #0284c7;
   cursor: pointer;
-  transition: all 0.15s ease;
   white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(6px);
+  transition: opacity 0.2s ease, transform 0.2s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sched-event-row:hover .sched-btn-claim {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(0);
 }
 
 .sched-btn-claim:hover {
@@ -534,22 +566,59 @@
   box-shadow: 0 2px 6px rgba(2, 132, 199, 0.2);
 }
 
-.sched-badge-claimed {
+/* Đã vào báo cáo: Icon nhận diện tinh gọn, không choán chỗ, hiển thị nhãn nhẹ nhàng */
+.sched-claimed-wrap {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 5px 12px;
-  border-radius: 8px;
+  gap: 6px;
+  cursor: default;
+}
+
+.sched-badge-claimed-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ecfdf5;
+  border: 1.5px solid #10b981;
+  color: #059669;
+  box-shadow: 0 1px 2px rgba(16, 185, 129, 0.12);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.sched-claimed-wrap:hover .sched-badge-claimed-icon {
+  transform: scale(1.06);
+  background: #d1fae5;
+}
+
+.sched-claimed-popover-text {
   font-size: 12px;
   font-weight: 600;
-  background: #f0fdf4;
-  color: #166534;
-  border: 1px solid #bbf7d0;
+  color: #059669;
   white-space: nowrap;
+  opacity: 0.85;
+  transition: opacity 0.15s ease;
+}
+
+.sched-event-row:hover .sched-claimed-popover-text {
+  opacity: 1;
 }
 
 /* ─── Responsive (Mobile <= 640px) ─── */
 @media (max-width: 640px) {
+  .sched-album-unlinked {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+  }
+
+  .sched-btn-claim {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+  }
   .sched-header {
     flex-direction: column;
     align-items: flex-start;

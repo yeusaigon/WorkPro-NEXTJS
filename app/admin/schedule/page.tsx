@@ -744,20 +744,20 @@ export default function SchedulePage() {
               <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
               <path d="M16 16h5v5" />
             </svg>
-            {isLiveSyncing ? 'Đang cập nhật ảnh...' : 'Đồng bộ ảnh ICC'}
+            {isLiveSyncing ? 'Đang đồng bộ...' : 'Đồng bộ'}
           </button>
           <button
             type="button"
             className="sched-tool-btn sched-tool-btn-photo"
             onClick={() => setOpenPhotoModal(true)}
-            title="Xuất dữ liệu nhiếp ảnh chuẩn file Word (.docx) từ Google Sheet"
+            title="Xuất dữ liệu nhiếp ảnh và Báo cáo chung chuẩn file Word (.docx) từ Google Sheet"
           >
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
               <polyline points="14 2 14 8 20 8"/>
               <circle cx="12" cy="14" r="3"/>
             </svg>
-            Xuất dữ liệu nhiếp ảnh
+            Báo cáo chung
           </button>
           <button
             type="button"
@@ -1112,10 +1112,9 @@ export default function SchedulePage() {
                                   </button>
                                 </div>
                               </div>
-                            ) : isRecent ? (
-                              <div className="sched-album-pending-bar">
-                                <span>Chưa có album ảnh • Thường ICC cập nhật sau 1-2 ngày</span>
-                                <div style={{ display: 'flex', gap: 6 }}>
+                            ) : (
+                              <div className="sched-album-unlinked">
+                                {isRecent && (
                                   <button
                                     type="button"
                                     className="sched-album-btn-edit"
@@ -1125,26 +1124,14 @@ export default function SchedulePage() {
                                   >
                                     {isLiveSyncing ? 'Đang kiểm tra...' : 'Kiểm tra ảnh mới'}
                                   </button>
-                                  <button
-                                    type="button"
-                                    className="sched-album-btn-edit"
-                                    onClick={() => setActivePickerEvent(ev)}
-                                    title="Gắn link Google Photos cho sự kiện này"
-                                  >
-                                    + Gắn album thủ công
-                                  </button>
-                                </div>
-                              </div>
-                            ) : (
-                              <div style={{ marginTop: 6 }}>
+                                )}
                                 <button
                                   type="button"
                                   className="sched-album-btn-edit"
                                   onClick={() => setActivePickerEvent(ev)}
-                                  style={{ fontSize: 11, padding: '2px 8px', color: '#64748b' }}
-                                  title="Gắn album ảnh cho sự kiện này"
+                                  title="Gắn link Google Photos cho sự kiện này"
                                 >
-                                  + Gắn link ảnh
+                                  + Gắn album ảnh
                                 </button>
                               </div>
                             )}
@@ -1153,12 +1140,14 @@ export default function SchedulePage() {
                           {/* Action */}
                           <div className="sched-event-action-col">
                             {isAdded ? (
-                              <span className="sched-badge-claimed">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                                  <path d="M20 6 9 17l-5-5" />
-                                </svg>
-                                Đã vào báo cáo
-                              </span>
+                              <div className="sched-claimed-wrap" title="Đã vào Báo cáo tháng Mục I.1">
+                                <span className="sched-badge-claimed-icon" aria-label="Đã vào báo cáo">
+                                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M20 6 9 17l-5-5" />
+                                  </svg>
+                                </span>
+                                <span className="sched-claimed-popover-text">Đã vào báo cáo</span>
+                              </div>
                             ) : (
                               <button
                                 type="button"

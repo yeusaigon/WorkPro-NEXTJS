@@ -16,6 +16,18 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-11-29] - LÀM THOÁNG GIAO DIỆN LỊCH TÁC NGHIỆP & ĐỔI TÊN NÚT ĐỒNG BỘ, BÁO CÁO CHUNG (/admin/schedule/)
+1. **Đổi tên các nút công cụ trên thanh tác vụ theo yêu cầu**:
+   - `Đồng bộ ảnh ICC` -> `Đồng bộ` (kèm trạng thái xoay `Đang đồng bộ...`).
+   - `Xuất dữ liệu nhiếp ảnh` -> `Báo cáo chung`.
+2. **Loại bỏ dòng mô tả pending sáo rỗng & thừa thãi**:
+   - Gỡ bỏ hoàn toàn dòng text `Chưa có album ảnh • Thường ICC cập nhật sau 1-2 ngày` khi sự kiện chưa có liên kết album ảnh.
+   - Thay vào đó là khối tác vụ `.sched-album-unlinked`: mặc định ẩn mượt (`opacity: 0`), chỉ hiển thị nút `+ Gắn album ảnh` (và `Kiểm tra ảnh mới` nếu là sự kiện gần đây) khi người dùng rê chuột (hover) vào dòng sự kiện, giúp toàn bộ danh sách thoáng mắt và sạch sẽ.
+3. **Tối ưu cột Báo cáo hiển thị theo ngữ cảnh hover & icon nhận diện tinh tế**:
+   - **Khi đã vào báo cáo**: Thay thế dòng text dài lặp lại bằng cụm nhận diện tinh tế `.sched-claimed-wrap` gồm icon tròn tích xanh ngọc (`.sched-badge-claimed-icon`) 32x32px nổi bật và nhãn chữ mờ trang nhã; có tooltip chú thích `title="Đã vào Báo cáo tháng Mục I.1"`.
+   - **Khi chưa vào báo cáo**: Nút `+ Nhận việc & Báo cáo` ở trạng thái bình thường ẩn đi (`opacity: 0`), chỉ xuất hiện mượt mà khi người dùng rê chuột (`hover`) vào dòng sự kiện, triệt tiêu cảm giác ngợp nút bấm trên màn hình.
+   - Tự động tương thích và luôn hiển thị trên thiết bị di động (`max-width: 640px`).
+
 ### [2026-11-29] - TỐI ƯU TOÀN DIỆN LAYOUT & BỐ CỤC DÒNG SỰ KIỆN LỊCH NHIẾP ẢNH (/admin/schedule/)
 1. **Triệt tiêu tiêu đề trùng lặp & Tinh gọn Album Ribbon thành 1 dòng duy nhất**:
    - Gỡ bỏ dòng text tiêu đề album bị lặp lại (vốn trùng 100% với tiêu đề sự kiện ngay phía trên), giải quyết dứt điểm tình trạng thẻ album bị rớt thành 2 hàng lộn xộn.
