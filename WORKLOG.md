@@ -15,6 +15,11 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-11-29] - BỎ CỤM TỪ DƯ THỪA "ICC - IUH" TẠI TIÊU ĐỀ TEAM NHIẾP ẢNH
+1. **Lược bỏ nhãn đơn vị lặp lại**:
+   - Gỡ bỏ thẻ `<span className="sched-badge-unit">ICC - IUH</span>` bên cạnh tiêu đề `Team Nhiếp ảnh`.
+   - Giữ tiêu đề `Team Nhiếp ảnh` tinh gọn, đĩnh đạc và chuẩn mực.
+
 ### [2026-11-29] - TINH GỌN THANH CÔNG CỤ LỊCH NHIẾP ẢNH (/admin/schedule/)
 1. **Loại bỏ các nút chức năng thừa / lặp lại**:
    - Gỡ bỏ nút `Dán lịch ICC (Tổng quan)` (chức năng này đã thuộc trang chủ `/admin/`).
