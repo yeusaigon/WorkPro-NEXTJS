@@ -718,7 +718,6 @@ export default function SchedulePage() {
       <header className="sched-header">
         <div className="sched-header-title">
           <h1>Team Nhiếp ảnh</h1>
-          <span className="sched-badge-unit">ICC - IUH</span>
         </div>
 
         <div className="sched-header-tools">
