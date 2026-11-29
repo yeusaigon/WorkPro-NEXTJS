@@ -23,7 +23,8 @@ Stack: **Next.js + React + TypeScript + Firebase**
    - Bổ sung tính năng tự động nạp bộ 5 hoạt động công đoàn cốt lõi định kỳ hàng tháng (Sinh hoạt tổ định kỳ, Thu nộp đoàn phí, Chăm lo sinh nhật đoàn viên, Thăm hỏi đoàn viên, Tham gia phong trào thi đua của Trường).
    - Cán bộ và Tổ trưởng chỉ cần 1 click là có đầy đủ nội dung chuẩn mực, không bao giờ bị tình trạng trang trống rỗng.
 3. **Khởi tạo danh bạ đoàn viên mẫu chuẩn ICC**:
-   - Tích hợp tính năng nạp danh bạ đoàn viên mẫu chuẩn của Trung tâm Thông tin - Truyền thông (ICC IUH) khi dữ liệu đang trống.
+   - Đưa nút **`+ Khởi tạo danh bạ ICC`** ra vị trí nổi bật trực tiếp tại Thẻ KPI "Tổng đoàn viên" (Card 1) và trên thanh Header Tools khi danh bạ đang trống.
+   - Cho phép nhấp trực tiếp vào Thẻ KPI "Tổng đoàn viên" hoặc "Công đoàn phí" để tự động chuyển sang tab *"1. Danh sách đoàn viên & Phí"* để xem toàn bộ danh bạ.
 4. **Banner hướng dẫn quy trình tác nghiệp trực quan**:
    - Hiển thị quy trình tinh gọn, rõ ràng theo từng vai trò được chọn ngay đầu trang.
 

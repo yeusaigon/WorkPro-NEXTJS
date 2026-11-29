@@ -643,6 +643,18 @@ export default function UnionPage() {
         </div>
 
         <div className="union-header-tools">
+          {members.length === 0 && (
+            <button
+              type="button"
+              className="union-tool-btn union-tool-btn-primary"
+              onClick={handleInitSampleMembers}
+              title="Khởi tạo danh bạ đoàn viên mẫu chuẩn ICC IUH"
+              style={{ fontWeight: 700 }}
+            >
+              + Khởi tạo danh bạ ICC
+            </button>
+          )}
+
           {roleMode === 'leader' ? (
             <>
               <button
@@ -724,17 +736,43 @@ export default function UnionPage() {
 
       {/* ─── 2. KPI Summary Cards ─── */}
       <div className="union-kpi-grid">
-        <div className="union-kpi-card">
-          <span className="union-kpi-label">Tổng đoàn viên</span>
+        <div
+          className="union-kpi-card"
+          style={{ cursor: 'pointer', transition: 'transform 0.15s ease' }}
+          onClick={() => setCurrentTab('sinh_hoat')}
+          title="Nhấp để xem Bảng danh sách đoàn viên & Điểm danh đoàn phí"
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span className="union-kpi-label">Tổng đoàn viên</span>
+            {members.length === 0 && (
+              <button
+                type="button"
+                className="union-tool-btn union-tool-btn-primary"
+                style={{ minHeight: 22, padding: '0 8px', fontSize: 11, fontWeight: 700 }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleInitSampleMembers();
+                }}
+                title="Khởi tạo danh bạ đoàn viên mẫu chuẩn ICC IUH"
+              >
+                + Khởi tạo mẫu ICC
+              </button>
+            )}
+          </div>
           <span className="union-kpi-val">{members.length} đồng chí</span>
           <span className="union-kpi-sub">
             {members.length > 0
-              ? `Nữ: ${femaleCount} | Nam: ${members.length - femaleCount}`
-              : 'Chưa có danh sách'}
+              ? `Nữ: ${femaleCount} | Nam: ${members.length - femaleCount} (Nhấp xem danh sách)`
+              : 'Chưa có danh sách (Nhấp để nạp mẫu)'}
           </span>
         </div>
 
-        <div className="union-kpi-card">
+        <div
+          className="union-kpi-card"
+          style={{ cursor: 'pointer' }}
+          onClick={() => setCurrentTab('sinh_hoat')}
+          title="Nhấp để xem Bảng điểm danh thu Công đoàn phí"
+        >
           <span className="union-kpi-label">Công đoàn phí tháng {selectedMonth}</span>
           <span className="union-kpi-val">{paidCount}/{members.length}</span>
           <span className="union-kpi-sub" style={{ color: paidCount === members.length && members.length > 0 ? '#10b981' : '#f59e0b' }}>
@@ -814,9 +852,9 @@ export default function UnionPage() {
           className={`union-tab-btn ${currentTab === 'sinh_hoat' ? 'active' : ''}`}
           onClick={() => setCurrentTab('sinh_hoat')}
         >
-          1. Sinh hoạt & Phí
+          1. Danh sách đoàn viên &amp; Phí
           <span className="union-tab-badge">
-            {activities.filter((a) => a.category === 'sinh_hoat').length}
+            {members.length > 0 ? `${members.length} đoàn viên` : activities.filter((a) => a.category === 'sinh_hoat').length}
           </span>
         </button>
 
