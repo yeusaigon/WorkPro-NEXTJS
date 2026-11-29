@@ -848,6 +848,39 @@ Stack: **Next.js + React + TypeScript + Firebase**
 - **Hỗ trợ Đa Màn hình (Responsive)**: Tự động chuyển đổi thành dạng thẻ dọc liền mạch trên điện thoại di động và máy tính bảng mà không bị tràn viền hay che khuất thông tin.
 - **Kiểm thử**: `npm run build` hoàn thành với 0 lỗi, sinh tĩnh 17/17 routes trong 5.0 giây.
 
+### 58. Nâng cấp Header Phong cách Tương lai, Bỏ Avatar User & Chuẩn hóa Thuật ngữ Chuyên nghiệp (2026-11-29)
+- **Chuẩn hóa Thuật ngữ Mục Ảnh Chuyên nghiệp & Trang trọng ([app/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.tsx))**:
+  - Thay đổi cụm từ hiển thị từ `Kho ảnh ICC • Cập nhật tự động` thành **Kho Tư liệu Nhiếp ảnh Sự kiện**.
+  - Lược bỏ hoàn toàn dòng mô tả phụ rườm rà: `Trích xuất trực tiếp link Google Photos và bài viết web để gửi nhanh cho các đơn vị, Khoa/Viện.`
+- **Tối ưu Thương hiệu Header - Bỏ chữ "IUH" bị Dư ([app/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.tsx))**:
+  - Logo SVG trường phía trước đã chứa chữ `IUH` đầy đủ, do đó loại bỏ huy hiệu `IUH` bên cạnh tên phần mềm để hiển thị thương hiệu súc tích: **ICC WorkFlow**.
+- **Nâng cấp Header Phong cách Tương lai (Futuristic Island Nav) ([app/page.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.css))**:
+  - Thiết kế lớp kính mờ siêu mịn (`backdrop-filter: blur(24px) saturate(190%)`), hiệu ứng phản quang viền trong (`0 0 0 1px rgba(255, 255, 255, 0.8) inset`) và quầng sáng xanh IUH đa tầng hiện đại.
+  - Vạch chia dạng dải gradient mảnh mờ tinh tế.
+- **Tối ưu Khối Thông tin Chuyên viên - Bỏ hoàn toàn Avatar ([app/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.tsx), [app/page.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.css))**:
+  - Bỏ thẻ ảnh đại diện `avatar` để giao diện phẳng, tối giản và sạch sẽ hơn.
+  - Thay thế bằng chấm trạng thái trực tuyến xanh ngọc nhấp nháy (`emerald dot`), tên chuyên viên rõ ràng và nút `Đăng xuất` thanh lịch.
+- **Kiểm thử**: `npm run build` hoàn thành với 0 lỗi, sinh tĩnh 17/17 routes trong 3.4 giây.
+
+### 59. Tái Cấu Trúc Header & Footer Chuẩn Mực Dự Án Trạm Truyền Thông ICC (https://icc.appsviet.com/) (2026-11-29)
+- **Học hỏi & Kế thừa Chuẩn mực Dự án Trạm Truyền thông ICC**:
+  - Người dùng yêu cầu đồng bộ ngôn ngữ thiết kế phần Header và Footer trang trọng, bề thế như dự án `https://icc.appsviet.com/`.
+- **Header Chuẩn Trạm Truyền thông ICC ([app/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.tsx), [app/page.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.css))**:
+  - Sử dụng dải nền màu xanh hoàng gia đặc trưng IUH (`linear-gradient(135deg, #153898 0%, #0d2568 100%)`) với viền mỏng và đổ bóng đa tầng.
+  - Tích hợp logo trắng chính thức [public/assets/logo-icc-white.png](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/public/assets/logo-icc-white.png).
+  - Thanh menu điều hướng chính với hiệu ứng gạch chân vàng IUH (`#fcb625`): *Trang chủ*, *Lịch trực*, *Báo cáo*, *Cộng tác viên*, *Tin tức*.
+  - Khối tài khoản chuyên viên tối giản, không avatar: Điểm xanh ngọc trực tuyến, tên chuyên viên và nút Đăng xuất.
+- **Footer 3 Cột Hành chính Trang nghiêm ([app/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.tsx), [app/page.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.css))**:
+  - Viền trên vàng IUH 3px (`border-top: 3px solid #fcb625`).
+  - **Cột 1**: Tiêu đề Đại học Công nghiệp TP.HCM, Trung tâm Thông tin - Truyền thông (ICC), Địa chỉ 12 Nguyễn Văn Bảo, Số điện thoại (028) 38940 390 / nội bộ 111, Email icc@iuh.edu.vn.
+  - **Cột 2**: Hệ thống truyền thông liên kết (Cổng thông tin IUH, Cổng tin tức ICC, E-Office, Cổng sinh viên).
+  - **Cột 3**: Thông tin vận hành (Trạng thái Cập nhật tự động, Dữ liệu: Hà Hữu Tài • Kỹ thuật: Phan Minh Trí).
+  - **Dải chân trang dưới**: Hệ thống thông tin phục vụ nội bộ ICC • Bản quyền Phan Minh Trí • Phát triển bởi AppsViet Projects.
+- **Chuẩn hóa Thuật ngữ**: Đổi cụm từ thành *Kho Tư liệu Nhiếp ảnh Sự kiện* và lược bỏ hoàn toàn dòng mô tả phụ.
+- **Kiểm thử**: `npm run build` hoàn thành với 0 lỗi, sinh tĩnh 17/17 routes trong 3.4 giây.
+
+
+
 
 
 
@@ -1118,6 +1151,39 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - `Sao chép link`: Nút sao chép 1-chạm tích hợp icon SVG và phản hồi hoạt họa tức thì `Đã sao chép!`.
 - **Hỗ trợ Đa Màn hình (Responsive)**: Tự động chuyển đổi thành dạng thẻ dọc liền mạch trên điện thoại di động và máy tính bảng mà không bị tràn viền hay che khuất thông tin.
 - **Kiểm thử**: `npm run build` hoàn thành với 0 lỗi, sinh tĩnh 17/17 routes trong 5.0 giây.
+
+### 58. Nâng cấp Header Phong cách Tương lai, Bỏ Avatar User & Chuẩn hóa Thuật ngữ Chuyên nghiệp (2026-11-29)
+- **Chuẩn hóa Thuật ngữ Mục Ảnh Chuyên nghiệp & Trang trọng ([app/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.tsx))**:
+  - Thay đổi cụm từ hiển thị từ `Kho ảnh ICC • Cập nhật tự động` thành **Kho Tư liệu Nhiếp ảnh Sự kiện**.
+  - Lược bỏ hoàn toàn dòng mô tả phụ rườm rà: `Trích xuất trực tiếp link Google Photos và bài viết web để gửi nhanh cho các đơn vị, Khoa/Viện.`
+- **Tối ưu Thương hiệu Header - Bỏ chữ "IUH" bị Dư ([app/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.tsx))**:
+  - Logo SVG trường phía trước đã chứa chữ `IUH` đầy đủ, do đó loại bỏ huy hiệu `IUH` bên cạnh tên phần mềm để hiển thị thương hiệu súc tích: **ICC WorkFlow**.
+- **Nâng cấp Header Phong cách Tương lai (Futuristic Island Nav) ([app/page.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.css))**:
+  - Thiết kế lớp kính mờ siêu mịn (`backdrop-filter: blur(24px) saturate(190%)`), hiệu ứng phản quang viền trong (`0 0 0 1px rgba(255, 255, 255, 0.8) inset`) và quầng sáng xanh IUH đa tầng hiện đại.
+  - Vạch chia dạng dải gradient mảnh mờ tinh tế.
+- **Tối ưu Khối Thông tin Chuyên viên - Bỏ hoàn toàn Avatar ([app/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.tsx), [app/page.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.css))**:
+  - Bỏ thẻ ảnh đại diện `avatar` để giao diện phẳng, tối giản và sạch sẽ hơn.
+  - Thay thế bằng chấm trạng thái trực tuyến xanh ngọc nhấp nháy (`emerald dot`), tên chuyên viên rõ ràng và nút `Đăng xuất` thanh lịch.
+- **Kiểm thử**: `npm run build` hoàn thành với 0 lỗi, sinh tĩnh 17/17 routes trong 3.4 giây.
+
+### 59. Tái Cấu Trúc Header & Footer Chuẩn Mực Dự Án Trạm Truyền Thông ICC (https://icc.appsviet.com/) (2026-11-29)
+- **Học hỏi & Kế thừa Chuẩn mực Dự án Trạm Truyền thông ICC**:
+  - Người dùng yêu cầu đồng bộ ngôn ngữ thiết kế phần Header và Footer trang trọng, bề thế như dự án `https://icc.appsviet.com/`.
+- **Header Chuẩn Trạm Truyền thông ICC ([app/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.tsx), [app/page.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.css))**:
+  - Sử dụng dải nền màu xanh hoàng gia đặc trưng IUH (`linear-gradient(135deg, #153898 0%, #0d2568 100%)`) với viền mỏng và đổ bóng đa tầng.
+  - Tích hợp logo trắng chính thức [public/assets/logo-icc-white.png](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/public/assets/logo-icc-white.png).
+  - Thanh menu điều hướng chính với hiệu ứng gạch chân vàng IUH (`#fcb625`): *Trang chủ*, *Lịch trực*, *Báo cáo*, *Cộng tác viên*, *Tin tức*.
+  - Khối tài khoản chuyên viên tối giản, không avatar: Điểm xanh ngọc trực tuyến, tên chuyên viên và nút Đăng xuất.
+- **Footer 3 Cột Hành chính Trang nghiêm ([app/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.tsx), [app/page.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.css))**:
+  - Viền trên vàng IUH 3px (`border-top: 3px solid #fcb625`).
+  - **Cột 1**: Tiêu đề Đại học Công nghiệp TP.HCM, Trung tâm Thông tin - Truyền thông (ICC), Địa chỉ 12 Nguyễn Văn Bảo, Số điện thoại (028) 38940 390 / nội bộ 111, Email icc@iuh.edu.vn.
+  - **Cột 2**: Hệ thống truyền thông liên kết (Cổng thông tin IUH, Cổng tin tức ICC, E-Office, Cổng sinh viên).
+  - **Cột 3**: Thông tin vận hành (Trạng thái Cập nhật tự động, Dữ liệu: Hà Hữu Tài • Kỹ thuật: Phan Minh Trí).
+  - **Dải chân trang dưới**: Hệ thống thông tin phục vụ nội bộ ICC • Bản quyền Phan Minh Trí • Phát triển bởi AppsViet Projects.
+- **Chuẩn hóa Thuật ngữ**: Đổi cụm từ thành *Kho Tư liệu Nhiếp ảnh Sự kiện* và lược bỏ hoàn toàn dòng mô tả phụ.
+- **Kiểm thử**: `npm run build` hoàn thành với 0 lỗi, sinh tĩnh 17/17 routes trong 3.4 giây.
+
+
 
 
 

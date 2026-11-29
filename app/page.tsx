@@ -30,58 +30,63 @@ export default function HomePage() {
 
   return (
     <div className="landing-root">
-      {/* ─── 1. Thanh điều hướng nổi dạng Đảo (Chỉ hiển thị nhận diện & Trạng thái tài khoản) ─── */}
-      <div className="island-nav-wrapper">
-        <header className="island-nav">
-          <div className="island-brand">
+      {/* ─── 1. Header Trạm Truyền thông ICC (Chuẩn https://icc.appsviet.com/) ─── */}
+      <header className="oneui-header">
+        <div className="oneui-header-inner">
+          <Link href="/" className="oneui-brand-link" aria-label="Về trang chủ ICC WorkFlow">
             <Image
-              src="/iuh-logo.svg"
-              alt="IUH"
-              width={150}
-              height={46}
+              src="/assets/logo-icc-white.png"
+              alt="ICC – Đại học Công nghiệp TP.HCM"
+              width={340}
+              height={48}
               priority
-              className="island-logo"
+              className="brand-logo-img"
             />
-            <span className="island-divider" />
-            <div className="island-brand-text">
-              <span className="island-app-title">ICC WorkFlow</span>
-              <span className="island-unit-badge">IUH</span>
-            </div>
-          </div>
+          </Link>
 
-          <div className="island-actions">
+          <nav className="oneui-nav-links" aria-label="Menu điều hướng chính">
+            <Link href="/" className="oneui-nav-item active">
+              Trang chủ
+            </Link>
+            <Link href="/admin/schedule/" className="oneui-nav-item">
+              Lịch trực
+            </Link>
+            <Link href="/admin/report/" className="oneui-nav-item">
+              Báo cáo
+            </Link>
+            <Link href="/admin/ctv/" className="oneui-nav-item">
+              Cộng tác viên
+            </Link>
+            <Link href="/admin/news/" className="oneui-nav-item">
+              Tin tức
+            </Link>
+          </nav>
+
+          <div className="oneui-header-actions">
             {user ? (
-              <div className="island-user-pill">
-                <img
-                  src={user.photoURL || undefined}
-                  alt=""
-                  className="island-avatar"
-                  referrerPolicy="no-referrer"
-                />
-                <span className="island-user-name">{user.displayName || 'Chuyên viên ICC'}</span>
+              <div className="oneui-user-pill">
+                <span className="sync-dot" />
+                <span className="oneui-user-name">{user.displayName || 'Chuyên viên ICC'}</span>
+                <span className="oneui-user-sep" />
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="island-logout-btn"
+                  className="oneui-logout-btn"
                   title="Đăng xuất"
                 >
-                  <svg width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h5a2 2 0 012 2v1" />
-                  </svg>
+                  Đăng xuất
                 </button>
               </div>
             ) : (
-              <div className="island-guest-actions">
-                <Link href="/login/" className="island-btn-primary">
-                  Đăng nhập
-                </Link>
-              </div>
+              <Link href="/login/" className="oneui-login-btn">
+                Đăng nhập
+              </Link>
             )}
           </div>
-        </header>
-      </div>
+        </div>
+      </header>
 
-      {/* ─── 2. Tiêu đề hệ thống (Gọn gàng, không nút bấm trùng lặp với Dock) ─── */}
+      {/* ─── 2. Tiêu đề hệ thống ─── */}
       <section className="hero-section">
         <div className="hero-glow-back" />
         <div className="hero-grid-pattern" />
@@ -89,11 +94,11 @@ export default function HomePage() {
         <div className="hero-container">
           <div className="hero-badge">
             <span className="hero-badge-dot" />
-            <span>Trung tâm Thông tin - Truyền thông • Trường Đại học Công nghiệp TP.HCM</span>
+            <span>Trung tâm Thông tin - Truyền thông (ICC) • Trường Đại học Công nghiệp TP.HCM</span>
           </div>
 
           <h1 className="hero-headline">
-            Cổng Tác nghiệp & Quản trị ICC WorkFlow
+            Trạm Tác nghiệp & Quản trị ICC WorkFlow
           </h1>
 
           <p className="hero-description">
@@ -102,7 +107,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ─── 3. Bảng Lối tắt tác nghiệp (6 phân hệ duy nhất, không trùng lặp) ─── */}
+      {/* ─── 3. Bảng Lối tắt tác nghiệp ─── */}
       <section className="dock-section">
         <div className="dock-container">
           <div className="dock-header">
@@ -192,11 +197,8 @@ export default function HomePage() {
       <section className="live-feed-section">
         <div className="live-feed-container">
           <div className="live-feed-header">
-            <span className="live-feed-badge">Kho ảnh ICC • Cập nhật tự động</span>
+            <span className="live-feed-badge">Kho Tư liệu Nhiếp ảnh Sự kiện</span>
             <h3 className="live-feed-title">Album ảnh sự kiện gần nhất</h3>
-            <p className="live-feed-desc">
-              Trích xuất trực tiếp link Google Photos và bài viết web để gửi nhanh cho các đơn vị, Khoa/Viện.
-            </p>
           </div>
 
           <div className="spotlight-media-card">
@@ -306,14 +308,94 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ─── 5. Chân trang Tinh gọn ─── */}
-      <footer className="footer-section">
-        <p className="footer-text">
-          Bản quyền &copy; {year} Phan Minh Trí. Phát triển bởi{' '}
-          <a href="https://www.appsviet.com/" target="_blank" rel="noopener noreferrer">
-            AppsViet Projects
-          </a>.
-        </p>
+      {/* ─── 5. Chân trang Chuẩn Trạm Truyền thông ICC (https://icc.appsviet.com/) ─── */}
+      <footer className="iuh-footer">
+        <div className="iuh-footer-inner">
+          <div className="iuh-footer-grid">
+            {/* Cột 1: Thông tin cơ quan */}
+            <div className="iuh-footer-col col-main">
+              <div className="iuh-footer-brand">
+                <h3 className="iuh-school-title">ĐẠI HỌC CÔNG NGHIỆP TP. HỒ CHÍ MINH</h3>
+                <p className="iuh-center-subtitle">TRUNG TÂM THÔNG TIN - TRUYỀN THÔNG (ICC)</p>
+              </div>
+              <div className="iuh-contact-list">
+                <div className="iuh-contact-item">
+                  <div className="icon-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                    </svg>
+                  </div>
+                  <div className="text-wrap">
+                    <span>Địa chỉ: Số 12 Nguyễn Văn Bảo, Phường Hạnh Thông, Quận Gò Vấp, TP. Hồ Chí Minh</span>
+                  </div>
+                </div>
+                <div className="iuh-contact-item">
+                  <div className="icon-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                    </svg>
+                  </div>
+                  <div className="text-wrap">
+                    <span>Điện thoại: (028) 38940 390 · Nội bộ ICC: 111</span>
+                  </div>
+                </div>
+                <div className="iuh-contact-item">
+                  <div className="icon-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    </svg>
+                  </div>
+                  <div className="text-wrap">
+                    <span>Email: <a href="mailto:icc@iuh.edu.vn">icc@iuh.edu.vn</a></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Cột 2: Hệ thống truyền thông */}
+            <div className="iuh-footer-col col-links">
+              <h4 className="iuh-col-title">HỆ THỐNG TRUYỀN THÔNG</h4>
+              <ul className="iuh-links-list">
+                <li><a href="https://iuh.edu.vn" target="_blank" rel="noopener noreferrer">Cổng thông tin IUH (iuh.edu.vn) ↗</a></li>
+                <li><a href="https://icc.iuh.edu.vn/web/" target="_blank" rel="noopener noreferrer">Cổng tin tức &amp; Hoạt động ICC ↗</a></li>
+                <li><a href="https://eoffice.iuh.edu.vn" target="_blank" rel="noopener noreferrer">Hệ thống E-Office IUH ↗</a></li>
+                <li><a href="https://sv.iuh.edu.vn" target="_blank" rel="noopener noreferrer">Cổng thông tin Sinh viên ↗</a></li>
+              </ul>
+            </div>
+
+            {/* Cột 3: Thông tin vận hành & Kỹ thuật */}
+            <div className="iuh-footer-col col-ops">
+              <h4 className="iuh-col-title">THÔNG TIN VẬN HÀNH</h4>
+              <div className="iuh-ops-simple">
+                <div className="iuh-ops-row">
+                  <span className="ops-label">Trạng thái:</span>
+                  <span className="sync-badge">
+                    <span className="sync-dot" />
+                    Cập nhật tự động
+                  </span>
+                </div>
+                <div className="iuh-credits">
+                  <span>Dữ liệu: Hà Hữu Tài</span>
+                  <span>•</span>
+                  <span>Kỹ thuật: Phan Minh Trí</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Dải chân trang */}
+          <div className="iuh-bottom-bar">
+            <div className="iuh-stats-summary">
+              <span className="stat-label-footer">Hệ thống thông tin phục vụ nội bộ ICC</span>
+            </div>
+            <div className="iuh-copyright-text">
+              Bản quyền &copy; {year} Phan Minh Trí. Phát triển bởi{' '}
+              <a href="https://www.appsviet.com/" target="_blank" rel="noopener noreferrer">
+                AppsViet Projects
+              </a>.
+            </div>
+          </div>
+        </div>
       </footer>
     </div>
   );
