@@ -1309,14 +1309,9 @@ export default function AdminPage() {
               }}
             >
               <div className="dialog-head" style={{ paddingBottom: 12, borderBottom: '1px solid #e2e8f0' }}>
-                <div>
-                  <h3 className="dialog-title" style={{ fontSize: 18, fontWeight: 700, color: '#0f172a' }}>
-                    Dán &amp; Nhập lịch ICC Online
-                  </h3>
-                  <p style={{ margin: '3px 0 0', fontSize: 13, color: '#64748b' }}>
-                    Hệ thống tự động phân tích và nhận diện chính xác từng đầu việc theo chuẩn khuôn mẫu Báo cáo ICC
-                  </p>
-                </div>
+                <h3 className="dialog-title" style={{ fontSize: 18, fontWeight: 700, color: '#0f172a', margin: 0 }}>
+                  Dán &amp; Nhập lịch ICC Online
+                </h3>
                 <button type="button" className="btn btn-secondary" onClick={() => setPasteModalOpen(false)}>
                   Đóng
                 </button>
@@ -1324,10 +1319,7 @@ export default function AdminPage() {
 
               <div style={{ fontSize: 14, color: '#334155', lineHeight: 1.6, display: 'flex', flexDirection: 'column', gap: 14, paddingTop: 14 }}>
                 {/* Khối hướng dẫn và nhập liệu */}
-                <div style={{ background: '#f8fafc', padding: 16, borderRadius: 12, border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: 12 }}>
-                  <p style={{ margin: 0, fontSize: 13, color: '#475569', lineHeight: 1.5 }}>
-                    <b>Cách 1:</b> Trên trang ICC Online (<code>icc.iuh.edu.vn</code>), bôi đen bảng lịch rồi bấm <b>Ctrl+C (hoặc Cmd+C)</b>, sau đó bấm nút:
-                  </p>
+                <div style={{ background: '#f8fafc', padding: 14, borderRadius: 12, border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: 10 }}>
                   <div>
                     <button
                       type="button"
@@ -1335,7 +1327,7 @@ export default function AdminPage() {
                       onClick={handleReadClipboard}
                       style={{ width: '100%', justifyContent: 'center', padding: '10px 16px', fontSize: 14, fontWeight: 700 }}
                     >
-                      Dán nhanh từ Bộ nhớ tạm (Clipboard)
+                      Dán từ Clipboard
                     </button>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '2px 0' }}>
@@ -1346,7 +1338,7 @@ export default function AdminPage() {
                   <textarea
                     className="input"
                     rows={hasParsed ? 2 : 3}
-                    placeholder="Cách 2: Hoặc dán trực tiếp (Ctrl+V) nội dung bảng lịch đã sao chép từ ICC vào đây..."
+                    placeholder="Dán trực tiếp (Ctrl+V) bảng lịch đã sao chép từ ICC vào đây..."
                     value={pasteInputText}
                     onChange={(e) => {
                       const val = e.target.value;
@@ -1617,10 +1609,10 @@ export default function AdminPage() {
                   <span style={{ fontSize: 13, color: '#64748b', fontWeight: 600 }}>
                     {parsedEvents.length > 0
                       ? `Đang chọn: ${selectedCount} / ${parsedEvents.length} công việc`
-                      : 'Chưa có công việc nào'}
+                      : ''}
                   </span>
 
-                  <div style={{ display: 'flex', gap: 8 }}>
+                  <div style={{ display: 'flex', gap: 8, marginLeft: 'auto' }}>
                     <button
                       type="button"
                       className="btn btn-secondary"

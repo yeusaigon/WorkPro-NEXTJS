@@ -15,6 +15,23 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-11-29] - RÀ SOÁT TOÀN DIỆN & LOẠI BỎ TRIỆT ĐỂ MÔ TẢ, LIÊN KẾT VÀ NHÃN DƯ THỪA TRONG KHU VỰC QUẢN TRỊ (/admin/*)
+1. **Modal Dán & Nhập lịch ICC Online (/admin/)**:
+   - Gỡ bỏ câu mô tả sáo rỗng dưới tiêu đề: *"Hệ thống tự động phân tích và nhận diện chính xác từng đầu việc theo chuẩn khuôn mẫu Báo cáo ICC"*.
+   - Tinh gọn nút bấm thành *"Dán từ Clipboard"*.
+   - Rút gọn placeholder ô nhập liệu trực tiếp thành *"Dán trực tiếp (Ctrl+V) bảng lịch đã sao chép từ ICC vào đây..."*, bỏ các tiền tố dài dòng (*Cách 1: ...*, *Cách 2: ...*).
+   - Ẩn dòng thông báo *"Chưa có công việc nào"* khi chưa nạp dữ liệu để modal luôn gọn gàng, tinh tế.
+2. **TeamDevPage (/admin/video/, /admin/ctv/, /admin/business/)**:
+   - Gỡ bỏ hoàn toàn nhãn dư thừa `<span className="sched-badge-unit">ICC - IUH</span>` cạnh tiêu đề.
+   - Gỡ bỏ 4 liên kết chéo lặp lại ở đầu và cuối trang (*Bàn làm việc Tổng quan*, *Xem Team Nhiếp ảnh*).
+   - Gỡ bỏ đoạn văn bản mô tả sáo rỗng: *"Được nghiên cứu và hoạch định chi tiết dựa trên quy chuẩn nghiệp vụ thực tế..."*.
+   - Rút gọn tiêu đề hero thành *"Đang phát triển"* và câu giới thiệu ngắn gọn, súc tích.
+3. **Team Tin tức & Báo chí (/admin/news/)**:
+   - Gỡ bỏ nhãn lặp lại `<span className="news-badge-unit">ICC - IUH</span>`.
+   - Gỡ bỏ nút liên kết chéo thừa *"Xem Báo cáo tháng"* trên thanh công cụ.
+4. **Tổ Công đoàn (/admin/union/)**:
+   - Gỡ bỏ nhãn đơn vị dài dòng `<span className="union-badge-unit">TT TT&TT - ĐH CÔNG NGHIỆP TP.HCM</span>` cạnh tiêu đề.
+
 ### [2026-11-29] - BỎ CỤM TỪ DƯ THỪA "ICC - IUH" TẠI TIÊU ĐỀ TEAM NHIẾP ẢNH
 1. **Lược bỏ nhãn đơn vị lặp lại**:
    - Gỡ bỏ thẻ `<span className="sched-badge-unit">ICC - IUH</span>` bên cạnh tiêu đề `Team Nhiếp ảnh`.

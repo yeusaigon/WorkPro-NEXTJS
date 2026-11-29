@@ -41,8 +41,8 @@ export default function CollaboratorsPage() {
   return (
     <TeamDevPage
       teamName="Team Cộng tác viên Media"
-      heroTitle="Phân hệ Điều phối & Quản trị Đội ngũ Cộng tác viên Media"
-      heroDesc="Phân hệ xây dựng nền tảng gắn kết và điều phối đội ngũ sinh viên cộng tác viên năng khiếu, số hóa quy trình đăng ký ca trực tác nghiệp sự kiện, chấm công tự động và vinh danh khen thưởng định kỳ."
+      heroTitle="Đang phát triển"
+      heroDesc="Phân hệ Team Cộng tác viên Media hiện đang trong quá trình phát triển và hoàn thiện."
       features={CTV_FEATURES}
       phaseName="Triển khai Phân hệ Quản trị Cộng tác viên Media"
     />

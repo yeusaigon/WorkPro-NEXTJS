@@ -490,7 +490,6 @@ export default function UnionPage() {
       <header className="union-header">
         <div className="union-header-title">
           <h1>Tổ Công đoàn</h1>
-          <span className="union-badge-unit">TT TT&TT - ĐH CÔNG NGHIỆP TP.HCM</span>
         </div>
 
         <div className="union-header-tools">

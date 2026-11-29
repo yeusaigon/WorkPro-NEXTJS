@@ -41,8 +41,8 @@ export default function BusinessPage() {
   return (
     <TeamDevPage
       teamName="Team Sự kiện Doanh nghiệp"
-      heroTitle="Phân hệ Quản lý Sự kiện, Mặt bằng & Quảng cáo Doanh nghiệp IUH"
-      heroDesc="Phân hệ chuyên biệt của Trung tâm Thông tin - Truyền thông (ICC) phục vụ công tác tiếp nhận, điều phối và giám sát các hoạt động quảng bá thương mại, tổ chức ngày hội việc làm, tài trợ học bổng và khai thác mặt bằng quảng cáo trong khuôn viên Trường Đại học Công nghiệp TP.HCM."
+      heroTitle="Đang phát triển"
+      heroDesc="Phân hệ Team Sự kiện Doanh nghiệp hiện đang trong quá trình phát triển và hoàn thiện."
       features={BUSINESS_FEATURES}
       phaseName="Triển khai Phân hệ Team Sự kiện Doanh nghiệp"
     />
