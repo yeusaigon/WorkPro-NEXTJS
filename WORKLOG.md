@@ -15,6 +15,17 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-11-29] - THỐNG NHẤT 1 FONT CHỮ VÀ TÁI THIẾT KẾ FOOTER THEO CHUẨN ĐỒ HỌA VECTOR SITE ICC
+1. **Thống nhất duy nhất 1 font chữ trên toàn bộ trang chủ (`http://localhost:3000/`)**:
+   - Cấu hình phông `Inter` chuẩn từ `next/font/google` với biến `--font-sans` và preloading WOFF2 tiếng Việt đầy đủ.
+   - Chuẩn hóa `app/globals.css`, `app/page.css`, và `tailwind.config.ts` để mọi thẻ, tiêu đề, nút bấm, input, card đều kế thừa và sử dụng thống nhất 1 font `Inter`. Loại bỏ triệt để các định nghĩa font lộn xộn (`-apple-system`, `Segoe UI`, `system-ui`).
+2. **Loại bỏ phần "THÔNG TIN VẬN HÀNH" ở Footer**:
+   - Đã gỡ bỏ hoàn toàn khối trạng thái và thông tin kỹ thuật hiển thị tên cá nhân (Hà Hữu Tài, Phan Minh Trí).
+3. **Mô phỏng đồ họa từ site ICC bằng Vector**:
+   - Thêm khối `KẾT NỐI TRUYỀN THÔNG` với biểu tượng huy hiệu ống kính và sóng truyền thông số ICC dạng SVG vector sắc nét.
+   - Tích hợp 2 thẻ liên kết kênh chính thức: Fanpage ICC IUH (`facebook.com/iccenter.iuh`) và Cổng tin tức ICC (`icc.iuh.edu.vn/web`).
+   - Bổ sung lớp hoa văn dải sóng nhận diện vector (`iuh-footer-vector-bg`) chìm ở nền chân trang với độ trong suốt tinh tế.
+
 ### [2026-11-28] - PHIÊN BẢN 2.0: CHUYỂN ĐỔI TOÀN DIỆN SANG TRUNG TÂM THÔNG TIN - TRUYỀN THÔNG (ICC - IUH)
 #### 1. Xóa bỏ hoàn toàn dấu vết Thư viện cũ, chuyển đổi sang chuẩn ICC
 - **Thông tin đơn vị mặc định**:
