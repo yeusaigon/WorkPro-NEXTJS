@@ -15,6 +15,16 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-11-29] - CẬP NHẬT CHÍNH XÁC THÔNG TIN LIÊN HỆ & TINH GỌN FOOTER 2 CỘT
+1. **Thông tin liên hệ chuẩn xác từ Cổng ICC**:
+   - Địa chỉ: `Tầng 4, Tòa nhà T, Đại học Công nghiệp Thành phố Hồ Chí Minh`
+     `Số 12 Nguyễn Văn Bảo, phường Hạnh Thông, Thành phố Hồ Chí Minh`
+   - Điện thoại: `0283.8940 390 - 829` (tích hợp link quay số trực tiếp).
+   - Email: `dhcn@iuh.edu.vn` (tích hợp link mailto).
+2. **Loại bỏ hoàn toàn cột thứ 3 ("KẾT NỐI TRUYỀN THÔNG")**:
+   - Gỡ bỏ toàn bộ khối truyền thông số, thẻ Fanpage và thẻ web tin tức để footer gọn gàng, trang trọng, chuẩn mực hành chính.
+   - Bố cục chuyển sang 2 cột cân đối (`grid-template-columns: 1.55fr 1fr`), tối ưu trải nghiệm đọc trên cả máy tính và di động.
+
 ### [2026-11-29] - THỐNG NHẤT 1 FONT CHỮ VÀ TÁI THIẾT KẾ FOOTER THEO CHUẨN ĐỒ HỌA VECTOR SITE ICC
 1. **Thống nhất duy nhất 1 font chữ trên toàn bộ trang chủ (`http://localhost:3000/`)**:
    - Cấu hình phông `Inter` chuẩn từ `next/font/google` với biến `--font-sans` và preloading WOFF2 tiếng Việt đầy đủ.
