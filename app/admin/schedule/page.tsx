@@ -939,30 +939,26 @@ export default function SchedulePage() {
         </div>
       ) : (
         <div className="sched-agenda-card">
-          {groupedByDay.map((group) => {
+          {groupedByDay.map((group, dayIdx) => {
             const dayNum = group.date.split('-')[2] || '';
+            const dayClass = `sched-day-${dayIdx % 7}`;
 
             return (
               <div
                 key={group.date}
-                className={`sched-day-block ${group.isToday ? 'today' : ''}`}
+                className={`sched-day-block ${dayClass} ${group.isToday ? 'today' : ''}`}
                 id={group.isToday ? 'today-section' : undefined}
               >
                 {/* Day Header Bar */}
                 <div className={`sched-day-bar ${group.isToday ? 'today' : ''}`}>
                   <div className="sched-day-date-wrap">
-                    <div className={`sched-date-circle ${group.isToday ? 'today' : ''}`}>
-                      {dayNum}
-                    </div>
-                    <div>
-                      <span className="sched-weekday-name">{group.weekday}</span>
-                      <span className="sched-date-sub"> ({group.date.split('-').reverse().join('/')})</span>
-                      {group.isToday && (
-                        <span className="sched-today-pill" style={{ marginLeft: 8 }}>
-                          Hôm nay
-                        </span>
-                      )}
-                    </div>
+                    <span className="sched-weekday-name">{group.weekday}</span>
+                    <span className="sched-date-sub"> ({group.date.split('-').reverse().join('/')})</span>
+                    {group.isToday && (
+                      <span className="sched-today-pill" style={{ marginLeft: 8 }}>
+                        Hôm nay
+                      </span>
+                    )}
                   </div>
 
                   {/* Duty shift if any */}

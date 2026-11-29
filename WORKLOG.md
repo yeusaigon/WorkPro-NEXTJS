@@ -16,6 +16,20 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-11-29] - BỎ CON SỐ NGÀY TRÒN & PHÂN BIỆT MÀU SẮC HOVER THEO NGÀY (/admin/schedule/)
+1. **Loại bỏ con số tròn bên ngoài tiêu đề ngày**:
+   - Gỡ bỏ vòng tròn `.sched-date-circle` chứa số ngày (ví dụ `23`), giữ lại tiêu đề sạch sẽ: `Thứ 2 (23/11/2026)`.
+2. **Hiệu ứng hover màu sắc riêng biệt cho từng ngày trong tuần**:
+   - Thiết lập bảng màu pastel trang nhã, phân biệt trực quan khi người dùng rê chuột (hover) vào dòng sự kiện hoặc thanh tiêu đề của từng ngày:
+     - **Thứ 2**: Xanh lam nhẹ dịu (`#f0f9ff` - Sky).
+     - **Thứ 3**: Xanh ngọc lục bảo thanh thoát (`#f0fdf4` - Emerald).
+     - **Thứ 4**: Tím thạch anh êm dịu (`#f5f3ff` - Violet).
+     - **Thứ 5**: Hổ phách/cam dịu nhẹ (`#fffbeb` - Amber).
+     - **Thứ 6**: Xanh mòng két mát mẻ (`#f0fdfa` - Teal).
+     - **Thứ 7**: Xanh chàm quý phái (`#eef2ff` - Indigo).
+     - **Chủ nhật**: Hồng phấn ấm áp (`#fff1f2` - Rose).
+   - Giúp người xem dễ dàng định vị ranh giới giữa các ngày trong tuần mà không gây chói mắt.
+
 ### [2026-11-29] - TẬP TRUNG THỜI GIAN, BÁO CÁO, ĐỊA ĐIỂM VÀO CHUNG CỘT BÊN NGOÀI (/admin/schedule/)
 1. **Đưa thời gian ra cột bên ngoài (bên trái) theo đúng thứ tự**:
    - `07:00 - 09:00` (Thời gian có icon đồng hồ nhỏ).

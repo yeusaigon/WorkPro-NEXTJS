@@ -499,6 +499,63 @@
   background: #f8fafc;
 }
 
+/* Khi rê chuột mỗi ngày sẽ là 1 màu sắc riêng biệt, trang nhã, dễ nhận diện */
+/* Thứ 2: Xanh lam nhẹ (Sky) */
+.sched-day-0 .sched-day-bar:hover {
+  background: #f0f9ff;
+}
+.sched-day-0 .sched-event-row:hover {
+  background: #f0f9ff;
+}
+
+/* Thứ 3: Xanh ngọc lục bảo nhẹ (Emerald) */
+.sched-day-1 .sched-day-bar:hover {
+  background: #f0fdf4;
+}
+.sched-day-1 .sched-event-row:hover {
+  background: #f0fdf4;
+}
+
+/* Thứ 4: Tím thạch anh nhẹ (Violet) */
+.sched-day-2 .sched-day-bar:hover {
+  background: #f5f3ff;
+}
+.sched-day-2 .sched-event-row:hover {
+  background: #f5f3ff;
+}
+
+/* Thứ 5: Hổ phách/cam dịu nhẹ (Amber) */
+.sched-day-3 .sched-day-bar:hover {
+  background: #fffbeb;
+}
+.sched-day-3 .sched-event-row:hover {
+  background: #fffbeb;
+}
+
+/* Thứ 6: Xanh cánh chả / mòng két (Teal) */
+.sched-day-4 .sched-day-bar:hover {
+  background: #f0fdfa;
+}
+.sched-day-4 .sched-event-row:hover {
+  background: #f0fdfa;
+}
+
+/* Thứ 7: Xanh chàm quý phái (Indigo) */
+.sched-day-5 .sched-day-bar:hover {
+  background: #eef2ff;
+}
+.sched-day-5 .sched-event-row:hover {
+  background: #eef2ff;
+}
+
+/* Chủ nhật: Hồng phấn ấm áp (Rose) */
+.sched-day-6 .sched-day-bar:hover {
+  background: #fff1f2;
+}
+.sched-day-6 .sched-event-row:hover {
+  background: #fff1f2;
+}
+
 .sched-event-row.mine {
   background: #f0f9ff;
   border-left: 3px solid #0284c7;
