@@ -15,6 +15,17 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-11-29] - TINH GỌN THANH CÔNG CỤ LỊCH NHIẾP ẢNH (/admin/schedule/)
+1. **Loại bỏ các nút chức năng thừa / lặp lại**:
+   - Gỡ bỏ nút `Dán lịch ICC (Tổng quan)` (chức năng này đã thuộc trang chủ `/admin/`).
+   - Gỡ bỏ nút `Kho hình ảnh ICC (894)` (kho tư liệu đã được đặt độc lập chuẩn xác).
+   - Gỡ bỏ nút `Tải .ics` (tính năng ít dùng, làm chật chội thanh công cụ).
+2. **Thanh công cụ nghiệp vụ chuyên sâu**:
+   - Chỉ giữ lại đúng 3 nút thao tác thực chất và quan trọng nhất của Team Nhiếp ảnh:
+     1. `Đồng bộ ảnh ICC` (Đồng bộ album mới nhất từ cổng thông tin).
+     2. `Xuất dữ liệu nhiếp ảnh` (Xuất file Word báo cáo công tác).
+     3. `Cập nhật dữ liệu từ Google Sheet` (Cập nhật lịch tuần mới nhất).
+
 ### [2026-11-29] - TỰ ĐỘNG THÍCH ỨNG KÍCH THƯỚC MODAL DÁN LỊCH ICC ONLINE
 1. **Khắc phục tình trạng modal bị bè ngang trống trải khi chưa dán nội dung**:
    - Trạng thái chưa dán dữ liệu (`parsedEvents.length === 0`): Modal tự động thu gọn về kích thước chuẩn `maxWidth: 580px`, căn giữa cân đối, thanh lịch, tập trung vào nút bấm *"Dán nhanh từ Bộ nhớ tạm (Clipboard)"* và ô textarea nhập liệu trực tiếp.
