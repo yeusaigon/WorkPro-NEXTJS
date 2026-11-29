@@ -16,6 +16,13 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-11-29] - ĐỒNG NHẤT TÊN GỌI TIN TỨC VÀ TRUYỀN THÔNG TOÀN DIỆN & PUSH REMOTE (/admin/news/)
+1. **Đồng nhất tên gọi giao diện và menu**:
+   - Khẳng định và đồng bộ tên gọi chuẩn mực: **`Tin tức và truyền thông`** (thay thế triệt để các biến thể `Team Tin tức & Báo chí` trước đây).
+   - Cập nhật dock lối tắt ngoài trang chủ (`app/page.tsx`): `Lịch Nhiếp ảnh` -> **`Nhiếp ảnh sự kiện`**, `Tin tức IUH` -> **`Tin tức & truyền thông`**.
+2. **Đẩy mã nguồn lên Remote (git push)**:
+   - Thực hiện `git push origin main` theo yêu cầu trực tiếp từ người dùng, đồng bộ toàn bộ lịch sử cải tiến lên GitHub.
+
 ### [2026-11-29] - CHUẨN HÓA TÊN GỌI CÁC MENU SIDEBAR CHUYÊN NGHIỆP HƠN (/admin/)
 1. **Chuẩn hóa danh mục menu Sidebar nhóm Tác nghiệp chuyên môn**:
    - `Team Nhiếp ảnh` -> **`Nhiếp ảnh sự kiện`**

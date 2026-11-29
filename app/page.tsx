@@ -96,7 +96,7 @@ export default function HomePage() {
                   <line x1="3" y1="10" x2="21" y2="10" />
                 </svg>
               </div>
-              <span className="dock-label">Lịch Nhiếp ảnh</span>
+              <span className="dock-label">Nhiếp ảnh sự kiện</span>
               <span className="dock-hint">894 album sự kiện</span>
             </Link>
 
@@ -136,7 +136,7 @@ export default function HomePage() {
                   <path d="M10 6h8v4h-8V6Z" />
                 </svg>
               </div>
-              <span className="dock-label">Tin tức IUH</span>
+              <span className="dock-label">Tin tức & truyền thông</span>
               <span className="dock-hint">Cào tin iuh.edu.vn</span>
             </Link>
 
