@@ -16,6 +16,16 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-11-29] - TÁI BỐ CỤC DÒNG SỰ KIỆN: THỜI GIAN NGANG HÀNG TIÊU ĐỀ & VỊ TRÍ GỘP BÁO CÁO (/admin/schedule/)
+1. **Đưa thời gian (07:00 - 09:00) ngang hàng với tiêu đề sự kiện**:
+   - Cấu trúc lại dòng đầu tiên của sự kiện (`.sched-event-header-line`): Time Badge nằm liền kề bên trái tiêu đề sự kiện, tạo luồng đọc tự nhiên "Giờ giấc -> Tên sự kiện".
+2. **Đưa vị trí (E4) sang cột trái & gộp trạng thái báo cáo bên dưới**:
+   - Chuyển `sched-meta-loc` (E4) sang cột bên trái (`.sched-event-side-col`).
+   - Gộp khối trạng thái Báo cáo (`Đã vào báo cáo` / `+ Báo cáo`) nằm ngay bên dưới badge vị trí E4 ở cột trái.
+   - Khi đã vào báo cáo: hiển thị icon tích tròn xanh ngọc tinh gọn 24x24px kèm nhãn.
+   - Khi chưa vào báo cáo: nút `+ Báo cáo` ở trạng thái bình thường ẩn mờ, chỉ hiện khi rê chuột (hover) vào dòng sự kiện.
+   - Giải phóng hoàn toàn cột bên phải, giúp dòng sự kiện thanh thoát, liền mạch và thẩm mỹ cao.
+
 ### [2026-11-29] - GỘP THANH CÔNG CỤ THÀNH NÚT CÀI ĐẶT & LOẠI BỎ BỘ LỌC BUỔI (/admin/schedule/)
 1. **Gộp 3 nút công cụ thành một nút Cài đặt (Settings Dropdown)**:
    - Gộp `Đồng bộ`, `Báo cáo chung`, `Làm mới` vào menu Dropdown bánh răng tinh gọn (`.sched-settings-dropdown-wrap`).
