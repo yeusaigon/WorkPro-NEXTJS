@@ -15,6 +15,11 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-11-29] - TỐI GIẢN TIÊU ĐỀ CHÍNH ICC WORKFLOW
+1. **Loại bỏ hoàn toàn nhãn "Trạm Tác nghiệp & Quản trị"**:
+   - Gỡ bỏ hoàn toàn badge phụ, chỉ giữ lại tiêu đề thương hiệu chính **`ICC WorkFlow`** duy nhất trên nền ánh sáng chìm thanh lịch.
+   - Giảm padding phía trên để bảng phân hệ chức năng tiếp cận nhanh nhất có thể.
+
 ### [2026-11-29] - TINH GỌN HERO BANNER & XÓA BỎ MÔ TẢ SÁO RỖNG
 1. **Tinh giản khu vực Hero Section**:
    - Gỡ bỏ hoàn toàn đoạn mô tả dài dòng, sáo rỗng (*"Hệ thống quản lý lịch tác nghiệp nhiếp ảnh, kho 894+ album sự kiện, chấm công cộng tác viên và tổng hợp báo cáo công tác tháng chuyên viên"*).
