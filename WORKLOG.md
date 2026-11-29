@@ -15,6 +15,15 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-11-29] - TINH GỌN HERO BANNER & XÓA BỎ MÔ TẢ SÁO RỖNG
+1. **Tinh giản khu vực Hero Section**:
+   - Gỡ bỏ hoàn toàn đoạn mô tả dài dòng, sáo rỗng (*"Hệ thống quản lý lịch tác nghiệp nhiếp ảnh, kho 894+ album sự kiện, chấm công cộng tác viên và tổng hợp báo cáo công tác tháng chuyên viên"*).
+   - Thay thế nhãn dài lặp lại (*"Trung tâm Thông tin - Truyền thông (ICC) • Trường Đại học Công nghiệp TP.HCM"*) bằng nhãn ngắn gọn, tinh tế: `Trạm Tác nghiệp & Quản trị`.
+   - Tiêu đề trung tâm chuẩn hóa: `ICC WorkFlow` rõ nét, hiện đại.
+2. **Tối ưu chiều cao và khoảng cách**:
+   - Giảm khoảng đệm dọc trống trải, đưa bảng 6 phân hệ tác nghiệp lên gần tầm nhìn chính.
+   - Loại bỏ dòng hướng dẫn thừa (*"Chọn phân hệ chuyên trách để bắt đầu công việc"*), giữ lại tiêu đề mục `Phân hệ tác nghiệp` thanh lịch.
+
 ### [2026-11-29] - CẬP NHẬT CHÍNH XÁC THÔNG TIN LIÊN HỆ & TINH GỌN FOOTER 2 CỘT
 1. **Thông tin liên hệ chuẩn xác từ Cổng ICC**:
    - Địa chỉ: `Tầng 4, Tòa nhà T, Đại học Công nghiệp Thành phố Hồ Chí Minh`
