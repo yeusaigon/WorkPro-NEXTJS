@@ -15,6 +15,11 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-11-29] - NÂNG TẦM DANH MỤC THÀNH "DASHBOARD ĐIỀU HÀNH QUẢN TRỊ"
+1. **Chuẩn hóa danh xưng thể hiện vai trò quản trị thiết yếu**:
+   - Thay thế cụm từ chức năng thông thường (*"Phân hệ tác nghiệp"*) thành **`Dashboard Điều hành Quản trị`**.
+   - Khẳng định vị thế trung tâm chỉ huy số, công cụ điều hành cốt lõi và không thể thiếu của cấp lãnh đạo/quản lý Trung tâm Thông tin - Truyền thông (ICC).
+
 ### [2026-11-29] - TỐI GIẢN HEADER (PHƯƠNG ÁN 2) & NÂNG CẤP KHO ẢNH SỰ KIỆN LỚN ẤN TƯỢNG
 1. **Áp dụng Phương án 2 cho Header (Chuẩn Apple/Google Internal Tools)**:
    - Gỡ bỏ hoàn toàn menu điều hướng ở giữa Header để triệt tiêu 100% tình trạng trùng lặp link với các thẻ Bento bên dưới.
