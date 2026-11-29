@@ -16,6 +16,12 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-11-29] - BỎ THIẾT KẾ BO BỌC: CHUYỂN SANG PHẲNG TINH TẾ (FLAT & MINIMAL) (/admin/schedule/)
+1. **Gỡ bỏ hoàn toàn khung viền & nền bo bọc (Badge/Pill) theo ảnh yêu cầu**:
+   - **Vị trí (E4)**: Bỏ khung viền bo bọc màu xanh dương, chỉ để icon bản đồ nhỏ và chữ `E4` màu xanh đậm (`#2563eb`) tinh gọn, không choán chỗ.
+   - **Đã báo cáo**: Bỏ hoàn toàn khung bo viền màu xanh lá, chỉ hiển thị icon checkmark nhỏ xanh lá (`#059669`) và text `Đã báo cáo` thanh thoát, nhẹ nhàng.
+   - **Cụm Kho ảnh ICC**: Bỏ các khung pill bọc `[Kho ảnh ICC]`, `[465 ảnh]`, `[Khớp 100%]`, chuyển sang phong cách text phẳng kết nối bằng dấu chấm nhẹ nhàng (`•`), giữ giao diện tối giản tối đa, không bị rối mắt bởi quá nhiều ô hộp.
+
 ### [2026-11-29] - ĐỒNG NHẤT THIẾT KẾ ICON & TINH GỌN NHÃN "ĐÃ BÁO CÁO" (/admin/schedule/)
 1. **Rút gọn nhãn trạng thái**:
    - `Đã vào báo cáo` chuyển thành `Đã báo cáo` ngắn gọn, súc tích, không thừa chữ.

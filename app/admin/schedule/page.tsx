@@ -1027,11 +1027,9 @@ export default function SchedulePage() {
                             <div className="sched-side-claim-wrap">
                               {isAdded ? (
                                 <div className="sched-claimed-wrap" title="Đã đưa vào Báo cáo tháng">
-                                  <span className="sched-badge-claimed-icon" aria-label="Đã báo cáo">
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                                      <path d="M20 6 9 17l-5-5" />
-                                    </svg>
-                                  </span>
+                                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#059669', flexShrink: 0 }}>
+                                    <path d="M20 6 9 17l-5-5" />
+                                  </svg>
                                   <span className="sched-claimed-popover-text">Đã báo cáo</span>
                                 </div>
                               ) : (
@@ -1100,7 +1098,7 @@ export default function SchedulePage() {
                               <div className="sched-album-badge-card" title={`Album ICC: ${matchedAlbum.title}`}>
                                 <div className="sched-album-badge-header">
                                   <span className="sched-album-tag">
-                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                       <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
                                       <circle cx="12" cy="13" r="4" />
                                     </svg>
@@ -1108,27 +1106,42 @@ export default function SchedulePage() {
                                   </span>
 
                                   {typeof matchedAlbum.photo_count === 'number' && matchedAlbum.photo_count > 0 && (
-                                    <span className="sched-album-count-pill" title={`Album gồm ${matchedAlbum.photo_count} ảnh`}>
-                                      {matchedAlbum.photo_count.toLocaleString('vi-VN')} ảnh
-                                    </span>
+                                    <>
+                                      <span style={{ color: '#cbd5e1', fontSize: 11 }}>•</span>
+                                      <span className="sched-album-count-pill" title={`Album gồm ${matchedAlbum.photo_count} ảnh`}>
+                                        {matchedAlbum.photo_count.toLocaleString('vi-VN')} ảnh
+                                      </span>
+                                    </>
                                   )}
 
                                   {isManual ? (
-                                    <span className="sched-album-confidence-pill manual" title="Album đã được chuyên viên xác nhận thủ công">
-                                      Đã ghim
-                                    </span>
+                                    <>
+                                      <span style={{ color: '#cbd5e1', fontSize: 11 }}>•</span>
+                                      <span className="sched-album-confidence-pill manual" title="Album đã được chuyên viên xác nhận thủ công">
+                                        Đã ghim
+                                      </span>
+                                    </>
                                   ) : confidence === 'exact' ? (
-                                    <span className="sched-album-confidence-pill exact" title="Khớp chính xác 100% Ngày + Đơn vị + Buổi tác nghiệp">
-                                      Khớp 100%
-                                    </span>
+                                    <>
+                                      <span style={{ color: '#cbd5e1', fontSize: 11 }}>•</span>
+                                      <span className="sched-album-confidence-pill exact" title="Khớp chính xác 100% Ngày + Đơn vị + Buổi tác nghiệp">
+                                        Khớp 100%
+                                      </span>
+                                    </>
                                   ) : confidence === 'high' ? (
-                                    <span className="sched-album-confidence-pill high" title="Khớp cao theo Ngày và Đơn vị tổ chức">
-                                      Khớp cao
-                                    </span>
+                                    <>
+                                      <span style={{ color: '#cbd5e1', fontSize: 11 }}>•</span>
+                                      <span className="sched-album-confidence-pill high" title="Khớp cao theo Ngày và Đơn vị tổ chức">
+                                        Khớp cao
+                                      </span>
+                                    </>
                                   ) : (
-                                    <span className="sched-album-confidence-pill medium" title="Khớp gần đúng theo từ khóa">
-                                      Khớp gần đúng
-                                    </span>
+                                    <>
+                                      <span style={{ color: '#cbd5e1', fontSize: 11 }}>•</span>
+                                      <span className="sched-album-confidence-pill medium" title="Khớp gần đúng theo từ khóa">
+                                        Khớp gần đúng
+                                      </span>
+                                    </>
                                   )}
                                 </div>
 
