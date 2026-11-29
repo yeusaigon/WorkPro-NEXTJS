@@ -15,6 +15,18 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-11-29] - TỐI GIẢN HEADER (PHƯƠNG ÁN 2) & NÂNG CẤP KHO ẢNH SỰ KIỆN LỚN ẤN TƯỢNG
+1. **Áp dụng Phương án 2 cho Header (Chuẩn Apple/Google Internal Tools)**:
+   - Gỡ bỏ hoàn toàn menu điều hướng ở giữa Header để triệt tiêu 100% tình trạng trùng lặp link với các thẻ Bento bên dưới.
+   - Header giờ đây chỉ giữ 2 đầu cực kỳ tinh tế: Bên trái là Logo thương hiệu chính thức `ICC - Đại học Công nghiệp TP.HCM`, bên phải là thẻ thông tin tài khoản người dùng (`Chuyên viên ICC` • `Đăng xuất`).
+2. **Hiệu ứng chữ `ICC WorkFlow` hiện đại**:
+   - Tích hợp dải màu gradient Royal Blue / Cyan và hiệu ứng tia sáng vệt qua chữ mềm mại (`lightSweep`) định kỳ, mang lại cảm giác công nghệ cao cấp.
+3. **Nâng cấp toàn diện thẻ "Album ảnh sự kiện gần nhất"**:
+   - Gỡ bỏ hoàn toàn dòng nhãn phụ thừa (*"Kho Tư liệu Nhiếp ảnh Sự kiện"*).
+   - Mở rộng kích thước tổng thể lên `1040px`, khung ảnh đại diện tăng lên `440px x 280px` sắc nét chuẩn tỷ lệ điện ảnh.
+   - Tiêu đề sự kiện tăng kích thước lên `22px` đậm nét, nổi bật trên nền kính chuyển màu sâu với quầng sáng quang học (`ambient backlight`).
+   - Cụm nút thao tác (Google Photos, Bài viết ICC, Sao chép link) được mở rộng kích thước, bo tròn chuẩn mực và có hiệu ứng tương tác cao cấp.
+
 ### [2026-11-29] - TỐI GIẢN TIÊU ĐỀ CHÍNH ICC WORKFLOW
 1. **Loại bỏ hoàn toàn nhãn "Trạm Tác nghiệp & Quản trị"**:
    - Gỡ bỏ hoàn toàn badge phụ, chỉ giữ lại tiêu đề thương hiệu chính **`ICC WorkFlow`** duy nhất trên nền ánh sáng chìm thanh lịch.
