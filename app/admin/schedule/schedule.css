@@ -1421,29 +1421,28 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 34px;
+  height: 34px;
   padding: 0;
-  border-radius: 6px;
+  border-radius: 8px;
   cursor: pointer;
   text-decoration: none;
-  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
   flex-shrink: 0;
   box-sizing: border-box;
 }
 
 .sched-album-btn-icon.sched-album-btn-primary {
-  color: #0284c7;
-  background: #f0f9ff;
-  border: 1px solid #bae6fd;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
 .sched-album-btn-icon.sched-album-btn-primary:hover {
-  background: #0284c7;
-  color: #ffffff;
-  border-color: #0284c7;
-  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.25);
-  transform: translateY(-1px);
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  transform: translateY(-1.5px);
 }
 
 .sched-album-btn-icon.sched-album-btn-secondary {
@@ -1456,12 +1455,12 @@
   background: #0d9488;
   color: #ffffff;
   border-color: #0d9488;
-  box-shadow: 0 2px 8px rgba(13, 148, 136, 0.25);
-  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(13, 148, 136, 0.25);
+  transform: translateY(-1.5px);
 }
 
 .sched-album-btn-icon.sched-album-btn-copy {
-  color: #64748b;
+  color: #475569;
   background: #f8fafc;
   border: 1px solid #e2e8f0;
 }
@@ -1470,12 +1469,12 @@
   background: #ffffff;
   color: #0f172a;
   border-color: #94a3b8;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
-  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  transform: translateY(-1.5px);
 }
 
 .sched-album-btn-icon.sched-album-btn-edit {
-  color: #64748b;
+  color: #475569;
   background: #ffffff;
   border: 1px solid #cbd5e1;
 }
@@ -1484,14 +1483,14 @@
   background: #f1f5f9;
   color: #0f172a;
   border-color: #94a3b8;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
-  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  transform: translateY(-1.5px);
 }
 
 .sched-album-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   flex-shrink: 0;
 }
 

@@ -16,6 +16,15 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-11-29] - TÍCH HỢP LOGO CHÍNH THỨC GOOGLE PHOTOS & NÂNG CẤP KÍCH THƯỚC ICON (/admin/schedule/)
+1. **Tích hợp Logo chính thức của Google Photos**:
+   - Sử dụng chuẩn biểu tượng cối xay gió 4 cánh đa sắc của Google Photos (`#EA4335` đỏ, `#FBBC04` vàng, `#34A853` lục, `#4285F4` lam) với hình học SVG vector sắc nét.
+   - Giúp người dùng nhận diện ngay tức khắc dịch vụ Google Photos từ cái nhìn đầu tiên.
+2. **Nâng cấp kích thước nút & icon lớn hơn, tối ưu thao tác**:
+   - Tăng kích thước các nút hành động từ 28px lên 34x34px (`.sched-album-btn-icon`) với bo góc 8px êm ái, khoảng cách gap 8px.
+   - Tăng kích thước các icon bên trong từ 14px lên 18-20px, nét vẽ đậm đà (`strokeWidth="2.2"`), tạo vùng bấm rộng rãi, cực kỳ thuận tiện khi click chuột hay chạm trên màn hình cảm ứng.
+   - Hiệu ứng hover nổi nhẹ `transform: translateY(-1.5px)` cùng bóng mờ hiện đại.
+
 ### [2026-11-29] - HIỆN ĐẠI HÓA CÁC NÚT TÁC VỤ ALBUM THÀNH ICON NGUYÊN BẢN (/admin/schedule/)
 1. **Chuyển đổi chuỗi text thành Icon Button tinh tế**:
    - Thay thế cụm nút text dàn trải `[Google Photos] [Bài viết ICC] [Copy link] [Đổi]` thành bộ 4 nút biểu tượng SVG chuẩn mực, hiện đại, kích thước 28x28px (`.sched-album-btn-icon`):
