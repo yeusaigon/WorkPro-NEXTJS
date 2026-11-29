@@ -16,6 +16,18 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-11-29] - TỐI ƯU TOÀN DIỆN LAYOUT & BỐ CỤC DÒNG SỰ KIỆN LỊCH NHIẾP ẢNH (/admin/schedule/)
+1. **Triệt tiêu tiêu đề trùng lặp & Tinh gọn Album Ribbon thành 1 dòng duy nhất**:
+   - Gỡ bỏ dòng text tiêu đề album bị lặp lại (vốn trùng 100% với tiêu đề sự kiện ngay phía trên), giải quyết dứt điểm tình trạng thẻ album bị rớt thành 2 hàng lộn xộn.
+   - Chuyển thẻ album thành một thanh Ribbon ngang 1 dòng duy nhất (`.sched-album-badge-card`):
+     - **Bên trái**: Cụm huy hiệu tinh gọn `[Kho ảnh ICC]` • `[465 ảnh]` • `[Khớp 100%]` (hoặc `[Đã ghim]`).
+     - **Bên phải**: Bộ 4 nút tác vụ icon lớn 34x34px (Google Photos chuẩn logo, Bài viết, Copy link, Bút chỉnh sửa).
+   - Tích hợp tiêu đề bài viết gốc vào tooltip `title` khi rê chuột, giữ giao diện luôn thoáng đãng.
+2. **Nâng cấp phân cấp thị giác (Visual Hierarchy)**:
+   - **Cột thời gian**: Định hình lại với Time Badge bo tròn trang nhã (`.sched-event-time`), có icon đồng hồ và nền xanh nhẹ, định vị thời gian sự kiện rõ ràng.
+   - **Địa điểm / Phòng họp**: Nâng cấp thành chip nổi bật `[MapPin] E4` (`.sched-meta-loc`), phân tách rành mạch với danh sách cán bộ tác nghiệp.
+   - Tối ưu khoảng cách đệm (padding: 14px 18px), tạo cảm giác rộng rãi, cao cấp và dễ nhìn khi duyệt lịch dài.
+
 ### [2026-11-29] - TÍCH HỢP LOGO CHÍNH THỨC GOOGLE PHOTOS & NÂNG CẤP KÍCH THƯỚC ICON (/admin/schedule/)
 1. **Tích hợp Logo chính thức của Google Photos**:
    - Sử dụng chuẩn biểu tượng cối xay gió 4 cánh đa sắc của Google Photos (`#EA4335` đỏ, `#FBBC04` vàng, `#34A853` lục, `#4285F4` lam) với hình học SVG vector sắc nét.

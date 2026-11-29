@@ -394,8 +394,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 12px 18px;
-  border-bottom: 1px solid #f8fafc;
+  padding: 14px 18px;
+  border-bottom: 1px solid #f1f5f9;
   transition: background 0.15s ease;
 }
 
@@ -418,18 +418,25 @@
 
 /* Event Left: Time */
 .sched-event-time-col {
-  width: 95px;
+  width: 105px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
 }
 
 .sched-event-time {
-  font-size: 13px;
-  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #f0f9ff;
+  border: 1px solid #e0f2fe;
   color: #0369a1;
+  font-size: 12.5px;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 /* Event Middle: Details */
@@ -438,7 +445,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
 }
 
 .sched-event-title-line {
@@ -450,7 +457,7 @@
 
 .sched-event-title {
   font-size: 14.5px;
-  font-weight: 600;
+  font-weight: 700;
   color: #0f172a;
   margin: 0;
   line-height: 1.4;
@@ -468,7 +475,7 @@
 .sched-event-meta-line {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   font-size: 12.5px;
   color: #475569;
   flex-wrap: wrap;
@@ -477,7 +484,20 @@
 .sched-meta-item {
   display: inline-flex;
   align-items: center;
+  gap: 5px;
+}
+
+.sched-meta-loc {
+  display: inline-flex;
+  align-items: center;
   gap: 4px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 11.5px;
 }
 
 .sched-meta-notes {
@@ -1212,17 +1232,22 @@
 
 /* ─── Album Badge Card in Schedule Event Row ─── */
 .sched-album-badge-card {
-  margin-top: 8px;
-  padding: 8px 12px;
+  margin-top: 6px;
+  padding: 6px 10px;
   background: #f8fafc;
   border: 1px solid #e2e8f0;
-  border-left: 3px solid #0284c7;
-  border-radius: 6px;
+  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  flex-wrap: wrap;
+  transition: all 0.15s ease;
+}
+
+.sched-album-badge-card:hover {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
 }
 
 .sched-album-badge-header {
@@ -1231,30 +1256,19 @@
   gap: 8px;
   flex-wrap: wrap;
   min-width: 0;
-  flex: 1;
 }
 
 .sched-album-tag {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  font-size: 11px;
+  gap: 5px;
+  font-size: 11.5px;
   font-weight: 700;
   color: #0369a1;
   background: #e0f2fe;
-  padding: 2px 7px;
-  border-radius: 4px;
+  padding: 3px 8px;
+  border-radius: 6px;
   white-space: nowrap;
-}
-
-.sched-album-title {
-  font-size: 12.5px;
-  font-weight: 500;
-  color: #334155;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 420px;
 }
 
 .sched-album-count-pill {
