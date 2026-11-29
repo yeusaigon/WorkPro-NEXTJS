@@ -15,6 +15,18 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-11-29] - TÁCH BẠCH VAI TRÒ & BỔ SUNG CÔNG THỨC TÁC NGHIỆP TỔ CÔNG ĐOÀN (/admin/union/)
+1. **Làm rõ 2 vai trò nghiệp vụ (Role Switcher)**:
+   - **Chế độ Đoàn viên / Cán bộ**: Dành cho từng cán bộ vào xem hoạt động công đoàn của tổ, kiểm tra sinh nhật đồng nghiệp và **1-Click đưa các hoạt động mình tham gia vào Mục 5 (Công tác Đảng & Đoàn thể) trong Báo cáo tháng cá nhân**. Bảo vệ dữ liệu bằng cách chuyển bảng đoàn viên và trạng thái phí sang dạng xem tĩnh (tránh cán bộ sửa nhầm dữ liệu tổ).
+   - **Chế độ Tổ trưởng Công đoàn**: Dành cho công tác quản trị cấp tổ: Quản lý danh bạ đoàn viên, điểm danh thu nộp Công đoàn phí hàng tháng, khởi tạo/điều chỉnh hoạt động tổ và **Xuất Báo cáo hoạt động Công đoàn (.docx) gửi Công đoàn Trường**.
+2. **Bộ "Công thức / Mẫu hoạt động Công đoàn chuẩn tháng" (1-Click)**:
+   - Bổ sung tính năng tự động nạp bộ 5 hoạt động công đoàn cốt lõi định kỳ hàng tháng (Sinh hoạt tổ định kỳ, Thu nộp đoàn phí, Chăm lo sinh nhật đoàn viên, Thăm hỏi đoàn viên, Tham gia phong trào thi đua của Trường).
+   - Cán bộ và Tổ trưởng chỉ cần 1 click là có đầy đủ nội dung chuẩn mực, không bao giờ bị tình trạng trang trống rỗng.
+3. **Khởi tạo danh bạ đoàn viên mẫu chuẩn ICC**:
+   - Tích hợp tính năng nạp danh bạ đoàn viên mẫu chuẩn của Trung tâm Thông tin - Truyền thông (ICC IUH) khi dữ liệu đang trống.
+4. **Banner hướng dẫn quy trình tác nghiệp trực quan**:
+   - Hiển thị quy trình tinh gọn, rõ ràng theo từng vai trò được chọn ngay đầu trang.
+
 ### [2026-11-29] - RÀ SOÁT TOÀN DIỆN & LOẠI BỎ TRIỆT ĐỂ MÔ TẢ, LIÊN KẾT VÀ NHÃN DƯ THỪA TRONG KHU VỰC QUẢN TRỊ (/admin/*)
 1. **Modal Dán & Nhập lịch ICC Online (/admin/)**:
    - Gỡ bỏ câu mô tả sáo rỗng dưới tiêu đề: *"Hệ thống tự động phân tích và nhận diện chính xác từng đầu việc theo chuẩn khuôn mẫu Báo cáo ICC"*.
