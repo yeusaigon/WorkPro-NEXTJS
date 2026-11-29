@@ -722,17 +722,6 @@ export default function SchedulePage() {
         </div>
 
         <div className="sched-header-tools">
-          <Link
-            href="/admin/?paste=1"
-            className="sched-tool-btn"
-            title="Chuyển sang trang Tổng quan để Dán lịch ICC"
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
-              <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
-            </svg>
-            Dán lịch ICC (Tổng quan)
-          </Link>
           <button
             type="button"
             className="sched-tool-btn"
@@ -760,19 +749,6 @@ export default function SchedulePage() {
           </button>
           <button
             type="button"
-            className="sched-tool-btn sched-tool-btn-album"
-            onClick={() => setOpenPhotoLibraryModal(true)}
-            title="Tra cứu kho 894 album hình ảnh ICC và link Google Photos"
-          >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
-              <circle cx="9" cy="9" r="2" />
-              <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
-            </svg>
-            Kho hình ảnh ICC ({photoAlbums.length > 0 ? photoAlbums.length : '894'})
-          </button>
-          <button
-            type="button"
             className="sched-tool-btn sched-tool-btn-photo"
             onClick={() => setOpenPhotoModal(true)}
             title="Xuất dữ liệu nhiếp ảnh chuẩn file Word (.docx) từ Google Sheet"
@@ -783,20 +759,6 @@ export default function SchedulePage() {
               <circle cx="12" cy="14" r="3"/>
             </svg>
             Xuất dữ liệu nhiếp ảnh
-          </button>
-          <button
-            type="button"
-            className="sched-tool-btn"
-            onClick={handleDownloadICS}
-            title="Tải file .ics để nạp vào Google Calendar"
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-              <line x1="16" y1="2" x2="16" y2="6" />
-              <line x1="8" y1="2" x2="8" y2="6" />
-              <line x1="3" y1="10" x2="21" y2="10" />
-            </svg>
-            Tải .ics
           </button>
           <button
             type="button"
