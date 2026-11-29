@@ -86,24 +86,19 @@ export default function HomePage() {
         </div>
       </header>
 
-      {/* ─── 2. Tiêu đề hệ thống ─── */}
+      {/* ─── 2. Tiêu đề hệ thống tinh gọn ─── */}
       <section className="hero-section">
         <div className="hero-glow-back" />
-        <div className="hero-grid-pattern" />
 
         <div className="hero-container">
           <div className="hero-badge">
             <span className="hero-badge-dot" />
-            <span>Trung tâm Thông tin - Truyền thông (ICC) • Trường Đại học Công nghiệp TP.HCM</span>
+            <span>Trạm Tác nghiệp &amp; Quản trị</span>
           </div>
 
           <h1 className="hero-headline">
-            Trạm Tác nghiệp & Quản trị ICC WorkFlow
+            ICC WorkFlow
           </h1>
-
-          <p className="hero-description">
-            Hệ thống quản lý lịch tác nghiệp nhiếp ảnh, kho 894+ album sự kiện, chấm công cộng tác viên và tổng hợp báo cáo công tác tháng chuyên viên.
-          </p>
         </div>
       </section>
 
@@ -112,7 +107,6 @@ export default function HomePage() {
         <div className="dock-container">
           <div className="dock-header">
             <h2 className="dock-title">Phân hệ tác nghiệp</h2>
-            <p className="dock-sub">Chọn phân hệ chuyên trách để bắt đầu công việc</p>
           </div>
 
           <div className="island-dock">
