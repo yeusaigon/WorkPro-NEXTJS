@@ -15,6 +15,10 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-11-29] - RÚT GỌN TIÊU ĐỀ THÀNH "DASHBOARD"
+1. **Tinh giản danh mục cốt lõi**:
+   - Rút gọn tiêu đề thành **`Dashboard`** duy nhất, súc tích, hiện đại và chuẩn mực theo phong cách công nghệ tối giản quốc tế.
+
 ### [2026-11-29] - TỐI ƯU HÓA TÍNH THẨM MỸ & TƯƠNG THÍCH MỌI MÀN HÌNH (RESPONSIVE AUDIT)
 1. **Header trên Mobile & Tablet**:
    - Chuyển `oneui-header-inner` trên di động thành thanh đơn ngang cân đối (Logo trái - User pill phải), loại bỏ tình trạng xếp chồng chiếm dụng chiều cao.
