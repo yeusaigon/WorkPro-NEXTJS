@@ -63,11 +63,30 @@ const UNIT_ENTITIES: [string, string[]][] = [
 ];
 
 /**
+ * Cache chuỗi đã chuẩn hóa: cùng một tiêu đề/đơn vị được xử lý cho hàng trăm sự kiện.
+ * Giới hạn kích thước để không giữ bộ nhớ vô hạn trong phiên làm việc dài.
+ */
+const MAX_CACHE_ENTRIES = 6000;
+const normalizeCache = new Map<string, string>();
+const entityKeysCache = new Map<string, Set<string>>();
+const sessionCache = new Map<string, 'morning' | 'afternoon' | 'evening' | 'unknown'>();
+const eventTypeCache = new Map<string, string>();
+const wordsCache = new Map<string, Set<string>>();
+const dateMsCache = new Map<string, number>();
+
+function trimCache<T>(cache: Map<string, T>): void {
+  if (cache.size > MAX_CACHE_ENTRIES) cache.clear();
+}
+
+/**
  * Làm sạch chuỗi và chuẩn hóa không dấu phục vụ so khớp
  */
 export function normalizeText(str: string): string {
   if (!str) return '';
-  return str
+  const cached = normalizeCache.get(str);
+  if (cached !== undefined) return cached;
+
+  const normalized = str
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -75,12 +94,19 @@ export function normalizeText(str: string): string {
     .replace(/[^\w\s]/gi, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+
+  trimCache(normalizeCache);
+  normalizeCache.set(str, normalized);
+  return normalized;
 }
 
 /**
  * Trích xuất danh sách mã thực thể đơn vị có trong văn bản
  */
 export function extractEntityKeys(text: string): Set<string> {
+  const cached = entityKeysCache.get(text);
+  if (cached) return cached;
+
   const norm = normalizeText(text);
   const keys = new Set<string>();
 
@@ -94,6 +120,8 @@ export function extractEntityKeys(text: string): Set<string> {
     }
   }
 
+  trimCache(entityKeysCache);
+  entityKeysCache.set(text, keys);
   return keys;
 }
 
@@ -101,6 +129,21 @@ export function extractEntityKeys(text: string): Set<string> {
  * Nhận diện buổi tác nghiệp: Sáng, Chiều hoặc Tối
  */
 export function detectSession(
+  title: string,
+  start?: string | null,
+  period?: string | null
+): 'morning' | 'afternoon' | 'evening' | 'unknown' {
+  const cacheKey = `${title}\u0000${start ?? ''}\u0000${period ?? ''}`;
+  const cached = sessionCache.get(cacheKey);
+  if (cached) return cached;
+
+  const result = computeDetectSession(title, start, period);
+  trimCache(sessionCache);
+  sessionCache.set(cacheKey, result);
+  return result;
+}
+
+function computeDetectSession(
   title: string,
   start?: string | null,
   period?: string | null
@@ -143,6 +186,16 @@ export function detectSession(
  * Nhận diện loại hình sự kiện để tránh ghép nhầm (Lễ tốt nghiệp vs Hội thảo vs Họp)
  */
 function detectEventType(text: string): string {
+  const cached = eventTypeCache.get(text);
+  if (cached !== undefined) return cached;
+
+  const result = computeDetectEventType(text);
+  trimCache(eventTypeCache);
+  eventTypeCache.set(text, result);
+  return result;
+}
+
+function computeDetectEventType(text: string): string {
   const norm = normalizeText(text);
   if (norm.includes('tot nghiep') || norm.includes('be giang') || norm.includes('trao bang')) return 'graduation';
   if (norm.includes('khai giang')) return 'opening';
@@ -151,6 +204,35 @@ function detectEventType(text: string): string {
   if (norm.includes('chi bo') || norm.includes('kiem tra')) return 'party_inspection';
   if (norm.includes('tai tro') || norm.includes('ban giao xe')) return 'donation';
   return 'general';
+}
+
+const MATCH_STOP_WORDS = new Set([
+  'ngay', 'thang', 'nam', 'tai', 'cho', 'va', 'cua', 'khoa', 'vien', 'truong', 'iuh', 'le', 'buoi',
+]);
+
+function getDateMs(date: string): number {
+  const cached = dateMsCache.get(date);
+  if (cached !== undefined) return cached;
+
+  const value = new Date(date).getTime();
+  trimCache(dateMsCache);
+  dateMsCache.set(date, value);
+  return value;
+}
+
+function getFilteredWords(text: string): Set<string> {
+  const cached = wordsCache.get(text);
+  if (cached) return cached;
+
+  const words = new Set(
+    normalizeText(text)
+      .split(' ')
+      .filter((word) => word.length > 2 && !MATCH_STOP_WORDS.has(word))
+  );
+
+  trimCache(wordsCache);
+  wordsCache.set(text, words);
+  return words;
 }
 
 /**
@@ -177,8 +259,8 @@ export function calculateMatchScore(
     score += 50;
   } else {
     // Nếu khác ngày, kiểm tra nếu lệch đúng ±1 ngày (do bài đăng sau 1 ngày)
-    const evD = new Date(evDateNorm).getTime();
-    const alD = new Date(albumDateNorm).getTime();
+    const evD = getDateMs(evDateNorm);
+    const alD = getDateMs(albumDateNorm);
     const diffDays = Math.abs(evD - alD) / (1000 * 3600 * 24);
     if (diffDays <= 1) {
       score += 15;
@@ -234,18 +316,8 @@ export function calculateMatchScore(
   }
 
   // 5. So khớp từ khóa văn bản (Jaccard similarity)
-  const stopWords = new Set(['ngay', 'thang', 'nam', 'tai', 'cho', 'va', 'cua', 'khoa', 'vien', 'truong', 'iuh', 'le', 'buoi']);
-  const evWords = new Set(
-    normalizeText(eventTitle)
-      .split(' ')
-      .filter((w) => w.length > 2 && !stopWords.has(w))
-  );
-
-  const alWords = new Set(
-    normalizeText(album.title)
-      .split(' ')
-      .filter((w) => w.length > 2 && !stopWords.has(w))
-  );
+  const evWords = getFilteredWords(eventTitle);
+  const alWords = getFilteredWords(album.title);
 
   let commonWords = 0;
   evWords.forEach((w) => {
@@ -277,32 +349,38 @@ export function findMatchingAlbum(
     ? eventDate.split('/').reverse().join('-')
     : eventDate;
 
-  // Lọc và chấm điểm tất cả album
-  const scoredAlbums = allAlbums
-    .map((al) => ({
-      album: al,
-      score: calculateMatchScore(eventTitle, evDateNorm, al, eventStart, eventPeriod),
-    }))
-    .filter((item) => item.score > 0)
-    .sort((a, b) => b.score - a.score);
+  // Giữ trực tiếp 5 ứng viên cao nhất: tránh tạo/sắp xếp mảng điểm của toàn bộ kho ảnh.
+  // Chèn sau các điểm bằng nhau để giữ thứ tự ổn định như Array.sort.
+  const top: { album: ICCPhotoAlbum; score: number }[] = [];
+  for (const album of allAlbums) {
+    const score = calculateMatchScore(eventTitle, evDateNorm, album, eventStart, eventPeriod);
+    if (score <= 0) continue;
 
-  if (scoredAlbums.length === 0) {
+    let insertAt = top.length;
+    while (insertAt > 0 && top[insertAt - 1].score < score) insertAt--;
+    if (insertAt >= 5) continue;
+
+    top.splice(insertAt, 0, { album, score });
+    if (top.length > 5) top.pop();
+  }
+
+  if (top.length === 0) {
     return { matchedAlbum: null, confidence: 'none', score: 0, candidates: [] };
   }
 
-  const top = scoredAlbums[0];
-  const candidates = scoredAlbums.slice(0, 5).map((s) => s.album);
+  const topMatch = top[0];
+  const candidates = top.map((item) => item.album);
 
   let confidence: MatchConfidence = 'none';
   // Đặt ngưỡng chuẩn xác nghiêm ngặt: Phải đạt tối thiểu 60 điểm mới coi là khớp
-  if (top.score >= 90) confidence = 'exact';
-  else if (top.score >= 70) confidence = 'high';
-  else if (top.score >= 55) confidence = 'medium';
+  if (topMatch.score >= 90) confidence = 'exact';
+  else if (topMatch.score >= 70) confidence = 'high';
+  else if (topMatch.score >= 55) confidence = 'medium';
 
   return {
-    matchedAlbum: top.score >= 55 ? top.album : null,
+    matchedAlbum: topMatch.score >= 55 ? topMatch.album : null,
     confidence,
-    score: top.score,
+    score: topMatch.score,
     candidates,
   };
 }

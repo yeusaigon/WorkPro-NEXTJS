@@ -3,12 +3,11 @@
 import './schedule.css';
 import { onAuthStateChanged } from 'firebase/auth';
 import { addDoc, collection, doc, getDocs, query, setDoc, where } from 'firebase/firestore';
-import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase';
+import { clearScheduleCache, readScheduleCache, writeScheduleCache } from '@/lib/schedule-cache';
 import {
   DEFAULT_CURRENT_WEEK,
-  DEFAULT_GID,
   ICC_WEEKS_CATALOG,
   SHEET_ID,
   parseScheduleCSV,
@@ -37,7 +36,6 @@ export default function SchedulePage() {
   const [meta, setMeta] = useState<ScheduleMeta | null>(null);
   const [events, setEvents] = useState<ScheduleEvent[]>([]);
   const [duties, setDuties] = useState<DutyItem[]>([]);
-  const [people, setPeople] = useState<string[]>([]);
 
   // Kho hình ảnh ICC & Ghép nối Album thông minh
   const [photoAlbums, setPhotoAlbums] = useState<ICCPhotoAlbum[]>([]);
@@ -91,6 +89,11 @@ export default function SchedulePage() {
   const auth = useMemo(() => getFirebaseAuth(), []);
   const db = useMemo(() => getFirebaseDb(), []);
 
+  // Tránh fetch lại lịch khi Auth trả về user: đọc user qua ref trong lúc tải lịch.
+  const userRef = useRef<any>(null);
+  const scheduleAbortRef = useRef<AbortController | null>(null);
+  const scheduleRequestIdRef = useRef(0);
+
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3000);
@@ -103,6 +106,7 @@ export default function SchedulePage() {
         window.location.href = '/login/';
         return;
       }
+      userRef.current = u;
       setUser(u);
     });
   }, [auth]);
@@ -283,46 +287,82 @@ export default function SchedulePage() {
     [db]
   );
 
-  /* ── Fetch Schedule directly from Google Sheet ── */
+  /* ── Fetch Schedule từ Google Sheet: cache client, revalidate ngầm, chống request chồng chéo ── */
   const fetchSchedule = useCallback(
-    async (targetGid = selectedGid, force = false) => {
-      setLoading(true);
+    async (targetGid = DEFAULT_CURRENT_WEEK.gid, force = false) => {
+      // Request mới nhất thắng; hủy request của tuần trước nếu người dùng đổi tuần nhanh.
+      const requestId = ++scheduleRequestIdRef.current;
+      scheduleAbortRef.current?.abort();
+
+      const cached = readScheduleCache(targetGid);
+      if (force) clearScheduleCache(targetGid);
+
+      if (cached && !force) {
+        setMeta(cached.data.meta);
+        setEvents(cached.data.events || []);
+        setDuties(cached.data.duties || []);
+        setLoading(false);
+        if (cached.fresh) return; // Còn hạn: không cần chạm mạng.
+      } else if (!cached) {
+        setLoading(true);
+      }
+
+      // Cache hết hạn: giữ danh sách cũ trên màn hình rồi cập nhật nền.
+      const controller = new AbortController();
+      scheduleAbortRef.current = controller;
+
       try {
         const sheetCsvUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${targetGid}${force ? `&_t=${Date.now()}` : ''}`;
-        const res = await fetch(sheetCsvUrl);
+        const res = await fetch(sheetCsvUrl, { signal: controller.signal });
         if (!res.ok) throw new Error('Không thể tải dữ liệu từ Google Sheet.');
         const text = await res.text();
+        if (requestId !== scheduleRequestIdRef.current) return;
+
         const data = { success: true, ...parseScheduleCSV(text, targetGid) };
+        const cachedData = {
+          meta: data.meta,
+          events: data.events || [],
+          duties: data.duties || [],
+          people: data.people || [],
+        };
+        writeScheduleCache(targetGid, cachedData);
 
-        setMeta(data.meta);
-        setEvents(data.events || []);
-        setDuties(data.duties || []);
-        setPeople(data.people || []);
-
-        if (user) {
-          checkExistingTasks(user.uid, data.events || []);
-        }
+        setMeta(cachedData.meta);
+        setEvents(cachedData.events);
+        setDuties(cachedData.duties);
       } catch (err: any) {
+        if (err?.name === 'AbortError' || requestId !== scheduleRequestIdRef.current) return;
         console.error('Lỗi tải lịch công tác:', err);
         showToast('Không thể tải lịch công tác từ Google Sheet.');
       } finally {
-        setLoading(false);
+        if (requestId === scheduleRequestIdRef.current) setLoading(false);
       }
     },
-    [selectedGid, user, checkExistingTasks]
+    []
   );
 
   useEffect(() => {
     fetchSchedule(selectedGid);
   }, [fetchSchedule, selectedGid]);
 
+  // Đối chiếu task Firebase khi Auth trả về user hoặc danh sách sự kiện đổi.
+  // Tách khỏi fetchSchedule để không phải tải lại Google Sheet chỉ vì user thay đổi.
+  useEffect(() => {
+    if (user && events.length > 0) {
+      checkExistingTasks(user.uid, events);
+    }
+  }, [user, events, checkExistingTasks]);
+
   /* ── Week navigation helpers ── */
   const currentWeekGid = DEFAULT_CURRENT_WEEK.gid;
   const currentWeekIdx = availableWeeks.findIndex((w) => w.gid === selectedGid);
 
   const handleSelectWeek = (newGid: string) => {
+    if (newGid === selectedGid) {
+      fetchSchedule(newGid);
+      return;
+    }
     setSelectedGid(newGid);
-    fetchSchedule(newGid, false);
   };
 
   const handlePrevWeek = () => {

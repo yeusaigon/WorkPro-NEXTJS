@@ -16,6 +16,22 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-11-29] - TỐI ƯU TỐC ĐỘ TẢI LỊCH GOOGLE SHEET TẠI TRANG LỊCH TÁC NGHIỆP (/admin/schedule/)
+1. **Khắc phục request Google Sheet bị tải lặp & chồng chéo**:
+   - Tách `fetchSchedule` khỏi state `user` bằng `userRef`; effect tải lịch chỉ phụ thuộc `selectedGid`, loại bỏ lời gọi fetch thừa trong `handleSelectWeek`.
+   - Thêm `AbortController` và `requestId`: request mới nhất thắng, response của tuần trước không ghi đè dữ liệu tuần hiện tại khi đổi tuần nhanh.
+   - Tách bước đối chiếu task Firebase thành effect riêng theo `user`/`events`, không gây tải lại Google Sheet chỉ vì Firebase Auth vừa trả về thông tin người dùng.
+2. **Thêm cache lịch phía trình duyệt** (`lib/schedule-cache.ts`):
+   - Cache theo `gid` bằng `localStorage` kết hợp Map bộ nhớ, TTL 5 phút, giới hạn 12 tuần, tự động revalidate ngầm.
+   - Lần mở lại/đổi tuần đã ghé render ngay từ cache; khi cache hết hạn vẫn giữ danh sách cũ trên màn hình và cập nhật nền.
+   - Nút "Làm mới" xóa cache của tuần hiện tại và giữ cache-buster `_t` để bỏ qua cả HTTP cache.
+3. **Tối ưu khớp nối Album ảnh** (`lib/photo-matcher.ts`):
+   - Memo hóa chuẩn hóa chuỗi, thực thể đơn vị, buổi tác nghiệp, loại sự kiện, tập từ khóa và mốc thời gian; giữ trực tiếp 5 ứng viên điểm cao nhất thay vì tạo/sắp xếp mảng điểm của toàn bộ kho ảnh.
+   - Đối chiếu đầu ra giữa bản cũ và bản mới trên 894 album / 40 sự kiện: 0 khác biệt; thời gian `buildPhotoMatchMap` giảm từ khoảng 62 ms xuống khoảng 2 ms trong phép đo cục bộ.
+4. **Dọn dẹp**: Loại bỏ import và state không sử dụng (`Link`, `DEFAULT_GID`, `people`) trên trang lịch.
+5. **Tệp thay đổi**: `app/admin/schedule/page.tsx`, `lib/schedule-cache.ts` (mới), `lib/photo-matcher.ts`, `WORKLOG.md`.
+6. **Kiểm thử**: `npx tsc --noEmit` không phát sinh lỗi; `npm run build` thành công 16/16 route tĩnh; so sánh kết quả matcher cũ/mới khớp hoàn toàn.
+
 ### [2026-11-29] - ĐỒNG NHẤT TÊN GỌI TIN TỨC VÀ TRUYỀN THÔNG TOÀN DIỆN & PUSH REMOTE (/admin/news/)
 1. **Đồng nhất tên gọi giao diện và menu**:
    - Khẳng định và đồng bộ tên gọi chuẩn mực: **`Tin tức và truyền thông`** (thay thế triệt để các biến thể `Team Tin tức & Báo chí` trước đây).
