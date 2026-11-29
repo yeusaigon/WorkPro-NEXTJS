@@ -15,6 +15,11 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-11-29] - TỰ ĐỘNG THÍCH ỨNG KÍCH THƯỚC MODAL DÁN LỊCH ICC ONLINE
+1. **Khắc phục tình trạng modal bị bè ngang trống trải khi chưa dán nội dung**:
+   - Trạng thái chưa dán dữ liệu (`parsedEvents.length === 0`): Modal tự động thu gọn về kích thước chuẩn `maxWidth: 580px`, căn giữa cân đối, thanh lịch, tập trung vào nút bấm *"Dán nhanh từ Bộ nhớ tạm (Clipboard)"* và ô textarea nhập liệu trực tiếp.
+   - Trạng thái đã phân tích dữ liệu (`parsedEvents.length > 0`): Modal mượt mà mở rộng sang kích thước lớn `maxWidth: 1040px` (`transition: max-width 0.28s`) để hiển thị trọn vẹn bảng danh sách công việc, bộ lọc nhóm và công cụ duyệt lịch.
+
 ### [2026-11-29] - SỬA LỖI PHÂN QUYỀN FIRESTORE TẠI TRANG QUẢN TRỊ TIN TỨC (/admin/news/)
 1. **Khắc phục lỗi `FirebaseError: Missing or insufficient permissions`**:
    - Nguyên nhân: Trang `app/admin/news/page.tsx` trước đó thực hiện truy vấn trực tiếp vào bộ sưu tập cấp cao `collection(db, 'iuh_news')` trên Firestore - nơi không có quy tắc bảo mật cho phép đọc công khai hoặc chưa được phân quyền.
