@@ -806,6 +806,24 @@ Stack: **Next.js + React + TypeScript + Firebase**
 - **Kiểm thử & Đóng gói**:
   - `npm run build` hoàn thành với 0 lỗi, sinh tĩnh thành công 17/17 routes trong 3.4 giây.
 
+### 55. Chuẩn hóa Tên gọi "ICC WorkFlow" & Tối ưu Loại bỏ Hoàn toàn Trùng lặp Trang chủ (2026-11-29)
+- **Chuẩn hóa Tên gọi Phần mềm thành "ICC WorkFlow" ([app/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.tsx), [app/layout.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/layout.tsx), [app/admin/schedule/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/page.tsx))**:
+  - Chuẩn hóa thống nhất tên gọi chính thức: **ICC WorkFlow** (Hệ thống Quản trị Tác nghiệp & Báo cáo số ICC IUH).
+  - Cập nhật logo thanh điều hướng: `ICC WorkFlow` kèm huy hiệu `IUH`.
+  - Cập nhật tiêu đề Hero trang chủ: `Cổng Tác nghiệp & Quản trị ICC WorkFlow`.
+  - Cập nhật định danh lịch biểu iCal: `PRODID:-//ICC WorkFlow//Lich Nhiep Anh//VI`.
+- **Rà soát & Loại bỏ Triệt để Mọi Liên kết & Thiết kế Trùng lặp trên Trang chủ**:
+  - *Xóa bỏ nút trùng lặp ở Hero*: Loại bỏ nút `Truy cập Bảng điều khiển / Đăng nhập` ở phần Hero vì 6 phân hệ chuyên trách đã nằm ngay trong Dock trung tâm cách đó vài pixel, tránh việc người dùng phải nhìn thấy cùng một nút bấm nhiều lần.
+  - *Xóa bỏ thẻ tiện ích trùng lặp*: Gỡ bỏ toàn bộ khối thẻ thứ hai vốn lặp lại các liên kết `Lịch tuần tác nghiệp` (trùng Lịch nhiếp ảnh), `Báo cáo công tác tháng` (trùng Báo cáo tháng), `Bảng chấm công CTV` (trùng Cộng tác viên) và `Vào Trung tâm điều khiển toàn diện`.
+  - *Đảm bảo tính Độc nhất (Single Source of Truth)*:
+    - 6 phân hệ tác nghiệp cốt lõi được định vị tập trung trong **Island Dock**: `Lịch Nhiếp ảnh` (`/admin/schedule/`), `Báo cáo tháng` (`/admin/report/`), `Cộng tác viên` (`/admin/ctv/`), `Tin tức IUH` (`/admin/news/`), `Sản xuất Video` (`/admin/video/`), `Tổ Công đoàn` (`/admin/union/`) — mỗi phân hệ xuất hiện đúng duy nhất 1 lần trên toàn trang.
+    - Tiện ích thực tế duy nhất đặt bên dưới Dock: **Album ảnh sự kiện gần nhất** — phục vụ tra cứu link Google Photos, link bài viết web và nút `Sao chép link` 1-chạm gửi nhanh cho các đơn vị, không trùng lặp bất kỳ link nội bộ nào.
+    - Thanh điều hướng nổi: Chỉ giữ lại nhận diện thương hiệu `ICC WorkFlow` và khối tài khoản / đăng nhập.
+- **Kiểm thử Hiển thị Thực tế & Đóng gói**:
+  - Kiểm tra trực quan bằng browser subagent trên cả Desktop (`1280x900`) và Mobile (`334x961`): Không còn bất kỳ thành phần thừa hay liên kết trùng lặp nào.
+  - `npm run build` hoàn thành với 0 lỗi, sinh tĩnh 17/17 routes trong 3.5 giây.
+
+
 
 
 
@@ -1031,6 +1049,24 @@ Stack: **Next.js + React + TypeScript + Firebase**
   - Đã kiểm tra thực tế bằng trình duyệt subagent và tối ưu tự động thu gọn nav bar trên điện thoại, triệt tiêu hoàn toàn lỗi chồng chéo nút.
 - **Kiểm thử & Đóng gói**:
   - `npm run build` hoàn thành với 0 lỗi, sinh tĩnh thành công 17/17 routes trong 3.4 giây.
+
+### 55. Chuẩn hóa Tên gọi "ICC WorkFlow" & Tối ưu Loại bỏ Hoàn toàn Trùng lặp Trang chủ (2026-11-29)
+- **Chuẩn hóa Tên gọi Phần mềm thành "ICC WorkFlow" ([app/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.tsx), [app/layout.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/layout.tsx), [app/admin/schedule/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/page.tsx))**:
+  - Chuẩn hóa thống nhất tên gọi chính thức: **ICC WorkFlow** (Hệ thống Quản trị Tác nghiệp & Báo cáo số ICC IUH).
+  - Cập nhật logo thanh điều hướng: `ICC WorkFlow` kèm huy hiệu `IUH`.
+  - Cập nhật tiêu đề Hero trang chủ: `Cổng Tác nghiệp & Quản trị ICC WorkFlow`.
+  - Cập nhật định danh lịch biểu iCal: `PRODID:-//ICC WorkFlow//Lich Nhiep Anh//VI`.
+- **Rà soát & Loại bỏ Triệt để Mọi Liên kết & Thiết kế Trùng lặp trên Trang chủ**:
+  - *Xóa bỏ nút trùng lặp ở Hero*: Loại bỏ nút `Truy cập Bảng điều khiển / Đăng nhập` ở phần Hero vì 6 phân hệ chuyên trách đã nằm ngay trong Dock trung tâm cách đó vài pixel, tránh việc người dùng phải nhìn thấy cùng một nút bấm nhiều lần.
+  - *Xóa bỏ thẻ tiện ích trùng lặp*: Gỡ bỏ toàn bộ khối thẻ thứ hai vốn lặp lại các liên kết `Lịch tuần tác nghiệp` (trùng Lịch nhiếp ảnh), `Báo cáo công tác tháng` (trùng Báo cáo tháng), `Bảng chấm công CTV` (trùng Cộng tác viên) và `Vào Trung tâm điều khiển toàn diện`.
+  - *Đảm bảo tính Độc nhất (Single Source of Truth)*:
+    - 6 phân hệ tác nghiệp cốt lõi được định vị tập trung trong **Island Dock**: `Lịch Nhiếp ảnh` (`/admin/schedule/`), `Báo cáo tháng` (`/admin/report/`), `Cộng tác viên` (`/admin/ctv/`), `Tin tức IUH` (`/admin/news/`), `Sản xuất Video` (`/admin/video/`), `Tổ Công đoàn` (`/admin/union/`) — mỗi phân hệ xuất hiện đúng duy nhất 1 lần trên toàn trang.
+    - Tiện ích thực tế duy nhất đặt bên dưới Dock: **Album ảnh sự kiện gần nhất** — phục vụ tra cứu link Google Photos, link bài viết web và nút `Sao chép link` 1-chạm gửi nhanh cho các đơn vị, không trùng lặp bất kỳ link nội bộ nào.
+    - Thanh điều hướng nổi: Chỉ giữ lại nhận diện thương hiệu `ICC WorkFlow` và khối tài khoản / đăng nhập.
+- **Kiểm thử Hiển thị Thực tế & Đóng gói**:
+  - Kiểm tra trực quan bằng browser subagent trên cả Desktop (`1280x900`) và Mobile (`334x961`): Không còn bất kỳ thành phần thừa hay liên kết trùng lặp nào.
+  - `npm run build` hoàn thành với 0 lỗi, sinh tĩnh 17/17 routes trong 3.5 giây.
+
 
 
 

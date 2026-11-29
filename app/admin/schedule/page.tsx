@@ -385,7 +385,7 @@ export default function SchedulePage() {
     const lines = [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
-      'PRODID:-//WorkPro ICC//Lich Nhiep Anh//VI',
+      'PRODID:-//ICC WorkFlow//Lich Nhiep Anh//VI',
       'CALSCALE:GREGORIAN',
       'METHOD:PUBLISH',
       'X-WR-CALNAME:Lịch công tác ICC',

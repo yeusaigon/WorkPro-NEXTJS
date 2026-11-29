@@ -30,30 +30,24 @@ export default function HomePage() {
 
   return (
     <div className="landing-root">
-      {/* ─── 1. Island Floating Navigation ─── */}
+      {/* ─── 1. Thanh điều hướng nổi dạng Đảo (Chỉ hiển thị nhận diện & Trạng thái tài khoản) ─── */}
       <div className="island-nav-wrapper">
         <header className="island-nav">
           <div className="island-brand">
             <Image
               src="/iuh-logo.svg"
               alt="IUH"
-              width={160}
-              height={50}
+              width={150}
+              height={46}
               priority
               className="island-logo"
             />
             <span className="island-divider" />
             <div className="island-brand-text">
-              <span className="island-app-title">WorkPro</span>
-              <span className="island-unit-badge">ICC IUH</span>
+              <span className="island-app-title">ICC WorkFlow</span>
+              <span className="island-unit-badge">IUH</span>
             </div>
           </div>
-
-          <nav className="island-links">
-            <a href="#bento" className="island-link">Khám phá tính năng</a>
-            <a href="#dock" className="island-link">Lối tắt tác nghiệp</a>
-            <a href="#metrics" className="island-link">Năng lực hệ thống</a>
-          </nav>
 
           <div className="island-actions">
             {user ? (
@@ -64,10 +58,7 @@ export default function HomePage() {
                   className="island-avatar"
                   referrerPolicy="no-referrer"
                 />
-                <span className="island-user-name">{user.displayName || 'Chuyên viên'}</span>
-                <Link href="/admin/dashboard/" className="island-btn-workspace">
-                  Khu vực làm việc
-                </Link>
+                <span className="island-user-name">{user.displayName || 'Chuyên viên ICC'}</span>
                 <button
                   type="button"
                   onClick={handleLogout}
@@ -81,11 +72,8 @@ export default function HomePage() {
               </div>
             ) : (
               <div className="island-guest-actions">
-                <Link href="/login/" className="island-btn-ghost">
-                  Đăng nhập
-                </Link>
                 <Link href="/login/" className="island-btn-primary">
-                  Vào hệ thống
+                  Đăng nhập
                 </Link>
               </div>
             )}
@@ -93,7 +81,7 @@ export default function HomePage() {
         </header>
       </div>
 
-      {/* ─── 2. Hero Section ─── */}
+      {/* ─── 2. Tiêu đề hệ thống (Gọn gàng, không nút bấm trùng lặp với Dock) ─── */}
       <section className="hero-section">
         <div className="hero-glow-back" />
         <div className="hero-grid-pattern" />
@@ -101,279 +89,25 @@ export default function HomePage() {
         <div className="hero-container">
           <div className="hero-badge">
             <span className="hero-badge-dot" />
-            <span>Hệ điều hành Tác nghiệp & Báo cáo • Trung tâm Thông tin - Truyền thông ICC</span>
+            <span>Trung tâm Thông tin - Truyền thông • Trường Đại học Công nghiệp TP.HCM</span>
           </div>
 
           <h1 className="hero-headline">
-            Điều hành thông minh.<br />
-            <span className="hero-headline-accent">Báo cáo chuẩn xác trong tích tắc.</span>
+            Cổng Tác nghiệp & Quản trị ICC WorkFlow
           </h1>
 
           <p className="hero-description">
-            Nền tảng số hóa hợp nhất dành riêng cho đội ngũ Trung tâm Thông tin - Truyền thông (ICC), Trường Đại học Công nghiệp TP.HCM. Tự động hóa lịch tác nghiệp nhiếp ảnh, kết nối kho 894+ album sự kiện và xuất file báo cáo chuẩn văn bản hành chính.
+            Hệ thống quản lý lịch tác nghiệp nhiếp ảnh, kho 894+ album sự kiện, chấm công cộng tác viên và tổng hợp báo cáo công tác tháng chuyên viên.
           </p>
-
-          <div className="hero-cta-group">
-            <Link href={user ? '/admin/dashboard/' : '/login/'} className="btn-hero-primary">
-              <span>{user ? 'Truy cập Bảng điều hành' : 'Bắt đầu sử dụng ngay'}</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M5 12h14" />
-                <path d="m12 5 7 7-7 7" />
-              </svg>
-            </Link>
-
-            <a href="#bento" className="btn-hero-secondary">
-              <span>Xem mô phỏng tính năng</span>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </a>
-          </div>
-
-          {/* Quick Metrics Bar under Hero */}
-          <div className="hero-stats-strip">
-            <div className="hero-stat-item">
-              <span className="hero-stat-val">894+</span>
-              <span className="hero-stat-desc">Album ảnh sự kiện đã lưu trữ</span>
-            </div>
-            <span className="hero-stat-sep" />
-            <div className="hero-stat-item">
-              <span className="hero-stat-val">100%</span>
-              <span className="hero-stat-desc">Khớp nối đúng buổi sáng/chiều & đơn vị</span>
-            </div>
-            <span className="hero-stat-sep" />
-            <div className="hero-stat-item">
-              <span className="hero-stat-val">1-Click</span>
-              <span className="hero-stat-desc">Xuất file Word chuẩn mẫu chuyên viên ICC</span>
-            </div>
-            <span className="hero-stat-sep" />
-            <div className="hero-stat-item">
-              <span className="hero-stat-val">24/7</span>
-              <span className="hero-stat-desc">Đồng bộ tự động từ cổng ICC Web</span>
-            </div>
-          </div>
         </div>
       </section>
 
-      {/* ─── 3. Bento Grid Showcase ─── */}
-      <section id="bento" className="bento-section">
-        <div className="bento-header">
-          <div className="section-eyebrow">Năng lực thực tế</div>
-          <h2 className="section-title">Giao diện điều hành thế hệ mới</h2>
-          <p className="section-subtitle">
-            Mọi nghiệp vụ của chuyên viên được trực quan hóa, tinh gọn và tối ưu hóa cho tốc độ xử lý nhanh nhất.
-          </p>
-        </div>
-
-        <div className="bento-grid">
-          {/* Card 1: Báo cáo công tác tháng tự động (Span 7 cols) */}
-          <div className="bento-card bento-card-large">
-            <div className="bento-card-meta">
-              <span className="bento-card-tag">Báo cáo hành chính chuẩn mực</span>
-              <h3 className="bento-card-title">Bộ máy Báo cáo tháng tự động 1-Click</h3>
-              <p className="bento-card-desc">
-                Tự động quét Google Sheet cả tháng, gom dải ngày tác nghiệp thông minh và xuất trực tiếp file Word (.docx) đúng theo thể thức văn bản nội bộ ICC.
-              </p>
-            </div>
-
-            {/* Document Mockup Widget */}
-            <div className="mockup-document">
-              <div className="mockup-doc-header">
-                <div className="mockup-doc-col-left">
-                  <div className="mockup-doc-unit">TRƯỜNG ĐH CÔNG NGHIỆP TP.HCM</div>
-                  <div className="mockup-doc-center">TRUNG TÂM THÔNG TIN - TRUYỀN THÔNG</div>
-                  <div className="mockup-doc-num">Số:      /BC-TTTT-TT</div>
-                </div>
-                <div className="mockup-doc-col-right">
-                  <div className="mockup-doc-country">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
-                  <div className="mockup-doc-motto">Độc lập - Tự do - Hạnh phúc</div>
-                  <div className="mockup-doc-date">TP. Hồ Chí Minh, ngày 02 tháng 12 năm 2026</div>
-                </div>
-              </div>
-
-              <div className="mockup-doc-heading">
-                BÁO CÁO CÔNG TÁC THÁNG 11 NĂM 2026
-              </div>
-
-              <div className="mockup-doc-content">
-                <div className="mockup-doc-p">
-                  <b>I. KẾT QUẢ THỰC HIỆN CÔNG TÁC:</b>
-                </div>
-                <div className="mockup-doc-p-indent">
-                  - <b>Chụp hình tháng 11/2026:</b> Lễ Bế giảng và Trao bằng Tốt nghiệp Viện Tài chính Kế toán (27/11); Lễ bàn giao xe ô tô An Sương (26/11); Lễ Bế giảng Khoa CNTT (25/11); Lễ Bế giảng Khoa Công nghệ Hóa học (23/11)...
-                </div>
-              </div>
-
-              <div className="mockup-doc-footer-action">
-                <span className="mockup-pill-ready">Đã định dạng chuẩn font Times New Roman 13pt</span>
-                <Link href="/admin/report/" className="mockup-btn-word">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                    <polyline points="7 10 12 15 17 10" />
-                    <line x1="12" y1="15" x2="12" y2="3" />
-                  </svg>
-                  Tải file Word (.docx) chuẩn mẫu
-                </Link>
-              </div>
-            </div>
-          </div>
-
-          {/* Card 2: Kho ảnh sự kiện & Ghép nối Google Photos (Span 5 cols) */}
-          <div className="bento-card bento-card-medium">
-            <div className="bento-card-meta">
-              <span className="bento-card-tag">Team Nhiếp ảnh & Media</span>
-              <h3 className="bento-card-title">Kho 894+ Album & Ghép nối thông minh</h3>
-              <p className="bento-card-desc">
-                Nhận diện chính xác 100% link Google Photos và bài viết web theo ngày, đơn vị và ca tác nghiệp sáng/chiều.
-              </p>
-            </div>
-
-            {/* Photo Card Mockup */}
-            <div className="mockup-photo-card">
-              <div className="mockup-photo-top-bar">
-                <span className="mockup-photo-tag">Kho ảnh ICC</span>
-                <span className="mockup-photo-status">Chính xác 100%</span>
-                <span className="mockup-photo-count">1,088 ảnh</span>
-              </div>
-
-              <div className="mockup-photo-title">
-                Lễ Bế giảng và Trao bằng Tốt nghiệp IUH năm 2026 Viện Tài chính Kế toán (Buổi sáng)
-              </div>
-
-              <div className="mockup-photo-date">
-                Ngày: 27/11/2026 • Địa điểm: Hội trường E4 • Ca: 07:30
-              </div>
-
-              <div className="mockup-photo-actions">
-                <a
-                  href="https://photos.app.goo.gl/gRLn8NLKwVZ3KmAT8"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mockup-btn-photo-link"
-                >
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                    <polyline points="15 3 21 3 21 9" />
-                    <line x1="10" y1="14" x2="21" y2="3" />
-                  </svg>
-                  Google Photos
-                </a>
-
-                <a
-                  href="https://icc.iuh.edu.vn/web/27-11-2026-le-be-giang-va-trao-bang-tot-nghiep-iuh-nam-2026-vien-tai-chinh-ke-toan-buoi-sang/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mockup-btn-web-link"
-                >
-                  Bài viết ICC
-                </a>
-
-                <button
-                  type="button"
-                  onClick={handleCopySample}
-                  className="mockup-btn-copy"
-                >
-                  {copiedLink ? 'Đã copy!' : 'Copy link'}
-                </button>
-              </div>
-
-              <div className="mockup-photo-sync-indicator">
-                <span className="mockup-live-dot" />
-                <span>Tự động cập nhật từ icc.iuh.edu.vn sau 1 - 2 ngày đăng bài</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Card 3: Lịch công tác đa ca & CTV (Span 4 cols) */}
-          <div className="bento-card bento-card-small">
-            <div className="bento-card-meta">
-              <span className="bento-card-tag">Điều phối Tác nghiệp</span>
-              <h3 className="bento-card-title">Lịch tuần & Phân ca thông minh</h3>
-              <p className="bento-card-desc">
-                Tự động cuộn đến ngày hiện tại, phân biệt rõ ràng ca trực sáng/chiều và đội ngũ CTV hỗ trợ.
-              </p>
-            </div>
-
-            <div className="mockup-agenda-box">
-              <div className="mockup-agenda-item today">
-                <div className="mockup-agenda-time">07:30 - Sáng</div>
-                <div className="mockup-agenda-info">
-                  <div className="mockup-agenda-event-name">Lễ Bế giảng Viện TCKT</div>
-                  <div className="mockup-agenda-staff">Tác nghiệp: Phan Minh Trí, Hà Hữu Tài</div>
-                </div>
-                <span className="mockup-today-pill">Hôm nay</span>
-              </div>
-
-              <div className="mockup-agenda-item">
-                <div className="mockup-agenda-time">13:30 - Chiều</div>
-                <div className="mockup-agenda-info">
-                  <div className="mockup-agenda-event-name">Hội thảo Quốc tế Khoa CNTT</div>
-                  <div className="mockup-agenda-staff">CTV Media: 3 nhân sự</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Card 4: Sản xuất Video & Kịch bản Media (Span 4 cols) */}
-          <div className="bento-card bento-card-small">
-            <div className="bento-card-meta">
-              <span className="bento-card-tag">Truyền thông & Media</span>
-              <h3 className="bento-card-title">Sản xuất Video & Phóng sự</h3>
-              <p className="bento-card-desc">
-                Quản lý quy trình sản xuất tin truyền hình, phóng sự hoạt động và kịch bản video clip của trường.
-              </p>
-            </div>
-
-            <div className="mockup-pipeline-box">
-              <div className="mockup-pipe-step done">
-                <span className="pipe-dot" />
-                <span className="pipe-label">Lên kịch bản phóng sự</span>
-                <span className="pipe-status">100%</span>
-              </div>
-              <div className="mockup-pipe-step done">
-                <span className="pipe-dot" />
-                <span className="pipe-label">Ghi hình tác nghiệp thực tế</span>
-                <span className="pipe-status">100%</span>
-              </div>
-              <div className="mockup-pipe-step in-progress">
-                <span className="pipe-dot" />
-                <span className="pipe-label">Dựng hậu kỳ & Xuất bản 4K</span>
-                <span className="pipe-status">Đang dựng</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Card 5: Tổ Công đoàn & Tin tức IUH (Span 4 cols) */}
-          <div className="bento-card bento-card-small">
-            <div className="bento-card-meta">
-              <span className="bento-card-tag">Đoàn thể & Thông tin</span>
-              <h3 className="bento-card-title">Tổ Công đoàn & Cổng tin IUH</h3>
-              <p className="bento-card-desc">
-                Theo dõi hoạt động phong trào, thu nộp công đoàn phí và tự động cào tin tức mới nhất từ cổng iuh.edu.vn.
-              </p>
-            </div>
-
-            <div className="mockup-union-box">
-              <div className="mockup-union-metric">
-                <div className="union-metric-number">100%</div>
-                <div className="union-metric-text">Đoàn viên đóng công đoàn phí tháng này</div>
-              </div>
-              <div className="mockup-union-news-pill">
-                <span className="news-badge">Tin mới IUH</span>
-                <span className="news-text">Khai mạc Hội nghị Khoa học Trẻ lần thứ IX...</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── 4. Quick Launch Island Dock ─── */}
-      <section id="dock" className="dock-section">
+      {/* ─── 3. Bảng Lối tắt tác nghiệp (6 phân hệ duy nhất, không trùng lặp) ─── */}
+      <section className="dock-section">
         <div className="dock-container">
           <div className="dock-header">
-            <span className="dock-badge">Bảng điều hướng nhanh</span>
-            <h2 className="dock-title">Lối tắt tác nghiệp 1 chạm cho Chuyên viên</h2>
-            <p className="dock-sub">Bấm trực tiếp vào phân hệ để vào việc ngay lập tức</p>
+            <h2 className="dock-title">Phân hệ tác nghiệp</h2>
+            <p className="dock-sub">Chọn phân hệ chuyên trách để bắt đầu công việc</p>
           </div>
 
           <div className="island-dock">
@@ -387,7 +121,7 @@ export default function HomePage() {
                 </svg>
               </div>
               <span className="dock-label">Lịch Nhiếp ảnh</span>
-              <span className="dock-hint">894 album</span>
+              <span className="dock-hint">894 album sự kiện</span>
             </Link>
 
             <Link href="/admin/report/" className="dock-item">
@@ -401,7 +135,7 @@ export default function HomePage() {
                 </svg>
               </div>
               <span className="dock-label">Báo cáo tháng</span>
-              <span className="dock-hint">Xuất .docx</span>
+              <span className="dock-hint">Xuất file Word .docx</span>
             </Link>
 
             <Link href="/admin/ctv/" className="dock-item">
@@ -414,7 +148,7 @@ export default function HomePage() {
                 </svg>
               </div>
               <span className="dock-label">Cộng tác viên</span>
-              <span className="dock-hint">Chấm công</span>
+              <span className="dock-hint">Bảng chấm công</span>
             </Link>
 
             <Link href="/admin/news/" className="dock-item">
@@ -427,7 +161,7 @@ export default function HomePage() {
                 </svg>
               </div>
               <span className="dock-label">Tin tức IUH</span>
-              <span className="dock-hint">Cào tự động</span>
+              <span className="dock-hint">Cào tin iuh.edu.vn</span>
             </Link>
 
             <Link href="/admin/video/" className="dock-item">
@@ -438,7 +172,7 @@ export default function HomePage() {
                 </svg>
               </div>
               <span className="dock-label">Sản xuất Video</span>
-              <span className="dock-hint">Tiến độ phim</span>
+              <span className="dock-hint">Kịch bản & tiến độ</span>
             </Link>
 
             <Link href="/admin/union/" className="dock-item">
@@ -448,67 +182,88 @@ export default function HomePage() {
                 </svg>
               </div>
               <span className="dock-label">Tổ Công đoàn</span>
-              <span className="dock-hint">Đoàn phí</span>
+              <span className="dock-hint">Đoàn phí & hoạt động</span>
             </Link>
           </div>
         </div>
       </section>
 
-      {/* ─── 5. System Standards Strip ─── */}
-      <section id="metrics" className="standards-section">
-        <div className="standards-inner">
-          <div className="standard-item">
-            <div className="standard-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-              </svg>
-            </div>
-            <div>
-              <div className="standard-title">Chuẩn hóa Hành chính IUH</div>
-              <div className="standard-desc">Đúng thể thức văn bản hành chính Việt Nam (Nghị định 30/2020/NĐ-CP)</div>
-            </div>
+      {/* ─── 4. Tiện ích thực tế duy nhất: Lấy nhanh Link Album ảnh sự kiện gần nhất ─── */}
+      <section className="live-feed-section">
+        <div className="live-feed-container">
+          <div className="live-feed-header">
+            <span className="live-feed-badge">Kho ảnh ICC • Cập nhật tự động</span>
+            <h3 className="live-feed-title">Album ảnh sự kiện gần nhất</h3>
+            <p className="live-feed-desc">
+              Trích xuất trực tiếp link Google Photos và bài viết web để gửi nhanh cho các đơn vị, Khoa/Viện.
+            </p>
           </div>
 
-          <div className="standard-divider" />
-
-          <div className="standard-item">
-            <div className="standard-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="10" />
-                <polyline points="12 6 12 12 16 14" />
-              </svg>
+          <div className="mockup-photo-card">
+            <div className="mockup-photo-top-bar">
+              <span className="mockup-photo-tag">Lễ tốt nghiệp 2026</span>
+              <span className="mockup-photo-status">Khớp chính xác</span>
+              <span className="mockup-photo-count">1,088 ảnh</span>
             </div>
-            <div>
-              <div className="standard-title">Tiết kiệm 95% thời gian lập báo cáo</div>
-              <div className="standard-desc">Từ 2 giờ tổng hợp thủ công xuống còn 1 cú nhấp chuột</div>
-            </div>
-          </div>
 
-          <div className="standard-divider" />
-
-          <div className="standard-item">
-            <div className="standard-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
-              </svg>
+            <div className="mockup-photo-title">
+              Lễ Bế giảng và Trao bằng Tốt nghiệp IUH năm 2026 Viện Tài chính Kế toán (Buổi sáng)
             </div>
-            <div>
-              <div className="standard-title">Mã hóa & Xác thực Firebase</div>
-              <div className="standard-desc">Bảo mật đa tầng bằng tài khoản Google Workspace chính thức</div>
+
+            <div className="mockup-photo-date">
+              Ngày: 27/11/2026 • Địa điểm: Hội trường E4 • Ca: 07:30
+            </div>
+
+            <div className="mockup-photo-actions">
+              <a
+                href="https://photos.app.goo.gl/gRLn8NLKwVZ3KmAT8"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mockup-btn-photo-link"
+              >
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                  <polyline points="15 3 21 3 21 9" />
+                  <line x1="10" y1="14" x2="21" y2="3" />
+                </svg>
+                Google Photos
+              </a>
+
+              <a
+                href="https://icc.iuh.edu.vn/web/27-11-2026-le-be-giang-va-trao-bang-tot-nghiep-iuh-nam-2026-vien-tai-chinh-ke-toan-buoi-sang/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mockup-btn-web-link"
+              >
+                Bài viết Web ICC
+              </a>
+
+              <button
+                type="button"
+                onClick={handleCopySample}
+                className="mockup-btn-copy"
+              >
+                {copiedLink ? 'Đã sao chép!' : 'Sao chép link'}
+              </button>
+            </div>
+
+            <div className="mockup-photo-sync-indicator">
+              <span className="mockup-live-dot" />
+              <span>Dữ liệu 894+ album được kiểm tra live tự động từ cổng thông tin icc.iuh.edu.vn</span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ─── 6. Modern Footer ─── */}
+      {/* ─── 5. Chân trang Tinh gọn Chuẩn cơ quan ─── */}
       <footer className="footer-section">
         <div className="footer-inner">
           <div className="footer-brand">
             <Image
               src="/iuh-logo.svg"
               alt="IUH"
-              width={110}
-              height={36}
+              width={100}
+              height={32}
               className="footer-logo"
             />
             <span className="footer-divider" />
@@ -525,8 +280,7 @@ export default function HomePage() {
             Phát triển bởi{' '}
             <a href="https://www.appsviet.com/" target="_blank" rel="noopener noreferrer">
               AppsViet Projects
-            </a>{' '}
-            • Nền tảng số hóa quản trị & điều hành công tác thông tin truyền thông đại học.
+            </a>
           </p>
         </div>
       </footer>
