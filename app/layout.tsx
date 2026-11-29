@@ -4,7 +4,11 @@ import './globals.css';
 import './components/shared.css';
 import SwRegister from './sw-register';
 
-const inter = Inter({ subsets: ['latin', 'vietnamese'] });
+const inter = Inter({
+  subsets: ['latin', 'vietnamese'],
+  display: 'swap',
+  variable: '--font-sans',
+});
 
 export const metadata: Metadata = {
   title: 'ICC WorkFlow - Quản trị Tác nghiệp & Báo cáo số ICC IUH',
@@ -26,7 +30,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="vi" data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html lang="vi" data-scroll-behavior="smooth" className={inter.variable} suppressHydrationWarning>
       <body className={inter.className} suppressHydrationWarning>
         <SwRegister />
         {children}

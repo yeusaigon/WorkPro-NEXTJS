@@ -14,6 +14,7 @@ const config: Config = {
         'a-bg-card': '#FFFFFF',
       },
       fontFamily: {
+        sans: ['var(--font-sans)', 'Inter', 'sans-serif'],
         times: ['"Times New Roman"', 'serif'],
         inter: ['Inter', 'sans-serif'],
       },
