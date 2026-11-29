@@ -24,7 +24,8 @@ Stack: **Next.js + React + TypeScript + Firebase**
    - **Chế độ Tổ trưởng**: Tone màu đỏ cờ/burgundy trang trọng của tổ chức Công đoàn (`#991b1b`). Mở khóa trọn bộ tính năng quản trị: Điểm danh đoàn phí tương tác (Click đổi trạng thái), Thêm/Xóa đoàn viên, Xóa hoạt động của tổ, và Xuất file Word Báo cáo (.docx) nộp Công đoàn Trường.
 3. **Loại bỏ dữ liệu mẫu không cần thiết & Bổ sung công cụ dọn dẹp**:
    - Gỡ bỏ hoàn toàn việc nạp danh bạ 5 thành viên mẫu ảo.
-   - Bổ sung nút *"Dọn sạch danh bạ"* trong tab Đoàn viên để Tổ trưởng có thể xóa nhanh các dữ liệu mẫu đã nạp thử nghiệm trước đó chỉ bằng 1 click.
+   - Bổ sung nút **`Dọn sạch toàn bộ dữ liệu mẫu`** nổi bật trên thanh công cụ Header khi có dữ liệu tồn tại, cho phép xóa sạch 100% đoàn viên mẫu và hoạt động mẫu trong Firestore.
+   - Tích hợp cơ chế tự động dọn sạch 1-click qua URL tham số: `http://localhost:3000/admin/union/?clean=1` (tự động xóa sạch toàn bộ `union_members`, `union_activities` và tasks công đoàn liên quan).
 
 ### [2026-11-29] - TÁCH BẠCH VAI TRÒ & BỔ SUNG CÔNG THỨC TÁC NGHIỆP TỔ CÔNG ĐOÀN (/admin/union/)
 1. **Làm rõ 2 vai trò nghiệp vụ (Role Switcher)**:

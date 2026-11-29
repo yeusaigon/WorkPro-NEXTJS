@@ -507,6 +507,53 @@ export default function UnionPage() {
     }
   };
 
+  /* ── 14e. Dọn sạch sẽ 100% toàn bộ dữ liệu mẫu Công đoàn (Đoàn viên & Hoạt động & Tasks) ── */
+  const handleWipeAllUnionData = useCallback(async (skipConfirm = false) => {
+    if (!user) return;
+    if (!skipConfirm && !window.confirm('CẢNH BÁO: Thao tác này sẽ dọn sạch sẽ 100% toàn bộ dữ liệu mẫu trong Tổ Công đoàn (xóa tất cả đoàn viên, các hoạt động và các mục công đoàn đã nạp vào báo cáo). Bạn có chắc chắn muốn thực hiện?')) {
+      return;
+    }
+    try {
+      // 1. Xóa toàn bộ union_members
+      const memSnap = await getDocs(collection(db, 'users', user.uid, 'union_members'));
+      for (const d of memSnap.docs) {
+        await deleteDoc(d.ref);
+      }
+      // 2. Xóa toàn bộ union_activities
+      const actSnap = await getDocs(collection(db, 'users', user.uid, 'union_activities'));
+      for (const d of actSnap.docs) {
+        await deleteDoc(d.ref);
+      }
+      // 3. Xóa các task công đoàn mẫu trong tasks
+      const taskSnap = await getDocs(collection(db, 'users', user.uid, 'tasks'));
+      for (const d of taskSnap.docs) {
+        const data = d.data();
+        if (data.union_act_id || (data.category === 'cong_doan' && data.description?.includes('Hoạt động Tổ Công đoàn'))) {
+          await deleteDoc(d.ref);
+        }
+      }
+
+      setMembers([]);
+      setActivities([]);
+      setSelectedItemIds(new Set());
+      setAddedTaskKeys(new Set());
+      showToast('Đã dọn sạch sẽ 100% toàn bộ dữ liệu mẫu Công đoàn thành công!');
+    } catch (err) {
+      console.error('Lỗi dọn sạch dữ liệu:', err);
+      showToast('Không thể dọn sạch dữ liệu.');
+    }
+  }, [user, db, showToast]);
+
+  /* ── Tự động dọn sạch qua URL query: ?clean=1 hoặc ?wipe=1 ── */
+  useEffect(() => {
+    if (typeof window === 'undefined' || !user) return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('clean') === '1' || params.get('reset') === '1' || params.get('wipe') === '1') {
+      window.history.replaceState({}, '', '/admin/union/');
+      handleWipeAllUnionData(true);
+    }
+  }, [user, handleWipeAllUnionData]);
+
   /* ── 14c. Áp dụng bộ Mẫu Hoạt động Công đoàn chuẩn tháng (5 hoạt động cốt lõi) ── */
   const handleApplyMonthlyTemplate = async () => {
     if (!user) return;
@@ -730,6 +777,21 @@ export default function UnionPage() {
         </div>
 
         <div className="union-header-tools">
+          {(members.length > 0 || activities.length > 0) && (
+            <button
+              type="button"
+              className="union-danger-btn"
+              onClick={() => handleWipeAllUnionData(false)}
+              title="Dọn sạch sẽ 100% toàn bộ đoàn viên và hoạt động mẫu trong tài khoản"
+              style={{ fontWeight: 700 }}
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+              </svg>
+              Dọn sạch toàn bộ dữ liệu mẫu
+            </button>
+          )}
+
           {roleMode === 'leader' ? (
             <>
               <button
