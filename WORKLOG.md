@@ -16,6 +16,13 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-11-29] - GỘP THANH CÔNG CỤ THÀNH NÚT CÀI ĐẶT & LOẠI BỎ BỘ LỌC BUỔI (/admin/schedule/)
+1. **Gộp 3 nút công cụ thành một nút Cài đặt (Settings Dropdown)**:
+   - Gộp `Đồng bộ`, `Báo cáo chung`, `Làm mới` vào menu Dropdown bánh răng tinh gọn (`.sched-settings-dropdown-wrap`).
+   - Tối ưu không gian tiêu đề trang, loại bỏ sự cồng kềnh của hàng loạt nút bấm trên header. Menu dropdown có hiệu ứng trượt êm ái, đóng khi click ra ngoài (`useRef` + `mousedown`).
+2. **Loại bỏ bộ lọc "Cả ngày / Sáng / Chiều" không cần thiết**:
+   - Gỡ bỏ thẻ select `periodFilter`, giảm thiểu thao tác dư thừa và giữ thanh điều khiển (`.sched-control-bar`) thông thoáng, tập trung trực tiếp vào thanh điều hướng tuần và ô tìm kiếm nhanh.
+
 ### [2026-11-29] - LÀM THOÁNG GIAO DIỆN LỊCH TÁC NGHIỆP & ĐỔI TÊN NÚT ĐỒNG BỘ, BÁO CÁO CHUNG (/admin/schedule/)
 1. **Đổi tên các nút công cụ trên thanh tác vụ theo yêu cầu**:
    - `Đồng bộ ảnh ICC` -> `Đồng bộ` (kèm trạng thái xoay `Đang đồng bộ...`).

@@ -4,7 +4,7 @@ import './schedule.css';
 import { onAuthStateChanged } from 'firebase/auth';
 import { addDoc, collection, doc, getDocs, query, setDoc, where } from 'firebase/firestore';
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase';
 import {
   DEFAULT_CURRENT_WEEK,
@@ -59,7 +59,8 @@ export default function SchedulePage() {
 
   // Filters
   const [searchTerm, setSearchTerm] = useState('');
-  const [periodFilter, setPeriodFilter] = useState<'all' | 'morning' | 'afternoon'>('all');
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const settingsMenuRef = useRef<HTMLDivElement>(null);
 
   // Task integration tracking (IDs of added events)
   const [addedEventIds, setAddedEventIds] = useState<Set<string>>(new Set());
@@ -115,6 +116,21 @@ export default function SchedulePage() {
       console.warn('Lỗi đọc icc_manual_photo_pins:', e);
     }
   }, []);
+
+  /* ── Đóng Settings dropdown khi click ra ngoài ── */
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (settingsMenuRef.current && !settingsMenuRef.current.contains(event.target as Node)) {
+        setIsSettingsOpen(false);
+      }
+    };
+    if (isSettingsOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isSettingsOpen]);
 
   /* ── Tự động đồng bộ Album mới nhất từ WordPress REST API (icc.iuh.edu.vn) ── */
   const syncLiveIccPhotos = useCallback(async (notify = false) => {
@@ -600,12 +616,6 @@ export default function SchedulePage() {
   const filteredEvents = useMemo(() => {
     let list = [...events];
 
-    if (periodFilter === 'morning') {
-      list = list.filter((e) => !e.start || parseInt(e.start.split(':')[0], 10) < 12);
-    } else if (periodFilter === 'afternoon') {
-      list = list.filter((e) => e.start && parseInt(e.start.split(':')[0], 10) >= 12);
-    }
-
     if (searchTerm.trim()) {
       const term = searchTerm.toLowerCase();
       list = list.filter(
@@ -617,7 +627,7 @@ export default function SchedulePage() {
     }
 
     return list;
-  }, [events, periodFilter, searchTerm]);
+  }, [events, searchTerm]);
 
   /* ── Khớp nối album ảnh ICC cho các sự kiện trong tuần ── */
   const photoMatchMap = useMemo(() => {
@@ -720,70 +730,127 @@ export default function SchedulePage() {
           <h1>Team Nhiếp ảnh</h1>
         </div>
 
-        <div className="sched-header-tools">
-          <button
-            type="button"
-            className="sched-tool-btn"
-            onClick={() => syncLiveIccPhotos(true)}
-            disabled={isLiveSyncing}
-            title={lastSyncedTime ? `Đã đồng bộ lúc ${lastSyncedTime}. Bấm để kiểm tra album mới ngay` : 'Kiểm tra và tải album mới nhất từ cổng ICC'}
-          >
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              style={{ animation: isLiveSyncing ? 'spin 1s linear infinite' : 'none', color: '#0284c7' }}
+        <div className="sched-header-tools" ref={settingsMenuRef}>
+          {/* Settings Menu Button */}
+          <div className="sched-settings-dropdown-wrap">
+            <button
+              type="button"
+              className={`sched-tool-btn sched-settings-toggle-btn ${isSettingsOpen ? 'sched-settings-active' : ''}`}
+              onClick={() => setIsSettingsOpen((prev) => !prev)}
+              title="Cài đặt & Tác vụ đồng bộ, xuất báo cáo"
+              aria-label="Cài đặt tác vụ"
             >
-              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-              <path d="M3 3v5h5" />
-              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
-              <path d="M16 16h5v5" />
-            </svg>
-            {isLiveSyncing ? 'Đang đồng bộ...' : 'Đồng bộ'}
-          </button>
-          <button
-            type="button"
-            className="sched-tool-btn sched-tool-btn-photo"
-            onClick={() => setOpenPhotoModal(true)}
-            title="Xuất dữ liệu nhiếp ảnh và Báo cáo chung chuẩn file Word (.docx) từ Google Sheet"
-          >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
-              <polyline points="14 2 14 8 20 8"/>
-              <circle cx="12" cy="14" r="3"/>
-            </svg>
-            Báo cáo chung
-          </button>
-          <button
-            type="button"
-            className="sched-tool-btn sched-tool-btn-primary"
-            onClick={() => fetchSchedule(selectedGid, true)}
-            disabled={loading}
-            title="Cập nhật dữ liệu mới nhất từ Google Sheet"
-          >
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              style={{ animation: loading ? 'spin 1s linear infinite' : 'none' }}
-            >
-              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-              <path d="M3 3v5h5" />
-              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
-              <path d="M16 16h5v5" />
-            </svg>
-            Làm mới
-          </button>
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                style={{
+                  transform: isSettingsOpen ? 'rotate(45deg)' : 'none',
+                  transition: 'transform 0.2s ease',
+                  color: isSettingsOpen ? '#0284c7' : '#475569',
+                }}
+              >
+                <circle cx="12" cy="12" r="3" />
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+              </svg>
+              <span>Cài đặt</span>
+            </button>
+
+            {/* Dropdown Menu */}
+            {isSettingsOpen && (
+              <div className="sched-settings-menu">
+                <button
+                  type="button"
+                  className="sched-settings-item"
+                  onClick={() => {
+                    fetchSchedule(selectedGid, true);
+                    setIsSettingsOpen(false);
+                  }}
+                  disabled={loading}
+                >
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    style={{ animation: loading ? 'spin 1s linear infinite' : 'none', color: '#0284c7' }}
+                  >
+                    <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                    <path d="M3 3v5h5" />
+                    <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                    <path d="M16 16h5v5" />
+                  </svg>
+                  <div className="sched-settings-item-text">
+                    <span className="sched-settings-item-title">Làm mới lịch</span>
+                    <span className="sched-settings-item-desc">Tải dữ liệu mới nhất từ Google Sheet</span>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  className="sched-settings-item"
+                  onClick={() => {
+                    syncLiveIccPhotos(true);
+                    setIsSettingsOpen(false);
+                  }}
+                  disabled={isLiveSyncing}
+                >
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    style={{ animation: isLiveSyncing ? 'spin 1s linear infinite' : 'none', color: '#10b981' }}
+                  >
+                    <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                    <path d="M3 3v5h5" />
+                    <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                    <path d="M16 16h5v5" />
+                  </svg>
+                  <div className="sched-settings-item-text">
+                    <span className="sched-settings-item-title">Đồng bộ</span>
+                    <span className="sched-settings-item-desc">
+                      {isLiveSyncing ? 'Đang đồng bộ ảnh...' : lastSyncedTime ? `Đã đồng bộ lúc ${lastSyncedTime}` : 'Kiểm tra album mới từ cổng ICC'}
+                    </span>
+                  </div>
+                </button>
+
+                <div className="sched-settings-divider" />
+
+                <button
+                  type="button"
+                  className="sched-settings-item"
+                  onClick={() => {
+                    setOpenPhotoModal(true);
+                    setIsSettingsOpen(false);
+                  }}
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#4f46e5' }}>
+                    <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <circle cx="12" cy="14" r="3" />
+                  </svg>
+                  <div className="sched-settings-item-text">
+                    <span className="sched-settings-item-title">Báo cáo chung</span>
+                    <span className="sched-settings-item-desc">Xuất file Word (.docx) chuyên viên Nhiếp ảnh</span>
+                  </div>
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </header>
 
@@ -848,17 +915,6 @@ export default function SchedulePage() {
         </div>
 
         <div className="sched-control-right">
-          {/* Session filter */}
-          <select
-            className="sched-filter-select"
-            value={periodFilter}
-            onChange={(e: any) => setPeriodFilter(e.target.value)}
-          >
-            <option value="all">Cả ngày</option>
-            <option value="morning">Buổi sáng</option>
-            <option value="afternoon">Buổi chiều</option>
-          </select>
-
           {/* Search box */}
           <input
             type="search"
