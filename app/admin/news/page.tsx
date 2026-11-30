@@ -250,7 +250,7 @@ export default function NewsPage() {
     setAddingId(item.id);
     try {
       const taskPayload = {
-        title: `Cập nhật tin tức trên Website IUH: ${item.title}`,
+        title: item.title,
         category: 'tin_bai', // Nhóm 1B chuẩn ICC: "Sản xuất tin bài tuyên truyền website IUH"
         priority: 'Quan trọng',
         endDate: item.date,
@@ -315,7 +315,7 @@ export default function NewsPage() {
       for (const item of selectedList) {
         if (!isItemAdded(item)) {
           await addDoc(tasksCol, {
-            title: `Cập nhật tin tức trên Website IUH: ${item.title}`,
+            title: item.title,
             category: 'tin_bai',
             priority: 'Quan trọng',
             endDate: item.date,
@@ -347,7 +347,7 @@ export default function NewsPage() {
     return items
       .map((i) => {
         const viewPart = withViews && i.views !== undefined ? ` - ${i.views.toLocaleString('vi-VN')} lượt xem` : '';
-        return `+ Cập nhật tin tức trên Website IUH: ${i.title} (${i.display_date}${viewPart})`;
+        return `+ ${i.title} (${i.display_date}${viewPart})`;
       })
       .join('\n');
   }, [includeViewsInReport]);

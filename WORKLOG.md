@@ -156,8 +156,26 @@ Stack: **Next.js + React + TypeScript + Firebase**
     - *Kiểm thử Thực nghiệm (100x Discipline)*:
       - `next build` hoàn thành với **Exit code = 0** trong 2.0s, 0 lỗi TypeScript, 22/22 SSG routes sinh tĩnh thành công.
       - Tuân thủ nghiêm ngặt chuẩn Radius Hierarchy (Frame `12px`, Card `8px`, Control `6px`, Badge `4px`, Flush `0px`) và Zero Emoji.
-157: 
-158: ### [2026-11-30] - THIẾT LẬP KỶ LUẬT 100X ENGINEER CHO TOÀN BỘ HỆ THỐNG VÀ DỰ ÁN
+
+14. **Loại Bỏ Cụm Từ Lặp Lại, Tinh Giản Bố Cục Đa Tầng & Chuẩn Hóa Tên Gọi Chuyên Nghiệp**:
+    - *Bối cảnh & Góp ý Người dùng*:
+      - Người dùng phản ánh cụm từ `+ Cập nhật tin tức trên Website IUH: ` bị lặp lại máy móc ở đầu từng dòng trong danh sách 29 bài viết và trong tiêu đề task.
+      - Khu vực `/admin/report/news/` bị xếp chồng 4-5 hàng thanh điều hướng, thanh lọc và nút bấm rời rạc gây rối mắt; nhiều tiêu đề card mang mô tả dài dòng, sáo rỗng.
+    - *Loại bỏ Triệt để Tiền tố Trùng lặp (Rule 5)*:
+      - Tinh giản toàn bộ chuỗi xuất báo cáo thành dạng chuẩn mực: `+ ${item.title} (${item.display_date} - ${views} lượt xem)`.
+      - Tiêu đề công việc nạp vào Firebase Firestore (`users/{uid}/tasks`) chỉ lưu ngắn gọn tiêu đề thực tế `${item.title}` (do danh mục đã là `tin_bai` và địa điểm đã là `Website IUH`).
+      - Cập nhật đồng bộ tại cả [NewsWebsiteReport.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/_components/NewsWebsiteReport.tsx) và [app/admin/news/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/news/page.tsx).
+    - *Hợp nhất Bố cục & Triệt tiêu Tầng Thanh Công cụ Thừa*:
+      - **Hàng 1 (Sub-Nav Bar)**: Đặt 3 tabs phân hệ (`Danh sách tin bài`, `Tổng hợp Mục I.1`, `So sánh hiệu suất`) nằm song song cùng hàng với 2 nút hành động (`Sao chép`, `+ Nạp Mục I.1`). Chấm dứt hoàn toàn tình trạng 2 nút hành động bị rớt xuống tạo thành hàng thứ 3 thừa thãi.
+      - **Hàng 2 (Compact Toolbar)**: Chỉ hiển thị khi ở tab Danh sách tin bài, gom trọn bộ chọn tháng/năm, dàn nút lọc danh mục (`Tất cả`, `Tin tức`, `Thông báo`, `NCKH`, `Hợp tác`), bộ chọn trụ cột, bộ sắp xếp và ô tìm kiếm trên một dòng duy nhất.
+    - *Chuẩn hóa Tên gọi & Xóa Bỏ Mô tả Dài dòng*:
+      - Chuẩn hóa tên tab: `Danh sách tin bài` (thay vì "Danh mục Tin bài"), `Tổng hợp Mục I.1` (thay vì "Đoạn văn Tổng hợp (Mục I.1)"), `So sánh hiệu suất` (thay vì "So sánh Hiệu suất (Đa tháng)").
+      - Nút hành động: `Sao chép`, `+ Nạp Mục I.1`.
+      - Xóa bỏ các đoạn mô tả sáo rỗng trong tiêu đề card (như "Dữ liệu được tự động đồng bộ từ website chính thức...", "Mỗi bài viết được tạo thành một dòng bắt đầu bằng dấu +..."), giữ lại tiêu đề sắc sảo `Tin bài Website IUH - Tháng MM/YYYY` và `Văn bản Tổng hợp Tin bài (Mục I.1)`.
+    - *Kiểm thử & Build Sản phẩm*:
+      - `npm run build` thành công 100% (**Exit code = 0**), 22/22 routes sinh tĩnh chuẩn xác.
+
+### [2026-11-30] - THIẾT LẬP KỶ LUẬT 100X ENGINEER CHO TOÀN BỘ HỆ THỐNG VÀ DỰ ÁN
 1. **Ghi nhận bài học từ [100x-engineer-skill](https://github.com/DeadInternetStudios/100x-engineer-skill)**:
    - Triệt tiêu hoàn toàn căn bệnh "vừa đá bóng vừa thổi còi" của AI trong Vibe Coding.
    - Bổ sung Điều 6 vào `WORKFLOW RULES` bắt buộc tuân thủ quy trình 5 bước: Bóc tách task -> Xác minh thực nghiệm -> Review chéo chống hồi quy -> Kiểm thử thị giác UI & Responsive -> Nghiệm thu minh bạch.
