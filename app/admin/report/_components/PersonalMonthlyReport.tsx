@@ -1137,7 +1137,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
 
   /* ── Render ── */
   return (
-    <div className="rp-root">
+    <div className="rp-personal-module">
       {/* ═══ TOP TOOLBAR ═══ */}
       <header className="rp-toolbar">
         <div className="rp-toolbar-left">
@@ -1163,7 +1163,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
             onClick={() => setGuideModalOpen(true)}
             type="button"
             title="Xem hướng dẫn nhanh quy trình lập báo cáo chuẩn ICC"
-            style={{ width: "34px", height: "34px", borderRadius: "8px", border: "1px solid #cbd5e1", background: "#ffffff", color: "#1d4ed8", display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}
+            style={{ width: "34px", height: "34px", borderRadius: "6px", border: "1px solid #cbd5e1", background: "#ffffff", color: "#1d4ed8", display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}
           >
             <svg width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
               <circle cx="12" cy="12" r="10" />
@@ -1310,7 +1310,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
         <div className="rp-panel-header">
           <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
             <h2 className="rp-panel-header-title">Tùy chỉnh báo cáo</h2>
-            <span style={{ fontSize: "12px", background: "#e0e7ff", color: "#3730a3", padding: "3px 10px", borderRadius: "999px", fontWeight: "700" }}>
+            <span style={{ fontSize: "12px", background: "#e0e7ff", color: "#3730a3", padding: "3px 8px", borderRadius: "4px", fontWeight: "700" }}>
               Tháng {monthLabel}/{selYear}
             </span>
           </div>
@@ -1680,7 +1680,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
                 </div>
 
                 {config.showApprover ? (
-                  <div style={{ padding: 16, background: "#f8fafc", borderRadius: 10, border: "1px solid #e2e8f0", display: "flex", flexDirection: "column", gap: 12 }}>
+                  <div style={{ padding: 16, background: "#f8fafc", borderRadius: 8, border: "1px solid #e2e8f0", display: "flex", flexDirection: "column", gap: 12 }}>
                     <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "#1e293b" }}>Thông tin người duyệt</p>
                     <div className="rp-field-grid">
                       <div className="rp-form-group">
@@ -1713,7 +1713,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
                     </div>
                   </div>
                 ) : (
-                  <div style={{ padding: "28px 16px", textAlign: "center", color: "#64748b", background: "#f8fafc", borderRadius: "10px", border: "1px dashed #cbd5e1", fontSize: "13px" }}>
+                  <div style={{ padding: "28px 16px", textAlign: "center", color: "#64748b", background: "#f8fafc", borderRadius: "8px", border: "1px dashed #cbd5e1", fontSize: "13px" }}>
                     Chữ ký duyệt của Lãnh đạo đang tắt. Chân trang báo cáo sẽ chia 2 cột gồm Nơi nhận (trái) và Người lập báo cáo (phải).
                   </div>
                 )}
@@ -2077,19 +2077,19 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
             display: "flex",
             alignItems: "center",
             gap: "10px",
-            padding: "12px 18px",
-            borderRadius: "12px",
+            padding: "10px 16px",
+            borderRadius: "6px",
             background:
               toast.type === "success"
-                ? "linear-gradient(135deg, #15803d 0%, #166534 100%)"
+                ? "#15803d"
                 : toast.type === "error"
-                ? "linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)"
+                ? "#dc2626"
                 : toast.type === "warning"
-                ? "linear-gradient(135deg, #d97706 0%, #b45309 100%)"
-                : "linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%)",
+                ? "#d97706"
+                : "#1d4ed8",
             color: "#ffffff",
-            boxShadow: "0 10px 25px rgba(0, 0, 0, 0.22)",
-            fontSize: "13.5px",
+            boxShadow: "0 4px 14px rgba(0, 0, 0, 0.15)",
+            fontSize: "13px",
             fontWeight: "600",
             maxWidth: "420px",
             animation: "toast-slide-in 0.25s cubic-bezier(0.16, 1, 0.3, 1)",
@@ -2124,10 +2124,10 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
           <div
             style={{
               background: "#ffffff",
-              borderRadius: "16px",
+              borderRadius: "8px",
               maxWidth: "640px",
               width: "100%",
-              boxShadow: "0 20px 45px rgba(15, 23, 42, 0.25)",
+              boxShadow: "0 10px 30px rgba(15, 23, 42, 0.18)",
               overflow: "hidden",
             }}
             onClick={(e) => e.stopPropagation()}
@@ -2191,7 +2191,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
                 </div>
               </div>
 
-              <div style={{ background: "#f1f5f9", padding: "12px 14px", borderRadius: "10px", fontSize: "12.5px", color: "#475569" }}>
+              <div style={{ background: "#f1f5f9", padding: "12px 14px", borderRadius: "6px", fontSize: "12.5px", color: "#475569" }}>
                 <strong>Lưu ý in ấn:</strong> Nếu trình duyệt chặn cửa sổ In, hãy bấm vào biểu tượng Pop-up trên thanh địa chỉ URL để cho phép mở cửa sổ in A4.
               </div>
             </div>

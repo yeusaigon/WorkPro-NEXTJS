@@ -17,7 +17,7 @@ Stack: **Next.js + React + TypeScript + Firebase**
      - *Bóc tách task*: Chia nhỏ yêu cầu phức tạp thành từng phần có kiểm soát (`update_steps`).
      - *Code & Xác minh thực tế*: Chạy `next build` / test thực tế sau mỗi thay đổi lớn, kiểm tra log lỗi, không đoán mò.
      - *Review chéo & Chống hồi quy*: Kiểm tra `git diff` để đảm bảo không phá vỡ logic cũ hoặc module lân cận.
-     - *Kiểm thử UI & Responsive*: Luôn kiểm tra bố cục tối giản và tương thích trên di động ($\le 640\text{px}$).
+     - *Kiểm thử UI & Responsive*: Luôn kiểm tra bố cục tối giản và tương thích trên di động ($\le 640\text{px}$). Thống nhất tuyệt đối ngôn ngữ thiết kế và hệ thống bán kính bo góc (Radius Hierarchy): Khung ngoài `12px`, Card nội dung `8px`, Nút/Input `6px`, Tag/Badge `4px`, Cạnh tiếp giáp mép `0px` (triệt tiêu 100% tình trạng lồng khung bo tròn vào nhau gây chồng chéo góc vuông - góc tròn).
      - *Nghiệm thu minh bạch*: Báo cáo cụ thể file đã sửa, kết quả test và cập nhật đầy đủ nhật ký phát triển.
 
 ---
@@ -47,6 +47,11 @@ Stack: **Next.js + React + TypeScript + Firebase**
    - Loại bỏ hoàn toàn khối tiêu đề `Cổng Quản trị Báo cáo ICC` và huy hiệu `Hệ thống số` cùng dải màu gradient trên đầu trang theo đúng góp ý của người dùng.
    - Chuyển thanh chuyển phân hệ (`rp-hub-bar`) thành thanh tab phẳng (flat toolbar), tối giản, gọn gàng, nền trắng tinh tế, chỉ giữ các nút tab thực tế giúp tiết kiệm tối đa diện tích màn hình.
    - Loại bỏ banner mô tả sáo rỗng trong phần Tổng quan số liệu tác nghiệp, chỉ giữ lại các thẻ KPI tương tác trực tiếp.
+6. **Thống nhất Ngôn ngữ Thiết kế & Triệt tiêu Xung đột Hình học (Zero Geometry Clashing)**:
+   - Ghi nhận nguyên tắc phân cấp bán kính bo góc (Radius Hierarchy) vào Skill `~/.gemini/config/skills/100x-engineer/SKILL.md` và Rule `~/.gemini/config/rules/100x-engineer.md`.
+   - Triệt tiêu lỗi lồng hai container `.rp-root` vào nhau (chuyển container con thành `.rp-personal-module`), giải quyết triệt để lỗi góc vuông và góc bo tròn lồng nhau chồng chéo.
+   - Chuẩn hóa toàn bộ hệ số bo góc: Khung ngoài `12px`, Thẻ nội dung `8px`, Bộ điều khiển tương tác (button, input, select) `6px`, Nhãn badge/tag `4px`, Cạnh tiếp giáp mép `0px`.
+   - Xóa bỏ toàn bộ các bo tròn bong bóng tùy tiện (`20px`, `16px`, `14px`, `999px`) mang lại diện mạo phẳng, sắc sảo, nghiêm trang chuẩn mực hành chính.
 
 ### [2026-11-30] - THIẾT LẬP KỶ LUẬT 100X ENGINEER CHO TOÀN BỘ HỆ THỐNG VÀ DỰ ÁN
 1. **Ghi nhận bài học từ [100x-engineer-skill](https://github.com/DeadInternetStudios/100x-engineer-skill)**:
