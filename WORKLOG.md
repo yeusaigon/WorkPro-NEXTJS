@@ -115,6 +115,20 @@ Stack: **Next.js + React + TypeScript + Firebase**
       - Thanh tab chuyển đổi (`rp-hub-bar`) sử dụng thẻ `Link` của Next.js giúp cập nhật URL trên thanh địa chỉ ngay khi click mà không giật màn hình (soft navigation), hỗ trợ mở tab mới bằng chuột giữa/chuột phải.
       - Cập nhật các đường dẫn từ `/admin/news/` và `/admin/union/` trỏ trực tiếp đến URL phân hệ tương ứng (`/admin/report/news/`, `/admin/report/union/`).
     - *Kiểm thử & Thẩm định*: Chạy `npm run build` hoàn thành với **Exit code = 0**, sinh tĩnh toàn bộ **22/22 routes** (bao gồm 5 SSG sub-routes). Chống lỗi hồi quy tuyệt đối.
+11. **Tính Năng Hoàn Tác (Undo) & Lịch Sử Phiên Bản Lưu 24 Giờ cho Báo Cáo Tháng Cá Nhân**:
+    - *Bối cảnh & Yêu cầu Nghiệp vụ*: Người dùng thường xuyên sử dụng tính năng nạp tự động (từ Báo cáo Nhiếp ảnh, Website IUH, Công đoàn) và đôi khi lỡ tay nạp nhầm các công việc/sự kiện không phải của mình, hoặc lỡ tay chỉnh sửa xáo trộn cấu trúc báo cáo. Yêu cầu có tính năng **Hoàn tác (Undo)** tức thì và **Nhớ phiên bản lưu trong vòng 24 giờ** để khôi phục an toàn.
+    - *Cơ chế Snapshot Versioning 24 Giờ*:
+      - Định nghĩa interface `ReportSnapshot` lưu trữ toàn diện: ID, mốc thời gian (timestamp, timeStr, dateStr), nhãn hành động (label), danh sách `items`, `planNotes`, `suggestions` và cấu hình văn bản tùy chỉnh.
+      - Tự động lọc sạch (prune) các bản lưu cũ quá 24 giờ (`Date.now() - timestamp <= 86,400,000 ms`), lưu trữ tối đa 20 mốc phiên bản gần nhất.
+      - Đồng bộ 2 chiều bền vững: lưu đệm tại `localStorage` (`aworkpro_report_snaps_${selYear}_${selMonth}`) và lưu vĩnh viễn trên Cloud Firestore tại `users/{uid}/report_snapshots/${selYear}-${selMonth}`.
+    - *Hoàn tác (Undo) Tức thì & Phím tắt*:
+      - Bổ sung nút bấm `Hoàn tác` trên thanh công cụ chính và trong Drawer Tùy chỉnh (hiển thị trạng thái active/disabled thông minh).
+      - Hỗ trợ phím tắt chuẩn quốc tế **Ctrl + Z** (hoặc **Cmd + Z** trên macOS) để hoàn tác tức thì về phiên bản ngay trước đó.
+    - *Modal Quản lý Lịch sử Phiên bản (24h) & Xóa Tác vụ Lạ*:
+      - Hiển thị danh sách các mốc phiên bản kèm thời gian cụ thể (ví dụ: `16:05:22 - Cách đây 5 phút`), số lượng mục công việc và nhãn hành động.
+      - Nút `Khôi phục`: 1-click đưa toàn bộ nội dung, thứ tự và lựa chọn công việc về đúng mốc thời gian đó; tự động đồng bộ ngay lên Cloud.
+      - **Tự động phát hiện tác vụ lạ**: Nếu trong hệ thống phát hiện có các công việc mới được nạp sau mốc phiên bản đó (do lỡ tay nạp nhầm), hệ thống sẽ cảnh báo số lượng tác vụ lạ và cung cấp nút `Xóa task lạ` để dọn sạch hoàn toàn các công việc nạp nhầm khỏi Firestore.
+    - *Kiểm thử*: Chạy `npm run build` thành công 100% (**Exit code = 0**), sinh tĩnh toàn bộ 22/22 routes, không phát sinh lỗi TypeScript. Tuân thủ tuyệt đối quy tắc Zero Emoji.
 
 ### [2026-11-30] - THIẾT LẬP KỶ LUẬT 100X ENGINEER CHO TOÀN BỘ HỆ THỐNG VÀ DỰ ÁN
 1. **Ghi nhận bài học từ [100x-engineer-skill](https://github.com/DeadInternetStudios/100x-engineer-skill)**:

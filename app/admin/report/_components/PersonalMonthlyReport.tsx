@@ -4,6 +4,7 @@ import "../report.css";
 import { onAuthStateChanged } from "firebase/auth";
 import {
   collection,
+  deleteDoc,
   doc,
   getDoc,
   getDocs,
@@ -83,6 +84,22 @@ interface ReportConfig {
   creatorSignLabel: string;
   creatorSignNote: string;
   showApprover: boolean;
+}
+
+export interface ReportSnapshot {
+  id: string;
+  timestamp: number;
+  timeStr: string;
+  dateStr: string;
+  label: string;
+  itemCount: number;
+  activeCount: number;
+  items: ReportItem[];
+  planNotes: string;
+  suggestions: string;
+  customDocNumber?: string;
+  customDate?: string;
+  customTitle?: string;
 }
 
 /* ─── Constants: CHUẨN ICC - IUH ─── */
@@ -210,6 +227,14 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
   // Cloud sync states
   const [cloudSaving, setCloudSaving] = useState(false);
   const [cloudSyncedTime, setCloudSyncedTime] = useState<string | null>(null);
+
+  // ── Snapshots & 24h Version History (Undo / Redo / Restore) ──
+  const [snapshots, setSnapshots] = useState<ReportSnapshot[]>([]);
+  const [historyModalOpen, setHistoryModalOpen] = useState(false);
+  const [canUndo, setCanUndo] = useState(false);
+  const undoStackRef = useRef<ReportSnapshot[]>([]);
+  const redoStackRef = useRef<ReportSnapshot[]>([]);
+  const isRestoringRef = useRef(false);
 
   const showToast = useCallback((message: string, type: "success" | "error" | "warning" | "info" = "info") => {
     if (props.showToast) {
@@ -713,6 +738,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
       ]);
       const nowStr = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
       setCloudSyncedTime(nowStr);
+      takeSnapshot("Lưu Cloud thủ công");
       showToast("Đã lưu toàn bộ tùy chỉnh báo cáo (Nội dung, Thông tin, Chữ ký, Kế hoạch) lên Firebase!", "success");
     } catch (err) {
       console.error("Lỗi lưu Firebase:", err);
@@ -721,6 +747,199 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
       setCloudSaving(false);
     }
   }, [user, saveMonthDataToFirebase, saveGeneralConfigToFirebase, showToast]);
+
+  /* ── 24h Snapshots & Undo Mechanism ── */
+  const loadSnapshots = useCallback(async () => {
+    if (!user) return;
+    const ONE_DAY = 24 * 60 * 60 * 1000;
+    const nowTime = Date.now();
+    let localSnaps: ReportSnapshot[] = [];
+    try {
+      const raw = localStorage.getItem(`aworkpro_report_snaps_${selYear}_${selMonth}`);
+      if (raw) localSnaps = JSON.parse(raw);
+    } catch {}
+
+    let cloudSnaps: ReportSnapshot[] = [];
+    try {
+      const snapDoc = await getDoc(doc(db, "users", user.uid, "report_snapshots", `${selYear}-${selMonth}`));
+      if (snapDoc.exists()) {
+        cloudSnaps = snapDoc.data().snapshots || [];
+      }
+    } catch (err) {
+      console.warn("Lỗi tải lịch sử snapshot từ Firestore:", err);
+    }
+
+    const map = new Map<string, ReportSnapshot>();
+    cloudSnaps.forEach((s) => map.set(s.id, s));
+    localSnaps.forEach((s) => map.set(s.id, s));
+    const merged = Array.from(map.values())
+      .filter((s) => nowTime - s.timestamp <= ONE_DAY)
+      .sort((a, b) => b.timestamp - a.timestamp)
+      .slice(0, 20);
+
+    setSnapshots(merged);
+    undoStackRef.current = [...merged].reverse();
+    setCanUndo(undoStackRef.current.length > 1);
+  }, [user, db, selYear, selMonth]);
+
+  useEffect(() => {
+    loadSnapshots();
+  }, [loadSnapshots]);
+
+  const takeSnapshot = useCallback(
+    (label: string, customItems?: ReportItem[]) => {
+      const currentItems = customItems || reportItemsRef.current;
+      if (!currentItems || currentItems.length === 0) return;
+      const now = new Date();
+      const snap: ReportSnapshot = {
+        id: `snap_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        timestamp: Date.now(),
+        timeStr: now.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+        dateStr: now.toLocaleDateString("vi-VN"),
+        label,
+        itemCount: currentItems.length,
+        activeCount: currentItems.filter((i) => !i.isGroup && i.reportInclude !== false).length,
+        items: JSON.parse(JSON.stringify(currentItems)),
+        planNotes: planNotesRef.current || "",
+        suggestions: suggestionsRef.current || "",
+        customDocNumber: configRef.current.customDocNumber || "",
+        customDate: configRef.current.customDate || "",
+        customTitle: configRef.current.customTitle || "",
+      };
+
+      setSnapshots((prev) => {
+        const ONE_DAY = 24 * 60 * 60 * 1000;
+        const nowTime = Date.now();
+        if (prev.length > 0 && nowTime - prev[0].timestamp < 10000 && prev[0].itemCount === snap.itemCount) {
+          return prev;
+        }
+        const updated = [snap, ...prev].filter((s) => nowTime - s.timestamp <= ONE_DAY).slice(0, 20);
+        try {
+          localStorage.setItem(`aworkpro_report_snaps_${selYear}_${selMonth}`, JSON.stringify(updated));
+        } catch {}
+        if (user) {
+          setDoc(
+            doc(db, "users", user.uid, "report_snapshots", `${selYear}-${selMonth}`),
+            {
+              snapshots: updated,
+              updatedAt: new Date().toISOString(),
+            },
+            { merge: true }
+          ).catch(() => {});
+        }
+        return updated;
+      });
+
+      undoStackRef.current.push(snap);
+      if (undoStackRef.current.length > 20) undoStackRef.current.shift();
+      setCanUndo(true);
+    },
+    [user, db, selYear, selMonth]
+  );
+
+  const restoreSnapshot = useCallback(
+    (snap: ReportSnapshot, pushCurrent = true) => {
+      if (pushCurrent) {
+        takeSnapshot("Trước khi khôi phục phiên bản");
+      }
+
+      isRestoringRef.current = true;
+      const restoredItems = JSON.parse(JSON.stringify(snap.items));
+      setReportItems(restoredItems);
+      setPlanNotes(snap.planNotes || "");
+      setSuggestions(snap.suggestions || "");
+      setConfig((prev) => ({
+        ...prev,
+        customDocNumber: snap.customDocNumber ?? prev.customDocNumber,
+        customDate: snap.customDate ?? prev.customDate,
+        customTitle: snap.customTitle ?? prev.customTitle,
+      }));
+
+      saveMonthDataToFirebase(restoredItems, snap.planNotes, snap.suggestions, {
+        ...configRef.current,
+        customDocNumber: snap.customDocNumber ?? configRef.current.customDocNumber,
+        customDate: snap.customDate ?? configRef.current.customDate,
+        customTitle: snap.customTitle ?? configRef.current.customTitle,
+      });
+
+      showToast(`Đã khôi phục thành công phiên bản lúc ${snap.timeStr} (${snap.activeCount} mục)!`, "success");
+      setTimeout(() => {
+        isRestoringRef.current = false;
+      }, 500);
+    },
+    [takeSnapshot, saveMonthDataToFirebase, showToast]
+  );
+
+  const handleUndo = useCallback(() => {
+    if (undoStackRef.current.length <= 1) {
+      showToast("Không còn thay đổi trước đó để hoàn tác.", "info");
+      return;
+    }
+    const current = undoStackRef.current.pop();
+    if (current) redoStackRef.current.push(current);
+    const prev = undoStackRef.current[undoStackRef.current.length - 1];
+    if (prev) {
+      restoreSnapshot(prev, false);
+      setCanUndo(undoStackRef.current.length > 1);
+    }
+  }, [restoreSnapshot, showToast]);
+
+  const handleDeleteForeignTasks = useCallback(
+    async (snap: ReportSnapshot) => {
+      if (!user) return;
+      const snapIds = new Set(snap.items.map((i) => i.id));
+      const mStr = String(selMonth + 1).padStart(2, "0");
+      const yStr = String(selYear);
+
+      const foreignTasks = allTasks.filter((t) => {
+        const dateStr = t.endDate || t.startDate || t.dueDate || "";
+        if (!dateStr.startsWith(`${yStr}-${mStr}`)) return false;
+        return !snapIds.has(t.id);
+      });
+
+      if (foreignTasks.length === 0) {
+        showToast("Không có tác vụ nào phát sinh sau phiên bản này.", "info");
+        return;
+      }
+
+      if (
+        !confirm(
+          `Bạn có chắc chắn muốn xóa vĩnh viễn ${foreignTasks.length} công việc đã nạp nhầm này khỏi Firestore?`
+        )
+      ) {
+        return;
+      }
+
+      let count = 0;
+      for (const t of foreignTasks) {
+        try {
+          await deleteDoc(doc(db, "users", user.uid, "tasks", t.id));
+          count++;
+        } catch (err) {
+          console.error("Lỗi xóa task phát sinh:", err);
+        }
+      }
+
+      showToast(`Đã xóa vĩnh viễn ${count} công việc nạp nhầm khỏi hệ thống!`, "success");
+      fetchData(true);
+    },
+    [user, db, selMonth, selYear, allTasks, showToast, fetchData]
+  );
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "z" && !e.shiftKey) {
+        const target = e.target as HTMLElement;
+        if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) {
+          return;
+        }
+        e.preventDefault();
+        handleUndo();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [handleUndo]);
 
   const toggleItem = useCallback(
     (idx: number) => {
@@ -826,6 +1045,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
 
   // Mẫu khung chuẩn ICC nhanh 1-Click: Tự động gom các sự kiện dài ngày & gom nhóm chuẩn 5 phần ICC
   const applyICCPresets = useCallback(() => {
+    takeSnapshot("Trước khi áp dụng khung chuẩn ICC");
     setReportItems((prev) => {
       // 1. Thu thập toàn bộ task: từ reportItems và từ allTasks của tháng
       const taskMap = new Map<string, TaskItem | ReportItem>();
@@ -1425,6 +1645,68 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
             </svg>
           </button>
 
+          {/* Undo Button */}
+          <button
+            className="rp-btn-action-toolbar"
+            onClick={handleUndo}
+            disabled={!canUndo}
+            type="button"
+            title="Hoàn tác thay đổi vừa thực hiện (Ctrl+Z)"
+            style={{
+              padding: "7px 11px",
+              borderRadius: "6px",
+              border: "1px solid #cbd5e1",
+              background: canUndo ? "#ffffff" : "#f8fafc",
+              color: canUndo ? "#1e293b" : "#94a3b8",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "6px",
+              fontSize: "12.5px",
+              fontWeight: 600,
+              cursor: canUndo ? "pointer" : "not-allowed",
+              transition: "all 0.15s ease",
+            }}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+              <path d="M3 7v6h6" />
+              <path d="M21 17a9 9 0 00-9-9 9 9 0 00-6 2.3L3 13" />
+            </svg>
+            <span>Hoàn tác</span>
+          </button>
+
+          {/* 24h History Button */}
+          <button
+            className="rp-btn-action-toolbar"
+            onClick={() => setHistoryModalOpen(true)}
+            type="button"
+            title="Lịch sử phiên bản trong 24 giờ qua: Khôi phục khi lỡ tay nạp nhầm nội dung"
+            style={{
+              padding: "7px 11px",
+              borderRadius: "6px",
+              border: "1px solid #cbd5e1",
+              background: "#ffffff",
+              color: "#334155",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "6px",
+              fontSize: "12.5px",
+              fontWeight: 600,
+              cursor: "pointer",
+              transition: "all 0.15s ease",
+            }}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+            <span>Lịch sử 24h</span>
+            {snapshots.length > 0 && (
+              <span style={{ fontSize: "11px", fontWeight: 700, padding: "1px 5px", borderRadius: "4px", background: "#dbeafe", color: "#1d4ed8" }}>
+                {snapshots.length}
+              </span>
+            )}
+          </button>
+
           <div className="rp-toolbar-divider" />
 
           {/* Quick Month & Year Picker */}
@@ -1569,6 +1851,37 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            {/* Undo Button in Drawer */}
+            <button
+              className="rp-btn-secondary"
+              onClick={handleUndo}
+              disabled={!canUndo}
+              type="button"
+              title="Hoàn tác thay đổi vừa thực hiện (Ctrl+Z)"
+              style={{ padding: "6px 10px", fontSize: "12px", opacity: canUndo ? 1 : 0.6, cursor: canUndo ? "pointer" : "not-allowed", display: "inline-flex", alignItems: "center", gap: "5px" }}
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <path d="M3 7v6h6" />
+                <path d="M21 17a9 9 0 00-9-9 9 9 0 00-6 2.3L3 13" />
+              </svg>
+              <span>Hoàn tác</span>
+            </button>
+
+            {/* 24h History Button in Drawer */}
+            <button
+              className="rp-btn-secondary"
+              onClick={() => setHistoryModalOpen(true)}
+              type="button"
+              title="Lịch sử phiên bản trong 24 giờ qua: Khôi phục khi lỡ tay nạp nhầm nội dung"
+              style={{ padding: "6px 10px", fontSize: "12px", display: "inline-flex", alignItems: "center", gap: "5px" }}
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+              <span>Lịch sử ({snapshots.length})</span>
+            </button>
+
             {/* Toggle Fullscreen button */}
             <button
               className="rp-btn-secondary"
@@ -2535,6 +2848,213 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
                 type="button"
               >
                 Đã hiểu
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ═══ MODAL LỊCH SỬ PHIÊN BẢN (24 GIỜ QUA) ═══ */}
+      {historyModalOpen && (
+        <div
+          className="rp-panel-overlay rp-panel-open"
+          style={{ zIndex: 10001, display: "flex", alignItems: "center", justifyContent: "center", padding: "16px" }}
+          onClick={() => setHistoryModalOpen(false)}
+        >
+          <div
+            style={{
+              background: "#ffffff",
+              borderRadius: "8px",
+              maxWidth: "680px",
+              width: "100%",
+              maxHeight: "85vh",
+              display: "flex",
+              flexDirection: "column",
+              boxShadow: "0 10px 30px rgba(15, 23, 42, 0.18)",
+              overflow: "hidden",
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                padding: "16px 20px",
+                borderBottom: "1px solid #e2e8f0",
+                background: "#f8fafc",
+              }}
+            >
+              <div>
+                <h3 style={{ margin: 0, fontSize: "16px", fontWeight: "800", color: "#0f172a" }}>
+                  Lịch sử Phiên bản Báo cáo Tháng (24h qua)
+                </h3>
+                <p style={{ margin: "2px 0 0", fontSize: "12px", color: "#64748b" }}>
+                  Tự động lưu các mốc làm việc để bạn hoàn tác hoặc khôi phục khi lỡ tay nạp nhầm nội dung từ phân hệ khác.
+                </p>
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                <button
+                  type="button"
+                  style={{
+                    padding: "5px 10px",
+                    borderRadius: "6px",
+                    border: "1px solid #cbd5e1",
+                    background: "#fff",
+                    color: "#1e3a8a",
+                    fontSize: "12px",
+                    fontWeight: 700,
+                    cursor: "pointer",
+                  }}
+                  onClick={() => {
+                    takeSnapshot("Lưu thủ công mốc hiện tại");
+                    showToast("Đã tạo mốc phiên bản thành công!", "success");
+                  }}
+                  title="Tạo mốc lưu phiên bản ngay bây giờ"
+                >
+                  + Tạo mốc lưu ngay
+                </button>
+                <button
+                  className="rp-panel-close-btn"
+                  onClick={() => setHistoryModalOpen(false)}
+                  type="button"
+                >
+                  ×
+                </button>
+              </div>
+            </div>
+
+            <div style={{ flex: 1, overflowY: "auto", padding: "16px 20px", display: "flex", flexDirection: "column", gap: "10px" }}>
+              {snapshots.length === 0 ? (
+                <div style={{ textAlign: "center", padding: "30px 10px", color: "#64748b", fontSize: "13px" }}>
+                  Chưa có phiên bản nào được ghi nhận trong 24 giờ qua. Mốc lưu đầu tiên sẽ tự động tạo khi bạn tùy chỉnh.
+                </div>
+              ) : (
+                snapshots.map((snap, idx) => {
+                  const isCurrent = idx === 0;
+                  const snapIds = new Set(snap.items.map((i) => i.id));
+                  const mStr = String(selMonth + 1).padStart(2, "0");
+                  const yStr = String(selYear);
+                  const foreignTasksCount = allTasks.filter((t) => {
+                    const dateStr = t.endDate || t.startDate || t.dueDate || "";
+                    if (!dateStr.startsWith(`${yStr}-${mStr}`)) return false;
+                    return !snapIds.has(t.id);
+                  }).length;
+
+                  return (
+                    <div
+                      key={snap.id}
+                      style={{
+                        borderRadius: "8px",
+                        border: isCurrent ? "1px solid #93c5fd" : "1px solid #e2e8f0",
+                        background: isCurrent ? "#f0f9ff" : "#ffffff",
+                        padding: "12px 14px",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: "12px",
+                        flexWrap: "wrap",
+                      }}
+                    >
+                      <div style={{ flex: 1, minWidth: "240px" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "3px" }}>
+                          <span style={{ fontSize: "13px", fontWeight: 700, color: "#0f172a" }}>
+                            {snap.timeStr}
+                          </span>
+                          <span style={{ fontSize: "11px", color: "#64748b" }}>
+                            {snap.dateStr}
+                          </span>
+                          <span
+                            style={{
+                              fontSize: "11px",
+                              fontWeight: 600,
+                              padding: "2px 7px",
+                              borderRadius: "4px",
+                              background: isCurrent ? "#dbeafe" : "#f1f5f9",
+                              color: isCurrent ? "#1d4ed8" : "#475569",
+                            }}
+                          >
+                            {snap.label}
+                          </span>
+                          {isCurrent && (
+                            <span style={{ fontSize: "10.5px", fontWeight: 700, padding: "1px 5px", borderRadius: "3px", background: "#bbf7d0", color: "#15803d" }}>
+                              Hiện tại
+                            </span>
+                          )}
+                        </div>
+
+                        <div style={{ fontSize: "12px", color: "#64748b" }}>
+                          <span>{snap.itemCount} mục công việc (chọn in: <strong>{snap.activeCount}</strong>)</span>
+                          {snap.planNotes ? <span> &bull; Có kế hoạch</span> : null}
+                          {snap.suggestions ? <span> &bull; Có đề xuất</span> : null}
+                        </div>
+
+                        {foreignTasksCount > 0 && !isCurrent && (
+                          <div style={{ marginTop: "4px", fontSize: "11px", color: "#b45309" }}>
+                            Phát hiện <strong>{foreignTasksCount}</strong> công việc mới nạp ngoài phiên bản này.
+                          </div>
+                        )}
+                      </div>
+
+                      <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                        {foreignTasksCount > 0 && !isCurrent && (
+                          <button
+                            type="button"
+                            style={{
+                              padding: "5px 9px",
+                              borderRadius: "6px",
+                              border: "1px solid #fecaca",
+                              background: "#fff1f2",
+                              color: "#be123c",
+                              fontSize: "11.5px",
+                              fontWeight: 600,
+                              cursor: "pointer",
+                            }}
+                            onClick={() => handleDeleteForeignTasks(snap)}
+                            title="Xóa vĩnh viễn các tác vụ phát sinh ngoài phiên bản này khỏi Firestore"
+                          >
+                            Xóa {foreignTasksCount} task lạ
+                          </button>
+                        )}
+
+                        <button
+                          type="button"
+                          style={{
+                            padding: "6px 12px",
+                            borderRadius: "6px",
+                            border: "1px solid #1e3a8a",
+                            background: isCurrent ? "#f8fafc" : "#1e3a8a",
+                            color: isCurrent ? "#1e3a8a" : "#ffffff",
+                            fontSize: "12px",
+                            fontWeight: 700,
+                            cursor: isCurrent ? "default" : "pointer",
+                            opacity: isCurrent ? 0.7 : 1,
+                          }}
+                          disabled={isCurrent}
+                          onClick={() => {
+                            restoreSnapshot(snap);
+                            setHistoryModalOpen(false);
+                          }}
+                        >
+                          {isCurrent ? "Đang áp dụng" : "Khôi phục"}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            <div style={{ padding: "12px 20px", borderTop: "1px solid #e2e8f0", background: "#f8fafc", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <span style={{ fontSize: "11.5px", color: "#64748b" }}>
+                Phím tắt: <strong>Ctrl + Z</strong> (hoặc Cmd + Z) để hoàn tác tức thì.
+              </span>
+              <button
+                type="button"
+                className="rp-btn-sm"
+                onClick={() => setHistoryModalOpen(false)}
+              >
+                Đóng
               </button>
             </div>
           </div>
