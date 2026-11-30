@@ -827,7 +827,7 @@ export default function NewsPage() {
                 className="news-tool-btn news-tool-btn-primary"
                 onClick={() => {
                   setOpenPreviewModal(false);
-                  window.location.href = '/admin/report/';
+                  window.location.href = '/admin/report/news/';
                 }}
               >
                 Đến trang Lập Báo cáo tháng

@@ -100,6 +100,21 @@ Stack: **Next.js + React + TypeScript + Firebase**
      - Tại `/admin/report/` (`NewsWebsiteReport.tsx`): Bổ sung 5 pills lọc chuyên mục; cập nhật Thẻ KPI Tổng bài viết tháng hiển thị chi tiết số lượng của cả 4 mảng; hỗ trợ nhãn `.rp-tag-type.tag-research` và `.rp-tag-type.tag-coop`.
      - Tại màn hình Tổng hợp số liệu (`ReportOverviewStats.tsx`): Thẻ Website IUH hiển thị đầy đủ số lượng Tin, TB, NCKH, Hợp tác và tổng lượt xem tháng.
    - *Kiểm thử Thực nghiệm*: Chạy `npm run build` hoàn thành với **Exit code = 0**, 0 lỗi TypeScript, 17/17 routes sinh tĩnh thành công. Bảo toàn 100% nguyên tắc thiết kế Zero Emoji.
+10. **Thiết lập URL Riêng Biệt & Độc Lập cho Từng Phân Hệ Báo Cáo (`/admin/report/`)**:
+    - *Bối cảnh & Yêu cầu*: Người dùng có nhu cầu chia sẻ trực tiếp từng phân hệ báo cáo thông qua URL chuyên biệt (thay vì mọi tab đều nằm chung 1 URL `/admin/report/` gây bất tiện khi gửi link cho đồng nghiệp hay lưu bookmark).
+    - *Kiến trúc Điều hướng & Sub-Routes Tĩnh*:
+      - Xây dựng component dùng chung [ReportHubClient.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/_components/ReportHubClient.tsx) hỗ trợ điều hướng tức thì, nhận diện tab khởi tạo (`initialTab`) và đồng bộ thời gian (tháng/năm) qua `sessionStorage` kết hợp URL parameters (`?m=...&y=...`).
+      - Tạo dynamic route tĩnh [app/admin/report/[tab]/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/[tab]/page.tsx) với `generateStaticParams()` sinh tĩnh 5 trang HTML độc lập:
+        - `http://localhost:3000/admin/report/personal/` (Báo cáo Tháng Cá nhân)
+        - `http://localhost:3000/admin/report/photo/` (Báo cáo Nhiếp ảnh)
+        - `http://localhost:3000/admin/report/news/` (Báo cáo Website IUH)
+        - `http://localhost:3000/admin/report/union/` (Báo cáo Tổ Công đoàn)
+        - `http://localhost:3000/admin/report/overview/` (Tổng hợp Số liệu)
+      - Trang gốc `/admin/report/` đóng vai trò cổng trung chuyển, mặc định mở tab Cá nhân và hỗ trợ cả query param `?tab=...` để tương thích ngược.
+    - *Nâng cấp Thao tác Người dùng*:
+      - Thanh tab chuyển đổi (`rp-hub-bar`) sử dụng thẻ `Link` của Next.js giúp cập nhật URL trên thanh địa chỉ ngay khi click mà không giật màn hình (soft navigation), hỗ trợ mở tab mới bằng chuột giữa/chuột phải.
+      - Cập nhật các đường dẫn từ `/admin/news/` và `/admin/union/` trỏ trực tiếp đến URL phân hệ tương ứng (`/admin/report/news/`, `/admin/report/union/`).
+    - *Kiểm thử & Thẩm định*: Chạy `npm run build` hoàn thành với **Exit code = 0**, sinh tĩnh toàn bộ **22/22 routes** (bao gồm 5 SSG sub-routes). Chống lỗi hồi quy tuyệt đối.
 
 ### [2026-11-30] - THIẾT LẬP KỶ LUẬT 100X ENGINEER CHO TOÀN BỘ HỆ THỐNG VÀ DỰ ÁN
 1. **Ghi nhận bài học từ [100x-engineer-skill](https://github.com/DeadInternetStudios/100x-engineer-skill)**:

@@ -1589,6 +1589,7 @@
   cursor: pointer;
   transition: all 0.15s ease;
   white-space: nowrap;
+  text-decoration: none;
 }
 
 .rp-hub-tab:hover {

@@ -859,7 +859,7 @@ export default function UnionPage() {
           <span className="union-kpi-label">Đã nạp vào Báo cáo cá nhân</span>
           <span className="union-kpi-val">{claimedCount}/{activities.length}</span>
           <span className="union-kpi-sub">
-            <Link href="/admin/report/" style={{ color: '#b91c1c', textDecoration: 'underline' }}>
+            <Link href="/admin/report/union/" style={{ color: '#b91c1c', textDecoration: 'underline' }}>
               Mục 5 Báo cáo tháng &rarr;
             </Link>
           </span>
@@ -1435,7 +1435,7 @@ export default function UnionPage() {
                 className="union-tool-btn union-tool-btn-primary"
                 onClick={() => {
                   setOpenPreviewModal(false);
-                  window.location.href = '/admin/report/';
+                  window.location.href = '/admin/report/union/';
                 }}
               >
                 Đến trang Lập Báo cáo tháng
