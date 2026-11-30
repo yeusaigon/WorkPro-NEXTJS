@@ -24,6 +24,26 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-11-30] - XÂY DỰNG TRUNG TÂM QUẢN TRỊ BÁO CÁO SỐ CHUYÊN NGHIỆP (ICC REPORT HUB) TẠI /admin/report/
+1. **Bối cảnh & Yêu cầu Nghiệp vụ**:
+   - Trước đây các tính năng báo cáo nằm rải rác ở nhiều trang con khác nhau (Báo cáo tháng cá nhân tại `/admin/report/`, Báo cáo Nhiếp ảnh dạng modal ẩn tại `/admin/schedule/`, Báo cáo Công đoàn tại `/admin/union/`, Báo cáo Tin bài Website tại `/admin/news/`).
+   - Yêu cầu xây dựng thành một **Module Báo cáo Tập trung** chuyên nghiệp, trang trọng, cho phép người dùng tùy chọn loại báo cáo mong muốn theo dạng tab phân hệ, đồng thời đồng bộ thời gian (tháng/năm) xuyên suốt giữa các báo cáo.
+2. **Kiến trúc Mô-đun hóa (Clean Architecture)**:
+   - Tái cấu trúc [app/admin/report/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/page.tsx) thành Hub điều phối trung tâm với thanh điều hướng `rp-hub-bar` cao cấp mang sắc thái hoàng gia IUH (Navy & Gold).
+   - Tách và xây dựng 5 tiểu module chuyên biệt trong thư mục `app/admin/report/_components/`:
+     - [PersonalMonthlyReport.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/_components/PersonalMonthlyReport.tsx): Báo cáo công tác tháng cá nhân chuẩn Nghị định 30/2020/NĐ-CP (5 nhóm việc, kế hoạch tháng tới, kiến nghị, xem trước A4, fullscreen drawer, xuất Word/PDF).
+     - [PhotoSpecializedReport.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/_components/PhotoSpecializedReport.tsx): Báo cáo Nhiếp ảnh đặc thù quét toàn bộ sự kiện từ Google Sheet, tự động gộp ngày thông minh, khớp nối album ảnh Google Photos, xuất Word (.docx) và nạp 1-click vào Mục I.1.
+     - [NewsWebsiteReport.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/_components/NewsWebsiteReport.tsx): Báo cáo Cập nhật Tin tức & Thông báo Cổng thông tin IUH (iuh.edu.vn), lọc theo 10 trụ cột, sao chép đoạn văn và nạp 1-click vào Mục I.1.
+     - [UnionActivityReport.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/_components/UnionActivityReport.tsx): Báo cáo Hoạt động Tổ Công đoàn theo 4 mảng (sinh hoạt, chăm lo, phong trào, thi đua), thống kê đoàn viên/nữ, xuất Word (.docx) và nạp 1-click vào Mục I.5.
+     - [ReportOverviewStats.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/_components/ReportOverviewStats.tsx): Bảng điều khiển Tổng quan số liệu tác nghiệp thời gian thực của tháng với 4 thẻ KPI tương tác cao và điều hướng nhanh 1-chạm.
+3. **Thiết kế & Tối ưu UI/UX (Tuân thủ Quy tắc 4 & 5)**:
+   - Tuyệt đối không dùng emoji; 100% icon là SVG đơn sắc chuẩn nét.
+   - Thêm bộ chuyển đổi Segmented Tabs trên thanh Hub Header lưu trạng thái hoạt động vào `localStorage`.
+   - Mở rộng [app/admin/report/report.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/report.css) với hệ thống màu hoàng gia IUH, bảng biểu sắc nét, các thẻ KPI và responsive hoàn hảo trên thiết bị di động.
+4. **Kiểm thử Thực nghiệm (Tuân thủ Kỷ luật Kỹ sư 100x)**:
+   - `next build` hoàn thành với **0 lỗi**, sinh tĩnh thành công toàn bộ **17/17 routes** trong ~900ms.
+   - Bảo toàn 100% logic báo cáo cũ, chống lỗi hồi quy tuyệt đối.
+
 ### [2026-11-30] - THIẾT LẬP KỶ LUẬT 100X ENGINEER CHO TOÀN BỘ HỆ THỐNG VÀ DỰ ÁN
 1. **Ghi nhận bài học từ [100x-engineer-skill](https://github.com/DeadInternetStudios/100x-engineer-skill)**:
    - Triệt tiêu hoàn toàn căn bệnh "vừa đá bóng vừa thổi còi" của AI trong Vibe Coding.
