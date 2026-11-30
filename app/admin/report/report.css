@@ -2004,6 +2004,16 @@
   color: #b45309;
 }
 
+.rp-tag-type.tag-research {
+  background: #f3e8ff;
+  color: #7e22ce;
+}
+
+.rp-tag-type.tag-coop {
+  background: #dcfce7;
+  color: #15803d;
+}
+
 .rp-tag-pillar {
   font-size: 11.5px;
   color: #64748b;

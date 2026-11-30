@@ -41,7 +41,7 @@ export default function ReportOverviewStats({
   // Stats states
   const [personalTasksCount, setPersonalTasksCount] = useState({ total: 0, completed: 0 });
   const [photoEventsCount, setPhotoEventsCount] = useState({ total: 0, sessions: 0 });
-  const [newsCount, setNewsCount] = useState({ total: 0, news: 0, notify: 0, views: 0 });
+  const [newsCount, setNewsCount] = useState({ total: 0, news: 0, notify: 0, research: 0, coop: 0, views: 0 });
   const [unionCount, setUnionCount] = useState({ total: 0, cost: 0, members: 0 });
 
   const loadAllStats = useCallback(async () => {
@@ -95,6 +95,8 @@ export default function ReportOverviewStats({
             total: filtered.length,
             news: filtered.filter((i) => i.type === "tin_tuc").length,
             notify: filtered.filter((i) => i.type === "thong_bao").length,
+            research: filtered.filter((i) => i.type === "nghien_cuu").length,
+            coop: filtered.filter((i) => i.type === "hop_tac").length,
             views: totalViews,
           });
         }
@@ -236,7 +238,7 @@ export default function ReportOverviewStats({
             <div className="rp-kpi-value">{newsCount.total}</div>
             <div className="rp-kpi-label">Bài viết xuất bản trên iuh.edu.vn</div>
             <div className="rp-kpi-footer">
-              <span>{newsCount.news} Tin &bull; {newsCount.notify} TB &bull; <strong>{newsCount.views.toLocaleString("vi-VN")}</strong> lượt xem</span>
+              <span>{newsCount.news} Tin &bull; {newsCount.notify} TB &bull; {newsCount.research} NCKH &bull; {newsCount.coop} Hợp tác &bull; <strong>{newsCount.views.toLocaleString("vi-VN")}</strong> lượt</span>
               <span className="rp-kpi-link">&rarr; Xem chi tiết &amp; nạp Mục I.1</span>
             </div>
           </div>

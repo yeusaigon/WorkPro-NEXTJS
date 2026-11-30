@@ -21,7 +21,7 @@ export interface IUHNewsItem {
   display_date: string;
   link: string;
   thumbnail: string;
-  type: "tin_tuc" | "thong_bao";
+  type: "tin_tuc" | "thong_bao" | "nghien_cuu" | "hop_tac";
   type_label: string;
   views?: number;
   scenario_id?: string;
@@ -66,7 +66,7 @@ export default function NewsWebsiteReport({
   const [isPushingToTasks, setIsPushingToTasks] = useState(false);
 
   // Filters
-  const [typeFilter, setTypeFilter] = useState<"all" | "tin_tuc" | "thong_bao">("all");
+  const [typeFilter, setTypeFilter] = useState<"all" | "tin_tuc" | "thong_bao" | "nghien_cuu" | "hop_tac">("all");
   const [selectedPillar, setSelectedPillar] = useState<string>("Tất cả trụ cột");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -395,6 +395,20 @@ export default function NewsWebsiteReport({
           >
             Thông báo ({monthItems.filter((i) => i.type === "thong_bao").length})
           </button>
+          <button
+            type="button"
+            className={`rp-filter-pill ${typeFilter === "nghien_cuu" ? "active" : ""}`}
+            onClick={() => setTypeFilter("nghien_cuu")}
+          >
+            Nghiên cứu ({monthItems.filter((i) => i.type === "nghien_cuu").length})
+          </button>
+          <button
+            type="button"
+            className={`rp-filter-pill ${typeFilter === "hop_tac" ? "active" : ""}`}
+            onClick={() => setTypeFilter("hop_tac")}
+          >
+            Hợp tác ({monthItems.filter((i) => i.type === "hop_tac").length})
+          </button>
         </div>
       </div>
 
@@ -408,7 +422,7 @@ export default function NewsWebsiteReport({
                 <span className="rp-sub-kpi-label">Tổng bài viết tháng {newsMonth}/{newsYear}</span>
                 <div className="rp-sub-kpi-val">{monthItems.length}</div>
                 <span className="rp-sub-kpi-sub">
-                  {monthItems.filter((i) => i.type === "tin_tuc").length} Tin tức &bull; {monthItems.filter((i) => i.type === "thong_bao").length} Thông báo
+                  {monthItems.filter((i) => i.type === "tin_tuc").length} Tin &bull; {monthItems.filter((i) => i.type === "thong_bao").length} TB &bull; {monthItems.filter((i) => i.type === "nghien_cuu").length} NCKH &bull; {monthItems.filter((i) => i.type === "hop_tac").length} Hợp tác
                 </span>
               </div>
               <div className="rp-sub-kpi-card">
@@ -432,7 +446,7 @@ export default function NewsWebsiteReport({
             <div className="rp-card">
               <div className="rp-card-header">
                 <div>
-                  <h3 className="rp-card-title">Tin tức & Thông báo Cổng thông tin IUH Tháng {newsMonth}/{newsYear}</h3>
+                  <h3 className="rp-card-title">Tin tức, Thông báo, Nghiên cứu &amp; Hợp tác Cổng thông tin IUH Tháng {newsMonth}/{newsYear}</h3>
                   <p className="rp-card-desc">
                     Dữ liệu được tự động đồng bộ từ website chính thức của Trường (iuh.edu.vn).
                   </p>
@@ -462,7 +476,7 @@ export default function NewsWebsiteReport({
                 </div>
               ) : filteredItems.length === 0 ? (
                 <div className="rp-empty-state">
-                  <span>Không có tin tức hoặc thông báo nào trong Tháng {newsMonth}/{newsYear} khớp với bộ lọc.</span>
+                  <span>Không có tin bài nào trong Tháng {newsMonth}/{newsYear} khớp với bộ lọc.</span>
                 </div>
               ) : (
                 <div className="rp-table-wrapper">
@@ -492,7 +506,15 @@ export default function NewsWebsiteReport({
                             <span className="rp-tag-date">{item.display_date}</span>
                           </td>
                           <td>
-                            <span className={`rp-tag-type ${item.type === "thong_bao" ? "tag-notify" : "tag-news"}`}>
+                            <span className={`rp-tag-type ${
+                              item.type === "thong_bao"
+                                ? "tag-notify"
+                                : item.type === "nghien_cuu"
+                                ? "tag-research"
+                                : item.type === "hop_tac"
+                                ? "tag-coop"
+                                : "tag-news"
+                            }`}>
                               {item.type_label}
                             </span>
                           </td>

@@ -308,6 +308,16 @@
   color: #b45309;
 }
 
+.news-type-badge.nghien_cuu {
+  background: #f3e8ff;
+  color: #7e22ce;
+}
+
+.news-type-badge.hop_tac {
+  background: #dcfce7;
+  color: #15803d;
+}
+
 .news-views-badge {
   display: inline-flex;
   align-items: center;

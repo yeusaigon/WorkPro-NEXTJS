@@ -13,7 +13,7 @@ export interface IUHNewsItem {
   display_date: string;
   link: string;
   thumbnail: string;
-  type: 'tin_tuc' | 'thong_bao';
+  type: 'tin_tuc' | 'thong_bao' | 'nghien_cuu' | 'hop_tac';
   type_label: string;
   views?: number;
   scenario_id?: string;
@@ -45,7 +45,7 @@ export default function NewsPage() {
   // Filters
   const [selectedYear, setSelectedYear] = useState<number>(2026);
   const [selectedMonth, setSelectedMonth] = useState<number>(11); // Default: Tháng 11
-  const [typeFilter, setTypeFilter] = useState<'all' | 'tin_tuc' | 'thong_bao'>('all');
+  const [typeFilter, setTypeFilter] = useState<'all' | 'tin_tuc' | 'thong_bao' | 'nghien_cuu' | 'hop_tac'>('all');
   const [selectedPillar, setSelectedPillar] = useState<string>('Tất cả trụ cột');
   const [searchTerm, setSearchTerm] = useState('');
   const [sortBy, setSortBy] = useState<'date_desc' | 'date_asc' | 'views_desc' | 'views_asc'>('date_desc');
@@ -199,6 +199,8 @@ export default function NewsPage() {
     const monthItems = allItems.filter((item) => item.date.startsWith(monthKey));
     const newsCount = monthItems.filter((i) => i.type === 'tin_tuc').length;
     const tbCount = monthItems.filter((i) => i.type === 'thong_bao').length;
+    const ncCount = monthItems.filter((i) => i.type === 'nghien_cuu').length;
+    const htCount = monthItems.filter((i) => i.type === 'hop_tac').length;
     const totalViews = monthItems.reduce((acc, i) => acc + (i.views || 0), 0);
     const avgViews = monthItems.length > 0 ? Math.round(totalViews / monthItems.length) : 0;
     
@@ -213,6 +215,8 @@ export default function NewsPage() {
       total: monthItems.length,
       newsCount,
       tbCount,
+      ncCount,
+      htCount,
       totalViews,
       avgViews,
       topItem: topItem as IUHNewsItem | null,
@@ -484,21 +488,35 @@ export default function NewsPage() {
               className={`news-segmented-btn ${typeFilter === 'all' ? 'active' : ''}`}
               onClick={() => setTypeFilter('all')}
             >
-              Tất cả ({filteredItems.length})
+              Tất cả ({monthStats.total})
             </button>
             <button
               type="button"
               className={`news-segmented-btn ${typeFilter === 'tin_tuc' ? 'active' : ''}`}
               onClick={() => setTypeFilter('tin_tuc')}
             >
-              Tin tức ({filteredItems.filter((i) => i.type === 'tin_tuc').length})
+              Tin tức ({monthStats.newsCount})
             </button>
             <button
               type="button"
               className={`news-segmented-btn ${typeFilter === 'thong_bao' ? 'active' : ''}`}
               onClick={() => setTypeFilter('thong_bao')}
             >
-              Thông báo ({filteredItems.filter((i) => i.type === 'thong_bao').length})
+              Thông báo ({monthStats.tbCount})
+            </button>
+            <button
+              type="button"
+              className={`news-segmented-btn ${typeFilter === 'nghien_cuu' ? 'active' : ''}`}
+              onClick={() => setTypeFilter('nghien_cuu')}
+            >
+              Nghiên cứu ({monthStats.ncCount})
+            </button>
+            <button
+              type="button"
+              className={`news-segmented-btn ${typeFilter === 'hop_tac' ? 'active' : ''}`}
+              onClick={() => setTypeFilter('hop_tac')}
+            >
+              Hợp tác ({monthStats.htCount})
             </button>
           </div>
 
@@ -519,7 +537,7 @@ export default function NewsPage() {
           <span>
             Tháng {selectedMonth < 10 ? `0${selectedMonth}` : selectedMonth}/{selectedYear}: Xuất bản{' '}
             <b className="news-banner-stat">{monthStats.total}</b> bài viết trên Cổng thông tin IUH (
-            <b>{monthStats.newsCount}</b> Tin tức, <b>{monthStats.tbCount}</b> Thông báo).
+            <b>{monthStats.newsCount}</b> Tin tức, <b>{monthStats.tbCount}</b> Thông báo, <b>{monthStats.ncCount}</b> Nghiên cứu, <b>{monthStats.htCount}</b> Hợp tác).
           </span>
           {monthStats.totalViews > 0 && (
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#0369a1', background: '#f0f9ff', border: '1px solid #bae6fd', padding: '3px 9px', borderRadius: 6, fontSize: 12, fontWeight: 600 }}>

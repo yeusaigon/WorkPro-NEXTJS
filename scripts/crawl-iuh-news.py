@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """
-Tự động thu thập tin tức và thông báo từ Cổng thông tin IUH (iuh.edu.vn)
+Tự động thu thập tin tức, thông báo, nghiên cứu và hợp tác từ Cổng thông tin IUH (iuh.edu.vn)
 Nguồn:
 1. https://iuh.edu.vn/vi/tin-tuc.html (Tin tức chính thức)
 2. https://iuh.edu.vn/vi/thong-bao.html (Thông báo điều hành & sinh viên)
-Phân loại theo 100 Kịch bản thực tế của IUH và lưu vào public/data/iuh_news.json
+3. https://iuh.edu.vn/vi/nghien-cuu.html (Tin tức Nghiên cứu & ĐMST)
+4. https://iuh.edu.vn/vi/hop-tac.html (Tin tức Hợp tác Doanh nghiệp & Quốc tế)
+Phân loại theo 10 Trụ cột chiến lược của IUH và lưu vào public/data/iuh_news.json
 """
 
 import json
@@ -26,7 +28,7 @@ HEADERS = {
 PILLARS = [
     ("1. Đào tạo & ĐBCL", ["chương trình đào tạo", "chuẩn đầu ra", "abet", "aun-qa", "fibaa", "kiểm định", "sau đại học", "thạc sĩ", "tiến sĩ", "tốt nghiệp", "trao bằng", "học liệu", "thư viện"]),
     ("2. Tuyển sinh & Khảo thí", ["đề án tuyển sinh", "tuyển sinh", "xét tuyển", "open day", "đánh giá năng lực", "điểm chuẩn", "nhập học", "tân sinh viên", "hướng nghiệp", "học bổng"]),
-    ("3. Nghiên cứu & ĐMST", ["hội thảo quốc tế", "hội thảo khoa học", "scopus", "isi", "bài báo", "sáng chế", "nckh", "euréka", "nghiệm thu", "jst-iuh", "chuyển giao công nghệ"]),
+    ("3. Nghiên cứu & ĐMST", ["hội thảo quốc tế", "hội thảo khoa học", "scopus", "isi", "bài báo", "sáng chế", "nckh", "euréka", "nghiệm thu", "jst-iuh", "chuyển giao công nghệ", "nghiên cứu"]),
     ("4. Hợp tác Doanh nghiệp", ["ký kết hợp tác", "mou", "moa", "ngày hội việc làm", "job fair", "doanh nghiệp", "tài trợ", "thực tập", "ojt", "alumni", "cựu sinh viên"]),
     ("5. Hợp tác Quốc tế", ["quốc tế", "lãnh sự quán", "đại sứ quán", "trao đổi sinh viên", "du học", "summer camp", "usaid", "jica", "song bằng", "đối tác nước ngoài"]),
     ("6. CSVC & Chuyển đổi số", ["khánh thành", "phòng thí nghiệm", "xưởng thực hành", "giảng đường", "smart classroom", "thư viện", "chuyển đổi số", "app sinh viên", "ký túc xá", "pccc", "sân bóng"]),
@@ -42,15 +44,15 @@ def clean_html(text):
     clean = re.sub(r'<.*?>', '', text)
     return unescape(clean).strip()
 
-def classify_title(title):
+def classify_title(title, default_pillar="10. Dấu ấn 70 năm & Trách nhiệm XH"):
     t_lower = title.lower()
     for pillar, keys in PILLARS:
         for k in keys:
             if k in t_lower:
                 return pillar
-    return "10. Dấu ấn 70 năm & Trách nhiệm XH"
+    return default_pillar
 
-def scrape_url(url, section_type, max_pages=6):
+def scrape_url(url, section_slug, section_type, section_label, default_pillar, max_pages=6):
     items = []
     seen = set()
 
@@ -62,7 +64,8 @@ def scrape_url(url, section_type, max_pages=6):
             cards = re.split(r'<div\s+class=[\"\x27][^\"\x27]*group\s+bg-white', html)
 
             for c in cards[1:]:
-                m_link = re.search(r'href=[\"\x27](vi/(?:tin-tuc|thong-bao)/[^\"\x27]+\.html)[\"\x27]', c)
+                # Khớp chính xác các link thuộc phân hệ chuyên mục để tránh widget sidebar
+                m_link = re.search(rf'href=[\"\x27](vi/{section_slug}/[^\"\x27]+\.html)[\"\x27]', c)
                 if not m_link:
                     continue
                 link_path = m_link.group(1)
@@ -90,9 +93,7 @@ def scrape_url(url, section_type, max_pages=6):
                 full_link = f"{BASE_URL}/{link_path}"
                 full_thumb = f"{BASE_URL}{img_src}" if img_src.startswith('/') else img_src
 
-                is_thong_bao = 'thong-bao' in link_path
-
-                category = classify_title(title)
+                category = classify_title(title, default_pillar)
 
                 items.append({
                     "id": f"iuh-{y}{m}{d}-{len(items)+1:03d}",
@@ -101,8 +102,8 @@ def scrape_url(url, section_type, max_pages=6):
                     "display_date": display_date,
                     "link": full_link,
                     "thumbnail": full_thumb,
-                    "type": "thong_bao" if is_thong_bao else "tin_tuc",
-                    "type_label": "Thông báo" if is_thong_bao else "Tin tức",
+                    "type": section_type,
+                    "type_label": section_label,
                     "category": category
                 })
         except Exception as e:
@@ -135,15 +136,21 @@ def fetch_item_views(item):
     return item
 
 def main():
-    print("=== THU THẬP TIN TỨC & THÔNG BÁO TỪ CỔNG THÔNG TIN IUH ===")
-    news = scrape_url("https://iuh.edu.vn/vi/tin-tuc.html", "tin_tuc", 8)
+    print("=== THU THẬP DỮ LIỆU TỪ CỔNG THÔNG TIN IUH ===")
+    news = scrape_url("https://iuh.edu.vn/vi/tin-tuc.html", "tin-tuc", "tin_tuc", "Tin tức", "10. Dấu ấn 70 năm & Trách nhiệm XH", 8)
     print(f"-> Thu thập được {len(news)} bài Tin tức")
 
-    tb = scrape_url("https://iuh.edu.vn/vi/thong-bao.html", "thong_bao", 6)
+    tb = scrape_url("https://iuh.edu.vn/vi/thong-bao.html", "thong-bao", "thong_bao", "Thông báo", "1. Đào tạo & ĐBCL", 6)
     print(f"-> Thu thập được {len(tb)} bài Thông báo")
 
+    nc = scrape_url("https://iuh.edu.vn/vi/nghien-cuu.html", "nghien-cuu", "nghien_cuu", "Nghiên cứu", "3. Nghiên cứu & ĐMST", 6)
+    print(f"-> Thu thập được {len(nc)} bài Nghiên cứu")
+
+    ht = scrape_url("https://iuh.edu.vn/vi/hop-tac.html", "hop-tac", "hop_tac", "Hợp tác", "4. Hợp tác Doanh nghiệp", 6)
+    print(f"-> Thu thập được {len(ht)} bài Hợp tác")
+
     all_dict = {}
-    for it in news + tb:
+    for it in news + tb + nc + ht:
         all_dict[it["link"]] = it
 
     all_list = list(all_dict.values())
@@ -161,6 +168,9 @@ def main():
         json.dump(all_list, f, ensure_ascii=False, indent=2)
 
     print(f"=> Tổng cộng đã lưu {len(all_list)} bài viết vào: {OUT_FILE}")
+
+if __name__ == "__main__":
+    main()
 
 if __name__ == "__main__":
     main()

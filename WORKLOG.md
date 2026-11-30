@@ -86,6 +86,20 @@ Stack: **Next.js + React + TypeScript + Firebase**
      - Bổ sung tùy chọn đính kèm số lượt xem vào đoạn văn tổng hợp nạp Báo cáo tháng Mục I.1 (`+ Cập nhật tin tức trên Website IUH: ... - X.XXX lượt xem`).
      - Tích hợp số lượt xem vào Thẻ KPI Website IUH trên màn hình Tổng hợp Số liệu (`ReportOverviewStats.tsx`).
    - *Kiểm thử & Thẩm định*: Chạy `npm run build` thành công 100%, 0 lỗi TypeScript, 17/17 routes sinh tĩnh trơn tru; tuân thủ nghiêm ngặt ngôn ngữ thiết kế không emoji và phân cấp bán kính bo góc.
+9. **Mở rộng Thu thập Dữ liệu Tin tức Cổng thông tin IUH: Nghiên cứu & Hợp tác**:
+   - *Bối cảnh & Yêu cầu*: Bổ sung cào tự động 2 phân hệ chuyên môn quan trọng từ Cổng thông tin IUH:
+     - `https://iuh.edu.vn/vi/nghien-cuu.html` (Hoạt động Khoa học Công nghệ, Hội thảo quốc tế & Đổi mới sáng tạo).
+     - `https://iuh.edu.vn/vi/hop-tac.html` (Hoạt động Hợp tác Doanh nghiệp, Kết nối Cựu người học & Hợp tác Quốc tế).
+   - *Cơ chế Cào chuyên biệt chống lặp chéo*:
+     - Nâng cấp [scripts/crawl-iuh-news.py](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/scripts/crawl-iuh-news.py) với bộ lọc regex chuyên biệt theo slug từng phân hệ (`vi/nghien-cuu/` và `vi/hop-tac/`), loại bỏ hoàn toàn việc bị trùng lặp với các widget tin sidebar.
+     - Phân loại tự động 4 nhóm: `tin_tuc` (Tin tức), `thong_bao` (Thông báo), `nghien_cuu` (Nghiên cứu), `hop_tac` (Hợp tác).
+     - Tự động gắn trụ cột phát triển mặc định thích hợp (`3. Nghiên cứu & ĐMST` cho Nghiên cứu, `4. Hợp tác Doanh nghiệp` cho Hợp tác) kết hợp nhận diện từ khóa nâng cao.
+     - Đồng bộ lấy số lượt xem thực tế bằng đa luồng 15 workers cho cả 370 bài viết vào [public/data/iuh_news.json](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/public/data/iuh_news.json) (~4.46 triệu lượt xem).
+   - *Cập nhật Giao diện & Trải nghiệm Người dùng*:
+     - Tại `/admin/news/`: Nâng cấp bộ nút phân loại Segmented Tabs với 5 tùy chọn (`Tất cả`, `Tin tức`, `Thông báo`, `Nghiên cứu`, `Hợp tác`); cập nhật banner thống kê phân rã số lượng từng mảng; bổ sung style badge `.news-type-badge.nghien_cuu` (tím nhã) và `.news-type-badge.hop_tac` (xanh lá nhã).
+     - Tại `/admin/report/` (`NewsWebsiteReport.tsx`): Bổ sung 5 pills lọc chuyên mục; cập nhật Thẻ KPI Tổng bài viết tháng hiển thị chi tiết số lượng của cả 4 mảng; hỗ trợ nhãn `.rp-tag-type.tag-research` và `.rp-tag-type.tag-coop`.
+     - Tại màn hình Tổng hợp số liệu (`ReportOverviewStats.tsx`): Thẻ Website IUH hiển thị đầy đủ số lượng Tin, TB, NCKH, Hợp tác và tổng lượt xem tháng.
+   - *Kiểm thử Thực nghiệm*: Chạy `npm run build` hoàn thành với **Exit code = 0**, 0 lỗi TypeScript, 17/17 routes sinh tĩnh thành công. Bảo toàn 100% nguyên tắc thiết kế Zero Emoji.
 
 ### [2026-11-30] - THIẾT LẬP KỶ LUẬT 100X ENGINEER CHO TOÀN BỘ HỆ THỐNG VÀ DỰ ÁN
 1. **Ghi nhận bài học từ [100x-engineer-skill](https://github.com/DeadInternetStudios/100x-engineer-skill)**:
