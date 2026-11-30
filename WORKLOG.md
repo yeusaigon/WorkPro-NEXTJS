@@ -11,10 +11,26 @@ Stack: **Next.js + React + TypeScript + Firebase**
 3. **Bảo mật**: Không bao giờ commit file chứa thông tin nhạy cảm (`.env.local`, file chứng thực riêng tư).
 4. **Tuyệt đối KHÔNG SỬ DỤNG EMOJI**: Giữ vững ngôn ngữ thiết kế nghiêm túc, chuẩn mực hành chính, tối giản, thanh lịch của cơ quan. Tuyệt đối không dùng các biểu tượng cảm xúc (emoji) trong giao diện, tiêu đề, nút bấm, nhãn danh mục hay văn bản báo cáo. Mọi icon chỉ sử dụng SVG đơn sắc tối giản.
 5. **Tuyệt đối KHÔNG DÙNG MÔ TẢ SÁO RỖNG & KHÔNG TRÙNG LẶP NỘI DUNG**: Không đưa các đoạn văn mô tả dài dòng, sáo rỗng, giải thích điều hiển nhiên vào giao diện (như các banner giải thích quy trình lòng vòng, câu khẩu hiệu chung chung). Các thiết kế, nhãn, nút bấm hoặc nội dung hiển thị KHÔNG ĐƯỢC LẶP LẠI hay trùng lặp nhau giữa các thành phần. Mọi chi tiết trên màn hình phải thực chất, trực quan, tinh gọn và phục vụ trực tiếp cho tác nghiệp chuyên môn của người quản lý.
+6. **Kỷ luật Kỹ sư 100x & Không Hồi quy (100x Engineer Discipline)** (Tham khảo [100x-engineer-skill](https://github.com/DeadInternetStudios/100x-engineer-skill)):
+   - **Tuyệt đối không "vừa đá bóng vừa thổi còi"**: Không bao giờ kết luận "đã hoàn thành 100%" nếu chưa chạy build/test thực nghiệm thành công (Exit Code = 0).
+   - **Quy trình 5 bước nghiêm ngặt**:
+     - *Bóc tách task*: Chia nhỏ yêu cầu phức tạp thành từng phần có kiểm soát (`update_steps`).
+     - *Code & Xác minh thực tế*: Chạy `next build` / test thực tế sau mỗi thay đổi lớn, kiểm tra log lỗi, không đoán mò.
+     - *Review chéo & Chống hồi quy*: Kiểm tra `git diff` để đảm bảo không phá vỡ logic cũ hoặc module lân cận.
+     - *Kiểm thử UI & Responsive*: Luôn kiểm tra bố cục tối giản và tương thích trên di động ($\le 640\text{px}$).
+     - *Nghiệm thu minh bạch*: Báo cáo cụ thể file đã sửa, kết quả test và cập nhật đầy đủ nhật ký phát triển.
 
 ---
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
+
+### [2026-11-30] - THIẾT LẬP KỶ LUẬT 100X ENGINEER CHO TOÀN BỘ HỆ THỐNG VÀ DỰ ÁN
+1. **Ghi nhận bài học từ [100x-engineer-skill](https://github.com/DeadInternetStudios/100x-engineer-skill)**:
+   - Triệt tiêu hoàn toàn căn bệnh "vừa đá bóng vừa thổi còi" của AI trong Vibe Coding.
+   - Bổ sung Điều 6 vào `WORKFLOW RULES` bắt buộc tuân thủ quy trình 5 bước: Bóc tách task -> Xác minh thực nghiệm -> Review chéo chống hồi quy -> Kiểm thử thị giác UI & Responsive -> Nghiệm thu minh bạch.
+2. **Thiết lập cấu hình phần mềm toàn cục (Global Software Configuration)**:
+   - Tạo file rule toàn cục `~/.gemini/config/rules/100x-engineer.md` tự động kích hoạt (`always_on`) cho mọi phiên làm việc.
+   - Tạo skill toàn cục `~/.gemini/config/skills/100x-engineer/SKILL.md` sẵn sàng tái sử dụng trên mọi dự án.
 
 ### [2026-11-29] - TỐI ƯU TỐC ĐỘ TẢI LỊCH GOOGLE SHEET TẠI TRANG LỊCH TÁC NGHIỆP (/admin/schedule/)
 1. **Khắc phục request Google Sheet bị tải lặp & chồng chéo**:
