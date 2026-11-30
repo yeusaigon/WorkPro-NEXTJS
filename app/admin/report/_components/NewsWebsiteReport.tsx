@@ -5,6 +5,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { addDoc, collection, getDocs } from "firebase/firestore";
 import { getFirebaseDb } from "@/lib/firebase";
 import NewsComparisonView from "./NewsComparisonView";
+import NewsDirectorReportView from "./NewsDirectorReportView";
+import { exportNewsListExcel } from "@/lib/news-excel-export";
 
 interface NewsWebsiteReportProps {
   user: any;
@@ -65,6 +67,7 @@ export default function NewsWebsiteReport({
   const [loading, setLoading] = useState(false);
   const [allItems, setAllItems] = useState<IUHNewsItem[]>([]);
   const [isPushingToTasks, setIsPushingToTasks] = useState(false);
+  const [isExportingExcel, setIsExportingExcel] = useState(false);
 
   // Filters
   const [typeFilter, setTypeFilter] = useState<"all" | "tin_tuc" | "thong_bao" | "nghien_cuu" | "hop_tac">("all");
@@ -74,8 +77,8 @@ export default function NewsWebsiteReport({
   const [sortBy, setSortBy] = useState<"date_desc" | "date_asc" | "views_desc" | "views_asc">("date_desc");
   const [includeViewsInReport, setIncludeViewsInReport] = useState<boolean>(true);
 
-  // Sub-tabs: "list" | "summary" | "compare"
-  const [activeTab, setActiveTab] = useState<"list" | "summary" | "compare">("list");
+  // Sub-tabs: "list" | "director" | "summary" | "compare"
+  const [activeTab, setActiveTab] = useState<"list" | "director" | "summary" | "compare">("list");
 
   // Load news data
   const loadNewsData = useCallback(async () => {
@@ -214,6 +217,25 @@ export default function NewsWebsiteReport({
     showToast(`Đã sao chép ${selectedList.length} dòng tin bài vào bộ nhớ tạm!`, "success");
   };
 
+  // Export Excel (.xlsx) using ExcelJS
+  const handleExportExcel = async () => {
+    if (selectedList.length === 0) {
+      showToast("Chưa chọn tin bài nào để xuất Excel.", "warning");
+      return;
+    }
+
+    setIsExportingExcel(true);
+    try {
+      await exportNewsListExcel(selectedList, newsMonth, newsYear);
+      showToast(`Đã tải xuống file Excel (.xlsx) cho ${selectedList.length} tin bài!`, "success");
+    } catch (err) {
+      console.error("Lỗi xuất Excel:", err);
+      showToast("Có lỗi xảy ra khi tạo file Excel.", "error");
+    } finally {
+      setIsExportingExcel(false);
+    }
+  };
+
   // Push to Personal Monthly Tasks (Section I.1)
   const handlePushToTasks = async () => {
     if (!user) {
@@ -270,6 +292,13 @@ export default function NewsWebsiteReport({
           </button>
           <button
             type="button"
+            className={`rp-sub-tab ${activeTab === "director" ? "active" : ""}`}
+            onClick={() => setActiveTab("director")}
+          >
+            <span className="rp-sub-tab-title">Báo cáo Đặc thù Giám đốc</span>
+          </button>
+          <button
+            type="button"
             className={`rp-sub-tab ${activeTab === "summary" ? "active" : ""}`}
             onClick={() => setActiveTab("summary")}
           >
@@ -284,7 +313,7 @@ export default function NewsWebsiteReport({
           </button>
         </div>
 
-        {activeTab !== "compare" && (
+        {(activeTab === "list" || activeTab === "summary") && (
           <div className="rp-sub-toolbar-right">
             <button
               type="button"
@@ -298,6 +327,23 @@ export default function NewsWebsiteReport({
                 <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
               </svg>
               <span>Sao chép</span>
+            </button>
+
+            <button
+              type="button"
+              className="rp-btn-action rp-btn-download"
+              onClick={handleExportExcel}
+              disabled={isExportingExcel || selectedList.length === 0}
+              title="Tải danh sách tin bài dạng file Excel (.xlsx)"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="8" y1="13" x2="16" y2="13" />
+                <line x1="8" y1="17" x2="16" y2="17" />
+                <line x1="10" y1="9" x2="8" y2="9" />
+              </svg>
+              <span>{isExportingExcel ? "Đang xuất..." : "Xuất Excel (.xlsx)"}</span>
             </button>
 
             <button
@@ -564,6 +610,17 @@ export default function NewsWebsiteReport({
               )}
             </div>
           </>
+        )}
+
+        {activeTab === "director" && (
+          <NewsDirectorReportView
+            user={user}
+            monthItems={monthItems}
+            allItems={allItems}
+            selMonth={selMonth}
+            selYear={selYear}
+            showToast={showToast}
+          />
         )}
 
         {activeTab === "summary" && (

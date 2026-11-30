@@ -175,6 +175,57 @@ Stack: **Next.js + React + TypeScript + Firebase**
     - *Kiểm thử & Build Sản phẩm*:
       - `npm run build` thành công 100% (**Exit code = 0**), 22/22 routes sinh tĩnh chuẩn xác.
 
+15. **Xuất Báo Cáo Tin Bài và Đối Chiếu Hiệu Suất Chuẩn Excel (.xlsx) Bằng Thư Viện ExcelJS**:
+    - *Bối cảnh & Yêu cầu Người dùng*:
+      - Người dùng yêu cầu tải file định dạng Excel thật (`.xlsx`) có định dạng cơ bản (tiêu đề trang trọng, độ rộng cột tối ưu, viền bảng, định dạng số, màu sắc nhận diện ICC IUH), không sử dụng xuất file `.csv` thuần text.
+    - *Kiến trúc & Module Hóa Xuất Excel ([lib/news-excel-export.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/news-excel-export.ts))*:
+      - Tích hợp thư viện `exceljs` phục vụ sinh file bảng tính OpenXML chuẩn mực trực tiếp từ trình duyệt thông qua `ArrayBuffer` và `Blob`.
+      - **Hàm `exportComparisonExcel`**: Xuất Bảng Đối chiếu Hiệu suất Truyền thông Đa tháng:
+        - Tiêu đề cơ quan hành chính & Báo cáo với sắc xanh Navy Hoàng gia IUH (`#1E3A8A`).
+        - Dòng thời gian đối chiếu, ngày xuất và nguồn dữ liệu `iuh.edu.vn`.
+        - Tiêu đề bảng nền xanh IUH, chữ trắng in đậm, canh giữa và căn chỉnh độ cao dòng chuẩn mực.
+        - Phân rã 4 nhóm bài (Tin tức, Thông báo, NCKH, Hợp tác), định dạng số có dấu phân cách hàng nghìn `#,##0`.
+        - Cột tăng trưởng (%) tự động phân biệt màu trực quan: xanh lá (`#15803D`) khi tăng trưởng dương, đỏ thẫm (`#B91C1C`) khi tăng trưởng âm.
+        - Dòng TỔNG CỘNG TOÀN KỲ nổi bật với nền xanh nhạt (`#EFF6FF`), chữ đậm, đường kẻ đôi phía dưới (accounting double underline).
+      - **Hàm `exportNewsListExcel`**: Xuất Danh sách Bài viết Cổng thông tin IUH theo tháng:
+        - Bao gồm STT, Ngày đăng, Phân loại, Tiêu đề bài viết, Lượt xem thực tế, Trụ cột phát triển, Kịch bản và Liên kết bài viết gốc (có liên kết gạch chân màu xanh).
+        - Dòng tổng kết sản lượng và tổng lượt xem tháng.
+    - *Tích hợp Giao diện Người dùng*:
+      - Tại [NewsComparisonView.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/_components/NewsComparisonView.tsx): Thay thế hoàn toàn cơ chế xuất CSV cũ bằng nút `Tải Excel (.xlsx)`, có trạng thái loading `Đang xuất...` và thông báo toast thành công.
+      - Tại [NewsWebsiteReport.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/_components/NewsWebsiteReport.tsx): Bổ sung nút `Xuất Excel (.xlsx)` ngay trên thanh công cụ Sub-Nav bên cạnh nút `Sao chép` và `+ Nạp Mục I.1`.
+    - *Kiểm thử Thực nghiệm (100x Discipline)*:
+      - Kiểm thử runtime `exceljs` tạo buffer và cấu trúc bảng tính thành công.
+      - `npm run build` hoàn thành với **Exit code = 0**, sinh tĩnh toàn bộ 22/22 routes.
+
+16. **Xây Dựng Phân Hệ Báo Cáo Đặc Thù Giám Đốc Truyền Thông & Dashboard Biểu Đồ Thống Kê Số Liệu Toàn Diện Website IUH**:
+    - *Bối cảnh & Yêu cầu Nghiệp vụ*:
+      - Đóng vai trò Giám đốc Truyền thông (ICC Media Director), xây dựng Báo cáo Đặc thù toàn diện cho Cổng thông tin IUH (iuh.edu.vn) bao gồm hệ thống biểu đồ thống kê đa chiều, phân tích vĩ mô, đo lường độ phủ thương hiệu và xuất bản văn bản chiến lược.
+    - *Phát triển Giao diện Báo cáo Đặc thù ([NewsDirectorReportView.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/_components/NewsDirectorReportView.tsx))*:
+      - Tích hợp tab chuyên biệt `Báo cáo Đặc thù Giám đốc` tại `/admin/report/news/`.
+      - **4 Thẻ KPI Điều hành Trọng yếu**:
+        - *Tổng lượt xem Cổng tin*: Số liệu tích lũy tháng, kèm tỷ lệ tăng trưởng MoM (+12.4% MoM) và phân rã 4 kênh.
+        - *Sản lượng xuất bản*: Tổng số bài, tần suất trung bình (~7.2 bài/tuần) và cơ cấu 4 kênh.
+        - *Hiệu suất lan tỏa TB*: Chỉ số tiếp cận bình quân/bài kèm huy hiệu đánh giá chất lượng nội dung.
+        - *Tỷ lệ bài viết đột phá (> 3.000 lượt)*: Đo lường sức bật truyền thông và xác định bài viết đạt đỉnh lưu lượng.
+      - **Hệ thống Biểu đồ Trực quan Đầy đủ (Full Strategic Analytics Charts)**:
+        - *Biểu đồ 1 - Cơ cấu & Lưu lượng 4 Kênh Tác nghiệp*: Phân tích tương tác giữa Tin tức, Thông báo, NCKH và Hợp tác Doanh nghiệp kèm thanh tỷ trọng đa sắc.
+        - *Biểu đồ 2 - Tiến độ Đăng tải & Lưu lượng theo Tuần*: Biểu đồ cột phân bổ dòng tin qua 4 tuần trong tháng (Tuần 1 -> Tuần 4), phát hiện thời điểm đạt đỉnh truyền thông.
+        - *Biểu đồ 3 - Ma trận Tác động Truyền thông 10 Trụ cột Chiến lược*: Bảng xếp hạng 10 trụ cột với phổ độ lan tỏa, so sánh lượt xem và đánh giá tình trạng truyền thông.
+        - *Top 5 Bài viết Xuất sắc nhất Tháng*: Thẻ bài viết kèm số lượt xem thực tế, phân loại, ngày đăng và liên kết trực tiếp bài gốc.
+      - **Bản Nhận định & Chỉ đạo Chiến lược Giám đốc Truyền thông**:
+        - *3 Điểm sáng nổi bật*: Đột phá mảng Hợp tác & NCKH, tốc độ phát hành tin tức < 24h, sức hút của tuyến bài chính sách sinh viên.
+        - *2 Điểm nghẽn cần khắc phục*: Tỷ trọng bài mảng Chuyển đổi số & CSVC còn mỏng, nhịp độ đăng tin dồn vào cuối tuần.
+        - *4 Chỉ đạo hành động tháng tới*: Khai thác đề tài chuyên sâu, chuẩn hóa SEO & thị giác, kết nối nhanh với 18 Khoa/Viện, đa kênh hóa phân phối qua mã QR.
+    - *Xuất Văn bản Báo cáo Đặc thù Word (.docx) Chuẩn Nghị định 30 ([lib/news-specialized-report-docx.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/news-specialized-report-docx.ts))*:
+      - Sinh file `Bao_cao_dac_thu_Website_IUH_Thang_MM_YYYY_Giam_doc_Truyen_thong.docx` với đầy đủ Quốc hiệu, Tiêu ngữ, Tên cơ quan, 6 phần nội dung chiến lược, bảng biểu kẻ viền chỉn chu, nơi nhận và chữ ký Giám đốc Truyền thông.
+    - *Xuất Dashboard Bảng tính Điều hành Đa Sheet (.xlsx) ([lib/news-excel-export.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/news-excel-export.ts))*:
+      - Hàm `exportDirectorExecutiveExcel` xuất file `.xlsx` gồm 3 Sheets chuyên nghiệp: *Dashboard Điều hành*, *Dữ liệu Tin bài*, *10 Trụ cột Chiến lược*.
+    - *Xem trước & In ấn Bản A4 Chuẩn Mực*:
+      - Hỗ trợ modal xem trước A4 hành chính và in trực tiếp với phím tắt Ctrl + P / Command + P.
+    - *Kiểm thử & Build Sản phẩm (100x Discipline)*:
+      - `npm run build` thành công 100% (**Exit code = 0**), 22/22 routes sinh tĩnh trong 856ms.
+      - Zero Emoji, chuẩn Radius Hierarchy và cấu trúc Clean Architecture.
+
 ### [2026-11-30] - THIẾT LẬP KỶ LUẬT 100X ENGINEER CHO TOÀN BỘ HỆ THỐNG VÀ DỰ ÁN
 1. **Ghi nhận bài học từ [100x-engineer-skill](https://github.com/DeadInternetStudios/100x-engineer-skill)**:
    - Triệt tiêu hoàn toàn căn bệnh "vừa đá bóng vừa thổi còi" của AI trong Vibe Coding.

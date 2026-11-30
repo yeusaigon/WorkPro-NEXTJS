@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { addDoc, collection } from "firebase/firestore";
 import { getFirebaseDb } from "@/lib/firebase";
 import { IUHNewsItem } from "./NewsWebsiteReport";
+import { exportComparisonExcel } from "@/lib/news-excel-export";
 
 interface NewsComparisonViewProps {
   user: any;
@@ -105,6 +106,7 @@ export default function NewsComparisonView({
   const [chartType, setChartType] = useState<"articles" | "views">("articles");
   const [showSummaryDrawer, setShowSummaryDrawer] = useState<boolean>(false);
   const [isPushingToTasks, setIsPushingToTasks] = useState(false);
+  const [isExportingExcel, setIsExportingExcel] = useState(false);
 
   // 1. Group all available data by "YYYY-MM"
   const monthlyDataMap = useMemo(() => {
@@ -456,56 +458,23 @@ export default function NewsComparisonView({
     showToast(`Đã sao chép báo cáo đối chiếu ${comparisonData.length} tháng vào bộ nhớ tạm!`, "success");
   };
 
-  // Export CSV
-  const handleExportCSV = () => {
+  // Export Excel (.xlsx) using ExcelJS
+  const handleExportExcel = async () => {
     if (comparisonData.length < 2) {
       showToast("Vui lòng chọn ít nhất 2 tháng để xuất dữ liệu.", "warning");
       return;
     }
 
-    const headers = [
-      "Tháng / Năm",
-      "Tổng bài viết",
-      "Tin tức",
-      "Thông báo",
-      "Nghiên cứu",
-      "Hợp tác",
-      "Tổng lượt xem",
-      "Lượt xem TB / bài",
-      "Tăng trưởng lượt xem (%)",
-      "Bài viết xem nhiều nhất",
-      "Lượt xem bài top",
-      "Liên kết bài top",
-    ];
-
-    const rows = comparisonData.map((d) => [
-      `"${d.label}"`,
-      d.totalArticles,
-      d.countNews,
-      d.countNotify,
-      d.countResearch,
-      d.countCoop,
-      d.totalViews,
-      d.avgViews,
-      d.viewsGrowth !== null ? `"${d.viewsGrowth}%"` : `"Kỳ cơ sở"`,
-      `"${(d.topArticle?.title || "").replace(/"/g, '""')}"`,
-      d.topArticle?.views || 0,
-      `"${d.topArticle?.link || ""}"`,
-    ]);
-
-    const csvContent = "\uFEFF" + [headers.join(","), ...rows.map((r) => r.join(","))].join("\r\n");
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    const timestamp = new Date().toISOString().slice(0, 10);
-    link.setAttribute("href", url);
-    link.setAttribute("download", `Bao_cao_so_sanh_hieu_suat_website_IUH_${timestamp}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-
-    showToast("Đã tải xuống file CSV đối chiếu hiệu suất tin tức!", "success");
+    setIsExportingExcel(true);
+    try {
+      await exportComparisonExcel(comparisonData, aggregateMetrics);
+      showToast("Đã tải xuống file Excel (.xlsx) đối chiếu hiệu suất tin tức!", "success");
+    } catch (err) {
+      console.error("Lỗi xuất Excel:", err);
+      showToast("Có lỗi xảy ra khi tạo file Excel.", "error");
+    } finally {
+      setIsExportingExcel(false);
+    }
   };
 
   // Push to Personal Monthly Tasks (Section I.1)
@@ -599,16 +568,18 @@ export default function NewsComparisonView({
           <button
             type="button"
             className="rp-btn-action rp-btn-download"
-            onClick={handleExportCSV}
-            disabled={comparisonData.length < 2}
-            title="Tải bảng đối chiếu dạng file Excel / CSV (UTF-8)"
+            onClick={handleExportExcel}
+            disabled={isExportingExcel || comparisonData.length < 2}
+            title="Tải bảng đối chiếu dạng file Excel (.xlsx) chuẩn ICC"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="7 10 12 15 17 10" />
-              <line x1="12" y1="15" x2="12" y2="3" />
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="8" y1="13" x2="16" y2="13" />
+              <line x1="8" y1="17" x2="16" y2="17" />
+              <line x1="10" y1="9" x2="8" y2="9" />
             </svg>
-            <span>Tải Excel</span>
+            <span>{isExportingExcel ? "Đang xuất..." : "Tải Excel (.xlsx)"}</span>
           </button>
 
           <button
