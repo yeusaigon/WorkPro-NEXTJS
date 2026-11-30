@@ -136,24 +136,9 @@ export default function ReportPage() {
 
   return (
     <div className="rp-root">
-      {/* ═══ GLOBAL REPORT HUB HEADER ═══ */}
-      <header className="rp-hub-bar">
-        <div className="rp-hub-title-box">
-          <div className="rp-hub-title">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fcb625" strokeWidth="2.3">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-              <polyline points="14 2 14 8 20 8" />
-              <line x1="16" y1="13" x2="8" y2="13" />
-              <line x1="16" y1="17" x2="8" y2="17" />
-              <polyline points="10 9 9 9 8 9" />
-            </svg>
-            <span>Cổng Quản trị Báo cáo ICC</span>
-          </div>
-          <span className="rp-hub-badge">Hệ thống số</span>
-        </div>
-
-        {/* Report Type Selector Tabs */}
-        <nav className="rp-hub-nav" aria-label="Lựa chọn loại báo cáo">
+      {/* ═══ THANH CHUYỂN PHÂN HỆ BÁO CÁO TINH GỌN ═══ */}
+      <nav className="rp-hub-bar" aria-label="Lựa chọn loại báo cáo">
+        <div className="rp-hub-nav">
           {HUB_TABS.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
@@ -169,8 +154,8 @@ export default function ReportPage() {
               </button>
             );
           })}
-        </nav>
-      </header>
+        </div>
+      </nav>
 
       {/* ═══ GLOBAL TOAST NOTIFICATION ═══ */}
       {toast && (

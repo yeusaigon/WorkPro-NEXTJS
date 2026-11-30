@@ -43,6 +43,10 @@ Stack: **Next.js + React + TypeScript + Firebase**
 4. **Kiểm thử Thực nghiệm (Tuân thủ Kỷ luật Kỹ sư 100x)**:
    - `next build` hoàn thành với **0 lỗi**, sinh tĩnh thành công toàn bộ **17/17 routes** trong ~900ms.
    - Bảo toàn 100% logic báo cáo cũ, chống lỗi hồi quy tuyệt đối.
+5. **Tinh giản Thiết kế Thực tế & Triệt tiêu Màu mè**:
+   - Loại bỏ hoàn toàn khối tiêu đề `Cổng Quản trị Báo cáo ICC` và huy hiệu `Hệ thống số` cùng dải màu gradient trên đầu trang theo đúng góp ý của người dùng.
+   - Chuyển thanh chuyển phân hệ (`rp-hub-bar`) thành thanh tab phẳng (flat toolbar), tối giản, gọn gàng, nền trắng tinh tế, chỉ giữ các nút tab thực tế giúp tiết kiệm tối đa diện tích màn hình.
+   - Loại bỏ banner mô tả sáo rỗng trong phần Tổng quan số liệu tác nghiệp, chỉ giữ lại các thẻ KPI tương tác trực tiếp.
 
 ### [2026-11-30] - THIẾT LẬP KỶ LUẬT 100X ENGINEER CHO TOÀN BỘ HỆ THỐNG VÀ DỰ ÁN
 1. **Ghi nhận bài học từ [100x-engineer-skill](https://github.com/DeadInternetStudios/100x-engineer-skill)**:

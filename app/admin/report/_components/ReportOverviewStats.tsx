@@ -258,34 +258,6 @@ export default function ReportOverviewStats({
             </div>
           </div>
         </div>
-
-        {/* Action Guide & Quick Access Banner */}
-        <div className="rp-overview-banner">
-          <div className="rp-overview-banner-content">
-            <h3 className="rp-overview-banner-title">Trung tâm Quản trị Báo cáo số ICC (ICC Report Hub)</h3>
-            <p className="rp-overview-banner-desc">
-              Hệ thống đã chuẩn hóa toàn bộ các loại báo cáo chuyên môn của Trung tâm Thông tin và Truyền thông vào một điểm quản trị tập trung. 
-              Bạn có thể dễ dàng chuyển đổi giữa các loại báo cáo bên trên để trích xuất dữ liệu, nạp chéo giữa các mục và xuất bản văn bản chuẩn mẫu Nghị định 30/2020/NĐ-CP.
-            </p>
-            <div className="rp-overview-banner-btns">
-              <button
-                type="button"
-                className="rp-btn-preset-primary"
-                onClick={() => onNavigateTab("personal")}
-              >
-                Lập Báo cáo Tháng cá nhân (A4 & .docx)
-              </button>
-              <button
-                type="button"
-                className="rp-btn-action"
-                style={{ background: "#fff" }}
-                onClick={() => onNavigateTab("photo")}
-              >
-                Báo cáo Chụp hình Sự kiện (.docx)
-              </button>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   );
