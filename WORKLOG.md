@@ -129,31 +129,33 @@ Stack: **Next.js + React + TypeScript + Firebase**
       - Nút `Khôi phục`: 1-click đưa toàn bộ nội dung, thứ tự và lựa chọn công việc về đúng mốc thời gian đó; tự động đồng bộ ngay lên Cloud.
       - **Tự động phát hiện tác vụ lạ**: Nếu trong hệ thống phát hiện có các công việc mới được nạp sau mốc phiên bản đó (do lỡ tay nạp nhầm), hệ thống sẽ cảnh báo số lượng tác vụ lạ và cung cấp nút `Xóa task lạ` để dọn sạch hoàn toàn các công việc nạp nhầm khỏi Firestore.
     - *Kiểm thử*: Chạy `npm run build` thành công 100% (**Exit code = 0**), sinh tĩnh toàn bộ 22/22 routes, không phát sinh lỗi TypeScript. Tuân thủ tuyệt đối quy tắc Zero Emoji.
-132: 12. **Tính Năng So Sánh Hiệu Suất Tin Tức Đa Tháng & Biểu Đồ Trực Quan tại `/admin/report/news/`**:
-133:     - *Bối cảnh & Yêu cầu Nghiệp vụ*: Người dùng cần đối chiếu hiệu suất tin bài truyền thông giữa các tháng (chọn ít nhất 2 tháng), phân tích sản lượng, lượt xem, tăng trưởng, trực quan hóa bằng biểu đồ, đồng thời có thể sao chép văn bản, tải file Excel/CSV hoặc nạp trực tiếp vào Báo cáo tháng Mục I.1.
-134:     - *Kiến trúc & Phân tách Thành phần*:
-135:       - Xây dựng component độc lập [NewsComparisonView.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/_components/NewsComparisonView.tsx) cách ly hoàn toàn logic phân tích đa tháng, giúp giữ code sạch và dễ bảo trì.
-136:       - Tích hợp tab thứ ba `So sánh Hiệu suất (Đa tháng)` vào [NewsWebsiteReport.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/_components/NewsWebsiteReport.tsx).
-137:     - *Bộ chọn Tháng Linh hoạt & Presets Tiện ích*:
-138:       - Tự động trích xuất toàn bộ các mốc tháng có dữ liệu từ `public/data/iuh_news.json`.
-139:       - 4 nút chọn nhanh (Presets): `3 tháng gần nhất`, `6 tháng gần nhất`, `Năm 2026`, `So cùng kỳ (YoY)`.
-140:       - Dàn chip chọn tháng tương tác trực quan hiển thị số lượng bài viết của từng tháng, cho phép chọn linh hoạt bất kỳ tổ hợp tháng nào.
-141:       - Cơ chế cảnh báo kiểm định: Yêu cầu chọn tối thiểu 2 tháng để kích hoạt tính toán đối chiếu và vẽ biểu đồ.
-142:     - *Biểu đồ Hiệu suất Thuần SVG / CSS (Pure Responsive SVG & CSS)*:
-143:       - Không phụ thuộc thư viện bên thứ 3 cồng kềnh; tải nhanh, hiển thị sắc nét trên mọi độ phân giải màn hình.
-144:       - **Biểu đồ Sản lượng bài viết**: Cột phân tầng xếp chồng thể hiện cấu trúc 4 loại tin bài (Tin tức - Xanh dương, Thông báo - Vàng hổ phách, Nghiên cứu - Xanh ngọc, Hợp tác - Tím).
-145:       - **Biểu đồ Lượt xem & Lượt xem TB**: Cột kép trực quan đối chiếu tổng dung lượng lượt xem và hiệu suất trung bình mỗi bài viết qua từng tháng.
-146:       - Thanh chuyển đổi tab biểu đồ và chú giải (legend) chuẩn mực.
-147:     - *Thẻ KPI & Bảng Dữ liệu Đối chiếu Ma trận*:
-148:       - 4 Thẻ KPI giai đoạn: Tổng bài viết toàn kỳ, Tổng lượt xem, Tháng đạt đỉnh lưu lượng, Tỷ lệ tăng trưởng từ kỳ đầu đến kỳ cuối.
-149:       - Bảng ma trận chi tiết: Tháng/Năm, Tổng bài, Cơ cấu phân loại (pills), Tổng lượt xem, Lượt xem TB, Tỷ lệ tăng trưởng % (badges xanh lá / đỏ), Bài viết xem nhiều nhất tháng kèm liên kết ngoài.
-150:     - *Hành động Xuất & Đồng bộ Dữ liệu Thực tế*:
-151:       - **Sao chép văn bản**: Tự động sinh báo cáo đối chiếu định dạng hành chính chuẩn mực, có thể dán ngay vào biên bản họp hoặc báo cáo giao ban.
-152:       - **Tải file Excel / CSV**: Xuất file `.csv` chuẩn UTF-8 BOM, mở trực tiếp trên Excel tiếng Việt không bị lỗi font.
-153:       - **+ Nạp vào Mục I.1**: 1-click lưu trữ toàn bộ nội dung phân tích đối chiếu vào công việc cá nhân Firestore (`users/{uid}/tasks`, phân loại `tin_bai`, trạng thái `done`).
-154:     - *Kiểm thử & Tuân thủ Thiết kế*:
-155:       - Chạy `npm run build` hoàn thành với **Exit code = 0**, 0 lỗi TypeScript, 22/22 routes SSG hợp lệ.
-156:       - Tuân thủ nghiêm ngặt kỷ luật thiết kế: Zero emoji, 100% monochrome SVG icons, chuẩn phân cấp bán kính bo góc (12px - 8px - 6px - 4px - 0px).
+12. **Tính Năng So Sánh Hiệu Suất Tin Tức Đa Tháng & Biểu Đồ Trực Quan tại `/admin/report/news/`**:
+    - *Bối cảnh & Yêu cầu Nghiệp vụ*: Người dùng cần đối chiếu hiệu suất tin bài truyền thông giữa các tháng (chọn ít nhất 2 tháng), phân tích sản lượng, lượt xem, tăng trưởng, trực quan hóa bằng biểu đồ, đồng thời có thể sao chép văn bản, tải file Excel/CSV hoặc nạp trực tiếp vào Báo cáo tháng Mục I.1.
+    - *Kiến trúc & Phân tách Thành phần*:
+      - Xây dựng component độc lập [NewsComparisonView.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/_components/NewsComparisonView.tsx) cách ly hoàn toàn logic phân tích đa tháng, giúp giữ code sạch và dễ bảo trì.
+      - Tích hợp tab thứ ba `So sánh Hiệu suất (Đa tháng)` vào [NewsWebsiteReport.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/_components/NewsWebsiteReport.tsx).
+    - *Kiểm thử*: Chạy `npm run build` thành công 100% (**Exit code = 0**).
+
+13. **Cải Tiến Trải Nghiệm & Thiết Kế Thông Minh, Đơn Giản, Thân Thiện cho Phân Hệ So Sánh Hiệu Suất Đa Tháng**:
+    - *Bối cảnh & Vấn đề Cần Khắc phục*:
+      - Phiên bản ban đầu hiển thị tràn lan hơn 80 nút chọn tháng lịch sử (từ 1956 đến 2026) trong hộp cuộn chật hẹp, gây cảm giác rối mắt, khó định vị và nặng nề cho người dùng.
+      - Thiếu phần nhận định tự động (smart insights) dẫn đến việc người quản lý phải tự đối chiếu các con số thô.
+    - *Cải tiến 2 Chế độ So sánh Trực quan (Smart Dual-Mode Navigation)*:
+      - **Chế độ 1: So sánh Đối đầu 2 Tháng (A vs B - Head-to-Head)**:
+        - Thiết kế 2 thẻ chọn Kỳ báo cáo (Tháng A) và Kỳ đối chứng (Tháng B) với huy hiệu `ĐỐI CHIẾU` ở giữa.
+        - Cung cấp 3 nút gợi ý so sánh 1-chạm: `So với Tháng liền trước`, `So với Cùng kỳ năm ngoái (YoY)` và `So với Tháng đạt đỉnh`.
+        - Bổ sung **Bảng So sánh Đối đầu Trực quan**: Hiển thị bảng 5 cột đối chiếu trực tiếp từng chỉ số (Sản lượng tin bài, Tin tức, Thông báo, NCKH, Hợp tác, Tổng lượt xem, Lượt xem TB/bài, Bài xem nhiều nhất) kèm thước đo chênh lệch ($\Delta$ Số lượng và % Biến động với badge màu sắc trang nhã).
+      - **Chế độ 2: Chuỗi Thời gian (Timeline Grid Mode)**:
+        - Cung cấp các mốc nhanh: `3 tháng gần nhất`, `6 tháng gần nhất`, `Cả năm 2026`, `Quý 4`, `Quý 3`.
+        - Thay thế toàn bộ 80 nút cũ bằng **Lưới 12 Tháng Trực quan (Interactive 12-Month Calendar Grid)**: Chỉ hiển thị các tháng trong năm được chọn, có số lượng bài viết của từng tháng và trạng thái chọn/bỏ chọn rõ ràng.
+    - *Thẻ Nhận định Hiệu suất Trọng tâm (Smart Executive Insights Banner)*:
+      - Tự động phân tích và sinh ra 3 điểm sáng quan trọng nhất: Mức biến động lưu lượng lượt xem kèm tỷ lệ tăng/giảm %, Cơ cấu sản lượng xuất bản và Bài viết có sức lan tỏa tốt nhất giai đoạn.
+    - *Tinh giản Giao diện (Friendly, Uncluttered Layout)*:
+      - Chuyển phần Văn bản Tóm lược Hành chính thành hộp đóng/mở linh hoạt (Collapsible Drawer) giúp giữ màn hình thoáng đãng, tập trung vào số liệu và biểu đồ.
+      - Đồng bộ hệ thống nút bấm hành động (Sao chép nhận định, Tải Excel, Nạp Mục I.1) lên thanh header tiện ích.
+    - *Kiểm thử Thực nghiệm (100x Discipline)*:
+      - `next build` hoàn thành với **Exit code = 0** trong 2.0s, 0 lỗi TypeScript, 22/22 SSG routes sinh tĩnh thành công.
+      - Tuân thủ nghiêm ngặt chuẩn Radius Hierarchy (Frame `12px`, Card `8px`, Control `6px`, Badge `4px`, Flush `0px`) và Zero Emoji.
 157: 
 158: ### [2026-11-30] - THIẾT LẬP KỶ LUẬT 100X ENGINEER CHO TOÀN BỘ HỆ THỐNG VÀ DỰ ÁN
 1. **Ghi nhận bài học từ [100x-engineer-skill](https://github.com/DeadInternetStudios/100x-engineer-skill)**:
