@@ -129,8 +129,33 @@ Stack: **Next.js + React + TypeScript + Firebase**
       - Nút `Khôi phục`: 1-click đưa toàn bộ nội dung, thứ tự và lựa chọn công việc về đúng mốc thời gian đó; tự động đồng bộ ngay lên Cloud.
       - **Tự động phát hiện tác vụ lạ**: Nếu trong hệ thống phát hiện có các công việc mới được nạp sau mốc phiên bản đó (do lỡ tay nạp nhầm), hệ thống sẽ cảnh báo số lượng tác vụ lạ và cung cấp nút `Xóa task lạ` để dọn sạch hoàn toàn các công việc nạp nhầm khỏi Firestore.
     - *Kiểm thử*: Chạy `npm run build` thành công 100% (**Exit code = 0**), sinh tĩnh toàn bộ 22/22 routes, không phát sinh lỗi TypeScript. Tuân thủ tuyệt đối quy tắc Zero Emoji.
-
-### [2026-11-30] - THIẾT LẬP KỶ LUẬT 100X ENGINEER CHO TOÀN BỘ HỆ THỐNG VÀ DỰ ÁN
+132: 12. **Tính Năng So Sánh Hiệu Suất Tin Tức Đa Tháng & Biểu Đồ Trực Quan tại `/admin/report/news/`**:
+133:     - *Bối cảnh & Yêu cầu Nghiệp vụ*: Người dùng cần đối chiếu hiệu suất tin bài truyền thông giữa các tháng (chọn ít nhất 2 tháng), phân tích sản lượng, lượt xem, tăng trưởng, trực quan hóa bằng biểu đồ, đồng thời có thể sao chép văn bản, tải file Excel/CSV hoặc nạp trực tiếp vào Báo cáo tháng Mục I.1.
+134:     - *Kiến trúc & Phân tách Thành phần*:
+135:       - Xây dựng component độc lập [NewsComparisonView.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/_components/NewsComparisonView.tsx) cách ly hoàn toàn logic phân tích đa tháng, giúp giữ code sạch và dễ bảo trì.
+136:       - Tích hợp tab thứ ba `So sánh Hiệu suất (Đa tháng)` vào [NewsWebsiteReport.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/_components/NewsWebsiteReport.tsx).
+137:     - *Bộ chọn Tháng Linh hoạt & Presets Tiện ích*:
+138:       - Tự động trích xuất toàn bộ các mốc tháng có dữ liệu từ `public/data/iuh_news.json`.
+139:       - 4 nút chọn nhanh (Presets): `3 tháng gần nhất`, `6 tháng gần nhất`, `Năm 2026`, `So cùng kỳ (YoY)`.
+140:       - Dàn chip chọn tháng tương tác trực quan hiển thị số lượng bài viết của từng tháng, cho phép chọn linh hoạt bất kỳ tổ hợp tháng nào.
+141:       - Cơ chế cảnh báo kiểm định: Yêu cầu chọn tối thiểu 2 tháng để kích hoạt tính toán đối chiếu và vẽ biểu đồ.
+142:     - *Biểu đồ Hiệu suất Thuần SVG / CSS (Pure Responsive SVG & CSS)*:
+143:       - Không phụ thuộc thư viện bên thứ 3 cồng kềnh; tải nhanh, hiển thị sắc nét trên mọi độ phân giải màn hình.
+144:       - **Biểu đồ Sản lượng bài viết**: Cột phân tầng xếp chồng thể hiện cấu trúc 4 loại tin bài (Tin tức - Xanh dương, Thông báo - Vàng hổ phách, Nghiên cứu - Xanh ngọc, Hợp tác - Tím).
+145:       - **Biểu đồ Lượt xem & Lượt xem TB**: Cột kép trực quan đối chiếu tổng dung lượng lượt xem và hiệu suất trung bình mỗi bài viết qua từng tháng.
+146:       - Thanh chuyển đổi tab biểu đồ và chú giải (legend) chuẩn mực.
+147:     - *Thẻ KPI & Bảng Dữ liệu Đối chiếu Ma trận*:
+148:       - 4 Thẻ KPI giai đoạn: Tổng bài viết toàn kỳ, Tổng lượt xem, Tháng đạt đỉnh lưu lượng, Tỷ lệ tăng trưởng từ kỳ đầu đến kỳ cuối.
+149:       - Bảng ma trận chi tiết: Tháng/Năm, Tổng bài, Cơ cấu phân loại (pills), Tổng lượt xem, Lượt xem TB, Tỷ lệ tăng trưởng % (badges xanh lá / đỏ), Bài viết xem nhiều nhất tháng kèm liên kết ngoài.
+150:     - *Hành động Xuất & Đồng bộ Dữ liệu Thực tế*:
+151:       - **Sao chép văn bản**: Tự động sinh báo cáo đối chiếu định dạng hành chính chuẩn mực, có thể dán ngay vào biên bản họp hoặc báo cáo giao ban.
+152:       - **Tải file Excel / CSV**: Xuất file `.csv` chuẩn UTF-8 BOM, mở trực tiếp trên Excel tiếng Việt không bị lỗi font.
+153:       - **+ Nạp vào Mục I.1**: 1-click lưu trữ toàn bộ nội dung phân tích đối chiếu vào công việc cá nhân Firestore (`users/{uid}/tasks`, phân loại `tin_bai`, trạng thái `done`).
+154:     - *Kiểm thử & Tuân thủ Thiết kế*:
+155:       - Chạy `npm run build` hoàn thành với **Exit code = 0**, 0 lỗi TypeScript, 22/22 routes SSG hợp lệ.
+156:       - Tuân thủ nghiêm ngặt kỷ luật thiết kế: Zero emoji, 100% monochrome SVG icons, chuẩn phân cấp bán kính bo góc (12px - 8px - 6px - 4px - 0px).
+157: 
+158: ### [2026-11-30] - THIẾT LẬP KỶ LUẬT 100X ENGINEER CHO TOÀN BỘ HỆ THỐNG VÀ DỰ ÁN
 1. **Ghi nhận bài học từ [100x-engineer-skill](https://github.com/DeadInternetStudios/100x-engineer-skill)**:
    - Triệt tiêu hoàn toàn căn bệnh "vừa đá bóng vừa thổi còi" của AI trong Vibe Coding.
    - Bổ sung Điều 6 vào `WORKFLOW RULES` bắt buộc tuân thủ quy trình 5 bước: Bóc tách task -> Xác minh thực nghiệm -> Review chéo chống hồi quy -> Kiểm thử thị giác UI & Responsive -> Nghiệm thu minh bạch.

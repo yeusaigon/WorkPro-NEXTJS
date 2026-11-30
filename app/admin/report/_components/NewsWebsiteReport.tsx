@@ -4,6 +4,7 @@ import "../report.css";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { addDoc, collection, getDocs } from "firebase/firestore";
 import { getFirebaseDb } from "@/lib/firebase";
+import NewsComparisonView from "./NewsComparisonView";
 
 interface NewsWebsiteReportProps {
   user: any;
@@ -73,8 +74,8 @@ export default function NewsWebsiteReport({
   const [sortBy, setSortBy] = useState<"date_desc" | "date_asc" | "views_desc" | "views_asc">("date_desc");
   const [includeViewsInReport, setIncludeViewsInReport] = useState<boolean>(true);
 
-  // Sub-tabs: "list" | "summary"
-  const [activeTab, setActiveTab] = useState<"list" | "summary">("list");
+  // Sub-tabs: "list" | "summary" | "compare"
+  const [activeTab, setActiveTab] = useState<"list" | "summary" | "compare">("list");
 
   // Load news data
   const loadNewsData = useCallback(async () => {
@@ -257,100 +258,118 @@ export default function NewsWebsiteReport({
   return (
     <div className="rp-sub-module">
       {/* ── Control Bar ── */}
-      <div className="rp-sub-toolbar">
-        <div className="rp-sub-toolbar-left">
-          <div className="rp-select-group">
-            <span className="rp-select-label">Tháng:</span>
-            <select
-              className="rp-select"
-              value={selMonth}
-              onChange={(e) => setSelMonth(Number(e.target.value))}
-            >
-              {MONTH_LABELS.map((m, idx) => (
-                <option key={idx} value={idx}>{m}</option>
-              ))}
-            </select>
-            <select
-              className="rp-select"
-              value={selYear}
-              onChange={(e) => setSelYear(Number(e.target.value))}
-            >
-              {[2025, 2026, 2027].map((y) => (
-                <option key={y} value={y}>{y}</option>
-              ))}
-            </select>
+      {activeTab !== "compare" ? (
+        <div className="rp-sub-toolbar">
+          <div className="rp-sub-toolbar-left">
+            <div className="rp-select-group">
+              <span className="rp-select-label">Tháng:</span>
+              <select
+                className="rp-select"
+                value={selMonth}
+                onChange={(e) => setSelMonth(Number(e.target.value))}
+              >
+                {MONTH_LABELS.map((m, idx) => (
+                  <option key={idx} value={idx}>{m}</option>
+                ))}
+              </select>
+              <select
+                className="rp-select"
+                value={selYear}
+                onChange={(e) => setSelYear(Number(e.target.value))}
+              >
+                {[2025, 2026, 2027].map((y) => (
+                  <option key={y} value={y}>{y}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="rp-toolbar-divider" />
+
+            {/* Quick Pillar Filter */}
+            <div className="rp-select-group">
+              <select
+                className="rp-select"
+                value={selectedPillar}
+                onChange={(e) => setSelectedPillar(e.target.value)}
+              >
+                {PILLARS_LIST.map((p) => (
+                  <option key={p} value={p}>{p}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="rp-select-group">
+              <span className="rp-select-label">Sắp xếp:</span>
+              <select
+                className="rp-select"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as any)}
+              >
+                <option value="date_desc">Mới nhất</option>
+                <option value="date_asc">Cũ nhất</option>
+                <option value="views_desc">Xem nhiều nhất</option>
+                <option value="views_asc">Xem ít nhất</option>
+              </select>
+            </div>
+
+            <input
+              type="text"
+              className="rp-input-search"
+              placeholder="Tìm kiếm tin bài..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
           </div>
 
-          <div className="rp-toolbar-divider" />
-
-          {/* Quick Pillar Filter */}
-          <div className="rp-select-group">
-            <select
-              className="rp-select"
-              value={selectedPillar}
-              onChange={(e) => setSelectedPillar(e.target.value)}
+          <div className="rp-sub-toolbar-right">
+            <button
+              type="button"
+              className="rp-btn-action rp-btn-copy"
+              onClick={handleCopy}
+              disabled={selectedList.length === 0}
+              title="Sao chép các dòng tin bài đã chọn vào bộ nhớ tạm"
             >
-              {PILLARS_LIST.map((p) => (
-                <option key={p} value={p}>{p}</option>
-              ))}
-            </select>
-          </div>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              <span>Sao chép đoạn văn</span>
+            </button>
 
-          <div className="rp-select-group">
-            <span className="rp-select-label">Sắp xếp:</span>
-            <select
-              className="rp-select"
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as any)}
+            <button
+              type="button"
+              className="rp-btn-action rp-btn-push"
+              onClick={handlePushToTasks}
+              disabled={isPushingToTasks || selectedList.length === 0}
+              title="Nạp các tin bài đã chọn vào Công việc & Báo cáo tháng Mục I.1"
             >
-              <option value="date_desc">Mới nhất</option>
-              <option value="date_asc">Cũ nhất</option>
-              <option value="views_desc">Xem nhiều nhất</option>
-              <option value="views_asc">Xem ít nhất</option>
-            </select>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="8.5" cy="7" r="4" />
+                <line x1="20" y1="8" x2="20" y2="14" />
+                <line x1="23" y1="11" x2="17" y2="11" />
+              </svg>
+              <span>{isPushingToTasks ? "Đang nạp..." : "+ Nạp vào Mục I.1"}</span>
+            </button>
           </div>
-
-          <input
-            type="text"
-            className="rp-input-search"
-            placeholder="Tìm kiếm tin bài..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
         </div>
-
-        <div className="rp-sub-toolbar-right">
-          <button
-            type="button"
-            className="rp-btn-action rp-btn-copy"
-            onClick={handleCopy}
-            disabled={selectedList.length === 0}
-            title="Sao chép các dòng tin bài đã chọn vào bộ nhớ tạm"
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-            </svg>
-            <span>Sao chép đoạn văn</span>
-          </button>
-
-          <button
-            type="button"
-            className="rp-btn-action rp-btn-push"
-            onClick={handlePushToTasks}
-            disabled={isPushingToTasks || selectedList.length === 0}
-            title="Nạp các tin bài đã chọn vào Công việc & Báo cáo tháng Mục I.1"
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-              <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-              <circle cx="8.5" cy="7" r="4" />
-              <line x1="20" y1="8" x2="20" y2="14" />
-              <line x1="23" y1="11" x2="17" y2="11" />
-            </svg>
-            <span>{isPushingToTasks ? "Đang nạp..." : "+ Nạp vào Mục I.1"}</span>
-          </button>
+      ) : (
+        <div className="rp-sub-toolbar rp-sub-toolbar-compare">
+          <div className="rp-sub-toolbar-left">
+            <span className="rp-compare-toolbar-badge">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <path d="M18 20V10M12 20V4M6 20v-6" />
+              </svg>
+              <span>Chế độ Đối chiếu Hiệu suất Đa tháng Cổng thông tin IUH (iuh.edu.vn)</span>
+            </span>
+          </div>
+          <div className="rp-sub-toolbar-right">
+            <span className="rp-compare-toolbar-meta">
+              Tổng số tin bài hệ thống: <strong>{allItems.length}</strong> bài viết
+            </span>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* ── Sub Navigation Tabs ── */}
       <div className="rp-sub-nav">
@@ -370,46 +389,55 @@ export default function NewsWebsiteReport({
           >
             <span className="rp-sub-tab-title">Đoạn văn Tổng hợp (Mục I.1)</span>
           </button>
+          <button
+            type="button"
+            className={`rp-sub-tab ${activeTab === "compare" ? "active" : ""}`}
+            onClick={() => setActiveTab("compare")}
+          >
+            <span className="rp-sub-tab-title">So sánh Hiệu suất (Đa tháng)</span>
+          </button>
         </div>
 
-        {/* Type Filter Pills */}
-        <div className="rp-filter-pills">
-          <button
-            type="button"
-            className={`rp-filter-pill ${typeFilter === "all" ? "active" : ""}`}
-            onClick={() => setTypeFilter("all")}
-          >
-            Tất cả ({monthItems.length})
-          </button>
-          <button
-            type="button"
-            className={`rp-filter-pill ${typeFilter === "tin_tuc" ? "active" : ""}`}
-            onClick={() => setTypeFilter("tin_tuc")}
-          >
-            Tin tức ({monthItems.filter((i) => i.type === "tin_tuc").length})
-          </button>
-          <button
-            type="button"
-            className={`rp-filter-pill ${typeFilter === "thong_bao" ? "active" : ""}`}
-            onClick={() => setTypeFilter("thong_bao")}
-          >
-            Thông báo ({monthItems.filter((i) => i.type === "thong_bao").length})
-          </button>
-          <button
-            type="button"
-            className={`rp-filter-pill ${typeFilter === "nghien_cuu" ? "active" : ""}`}
-            onClick={() => setTypeFilter("nghien_cuu")}
-          >
-            Nghiên cứu ({monthItems.filter((i) => i.type === "nghien_cuu").length})
-          </button>
-          <button
-            type="button"
-            className={`rp-filter-pill ${typeFilter === "hop_tac" ? "active" : ""}`}
-            onClick={() => setTypeFilter("hop_tac")}
-          >
-            Hợp tác ({monthItems.filter((i) => i.type === "hop_tac").length})
-          </button>
-        </div>
+        {/* Type Filter Pills (shown when viewing list) */}
+        {activeTab === "list" && (
+          <div className="rp-filter-pills">
+            <button
+              type="button"
+              className={`rp-filter-pill ${typeFilter === "all" ? "active" : ""}`}
+              onClick={() => setTypeFilter("all")}
+            >
+              Tất cả ({monthItems.length})
+            </button>
+            <button
+              type="button"
+              className={`rp-filter-pill ${typeFilter === "tin_tuc" ? "active" : ""}`}
+              onClick={() => setTypeFilter("tin_tuc")}
+            >
+              Tin tức ({monthItems.filter((i) => i.type === "tin_tuc").length})
+            </button>
+            <button
+              type="button"
+              className={`rp-filter-pill ${typeFilter === "thong_bao" ? "active" : ""}`}
+              onClick={() => setTypeFilter("thong_bao")}
+            >
+              Thông báo ({monthItems.filter((i) => i.type === "thong_bao").length})
+            </button>
+            <button
+              type="button"
+              className={`rp-filter-pill ${typeFilter === "nghien_cuu" ? "active" : ""}`}
+              onClick={() => setTypeFilter("nghien_cuu")}
+            >
+              Nghiên cứu ({monthItems.filter((i) => i.type === "nghien_cuu").length})
+            </button>
+            <button
+              type="button"
+              className={`rp-filter-pill ${typeFilter === "hop_tac" ? "active" : ""}`}
+              onClick={() => setTypeFilter("hop_tac")}
+            >
+              Hợp tác ({monthItems.filter((i) => i.type === "hop_tac").length})
+            </button>
+          </div>
+        )}
       </div>
 
       {/* ── Main Tab Contents ── */}
@@ -609,6 +637,16 @@ export default function NewsWebsiteReport({
               placeholder="Chưa có tin bài nào được chọn..."
             />
           </div>
+        )}
+
+        {activeTab === "compare" && (
+          <NewsComparisonView
+            user={user}
+            allItems={allItems}
+            selMonth={selMonth}
+            selYear={selYear}
+            showToast={showToast}
+          />
         )}
       </div>
     </div>
