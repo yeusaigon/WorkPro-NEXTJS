@@ -1484,10 +1484,14 @@
   width: 100%;
   border-collapse: collapse;
   margin-bottom: 16px;
+  border: none !important;
+  outline: none !important;
 }
 
+.rp-icc-header-tbl tr,
 .rp-icc-header-tbl td {
   border: none !important;
+  outline: none !important;
   padding: 2px 4px;
   vertical-align: top;
 }
@@ -1532,10 +1536,14 @@
   border-collapse: collapse;
   margin-top: 32px;
   page-break-inside: avoid;
+  border: none !important;
+  outline: none !important;
 }
 
+.rp-icc-sig-tbl tr,
 .rp-icc-sig-tbl td {
   border: none !important;
+  outline: none !important;
   vertical-align: top;
 }
 

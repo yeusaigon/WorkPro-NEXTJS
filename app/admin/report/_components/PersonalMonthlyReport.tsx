@@ -965,16 +965,16 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
     let sigHtml = "";
     if (config.showApprover) {
       sigHtml = `
-        <table class="sig-tbl">
-          <tr>
-            <td style="width:36%;font-size:11pt;">${recipientHtml}</td>
-            <td style="width:32%;text-align:center;">
+        <table class="sig-tbl" style="border:none!important;outline:none!important;">
+          <tr style="border:none!important;">
+            <td style="width:36%;font-size:11pt;border:none!important;">${recipientHtml}</td>
+            <td style="width:32%;text-align:center;border:none!important;">
               <b>${config.creatorSignLabel || "NGƯỜI BÁO CÁO"}</b><br>
               <i>${config.creatorSignNote || "(Ký và ghi rõ họ tên)"}</i>
               <div style="height:55px;"></div>
               <b>${config.creatorName}</b>
             </td>
-            <td style="width:32%;text-align:center;">
+            <td style="width:32%;text-align:center;border:none!important;">
               <b>${config.approverTitle || "GIÁM ĐỐC TRUNG TÂM"}</b><br>
               <i>${config.approverSignNote || "(Ký và ghi rõ họ tên)"}</i>
               <div style="height:55px;"></div>
@@ -985,10 +985,10 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
       `;
     } else {
       sigHtml = `
-        <table class="sig-tbl">
-          <tr>
-            <td style="width:45%;font-size:11pt;">${recipientHtml}</td>
-            <td style="width:55%;text-align:center;">
+        <table class="sig-tbl" style="border:none!important;outline:none!important;">
+          <tr style="border:none!important;">
+            <td style="width:45%;font-size:11pt;border:none!important;">${recipientHtml}</td>
+            <td style="width:55%;text-align:center;border:none!important;">
               <b>${config.creatorSignLabel || "NGƯỜI BÁO CÁO"}</b><br>
               <i>${config.creatorSignNote || "(Ký và ghi rõ họ tên)"}</i>
               <div style="height:55px;"></div>
@@ -1067,11 +1067,11 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
         }
       });
       bodyHtml += `<div class="sec-title">I. Nội dung chi tiết:</div>`;
-      bodyHtml += `<table><thead><tr><th class="col-stt">STT</th><th class="col-desc">Nội dung công việc</th><th class="col-date">Bắt đầu</th><th class="col-date">Kết thúc</th><th class="col-note">Ghi chú/Phối hợp</th></tr></thead><tbody>${tableRowsHtml}</tbody></table>`;
+      bodyHtml += `<table class="data-tbl"><thead><tr><th class="col-stt">STT</th><th class="col-desc">Nội dung công việc</th><th class="col-date">Bắt đầu</th><th class="col-date">Kết thúc</th><th class="col-note">Ghi chú/Phối hợp</th></tr></thead><tbody>${tableRowsHtml}</tbody></table>`;
       bodyHtml += `<div class="sec-title">II. Đề xuất/Kiến nghị:</div><div class="suggest-text">${suggestions || "Không có."}</div>`;
     }
 
-    const printHtml = `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>Báo cáo tháng ${monthLabel}/${selYear}</title><style>@page{size:A4;margin:20mm 18mm 20mm 20mm}*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Times New Roman',serif;font-size:13pt;line-height:1.35;color:#000;padding:0}.header-tbl{width:100%;border-collapse:collapse;margin-bottom:16px}.header-tbl td{border:none!important;vertical-align:top;padding:2px}.unit{font-size:11pt;text-align:center}.dept{font-size:11pt;font-weight:700;text-align:center}.country{font-size:11.5pt;font-weight:700;text-align:center}.motto{font-size:12pt;font-weight:700;text-align:center}.line{width:110px;height:1px;background:#000;margin:2px auto 4px auto}.so{font-size:11pt;font-style:italic;text-align:center}.date{font-size:11.5pt;font-style:italic;text-align:center}.title-wrap{text-align:center;margin:16px 0 10px}.title{font-size:14pt;font-weight:700}.subtitle{font-size:13pt;font-weight:700}.author{font-size:12pt;font-style:italic;margin-top:4px}.sec-title{font-weight:700;font-size:13pt;margin:12px 0 4px}.group-title{font-weight:700;font-size:13pt;margin:8px 0 2px}.item-line{margin:3px 0 3px 20px;text-align:justify;font-size:13pt;font-weight:normal}table{width:100%;border-collapse:collapse;border:1px solid #000;margin:10px 0;font-size:11pt}th{border:1px solid #000;padding:6px;background:#f3f4f6;font-weight:700}td{border:1px solid #000;padding:6px;vertical-align:top}.col-stt{width:40px;text-align:center}.col-desc{text-align:justify}.col-date{width:96px;text-align:center}.col-note{width:112px;text-align:center}.group-cell{font-weight:700;background:#f8fafc;text-align:left}.sig-tbl{width:100%;border-collapse:collapse;margin-top:32px;page-break-inside:avoid}.sig-tbl td{border:none!important;vertical-align:top}</style></head><body><table class="header-tbl"><tr><td style="width:48%"><div class="unit">${config.unit}</div><div class="dept">${config.dept}</div><div class="line"></div><div class="so">${reportDocNo}</div></td><td style="width:52%"><div class="country">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div><div class="motto">Độc lập - Tự do - Hạnh phúc</div><div class="line"></div><div class="date">${reportDateStr}</div></td></tr></table><div class="title-wrap"><div class="title">${config.customTitle || `BÁO CÁO HOẠT ĐỘNG THÁNG ${monthLabel}/${selYear}`}</div><div class="subtitle">VÀ KẾ HOẠCH THÁNG ${nextMonthLabel}/${nextYear}</div><div class="author">(Người thực hiện: ${config.creatorName} - ${config.creatorTitle})</div></div><div class="body-content">${bodyHtml}</div>${sigHtml}</body></html>`;
+    const printHtml = `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>Báo cáo tháng ${monthLabel}/${selYear}</title><style>@page{size:A4;margin:20mm 18mm 20mm 20mm}*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Times New Roman',serif;font-size:13pt;line-height:1.35;color:#000;padding:0}.header-tbl{width:100%;border-collapse:collapse;margin-bottom:16px;border:none!important;outline:none!important}.header-tbl tr, .header-tbl td{border:none!important;outline:none!important;vertical-align:top;padding:2px}.unit{font-size:11pt;text-align:center}.dept{font-size:11pt;font-weight:700;text-align:center}.country{font-size:11.5pt;font-weight:700;text-align:center}.motto{font-size:12pt;font-weight:700;text-align:center}.line{width:110px;height:1px;background:#000;margin:2px auto 4px auto}.so{font-size:11pt;font-style:italic;text-align:center}.date{font-size:11.5pt;font-style:italic;text-align:center}.title-wrap{text-align:center;margin:16px 0 10px}.title{font-size:14pt;font-weight:700}.subtitle{font-size:13pt;font-weight:700}.author{font-size:12pt;font-style:italic;margin-top:4px}.sec-title{font-weight:700;font-size:13pt;margin:12px 0 4px}.group-title{font-weight:700;font-size:13pt;margin:8px 0 2px}.item-line{margin:3px 0 3px 20px;text-align:justify;font-size:13pt;font-weight:normal}.data-tbl{width:100%;border-collapse:collapse;border:1px solid #000;margin:10px 0;font-size:11pt}.data-tbl th{border:1px solid #000;padding:6px;background:#f3f4f6;font-weight:700}.data-tbl td{border:1px solid #000;padding:6px;vertical-align:top}.col-stt{width:40px;text-align:center}.col-desc{text-align:justify}.col-date{width:96px;text-align:center}.col-note{width:112px;text-align:center}.group-cell{font-weight:700;background:#f8fafc;text-align:left}.sig-tbl{width:100%;border-collapse:collapse;margin-top:32px;page-break-inside:avoid;border:none!important;outline:none!important}.sig-tbl tr, .sig-tbl td{border:none!important;outline:none!important;vertical-align:top}</style></head><body><table class="header-tbl" style="border:none!important;outline:none!important;"><tr><td style="width:48%;border:none!important;"><div class="unit">${config.unit}</div><div class="dept">${config.dept}</div><div class="line"></div><div class="so">${reportDocNo}</div></td><td style="width:52%;border:none!important;"><div class="country">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div><div class="motto">Độc lập - Tự do - Hạnh phúc</div><div class="line"></div><div class="date">${reportDateStr}</div></td></tr></table><div class="title-wrap"><div class="title">${config.customTitle || `BÁO CÁO HOẠT ĐỘNG THÁNG ${monthLabel}/${selYear}`}</div><div class="subtitle">VÀ KẾ HOẠCH THÁNG ${nextMonthLabel}/${nextYear}</div><div class="author">(Người thực hiện: ${config.creatorName} - ${config.creatorTitle})</div></div><div class="body-content">${bodyHtml}</div>${sigHtml}</body></html>`;
 
     const printWindow = window.open("", "_blank");
     if (printWindow) {

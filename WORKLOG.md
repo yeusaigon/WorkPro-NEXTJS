@@ -52,6 +52,13 @@ Stack: **Next.js + React + TypeScript + Firebase**
    - Triệt tiêu lỗi lồng hai container `.rp-root` vào nhau (chuyển container con thành `.rp-personal-module`), giải quyết triệt để lỗi góc vuông và góc bo tròn lồng nhau chồng chéo.
    - Chuẩn hóa toàn bộ hệ số bo góc: Khung ngoài `12px`, Thẻ nội dung `8px`, Bộ điều khiển tương tác (button, input, select) `6px`, Nhãn badge/tag `4px`, Cạnh tiếp giáp mép `0px`.
    - Xóa bỏ toàn bộ các bo tròn bong bóng tùy tiện (`20px`, `16px`, `14px`, `999px`) mang lại diện mạo phẳng, sắc sảo, nghiêm trang chuẩn mực hành chính.
+7. **Khắc phục Triệt để Lỗi Xuất hiện 2 Đường Viền Đen khi In / Xuất PDF**:
+   - *Hiện trạng phát hiện qua ảnh chụp*: Khi bấm `In / PDF`, quanh khối tiêu đề cơ quan và Quốc hiệu / Tiêu ngữ xuất hiện 2 đường viền đen ngang trên/dưới và viền dọc bên trái tạo thành khung hộp bao quanh.
+   - *Nguyên nhân kỹ thuật*: Trong template in ấn `printHtml` của [PersonalMonthlyReport.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/_components/PersonalMonthlyReport.tsx), quy tắc CSS chung `table { border: 1px solid #000; }` đã tự động áp dụng viền đen lên thẻ `<table class="header-tbl">` và `<table class="sig-tbl">`. Dù `td` đã bỏ viền nhưng bản thân thẻ `table` cha vẫn bị đóng khung 1px solid đen.
+   - *Xử lý triệt để*:
+     - Phân định rõ ràng: Thẻ `table` có viền chỉ áp dụng cho bảng dữ liệu chi tiết (`table.data-tbl`).
+     - Áp đặt `border: none !important; outline: none !important;` cho toàn bộ thẻ `table`, `tr`, `td` của cả bảng tiêu đề hành chính (`header-tbl`) và bảng chữ ký (`sig-tbl`), cả trong CSS template in ấn lẫn style nội tuyến trực tiếp.
+     - Đồng bộ quy chuẩn vào class `.rp-icc-header-tbl` và `.rp-icc-sig-tbl` trong [app/admin/report/report.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/report.css). Văn bản in ra sạch sẽ 100%, đúng chuẩn Nghị định 30/2020/NĐ-CP (chỉ có nét gạch chân trang trọng dưới Tiêu ngữ và Tên cơ quan, không bị hộp đen).
 
 ### [2026-11-30] - THIẾT LẬP KỶ LUẬT 100X ENGINEER CHO TOÀN BỘ HỆ THỐNG VÀ DỰ ÁN
 1. **Ghi nhận bài học từ [100x-engineer-skill](https://github.com/DeadInternetStudios/100x-engineer-skill)**:
