@@ -11,7 +11,9 @@ import json
 import os
 import re
 import urllib.request
+import urllib.parse
 from html import unescape
+from concurrent.futures import ThreadPoolExecutor
 
 BASE_URL = "https://iuh.edu.vn"
 OUT_FILE = os.path.join(os.path.dirname(__file__), "..", "public", "data", "iuh_news.json")
@@ -109,6 +111,29 @@ def scrape_url(url, section_type, max_pages=6):
 
     return items
 
+def fetch_item_views(item):
+    url = item.get("link")
+    if not url:
+        item["views"] = 0
+        return item
+    try:
+        encoded_url = urllib.parse.quote(url, safe=":/?&=#")
+        req = urllib.request.Request(encoded_url, headers=HEADERS)
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            html = resp.read().decode("utf-8", errors="ignore")
+        m = re.search(r'</svg>\s*([\d\.,]+)\s*lượt\s*xem', html, re.IGNORECASE)
+        if not m:
+            m = re.search(r'([\d\.,]+)\s*lượt\s*xem\s*</div>\s*</div>\s*</div>\s*</article>', html, re.IGNORECASE)
+        if not m:
+            m = re.search(r'([\d\.,]+)\s*lượt\s*xem', html, re.IGNORECASE)
+        if m:
+            item["views"] = int(m.group(1).replace(".", "").replace(",", ""))
+        else:
+            item["views"] = 0
+    except Exception:
+        item["views"] = 0
+    return item
+
 def main():
     print("=== THU THẬP TIN TỨC & THÔNG BÁO TỪ CỔNG THÔNG TIN IUH ===")
     news = scrape_url("https://iuh.edu.vn/vi/tin-tuc.html", "tin_tuc", 8)
@@ -123,6 +148,13 @@ def main():
 
     all_list = list(all_dict.values())
     all_list.sort(key=lambda x: x["date"], reverse=True)
+
+    print(f"-> Đang lấy lượt xem thực tế cho {len(all_list)} bài viết...")
+    with ThreadPoolExecutor(max_workers=15) as executor:
+        all_list = list(executor.map(fetch_item_views, all_list))
+
+    total_views = sum(i.get("views", 0) for i in all_list)
+    print(f"-> Tổng lượt xem ghi nhận: {total_views:,}")
 
     os.makedirs(os.path.dirname(OUT_FILE), exist_ok=True)
     with open(OUT_FILE, "w", encoding="utf-8") as f:

@@ -23,6 +23,7 @@ export interface IUHNewsItem {
   thumbnail: string;
   type: "tin_tuc" | "thong_bao";
   type_label: string;
+  views?: number;
   scenario_id?: string;
   category?: string;
   scenario_name?: string;
@@ -69,6 +70,8 @@ export default function NewsWebsiteReport({
   const [selectedPillar, setSelectedPillar] = useState<string>("Tất cả trụ cột");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [sortBy, setSortBy] = useState<"date_desc" | "date_asc" | "views_desc" | "views_asc">("date_desc");
+  const [includeViewsInReport, setIncludeViewsInReport] = useState<boolean>(true);
 
   // Sub-tabs: "list" | "summary"
   const [activeTab, setActiveTab] = useState<"list" | "summary">("list");
@@ -109,14 +112,33 @@ export default function NewsWebsiteReport({
     });
   }, [allItems, newsYear, newsMonth]);
 
+  // View count statistics
+  const totalMonthViews = useMemo(() => {
+    return monthItems.reduce((acc, i) => acc + (i.views || 0), 0);
+  }, [monthItems]);
+
+  const avgMonthViews = useMemo(() => {
+    return monthItems.length > 0 ? Math.round(totalMonthViews / monthItems.length) : 0;
+  }, [monthItems, totalMonthViews]);
+
+  const topViewedItem = useMemo((): IUHNewsItem | null => {
+    let top: IUHNewsItem | null = null;
+    for (const i of monthItems) {
+      if (!top || (i.views || 0) > (top.views || 0)) {
+        top = i;
+      }
+    }
+    return top;
+  }, [monthItems]);
+
   // Automatically select all items of the current month
   useEffect(() => {
     setSelectedIds(new Set(monthItems.map((i) => i.id)));
   }, [monthItems]);
 
-  // Search & pillar filters
+  // Search, pillar & sorting filters
   const filteredItems = useMemo(() => {
-    return monthItems.filter((item) => {
+    const list = monthItems.filter((item) => {
       if (typeFilter !== "all" && item.type !== typeFilter) return false;
       if (selectedPillar !== "Tất cả trụ cột" && item.category !== selectedPillar) return false;
       if (searchTerm.trim()) {
@@ -127,7 +149,22 @@ export default function NewsWebsiteReport({
       }
       return true;
     });
-  }, [monthItems, typeFilter, selectedPillar, searchTerm]);
+
+    list.sort((a, b) => {
+      if (sortBy === "views_desc") {
+        return (b.views || 0) - (a.views || 0);
+      }
+      if (sortBy === "views_asc") {
+        return (a.views || 0) - (b.views || 0);
+      }
+      if (sortBy === "date_asc") {
+        return a.date.localeCompare(b.date);
+      }
+      return b.date.localeCompare(a.date);
+    });
+
+    return list;
+  }, [monthItems, typeFilter, selectedPillar, searchTerm, sortBy]);
 
   // Toggle selection
   const handleToggle = (id: string) => {
@@ -152,12 +189,19 @@ export default function NewsWebsiteReport({
     return monthItems.filter((i) => selectedIds.has(i.id));
   }, [monthItems, selectedIds]);
 
+  const totalSelectedViews = useMemo(() => {
+    return selectedList.reduce((acc, i) => acc + (i.views || 0), 0);
+  }, [selectedList]);
+
   const reportString = useMemo(() => {
     if (selectedList.length === 0) return "";
     return selectedList
-      .map((i) => `+ Cập nhật tin tức trên Website IUH: ${i.title} (${i.display_date})`)
+      .map((i) => {
+        const viewPart = includeViewsInReport && i.views !== undefined ? ` - ${i.views.toLocaleString("vi-VN")} lượt xem` : "";
+        return `+ Cập nhật tin tức trên Website IUH: ${i.title} (${i.display_date}${viewPart})`;
+      })
       .join("\n");
-  }, [selectedList]);
+  }, [selectedList, includeViewsInReport]);
 
   // Copy to clipboard
   const handleCopy = () => {
@@ -193,7 +237,7 @@ export default function NewsWebsiteReport({
           endDate: item.date,
           dueDate: item.date,
           location: "Website IUH (iuh.edu.vn)",
-          description: `Bài viết xuất bản trên Cổng thông tin IUH: ${item.link}. Phân loại: ${item.type_label}. ${item.scenario_name ? `Kịch bản: ${item.scenario_name}` : ""}`.trim(),
+          description: `Bài viết xuất bản trên Cổng thông tin IUH: ${item.link}${item.views !== undefined ? ` (${item.views.toLocaleString("vi-VN")} lượt xem)` : ""}. Phân loại: ${item.type_label}. ${item.scenario_name ? `Kịch bản: ${item.scenario_name}` : ""}`.trim(),
           status: "done",
           isRecurring: false,
           createdAt: new Date().toISOString(),
@@ -249,6 +293,20 @@ export default function NewsWebsiteReport({
               {PILLARS_LIST.map((p) => (
                 <option key={p} value={p}>{p}</option>
               ))}
+            </select>
+          </div>
+
+          <div className="rp-select-group">
+            <span className="rp-select-label">Sắp xếp:</span>
+            <select
+              className="rp-select"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as any)}
+            >
+              <option value="date_desc">Mới nhất</option>
+              <option value="date_asc">Cũ nhất</option>
+              <option value="views_desc">Xem nhiều nhất</option>
+              <option value="views_asc">Xem ít nhất</option>
             </select>
           </div>
 
@@ -343,101 +401,140 @@ export default function NewsWebsiteReport({
       {/* ── Main Tab Contents ── */}
       <div className="rp-sub-body">
         {activeTab === "list" && (
-          <div className="rp-card">
-            <div className="rp-card-header">
-              <div>
-                <h3 className="rp-card-title">Tin tức & Thông báo Cổng thông tin IUH Tháng {newsMonth}/{newsYear}</h3>
-                <p className="rp-card-desc">
-                  Dữ liệu được tự động đồng bộ từ website chính thức của Trường (iuh.edu.vn).
-                </p>
+          <>
+            {/* KPI Summary Cards */}
+            <div className="rp-sub-kpi-grid">
+              <div className="rp-sub-kpi-card">
+                <span className="rp-sub-kpi-label">Tổng bài viết tháng {newsMonth}/{newsYear}</span>
+                <div className="rp-sub-kpi-val">{monthItems.length}</div>
+                <span className="rp-sub-kpi-sub">
+                  {monthItems.filter((i) => i.type === "tin_tuc").length} Tin tức &bull; {monthItems.filter((i) => i.type === "thong_bao").length} Thông báo
+                </span>
               </div>
-              <div className="rp-card-actions">
-                <button
-                  type="button"
-                  className="rp-btn-sm"
-                  onClick={() => handleToggleAll(true)}
-                >
-                  Chọn tất cả
-                </button>
-                <button
-                  type="button"
-                  className="rp-btn-sm"
-                  onClick={() => handleToggleAll(false)}
-                >
-                  Bỏ chọn tất cả
-                </button>
+              <div className="rp-sub-kpi-card">
+                <span className="rp-sub-kpi-label">Tổng lượt xem cổng tin</span>
+                <div className="rp-sub-kpi-val">{totalMonthViews.toLocaleString("vi-VN")}</div>
+                <span className="rp-sub-kpi-sub">
+                  Trung bình ~{avgMonthViews.toLocaleString("vi-VN")} lượt / bài
+                </span>
+              </div>
+              <div className="rp-sub-kpi-card">
+                <span className="rp-sub-kpi-label">Bài xem nhiều nhất</span>
+                <div className="rp-sub-kpi-val rp-sub-kpi-highlight">
+                  {topViewedItem ? `${(topViewedItem.views || 0).toLocaleString("vi-VN")} lượt` : "—"}
+                </div>
+                <span className="rp-sub-kpi-sub rp-sub-kpi-ellipsis" title={topViewedItem?.title || ""}>
+                  {topViewedItem?.title || "Chưa có dữ liệu"}
+                </span>
               </div>
             </div>
 
-            {loading ? (
-              <div className="rp-loading-state">
-                <div className="rp-spinner" />
-                <span>Đang tải danh sách bài viết từ Cổng thông tin IUH...</span>
+            <div className="rp-card">
+              <div className="rp-card-header">
+                <div>
+                  <h3 className="rp-card-title">Tin tức & Thông báo Cổng thông tin IUH Tháng {newsMonth}/{newsYear}</h3>
+                  <p className="rp-card-desc">
+                    Dữ liệu được tự động đồng bộ từ website chính thức của Trường (iuh.edu.vn).
+                  </p>
+                </div>
+                <div className="rp-card-actions">
+                  <button
+                    type="button"
+                    className="rp-btn-sm"
+                    onClick={() => handleToggleAll(true)}
+                  >
+                    Chọn tất cả
+                  </button>
+                  <button
+                    type="button"
+                    className="rp-btn-sm"
+                    onClick={() => handleToggleAll(false)}
+                  >
+                    Bỏ chọn tất cả
+                  </button>
+                </div>
               </div>
-            ) : filteredItems.length === 0 ? (
-              <div className="rp-empty-state">
-                <span>Không có tin tức hoặc thông báo nào trong Tháng {newsMonth}/{newsYear} khớp với bộ lọc.</span>
-              </div>
-            ) : (
-              <div className="rp-table-wrapper">
-                <table className="rp-table">
-                  <thead>
-                    <tr>
-                      <th style={{ width: "42px", textAlign: "center" }}>#</th>
-                      <th style={{ width: "110px" }}>Ngày đăng</th>
-                      <th style={{ width: "110px" }}>Loại tin</th>
-                      <th>Tiêu đề bài viết</th>
-                      <th style={{ width: "200px" }}>Trụ cột phát triển</th>
-                      <th style={{ width: "90px", textAlign: "center" }}>Liên kết</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredItems.map((item) => (
-                      <tr key={item.id} className={selectedIds.has(item.id) ? "row-selected" : "row-unselected"}>
-                        <td style={{ textAlign: "center" }}>
-                          <input
-                            type="checkbox"
-                            checked={selectedIds.has(item.id)}
-                            onChange={() => handleToggle(item.id)}
-                          />
-                        </td>
-                        <td>
-                          <span className="rp-tag-date">{item.display_date}</span>
-                        </td>
-                        <td>
-                          <span className={`rp-tag-type ${item.type === "thong_bao" ? "tag-notify" : "tag-news"}`}>
-                            {item.type_label}
-                          </span>
-                        </td>
-                        <td>
-                          <span className="rp-event-title">{item.title}</span>
-                          {item.scenario_name && <span className="rp-event-sub">{item.scenario_name}</span>}
-                        </td>
-                        <td>
-                          <span className="rp-tag-pillar">{item.category || "Chung"}</span>
-                        </td>
-                        <td style={{ textAlign: "center" }}>
-                          <a
-                            href={item.link}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="rp-link-btn"
-                            title="Mở bài viết trên iuh.edu.vn"
-                          >
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                              <polyline points="15 3 21 3 21 9" />
-                              <line x1="10" y1="14" x2="21" y2="3" />
-                            </svg>
-                          </a>
-                        </td>
+
+              {loading ? (
+                <div className="rp-loading-state">
+                  <div className="rp-spinner" />
+                  <span>Đang tải danh sách bài viết từ Cổng thông tin IUH...</span>
+                </div>
+              ) : filteredItems.length === 0 ? (
+                <div className="rp-empty-state">
+                  <span>Không có tin tức hoặc thông báo nào trong Tháng {newsMonth}/{newsYear} khớp với bộ lọc.</span>
+                </div>
+              ) : (
+                <div className="rp-table-wrapper">
+                  <table className="rp-table">
+                    <thead>
+                      <tr>
+                        <th style={{ width: "42px", textAlign: "center" }}>#</th>
+                        <th style={{ width: "105px" }}>Ngày đăng</th>
+                        <th style={{ width: "105px" }}>Loại tin</th>
+                        <th>Tiêu đề bài viết</th>
+                        <th style={{ width: "125px", textAlign: "right" }}>Lượt xem</th>
+                        <th style={{ width: "180px" }}>Trụ cột phát triển</th>
+                        <th style={{ width: "80px", textAlign: "center" }}>Liên kết</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
+                    </thead>
+                    <tbody>
+                      {filteredItems.map((item) => (
+                        <tr key={item.id} className={selectedIds.has(item.id) ? "row-selected" : "row-unselected"}>
+                          <td style={{ textAlign: "center" }}>
+                            <input
+                              type="checkbox"
+                              checked={selectedIds.has(item.id)}
+                              onChange={() => handleToggle(item.id)}
+                            />
+                          </td>
+                          <td>
+                            <span className="rp-tag-date">{item.display_date}</span>
+                          </td>
+                          <td>
+                            <span className={`rp-tag-type ${item.type === "thong_bao" ? "tag-notify" : "tag-news"}`}>
+                              {item.type_label}
+                            </span>
+                          </td>
+                          <td>
+                            <span className="rp-event-title">{item.title}</span>
+                            {item.scenario_name && <span className="rp-event-sub">{item.scenario_name}</span>}
+                          </td>
+                          <td style={{ textAlign: "right" }}>
+                            <span className="rp-view-badge" title={`${(item.views || 0).toLocaleString("vi-VN")} lượt xem trên Cổng thông tin IUH`}>
+                              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                <circle cx="12" cy="12" r="3" />
+                              </svg>
+                              <span>{(item.views || 0).toLocaleString("vi-VN")}</span>
+                            </span>
+                          </td>
+                          <td>
+                            <span className="rp-tag-pillar">{item.category || "Chung"}</span>
+                          </td>
+                          <td style={{ textAlign: "center" }}>
+                            <a
+                              href={item.link}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="rp-link-btn"
+                              title="Mở bài viết trên iuh.edu.vn"
+                            >
+                              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                                <polyline points="15 3 21 3 21 9" />
+                                <line x1="10" y1="14" x2="21" y2="3" />
+                              </svg>
+                            </a>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </>
         )}
 
         {activeTab === "summary" && (
@@ -462,6 +559,23 @@ export default function NewsWebsiteReport({
                   </svg>
                   <span>Sao chép đoạn văn</span>
                 </button>
+              </div>
+            </div>
+
+            <div className="rp-summary-config-bar">
+              <label className="rp-checkbox-label">
+                <input
+                  type="checkbox"
+                  checked={includeViewsInReport}
+                  onChange={(e) => setIncludeViewsInReport(e.target.checked)}
+                />
+                <span>Đính kèm số lượt xem vào nội dung báo cáo (+ Cập nhật tin tức trên Website IUH: ... - X.XXX lượt xem)</span>
+              </label>
+
+              <div className="rp-summary-stats-badge">
+                <span>Đã chọn <strong>{selectedList.length}</strong> bài viết</span>
+                <span className="rp-divider-dot">&bull;</span>
+                <span>Tổng <strong>{totalSelectedViews.toLocaleString("vi-VN")}</strong> lượt xem</span>
               </div>
             </div>
 

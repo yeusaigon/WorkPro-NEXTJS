@@ -15,6 +15,7 @@ export interface IUHNewsItem {
   thumbnail: string;
   type: 'tin_tuc' | 'thong_bao';
   type_label: string;
+  views?: number;
   scenario_id?: string;
   category?: string;
   scenario_name?: string;
@@ -47,6 +48,8 @@ export default function NewsPage() {
   const [typeFilter, setTypeFilter] = useState<'all' | 'tin_tuc' | 'thong_bao'>('all');
   const [selectedPillar, setSelectedPillar] = useState<string>('Tất cả trụ cột');
   const [searchTerm, setSearchTerm] = useState('');
+  const [sortBy, setSortBy] = useState<'date_desc' | 'date_asc' | 'views_desc' | 'views_asc'>('date_desc');
+  const [includeViewsInReport, setIncludeViewsInReport] = useState(true);
 
   // Selection for batch actions
   const [selectedItemIds, setSelectedItemIds] = useState<Set<string>>(new Set());
@@ -146,7 +149,7 @@ export default function NewsPage() {
   const monthKey = `${selectedYear}-${String(selectedMonth).padStart(2, '0')}`;
 
   const filteredItems = useMemo(() => {
-    return allItems.filter((item) => {
+    const list = allItems.filter((item) => {
       // Month filter
       if (selectedMonth > 0 && !item.date.startsWith(monthKey)) {
         return false;
@@ -173,17 +176,46 @@ export default function NewsPage() {
 
       return true;
     });
-  }, [allItems, monthKey, selectedMonth, typeFilter, selectedPillar, searchTerm]);
+
+    // Sắp xếp
+    list.sort((a, b) => {
+      if (sortBy === 'views_desc') {
+        return (b.views || 0) - (a.views || 0);
+      }
+      if (sortBy === 'views_asc') {
+        return (a.views || 0) - (b.views || 0);
+      }
+      if (sortBy === 'date_asc') {
+        return a.date.localeCompare(b.date);
+      }
+      return b.date.localeCompare(a.date);
+    });
+
+    return list;
+  }, [allItems, monthKey, selectedMonth, typeFilter, selectedPillar, searchTerm, sortBy]);
 
   // Statistics for current month
   const monthStats = useMemo(() => {
     const monthItems = allItems.filter((item) => item.date.startsWith(monthKey));
     const newsCount = monthItems.filter((i) => i.type === 'tin_tuc').length;
     const tbCount = monthItems.filter((i) => i.type === 'thong_bao').length;
+    const totalViews = monthItems.reduce((acc, i) => acc + (i.views || 0), 0);
+    const avgViews = monthItems.length > 0 ? Math.round(totalViews / monthItems.length) : 0;
+    
+    let topItem: IUHNewsItem | null = null;
+    for (const i of monthItems) {
+      if (!topItem || (i.views || 0) > (topItem.views || 0)) {
+        topItem = i;
+      }
+    }
+
     return {
       total: monthItems.length,
       newsCount,
       tbCount,
+      totalViews,
+      avgViews,
+      topItem: topItem as IUHNewsItem | null,
     };
   }, [allItems, monthKey]);
 
@@ -220,7 +252,7 @@ export default function NewsPage() {
         endDate: item.date,
         location: 'Website IUH (iuh.edu.vn)',
         collaborator: '',
-        description: `Bài viết xuất bản trên Cổng thông tin IUH: ${item.link}. Phân loại: ${item.type_label}. ${item.scenario_name ? `Kịch bản: ${item.scenario_name}` : ''}`.trim(),
+        description: `Bài viết xuất bản trên Cổng thông tin IUH: ${item.link}${item.views ? ` (${item.views.toLocaleString('vi-VN')} lượt xem)` : ''}. Phân loại: ${item.type_label}. ${item.scenario_name ? `Kịch bản: ${item.scenario_name}` : ''}`.trim(),
         status: 'done', // Đánh dấu hoàn thành để hiển thị ngay trong Báo cáo tháng Mục I.1
         isRecurring: false,
         createdAt: new Date().toISOString(),
@@ -284,7 +316,7 @@ export default function NewsPage() {
             priority: 'Quan trọng',
             endDate: item.date,
             location: 'Website IUH (iuh.edu.vn)',
-            description: `Bài viết xuất bản trên Cổng thông tin IUH: ${item.link}. Phân loại: ${item.type_label}. ${item.scenario_name ? `Kịch bản: ${item.scenario_name}` : ''}`.trim(),
+            description: `Bài viết xuất bản trên Cổng thông tin IUH: ${item.link}${item.views ? ` (${item.views.toLocaleString('vi-VN')} lượt xem)` : ''}. Phân loại: ${item.type_label}. ${item.scenario_name ? `Kịch bản: ${item.scenario_name}` : ''}`.trim(),
             status: 'done',
             isRecurring: false,
             createdAt: new Date().toISOString(),
@@ -306,23 +338,27 @@ export default function NewsPage() {
   };
 
   /* ── 9. Build Report String for News Items ── */
-  const buildReportString = useCallback((items: IUHNewsItem[]) => {
+  const buildReportString = useCallback((items: IUHNewsItem[], withViews: boolean = includeViewsInReport) => {
     if (items.length === 0) return '';
-    const formatted = items.map((i) => `+ Cập nhật tin tức trên Website IUH: ${i.title} (${i.display_date})`).join('\n');
-    return formatted;
-  }, []);
+    return items
+      .map((i) => {
+        const viewPart = withViews && i.views !== undefined ? ` - ${i.views.toLocaleString('vi-VN')} lượt xem` : '';
+        return `+ Cập nhật tin tức trên Website IUH: ${i.title} (${i.display_date}${viewPart})`;
+      })
+      .join('\n');
+  }, [includeViewsInReport]);
 
   const handleOpenPreviewModal = () => {
     const selectedList = filteredItems.filter((i) => selectedItemIds.has(i.id));
     const targetList = selectedList.length > 0 ? selectedList : filteredItems;
-    setPreviewText(buildReportString(targetList));
+    setPreviewText(buildReportString(targetList, includeViewsInReport));
     setOpenPreviewModal(true);
   };
 
   const handleCopyReportString = () => {
     const selectedList = filteredItems.filter((i) => selectedItemIds.has(i.id));
     const targetList = selectedList.length > 0 ? selectedList : filteredItems;
-    const text = buildReportString(targetList);
+    const text = buildReportString(targetList, includeViewsInReport);
     navigator.clipboard.writeText(text);
     showToast(`Đã sao chép ${targetList.length} dòng tin bài vào bộ nhớ tạm!`);
   };
@@ -425,6 +461,19 @@ export default function NewsPage() {
               </option>
             ))}
           </select>
+
+          <select
+            className="news-select"
+            value={sortBy}
+            onChange={(e: any) => setSortBy(e.target.value)}
+            title="Sắp xếp danh sách tin bài"
+            style={{ maxWidth: 175 }}
+          >
+            <option value="date_desc">Mới nhất (Ngày giảm)</option>
+            <option value="date_asc">Cũ nhất (Ngày tăng)</option>
+            <option value="views_desc">Xem nhiều nhất</option>
+            <option value="views_asc">Xem ít nhất</option>
+          </select>
         </div>
 
         <div className="news-control-right">
@@ -466,15 +515,39 @@ export default function NewsPage() {
 
       {/* ─── 3. Overview Banner & Stats ─── */}
       <div className="news-banner">
-        <div className="news-banner-info">
+        <div className="news-banner-info" style={{ flexWrap: 'wrap', gap: '8px 16px' }}>
           <span>
             Tháng {selectedMonth < 10 ? `0${selectedMonth}` : selectedMonth}/{selectedYear}: Xuất bản{' '}
             <b className="news-banner-stat">{monthStats.total}</b> bài viết trên Cổng thông tin IUH (
             <b>{monthStats.newsCount}</b> Tin tức, <b>{monthStats.tbCount}</b> Thông báo).
           </span>
+          {monthStats.totalViews > 0 && (
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#0369a1', background: '#f0f9ff', border: '1px solid #bae6fd', padding: '3px 9px', borderRadius: 6, fontSize: 12, fontWeight: 600 }}>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              Tổng: <b>{monthStats.totalViews.toLocaleString('vi-VN')}</b> lượt xem
+              <span style={{ color: '#64748b', fontWeight: 500 }}>(TB: {monthStats.avgViews.toLocaleString('vi-VN')}/bài)</span>
+            </span>
+          )}
+          {monthStats.topItem && monthStats.topItem.views ? (
+            <span style={{ fontSize: 12, color: '#475569' }} title={monthStats.topItem.title}>
+              Xem nhiều nhất: <b style={{ color: '#0f172a' }}>{monthStats.topItem.title.slice(0, 35)}...</b> ({monthStats.topItem.views.toLocaleString('vi-VN')} lượt)
+            </span>
+          ) : null}
         </div>
 
         <div className="news-banner-actions">
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#475569', cursor: 'pointer', marginRight: 4 }}>
+            <input
+              type="checkbox"
+              checked={includeViewsInReport}
+              onChange={(e) => setIncludeViewsInReport(e.target.checked)}
+              style={{ width: 14, height: 14, accentColor: '#0284c7' }}
+            />
+            Kèm số lượt xem
+          </label>
           <button
             type="button"
             className="news-tool-btn"
@@ -567,6 +640,15 @@ export default function NewsPage() {
                     <span className={`news-type-badge ${item.type}`}>
                       {item.type_label}
                     </span>
+                    {item.views !== undefined && (
+                      <span className="news-views-badge" title="Lượt xem trên Cổng thông tin IUH">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                          <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        {item.views.toLocaleString('vi-VN')} lượt xem
+                      </span>
+                    )}
                     {item.category && (
                       <span className="news-pillar-badge">{item.category}</span>
                     )}
@@ -682,9 +764,26 @@ export default function NewsPage() {
             </div>
 
             <div className="news-modal-body">
-              <p style={{ margin: 0, fontSize: 13, color: '#475569' }}>
-                Đoạn văn này sẽ được đưa vào Mục I.1 của Báo cáo tháng (hoặc sao chép để dán vào file Word):
-              </p>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8, flexWrap: 'wrap', gap: 6 }}>
+                <p style={{ margin: 0, fontSize: 13, color: '#475569' }}>
+                  Đoạn văn này sẽ được đưa vào Mục I.1 của Báo cáo tháng:
+                </p>
+                <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12.5, color: '#0369a1', fontWeight: 600, cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={includeViewsInReport}
+                    onChange={(e) => {
+                      const checked = e.target.checked;
+                      setIncludeViewsInReport(checked);
+                      const selectedList = filteredItems.filter((i) => selectedItemIds.has(i.id));
+                      const targetList = selectedList.length > 0 ? selectedList : filteredItems;
+                      setPreviewText(buildReportString(targetList, checked));
+                    }}
+                    style={{ width: 14, height: 14, accentColor: '#0284c7' }}
+                  />
+                  Đính kèm số lượt xem
+                </label>
+              </div>
               <textarea
                 className="news-modal-textarea"
                 value={previewText}

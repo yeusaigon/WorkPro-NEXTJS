@@ -69,6 +69,23 @@ Stack: **Next.js + React + TypeScript + Firebase**
      - Lưu tức thì khi thao tác trên danh sách công việc (bật/tắt mục, kéo thả sắp xếp, thêm/xóa/sửa nhóm, áp dụng khung chuẩn ICC).
      - Bổ sung nút bấm tường minh `Lưu Cloud` / `Lưu Firebase` và huy hiệu hiển thị thời gian đồng bộ thực tế (`Đã lưu Cloud (HH:mm:ss)`) ở cả Header và Footer của Drawer giúp người dùng hoàn toàn chủ động và yên tâm.
      - Vẫn lưu đệm vào `localStorage` phục vụ hiển thị nhanh khi offline hoặc mạng gián đoạn.
+8. **Thống kê Số Lượt Xem Cụ thể Từng Bài viết Cổng thông tin IUH tại `/admin/news/` và `/admin/report/`**:
+   - *Bối cảnh*: Người dùng có nhu cầu thống kê chính xác số lượt xem thực tế của từng bài viết đã xuất bản trên Cổng thông tin IUH (iuh.edu.vn) tại phần cuối mỗi bài viết (ví dụ: `2418 lượt xem`), phục vụ đo lường hiệu quả truyền thông và lập báo cáo hoạt động chuyên môn.
+   - *Thu thập dữ liệu tự động & Đa luồng*:
+     - Phát triển script [scripts/update-news-views.py](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/scripts/update-news-views.py) sử dụng `ThreadPoolExecutor` (15 workers song song) để bóc tách số lượt xem từ HTML bài viết thật trên `iuh.edu.vn`. Cập nhật toàn bộ 210 bài viết trong 3.6s vào `public/data/iuh_news.json` (~3.33 triệu lượt xem).
+     - Tích hợp hàm `fetch_item_views` vào [scripts/crawl-iuh-news.py](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/scripts/crawl-iuh-news.py) để mọi lần cào dữ liệu mới đều tự động lưu số lượt xem.
+     - Bổ sung lệnh `npm run update:views` vào `package.json`.
+   - *Nâng cấp Giao diện Quản lý Tin tức (`/admin/news/`)*:
+     - Thêm nhãn `.news-views-badge` kèm icon mắt SVG hiển thị số lượt xem thực tế của từng bài viết.
+     - Bổ sung bộ chọn sắp xếp `Sắp xếp: Mới nhất | Cũ nhất | Xem nhiều nhất | Xem ít nhất`.
+     - Cập nhật banner thống kê tháng hiển thị Tổng lượt xem toàn tháng, Lượt xem trung bình/bài và Bài viết có lượt xem cao nhất.
+     - Cho phép tùy chọn đính kèm số lượt xem vào nội dung văn bản báo cáo hoặc dữ liệu công việc.
+   - *Nâng cấp Phân hệ Báo cáo Website IUH (`/admin/report/`)*:
+     - Bổ sung 3 thẻ KPI số liệu chuyên nghiệp phía trên danh mục tin bài: Tổng bài viết tháng, Tổng lượt xem cổng tin, Bài viết xem nhiều nhất.
+     - Thêm cột `Lượt xem` trong bảng dữ liệu với nhãn `.rp-view-badge` trang nhã.
+     - Bổ sung tùy chọn đính kèm số lượt xem vào đoạn văn tổng hợp nạp Báo cáo tháng Mục I.1 (`+ Cập nhật tin tức trên Website IUH: ... - X.XXX lượt xem`).
+     - Tích hợp số lượt xem vào Thẻ KPI Website IUH trên màn hình Tổng hợp Số liệu (`ReportOverviewStats.tsx`).
+   - *Kiểm thử & Thẩm định*: Chạy `npm run build` thành công 100%, 0 lỗi TypeScript, 17/17 routes sinh tĩnh trơn tru; tuân thủ nghiêm ngặt ngôn ngữ thiết kế không emoji và phân cấp bán kính bo góc.
 
 ### [2026-11-30] - THIẾT LẬP KỶ LUẬT 100X ENGINEER CHO TOÀN BỘ HỆ THỐNG VÀ DỰ ÁN
 1. **Ghi nhận bài học từ [100x-engineer-skill](https://github.com/DeadInternetStudios/100x-engineer-skill)**:
