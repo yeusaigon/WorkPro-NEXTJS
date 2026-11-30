@@ -207,6 +207,10 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
   const [internalToast, setInternalToast] = useState<{ message: string; type: "success" | "error" | "warning" | "info" } | null>(null);
   const toastTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
+  // Cloud sync states
+  const [cloudSaving, setCloudSaving] = useState(false);
+  const [cloudSyncedTime, setCloudSyncedTime] = useState<string | null>(null);
+
   const showToast = useCallback((message: string, type: "success" | "error" | "warning" | "info" = "info") => {
     if (props.showToast) {
       props.showToast(message, type);
@@ -272,20 +276,37 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
   const auth = useMemo(() => getFirebaseAuth(), []);
   const db = useMemo(() => getFirebaseDb(), []);
 
-  /* ── Auth ── */
+  /* ── Auth & Load General Settings from Firebase ── */
   useEffect(() => {
-    return onAuthStateChanged(auth, (u) => {
+    return onAuthStateChanged(auth, async (u) => {
       if (!u) {
         window.location.href = "/login/";
         return;
       }
       setUser(u);
-      if (!config.creatorName && u.displayName) {
-        setConfig((prev) => ({ ...prev, creatorName: u.displayName || "" }));
+      try {
+        const genRef = doc(db, "users", u.uid, "report_settings", "general");
+        const genSnap = await getDoc(genRef);
+        if (genSnap.exists()) {
+          const genData = genSnap.data();
+          setConfig((prev) => {
+            const merged = { ...prev, ...genData };
+            if (typeof window !== "undefined") {
+              try {
+                localStorage.setItem("aworkpro_conf", JSON.stringify(merged));
+              } catch {}
+            }
+            return merged;
+          });
+        } else if (!config.creatorName && u.displayName) {
+          setConfig((prev) => ({ ...prev, creatorName: u.displayName || "" }));
+        }
+      } catch (err) {
+        console.warn("Không thể tải cấu hình chung từ Firebase:", err);
       }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [auth]);
+  }, [auth, db]);
 
   /* ── Fetch data ── */
   const fetchData = useCallback(
@@ -333,8 +354,36 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
         status: t.status,
       });
 
-      if (layoutSnap.exists() && !forceRefresh) {
-        const savedItems: ReportItem[] = layoutSnap.data().items || [];
+      if (layoutSnap.exists()) {
+        const layoutData = layoutSnap.data();
+        const savedItems: ReportItem[] = layoutData.items || [];
+
+        // Khôi phục Kế hoạch & Đề xuất (Tab 4) từ Firebase
+        if (typeof layoutData.planNotes === "string") {
+          setPlanNotes(layoutData.planNotes);
+        } else if (!forceRefresh) {
+          setPlanNotes("");
+        }
+        if (typeof layoutData.suggestions === "string") {
+          setSuggestions(layoutData.suggestions);
+        } else if (!forceRefresh) {
+          setSuggestions("");
+        }
+
+        // Khôi phục Tùy biến thông tin văn bản tháng (Tab 2) từ Firebase
+        if (
+          layoutData.customDocNumber !== undefined ||
+          layoutData.customDate !== undefined ||
+          layoutData.customTitle !== undefined
+        ) {
+          setConfig((prev) => ({
+            ...prev,
+            customDocNumber: layoutData.customDocNumber ?? prev.customDocNumber,
+            customDate: layoutData.customDate ?? prev.customDate,
+            customTitle: layoutData.customTitle ?? prev.customTitle,
+          }));
+        }
+
         const seenSaved = new Set<string>();
         const uniqueSaved = savedItems.filter((i) => {
           if (!i.id || seenSaved.has(i.id)) return false;
@@ -407,7 +456,16 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
           }
         }
       } else {
-        // Khởi tạo hoàn toàn mới theo chuẩn ICC
+        // Khởi tạo hoàn toàn mới theo chuẩn ICC cho tháng này
+        setPlanNotes("");
+        setSuggestions("");
+        setConfig((prev) => ({
+          ...prev,
+          customDocNumber: "",
+          customDate: "",
+          customTitle: "",
+        }));
+
         const sorted = mergedMonthTasks.sort((a, b) => new Date(a.startDate || a.endDate || "").getTime() - new Date(b.startDate || b.endDate || "").getTime());
         
         const sec1Tasks = sorted.filter((t) => !t.category || t.category === "chup_hinh" || t.category === "tin_bai");
@@ -461,42 +519,232 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
     if (user) fetchData();
   }, [user, fetchData]);
 
-  const saveLayout = useCallback(async () => {
-    if (!user) return;
-    const data = reportItems.map((i) => ({
-      id: i.id,
-      title: i.title,
-      isGroup: i.isGroup || false,
-      reportInclude: i.reportInclude,
-    }));
-    await setDoc(doc(db, "users", user.uid, "report_layouts", `${selYear}-${selMonth}`), { items: data });
-  }, [user, db, selYear, selMonth, reportItems]);
+  /* ── Refs for real-time Firebase Sync ── */
+  const reportItemsRef = useRef<ReportItem[]>(reportItems);
+  reportItemsRef.current = reportItems;
 
-  const updateConfig = useCallback((key: keyof ReportConfig, value: string | boolean) => {
-    setConfig((prev) => {
-      const next = { ...prev, [key]: value };
-      localStorage.setItem("aworkpro_conf", JSON.stringify(next));
-      return next;
-    });
+  const configRef = useRef<ReportConfig>(config);
+  configRef.current = config;
+
+  const planNotesRef = useRef<string>(planNotes);
+  planNotesRef.current = planNotes;
+
+  const suggestionsRef = useRef<string>(suggestions);
+  suggestionsRef.current = suggestions;
+
+  const debounceMonthTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const debounceGeneralTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  /* ── Clear debounce timers on unmount ── */
+  useEffect(() => {
+    return () => {
+      if (debounceMonthTimerRef.current) clearTimeout(debounceMonthTimerRef.current);
+      if (debounceGeneralTimerRef.current) clearTimeout(debounceGeneralTimerRef.current);
+    };
   }, []);
+
+  /* ── Save Month-specific customizations to Firebase ── */
+  const saveMonthDataToFirebase = useCallback(
+    async (
+      customItems?: ReportItem[],
+      customPlanNotes?: string,
+      customSuggestions?: string,
+      customConfig?: ReportConfig
+    ) => {
+      if (!user) return;
+      const currentItems = customItems || reportItemsRef.current;
+      const currentPlanNotes = customPlanNotes !== undefined ? customPlanNotes : planNotesRef.current;
+      const currentSuggestions = customSuggestions !== undefined ? customSuggestions : suggestionsRef.current;
+      const currentConf = customConfig || configRef.current;
+
+      const data = {
+        items: currentItems.map((i) => ({
+          id: i.id,
+          title: i.title,
+          isGroup: i.isGroup || false,
+          reportInclude: i.reportInclude !== false,
+          category: i.category || "",
+          description: i.description || "",
+          collaborator: i.collaborator || "",
+          startDate: i.startDate || "",
+          endDate: i.endDate || "",
+          location: i.location || "",
+          time: i.time || "",
+          status: i.status || "",
+        })),
+        planNotes: currentPlanNotes || "",
+        suggestions: currentSuggestions || "",
+        customDocNumber: currentConf.customDocNumber || "",
+        customDate: currentConf.customDate || "",
+        customTitle: currentConf.customTitle || "",
+        updatedAt: new Date().toISOString(),
+      };
+
+      setCloudSaving(true);
+      try {
+        await setDoc(doc(db, "users", user.uid, "report_layouts", `${selYear}-${selMonth}`), data, { merge: true });
+        const nowStr = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        setCloudSyncedTime(nowStr);
+      } catch (err) {
+        console.error("Lỗi lưu dữ liệu tháng lên Firebase:", err);
+      } finally {
+        setCloudSaving(false);
+      }
+    },
+    [user, db, selYear, selMonth]
+  );
+
+  /* ── Save General Agency & Signer config to Firebase ── */
+  const saveGeneralConfigToFirebase = useCallback(
+    async (customConfig?: ReportConfig) => {
+      if (!user) return;
+      const currentConf = customConfig || configRef.current;
+      const generalData = {
+        unit: currentConf.unit,
+        dept: currentConf.dept,
+        recipient: currentConf.recipient,
+        suffix: currentConf.suffix,
+        recipients: currentConf.recipients,
+        creatorSignLabel: currentConf.creatorSignLabel,
+        creatorTitle: currentConf.creatorTitle,
+        creatorName: currentConf.creatorName,
+        creatorSignNote: currentConf.creatorSignNote,
+        showApprover: currentConf.showApprover,
+        approverTitle: currentConf.approverTitle,
+        approverName: currentConf.approverName,
+        approverSignNote: currentConf.approverSignNote,
+        updatedAt: new Date().toISOString(),
+      };
+
+      setCloudSaving(true);
+      try {
+        await setDoc(doc(db, "users", user.uid, "report_settings", "general"), generalData, { merge: true });
+        const nowStr = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        setCloudSyncedTime(nowStr);
+      } catch (err) {
+        console.error("Lỗi lưu cấu hình chung lên Firebase:", err);
+      } finally {
+        setCloudSaving(false);
+      }
+    },
+    [user, db]
+  );
+
+  /* ── Debounced Cloud Save triggers ── */
+  const triggerDebouncedMonthSave = useCallback(
+    (customPlanNotes?: string, customSuggestions?: string, customConfig?: ReportConfig) => {
+      if (debounceMonthTimerRef.current) clearTimeout(debounceMonthTimerRef.current);
+      debounceMonthTimerRef.current = setTimeout(() => {
+        saveMonthDataToFirebase(undefined, customPlanNotes, customSuggestions, customConfig);
+      }, 700);
+    },
+    [saveMonthDataToFirebase]
+  );
+
+  const triggerDebouncedGeneralSave = useCallback(
+    (customConfig?: ReportConfig) => {
+      if (debounceGeneralTimerRef.current) clearTimeout(debounceGeneralTimerRef.current);
+      debounceGeneralTimerRef.current = setTimeout(() => {
+        saveGeneralConfigToFirebase(customConfig);
+      }, 700);
+    },
+    [saveGeneralConfigToFirebase]
+  );
+
+  /* ── Compatibility saveLayout alias ── */
+  const saveLayout = useCallback(
+    async (customItems?: ReportItem[]) => {
+      await saveMonthDataToFirebase(customItems);
+    },
+    [saveMonthDataToFirebase]
+  );
+
+  /* ── Config Updates (Syncs to both localStorage & Firebase) ── */
+  const updateConfig = useCallback(
+    (key: keyof ReportConfig, value: string | boolean) => {
+      setConfig((prev) => {
+        const next = { ...prev, [key]: value };
+        if (typeof window !== "undefined") {
+          try {
+            localStorage.setItem("aworkpro_conf", JSON.stringify(next));
+          } catch {}
+        }
+        if (key === "customDocNumber" || key === "customDate" || key === "customTitle") {
+          triggerDebouncedMonthSave(undefined, undefined, next);
+        } else {
+          triggerDebouncedGeneralSave(next);
+        }
+        return next;
+      });
+    },
+    [triggerDebouncedMonthSave, triggerDebouncedGeneralSave]
+  );
+
+  /* ── Plan & Suggestions Handlers (Tab 4) ── */
+  const handlePlanNotesChange = useCallback(
+    (val: string) => {
+      setPlanNotes(val);
+      triggerDebouncedMonthSave(val, undefined, undefined);
+    },
+    [triggerDebouncedMonthSave]
+  );
+
+  const handleSuggestionsChange = useCallback(
+    (val: string) => {
+      setSuggestions(val);
+      triggerDebouncedMonthSave(undefined, val, undefined);
+    },
+    [triggerDebouncedMonthSave]
+  );
+
+  /* ── Manual Cloud Save Action ── */
+  const handleManualSaveCloud = useCallback(async () => {
+    if (!user) {
+      showToast("Vui lòng đăng nhập để lưu lên Firebase.", "warning");
+      return;
+    }
+    setCloudSaving(true);
+    try {
+      if (debounceMonthTimerRef.current) clearTimeout(debounceMonthTimerRef.current);
+      if (debounceGeneralTimerRef.current) clearTimeout(debounceGeneralTimerRef.current);
+      await Promise.all([
+        saveMonthDataToFirebase(),
+        saveGeneralConfigToFirebase(),
+      ]);
+      const nowStr = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      setCloudSyncedTime(nowStr);
+      showToast("Đã lưu toàn bộ tùy chỉnh báo cáo (Nội dung, Thông tin, Chữ ký, Kế hoạch) lên Firebase!", "success");
+    } catch (err) {
+      console.error("Lỗi lưu Firebase:", err);
+      showToast("Không thể lưu cấu hình lên Cloud. Vui lòng kiểm tra kết nối mạng.", "error");
+    } finally {
+      setCloudSaving(false);
+    }
+  }, [user, saveMonthDataToFirebase, saveGeneralConfigToFirebase, showToast]);
 
   const toggleItem = useCallback(
     (idx: number) => {
       setReportItems((prev) => {
         const next = [...prev];
         next[idx] = { ...next[idx], reportInclude: !next[idx].reportInclude };
+        saveMonthDataToFirebase(next);
         return next;
       });
-      setTimeout(() => saveLayout(), 50);
     },
-    [saveLayout]
+    [saveMonthDataToFirebase]
   );
 
-  const toggleAllItems = useCallback((include: boolean) => {
-    setReportItems((prev) => prev.map((item) => ({ ...item, reportInclude: include })));
-    setTimeout(() => saveLayout(), 50);
-    showToast(include ? "Đã chọn tất cả công việc vào báo cáo." : "Đã bỏ chọn tất cả công việc khỏi báo cáo.", "info");
-  }, [saveLayout, showToast]);
+  const toggleAllItems = useCallback(
+    (include: boolean) => {
+      setReportItems((prev) => {
+        const next = prev.map((item) => ({ ...item, reportInclude: include }));
+        saveMonthDataToFirebase(next);
+        return next;
+      });
+      showToast(include ? "Đã chọn tất cả công việc vào báo cáo." : "Đã bỏ chọn tất cả công việc khỏi báo cáo.", "info");
+    },
+    [saveMonthDataToFirebase, showToast]
+  );
 
   const toggleGroupExpand = useCallback((groupId: string) => {
     setExpandedGroups((prev) => ({ ...prev, [groupId]: !prev[groupId] }));
@@ -532,28 +780,34 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
         const next = [...prev];
         const [moved] = next.splice(fromIdx, 1);
         next.splice(dropIdx, 0, moved);
+        saveMonthDataToFirebase(next);
         return next;
       });
       dragIdxRef.current = null;
-      setTimeout(() => saveLayout(), 50);
     },
-    [saveLayout]
+    [saveMonthDataToFirebase]
   );
 
   const addGroup = useCallback(() => {
     const title = prompt("Nhập tên nhóm mới (VD: Chụp hình sự kiện & đoàn công tác):");
     if (!title) return;
-    setReportItems((prev) => [...prev, { id: "grp_" + Date.now(), title, isGroup: true, reportInclude: true }]);
-    setTimeout(() => saveLayout(), 50);
-  }, [saveLayout]);
+    setReportItems((prev) => {
+      const next = [...prev, { id: "grp_" + Date.now(), title, isGroup: true, reportInclude: true }];
+      saveMonthDataToFirebase(next);
+      return next;
+    });
+  }, [saveMonthDataToFirebase]);
 
   const deleteGroup = useCallback(
     (idx: number) => {
       if (!confirm("Bạn có chắc chắn muốn xóa nhóm này?")) return;
-      setReportItems((prev) => prev.filter((_, i) => i !== idx));
-      setTimeout(() => saveLayout(), 50);
+      setReportItems((prev) => {
+        const next = prev.filter((_, i) => i !== idx);
+        saveMonthDataToFirebase(next);
+        return next;
+      });
     },
-    [saveLayout]
+    [saveMonthDataToFirebase]
   );
 
   const renameGroup = useCallback(
@@ -563,11 +817,11 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
       setReportItems((prev) => {
         const next = [...prev];
         next[idx] = { ...next[idx], title: newTitle };
+        saveMonthDataToFirebase(next);
         return next;
       });
-      setTimeout(() => saveLayout(), 50);
     },
-    [saveLayout]
+    [saveMonthDataToFirebase]
   );
 
   // Mẫu khung chuẩn ICC nhanh 1-Click: Tự động gom các sự kiện dài ngày & gom nhóm chuẩn 5 phần ICC
@@ -647,17 +901,16 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
         );
       }
 
+      saveMonthDataToFirebase(newItems);
       return newItems;
     });
-    setTimeout(() => saveLayout(), 50);
     showToast("Đã áp dụng Khung chuẩn ICC và tự động gom lịch nhiều ngày!", "success");
-  }, [allTasks, selMonth, selYear, saveLayout, showToast]);
+  }, [allTasks, selMonth, selYear, saveMonthDataToFirebase, showToast]);
 
   const generateSuggestions = useCallback(() => {
-    setSuggestions(
-      `- Hoàn thành tốt các nhiệm vụ tác nghiệp chụp ảnh sự kiện, viết bài đăng website và phục vụ Lễ tốt nghiệp trong tháng ${selMonth + 1}/${selYear}.\n- Đề xuất Ban Giám đốc tiếp tục tạo điều kiện trang bị thêm phụ kiện thẻ nhớ tốc độ cao phục vụ các đợt tác nghiệp lớn sắp tới.`
-    );
-  }, [selMonth, selYear]);
+    const val = `- Hoàn thành tốt các nhiệm vụ tác nghiệp chụp ảnh sự kiện, viết bài đăng website và phục vụ Lễ tốt nghiệp trong tháng ${selMonth + 1}/${selYear}.\n- Đề xuất Ban Giám đốc tiếp tục tạo điều kiện trang bị thêm phụ kiện thẻ nhớ tốc độ cao phục vụ các đợt tác nghiệp lớn sắp tới.`;
+    handleSuggestionsChange(val);
+  }, [selMonth, selYear, handleSuggestionsChange]);
 
   /* ── Export Word (.docx) trực tiếp trên Web chuẩn ICC ── */
   const handleExportWord = useCallback(async () => {
@@ -1341,6 +1594,49 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
               )}
             </button>
 
+            {/* Cloud Sync Status Indicator */}
+            <div
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                fontSize: "12px",
+                color: cloudSaving ? "#b45309" : "#15803d",
+                background: cloudSaving ? "#fef3c7" : "#f0fdf4",
+                padding: "5px 9px",
+                borderRadius: "6px",
+                border: `1px solid ${cloudSaving ? "#fde68a" : "#bbf7d0"}`,
+                fontWeight: 500,
+              }}
+              title={cloudSaving ? "Đang đồng bộ dữ liệu lên Firebase Firestore" : "Toàn bộ tùy chỉnh đã được lưu an toàn trên Firebase"}
+            >
+              <span
+                style={{
+                  width: "7px",
+                  height: "7px",
+                  borderRadius: "50%",
+                  background: cloudSaving ? "#f59e0b" : "#22c55e",
+                  display: "inline-block",
+                }}
+              />
+              <span>{cloudSaving ? "Đang lưu..." : (cloudSyncedTime ? `Đã lưu (${cloudSyncedTime})` : "Đã lưu Firebase")}</span>
+            </div>
+
+            {/* Quick Cloud Save button */}
+            <button
+              className="rp-btn-secondary"
+              style={{ padding: "6px 11px", fontSize: "12.5px", display: "inline-flex", alignItems: "center", gap: "5px" }}
+              onClick={handleManualSaveCloud}
+              disabled={cloudSaving}
+              type="button"
+              title="Lưu toàn bộ tùy chỉnh báo cáo vào Firebase Firestore"
+            >
+              <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+              </svg>
+              <span>{cloudSaving ? "Đang lưu..." : "Lưu Cloud"}</span>
+            </button>
+
             {/* Quick Word export button */}
             <button
               className="rp-btn-docx-toolbar"
@@ -1733,7 +2029,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
                   <button
                     className="rp-link-btn"
                     onClick={() =>
-                      setPlanNotes(
+                      handlePlanNotesChange(
                         `1. Tác nghiệp chụp ảnh các sự kiện định kỳ và đoàn công tác theo sự phân công của Lãnh đạo.\n2. Sản xuất tin bài tuyên truyền hoạt động đào tạo, NCKH đăng tải trên website Trường.\n3. Tham gia sinh hoạt Chi bộ định kỳ và hoàn thành tốt nhiệm vụ của người Đảng viên.`
                       )
                     }
@@ -1749,10 +2045,10 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
                     rows={panelFullscreen ? 11 : 5}
                     placeholder={`Nhập kế hoạch dự kiến cho tháng ${nextMonthLabel}/${nextYear} (mỗi dòng 1 đầu việc)...\nVí dụ:\n1. Tác nghiệp chụp ảnh các sự kiện...\n2. Sản xuất tin bài tuyên truyền...`}
                     value={planNotes}
-                    onChange={(e) => setPlanNotes(e.target.value)}
+                    onChange={(e) => handlePlanNotesChange(e.target.value)}
                   />
                   <p className="rp-hint" style={{ marginTop: "8px" }}>
-                    Nội dung nhập tại đây sẽ xuất hiện trực tiếp tại Mục II của Báo cáo (kể cả khi in PDF và file Word .docx).
+                    Nội dung nhập tại đây sẽ tự động lưu lên Firebase và xuất hiện trực tiếp tại Mục II của Báo cáo.
                   </p>
                 </div>
               </div>
@@ -1774,10 +2070,10 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
                     rows={panelFullscreen ? 11 : 4}
                     placeholder="Nhập nội dung đề xuất hoặc bấm 'Gợi ý tự động'..."
                     value={suggestions}
-                    onChange={(e) => setSuggestions(e.target.value)}
+                    onChange={(e) => handleSuggestionsChange(e.target.value)}
                   />
                   <p className="rp-hint" style={{ marginTop: "8px" }}>
-                    Nội dung đề xuất trang thiết bị, phụ kiện máy ảnh, máy quay hoặc điều kiện tác nghiệp gửi Ban Giám đốc.
+                    Nội dung đề xuất trang thiết bị, phụ kiện máy ảnh hoặc điều kiện tác nghiệp sẽ tự động lưu lên Firebase và hiển thị ở Mục III.
                   </p>
                 </div>
               </div>
@@ -1786,10 +2082,45 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
         </div>
 
         <div className="rp-panel-footer" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
-          <div style={{ fontSize: "13px", color: "#64748b", fontWeight: "600" }}>
-            Đang đưa <strong style={{ color: "#1d4ed8" }}>{activeCount}</strong>/{reportItems.filter((i) => !i.isGroup).length} công việc vào báo cáo tháng {monthLabel}/{selYear}
+          <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
+            <div style={{ fontSize: "13px", color: "#64748b", fontWeight: "600" }}>
+              Đang đưa <strong style={{ color: "#1d4ed8" }}>{activeCount}</strong>/{reportItems.filter((i) => !i.isGroup).length} công việc vào báo cáo tháng {monthLabel}/{selYear}
+            </div>
+            <div
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "5px",
+                fontSize: "12px",
+                color: cloudSaving ? "#b45309" : "#15803d",
+              }}
+            >
+              <span
+                style={{
+                  width: "6px",
+                  height: "6px",
+                  borderRadius: "50%",
+                  background: cloudSaving ? "#f59e0b" : "#22c55e",
+                  display: "inline-block",
+                }}
+              />
+              <span>{cloudSaving ? "Đang lưu Cloud..." : (cloudSyncedTime ? `Đã lưu Cloud (${cloudSyncedTime})` : "Đã đồng bộ Cloud")}</span>
+            </div>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+            <button
+              className="rp-btn-secondary"
+              onClick={handleManualSaveCloud}
+              disabled={cloudSaving}
+              type="button"
+              title="Lưu toàn bộ tùy chỉnh vào Firebase Firestore"
+              style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}
+            >
+              <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+              </svg>
+              <span>{cloudSaving ? "Đang lưu..." : "Lưu Firebase"}</span>
+            </button>
             <button
               className="rp-btn-secondary"
               onClick={() => setPanelOpen(false)}

@@ -59,6 +59,16 @@ Stack: **Next.js + React + TypeScript + Firebase**
      - Phân định rõ ràng: Thẻ `table` có viền chỉ áp dụng cho bảng dữ liệu chi tiết (`table.data-tbl`).
      - Áp đặt `border: none !important; outline: none !important;` cho toàn bộ thẻ `table`, `tr`, `td` của cả bảng tiêu đề hành chính (`header-tbl`) và bảng chữ ký (`sig-tbl`), cả trong CSS template in ấn lẫn style nội tuyến trực tiếp.
      - Đồng bộ quy chuẩn vào class `.rp-icc-header-tbl` và `.rp-icc-sig-tbl` trong [app/admin/report/report.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/report.css). Văn bản in ra sạch sẽ 100%, đúng chuẩn Nghị định 30/2020/NĐ-CP (chỉ có nét gạch chân trang trọng dưới Tiêu ngữ và Tên cơ quan, không bị hộp đen).
+8. **Đồng bộ Toàn bộ Thông tin Tùy chỉnh In ấn & Báo cáo lên Firebase Firestore**:
+   - *Hiện trạng trước xử lý*: Cấu hình tùy biến của 4 Tab trong Drawer Báo cáo cá nhân chỉ lưu tại `localStorage` hoặc state bộ nhớ tạm thời (`useState`), khi đổi thiết bị, xóa cache trình duyệt hoặc chuyển đổi qua lại giữa các tháng thì dữ liệu tùy chỉnh (Kế hoạch tháng tới, Đề xuất kiến nghị, Số hiệu văn bản) có nguy cơ bị mất hoặc không đồng bộ.
+   - *Kiến trúc lưu trữ Cloud Firebase*:
+     - **Cấu hình chung cơ quan & Người ký duyệt (Tab 2 & Tab 3)**: Lưu tại `users/{uid}/report_settings/general` (gồm Tên cơ quan chủ quản, Đơn vị báo cáo, Nơi nhận chuẩn Nghị định 30, Họ tên/Chức danh Người lập báo cáo, Tùy chọn bật/tắt & Chức vụ Người ký duyệt). Tự động tải về khi người dùng đăng nhập và lưu giữ xuyên suốt các tháng.
+     - **Cấu hình chi tiết từng tháng (Tab 1 & Tab 4)**: Lưu tại `users/{uid}/report_layouts/${selYear}-${selMonth}` (gồm Danh sách 45 công việc & nhóm việc với trạng thái chọn/bỏ chọn, thứ tự sắp xếp kéo thả, Kế hoạch công tác tháng tới Mục II, Đề xuất/Kiến nghị Mục III, Số hiệu văn bản và Ngày tháng của riêng tháng đó).
+   - *Cơ chế đồng bộ 2 chiều linh hoạt*:
+     - Tự động lưu ngầm (debounced auto-save 700ms) khi người dùng gõ phím hoặc thay đổi lựa chọn mà không gây nghẽn mạng hay spam Firestore.
+     - Lưu tức thì khi thao tác trên danh sách công việc (bật/tắt mục, kéo thả sắp xếp, thêm/xóa/sửa nhóm, áp dụng khung chuẩn ICC).
+     - Bổ sung nút bấm tường minh `Lưu Cloud` / `Lưu Firebase` và huy hiệu hiển thị thời gian đồng bộ thực tế (`Đã lưu Cloud (HH:mm:ss)`) ở cả Header và Footer của Drawer giúp người dùng hoàn toàn chủ động và yên tâm.
+     - Vẫn lưu đệm vào `localStorage` phục vụ hiển thị nhanh khi offline hoặc mạng gián đoạn.
 
 ### [2026-11-30] - THIẾT LẬP KỶ LUẬT 100X ENGINEER CHO TOÀN BỘ HỆ THỐNG VÀ DỰ ÁN
 1. **Ghi nhận bài học từ [100x-engineer-skill](https://github.com/DeadInternetStudios/100x-engineer-skill)**:
