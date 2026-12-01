@@ -24,6 +24,14 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-01] - KHẮC PHỤC RESPONSIVE NÚT & MENU CÀI ĐẶT TRÊN MÀN HÌNH NHỎ TẠI /admin/schedule/
+1. **Nguyên nhân lỗi trên màn hình nhỏ (`<= 640px`)**:
+   - Trước đây ở `@media (max-width: 640px)`, `.sched-header` chuyển thành cột và `.sched-header-tools` đặt `justify-content: flex-start` đẩy nút `Cài đặt` sang mép trái, trong khi `.sched-settings-menu` vẫn giữ `right: 0; width: 290px` làm menu bị tràn và cắt mất về phía ngoài mép trái màn hình.
+2. **Xử lý triệt để ([schedule.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/schedule.css))**:
+   - Giữ `.sched-header` theo hàng ngang gọn gàng trên mobile (`justify-content: space-between`), thu gọn kích thước nút `Cài đặt` (`padding: 0 10px`, `font-size: 12px`) và neo `.sched-header-tools` sát mép phải.
+   - Giới hạn chiều rộng `.sched-settings-menu` bằng `max-width: calc(100vw - 24px)` (`width: min(290px, calc(100vw - 24px))` trên mobile) để không bao giờ tràn viền.
+   - Tối ưu `.sched-week-nav-group` và `.sched-week-select` (`flex: 1; min-width: 0`) trên màn hình nhỏ.
+
 ### [2026-12-01] - ĐỒNG NHẤT THIẾT KẾ, TỐI ƯU KHÔNG GIAN & RESPONSIVE TOÀN DIỆN 5 PHÂN HỆ BÁO CÁO (/admin/report/*)
 1. **Kiến trúc Điều hướng & Khung hiển thị Chung ([ReportHubClient.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/_components/ReportHubClient.tsx), [report.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/report.css))**:
    - Điều chỉnh `.rp-root` (`height: calc(100vh - 96px); min-height: 540px;`) và `.rp-sub-module` (`min-height: 0; flex: 1;`) để triệt tiêu tình trạng cuộn lồng đôi trên màn hình laptop (`1280x720` – `1366x768`).

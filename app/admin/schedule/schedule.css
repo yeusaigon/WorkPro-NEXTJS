@@ -99,6 +99,7 @@
   top: calc(100% + 6px);
   right: 0;
   width: 290px;
+  max-width: calc(100vw - 24px);
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 12px;
@@ -813,13 +814,43 @@
     transform: none;
   }
   .sched-header {
-    flex-direction: column;
-    align-items: flex-start;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .sched-header-title h1 {
+    font-size: 17px;
   }
 
   .sched-header-tools {
+    width: auto;
+    justify-content: flex-end;
+    flex-shrink: 0;
+  }
+
+  .sched-settings-toggle-btn {
+    min-height: 32px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .sched-settings-menu {
+    right: 0;
+    left: auto;
+    width: min(290px, calc(100vw - 24px));
+  }
+
+  .sched-week-nav-group {
     width: 100%;
-    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .sched-week-select {
+    flex: 1;
+    min-width: 0;
+    max-width: 100%;
   }
 
   .sched-control-bar {
