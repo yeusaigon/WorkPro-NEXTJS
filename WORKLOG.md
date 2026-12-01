@@ -24,6 +24,18 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-01] - TỐI ƯU KHÔNG GIAN, LOẠI BỎ NỘI DUNG THỪA & BỔ SUNG RESPONSIVE TOÀN DIỆN TẠI /admin/news/
+1. **Tinh giản Bố cục & Loại bỏ Trùng lặp Nội dung ([app/admin/news/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/news/page.tsx))**:
+   - Bổ sung nút truy cập nhanh `Báo cáo & Thống kê` liên kết trực tiếp đến `/admin/report/news/` trên thanh Header.
+   - Bỏ nhãn `Tháng:` thừa trong `.news-control-bar`, rút gọn nhãn các dropdown/nút phân loại (`NCKH`, `Mới nhất`, `Cũ nhất`, `Sao chép`, `Xem trước`).
+   - Loại bỏ câu văn lặp lại số lượng bài viết của từng chuyên mục trong `.news-banner` (do 5 pills phía trên đã hiển thị trực tiếp), chỉ giữ thông số lượt xem tổng/TB và bài nổi bật cắt gọn 1 dòng bằng CSS `text-overflow: ellipsis`.
+   - Chuyển toàn bộ inline style của Toast, khung loading/empty và thanh chọn tất cả sang CSS class chuẩn mực.
+2. **Bổ sung Responsive Mobile/Tablet & Chuẩn hóa Bo góc ([app/admin/news/news.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/news/news.css))**:
+   - Bổ sung breakpoint `@media (max-width: 960px)` và `@media (max-width: 640px)`:
+     - Lưới 2 cột gọn cho các dropdown bộ lọc (`.news-control-left`), thanh `.news-segmented` cuộn ngang mượt không tràn viền.
+     - Trên mobile, thẻ `.news-card` chuyển bố cục flex-wrap giúp tiêu đề bài viết chiếm trọn bề ngang còn lại mà không bị cụm nút hành động bóp nghẹt; thanh `.news-batch-bar` xếp gọn không tràn khung.
+   - Thống nhất phân cấp bán kính bo góc: Modal/Batch bar `12px`, Card/Control bar `8px`, Nút/Input `6px`, Badge/Tag `4px`.
+
 ### [2026-12-01] - KHẮC PHỤC RESPONSIVE NÚT & MENU CÀI ĐẶT TRÊN MÀN HÌNH NHỎ TẠI /admin/schedule/
 1. **Nguyên nhân lỗi trên màn hình nhỏ (`<= 640px`)**:
    - Trước đây ở `@media (max-width: 640px)`, `.sched-header` chuyển thành cột và `.sched-header-tools` đặt `justify-content: flex-start` đẩy nút `Cài đặt` sang mép trái, trong khi `.sched-settings-menu` vẫn giữ `right: 0; width: 290px` làm menu bị tràn và cắt mất về phía ngoài mép trái màn hình.

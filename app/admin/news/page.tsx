@@ -1,6 +1,7 @@
 'use client';
 
 import './news.css';
+import Link from 'next/link';
 import { onAuthStateChanged } from 'firebase/auth';
 import { addDoc, collection, getDocs } from 'firebase/firestore';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -371,20 +372,7 @@ export default function NewsPage() {
     <section className="news-container">
       {/* Toast Notification */}
       {toastMessage && (
-        <div
-          style={{
-            position: 'fixed',
-            top: 20,
-            right: 20,
-            zIndex: 9999,
-            background: '#0284c7',
-            color: '#fff',
-            padding: '10px 18px',
-            borderRadius: 10,
-            fontWeight: 700,
-            boxShadow: '0 4px 14px rgba(2, 132, 199, 0.4)',
-          }}
-        >
+        <div className="news-toast">
           {toastMessage}
         </div>
       )}
@@ -396,6 +384,20 @@ export default function NewsPage() {
         </div>
 
         <div className="news-header-tools">
+          <Link
+            href="/admin/report/news/"
+            className="news-tool-btn"
+            title="Mở Trung tâm Báo cáo & Thống kê Website IUH"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" y1="13" x2="8" y2="13" />
+              <line x1="16" y1="17" x2="8" y2="17" />
+            </svg>
+            <span>Báo cáo &amp; Thống kê</span>
+          </Link>
+
           <button
             type="button"
             className="news-tool-btn news-tool-btn-primary"
@@ -419,15 +421,14 @@ export default function NewsPage() {
               <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
               <path d="M16 16h5v5" />
             </svg>
-            Làm mới dữ liệu
+            <span>{loading ? 'Đang tải...' : 'Làm mới'}</span>
           </button>
         </div>
       </header>
 
-      {/* ─── 2. Google-Style Unified Control Bar ─── */}
+      {/* ─── 2. Unified Control Bar ─── */}
       <div className="news-control-bar">
         <div className="news-control-left">
-          <span className="news-select-label">Tháng:</span>
           <select
             className="news-select"
             value={selectedMonth}
@@ -447,17 +448,16 @@ export default function NewsPage() {
             onChange={(e) => setSelectedYear(Number(e.target.value))}
             title="Chọn năm"
           >
-            <option value={2026}>Năm 2026</option>
-            <option value={2025}>Năm 2025</option>
-            <option value={2024}>Năm 2024</option>
+            <option value={2026}>2026</option>
+            <option value={2025}>2025</option>
+            <option value={2024}>2024</option>
           </select>
 
           <select
-            className="news-select"
+            className="news-select news-select-pillar"
             value={selectedPillar}
             onChange={(e) => setSelectedPillar(e.target.value)}
             title="Lọc theo Trụ cột chiến lược IUH"
-            style={{ maxWidth: 220 }}
           >
             {PILLARS_LIST.map((p) => (
               <option key={p} value={p}>
@@ -467,14 +467,13 @@ export default function NewsPage() {
           </select>
 
           <select
-            className="news-select"
+            className="news-select news-select-sort"
             value={sortBy}
             onChange={(e: any) => setSortBy(e.target.value)}
             title="Sắp xếp danh sách tin bài"
-            style={{ maxWidth: 175 }}
           >
-            <option value="date_desc">Mới nhất (Ngày giảm)</option>
-            <option value="date_asc">Cũ nhất (Ngày tăng)</option>
+            <option value="date_desc">Mới nhất</option>
+            <option value="date_asc">Cũ nhất</option>
             <option value="views_desc">Xem nhiều nhất</option>
             <option value="views_asc">Xem ít nhất</option>
           </select>
@@ -509,7 +508,7 @@ export default function NewsPage() {
               className={`news-segmented-btn ${typeFilter === 'nghien_cuu' ? 'active' : ''}`}
               onClick={() => setTypeFilter('nghien_cuu')}
             >
-              Nghiên cứu ({monthStats.ncCount})
+              NCKH ({monthStats.ncCount})
             </button>
             <button
               type="button"
@@ -531,40 +530,38 @@ export default function NewsPage() {
         </div>
       </div>
 
-      {/* ─── 3. Overview Banner & Stats ─── */}
+      {/* ─── 3. Compact Metrics & Quick Actions Bar ─── */}
       <div className="news-banner">
-        <div className="news-banner-info" style={{ flexWrap: 'wrap', gap: '8px 16px' }}>
-          <span>
-            Tháng {selectedMonth < 10 ? `0${selectedMonth}` : selectedMonth}/{selectedYear}: Xuất bản{' '}
-            <b className="news-banner-stat">{monthStats.total}</b> bài viết trên Cổng thông tin IUH (
-            <b>{monthStats.newsCount}</b> Tin tức, <b>{monthStats.tbCount}</b> Thông báo, <b>{monthStats.ncCount}</b> Nghiên cứu, <b>{monthStats.htCount}</b> Hợp tác).
-          </span>
-          {monthStats.totalViews > 0 && (
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#0369a1', background: '#f0f9ff', border: '1px solid #bae6fd', padding: '3px 9px', borderRadius: 6, fontSize: 12, fontWeight: 600 }}>
+        <div className="news-banner-info">
+          {monthStats.totalViews > 0 ? (
+            <span className="news-banner-views-pill">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                 <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
-              Tổng: <b>{monthStats.totalViews.toLocaleString('vi-VN')}</b> lượt xem
-              <span style={{ color: '#64748b', fontWeight: 500 }}>(TB: {monthStats.avgViews.toLocaleString('vi-VN')}/bài)</span>
+              <b>{monthStats.totalViews.toLocaleString('vi-VN')}</b> lượt xem
+              <span className="news-banner-avg">(TB: {monthStats.avgViews.toLocaleString('vi-VN')}/bài)</span>
+            </span>
+          ) : (
+            <span className="news-banner-avg">
+              {monthStats.total} bài viết trong kỳ
             </span>
           )}
           {monthStats.topItem && monthStats.topItem.views ? (
-            <span style={{ fontSize: 12, color: '#475569' }} title={monthStats.topItem.title}>
-              Xem nhiều nhất: <b style={{ color: '#0f172a' }}>{monthStats.topItem.title.slice(0, 35)}...</b> ({monthStats.topItem.views.toLocaleString('vi-VN')} lượt)
+            <span className="news-banner-top" title={monthStats.topItem.title}>
+              Nổi bật: <b>{monthStats.topItem.title}</b> ({monthStats.topItem.views.toLocaleString('vi-VN')} lượt)
             </span>
           ) : null}
         </div>
 
         <div className="news-banner-actions">
-          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#475569', cursor: 'pointer', marginRight: 4 }}>
+          <label className="news-checkbox-inline">
             <input
               type="checkbox"
               checked={includeViewsInReport}
               onChange={(e) => setIncludeViewsInReport(e.target.checked)}
-              style={{ width: 14, height: 14, accentColor: '#0284c7' }}
             />
-            Kèm số lượt xem
+            <span>Kèm lượt xem</span>
           </label>
           <button
             type="button"
@@ -576,7 +573,7 @@ export default function NewsPage() {
               <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
               <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
             </svg>
-            Sao chép chuỗi Báo cáo
+            <span>Sao chép</span>
           </button>
 
           <button
@@ -589,33 +586,30 @@ export default function NewsPage() {
               <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
               <circle cx="12" cy="12" r="3" />
             </svg>
-            Xem trước Báo cáo
+            <span>Xem trước</span>
           </button>
         </div>
       </div>
 
       {/* ─── 4. News Cards List ─── */}
       {loading ? (
-        <div style={{ textAlign: 'center', padding: '60px 0', background: '#fff', borderRadius: 12, border: '1px solid #e2e8f0', color: '#64748b', fontSize: 14 }}>
+        <div className="news-state-box">
           Đang tải dữ liệu tin tức và thông báo từ Web IUH...
         </div>
       ) : filteredItems.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '50px 20px', background: '#fff', borderRadius: 12, border: '1px solid #e2e8f0' }}>
-          <p style={{ margin: 0, color: '#64748b', fontSize: 14 }}>
-            Không tìm thấy bài viết nào trong Tháng {selectedMonth}/{selectedYear} phù hợp với bộ lọc hiện tại.
-          </p>
+        <div className="news-state-box">
+          Không tìm thấy bài viết nào trong Tháng {selectedMonth}/{selectedYear} phù hợp với bộ lọc hiện tại.
         </div>
       ) : (
         <div className="news-cards-list">
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 4px', fontSize: 12.5, color: '#64748b' }}>
-            <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', fontWeight: 600 }}>
+          <div className="news-list-selectbar">
+            <label className="news-checkbox-inline">
               <input
                 type="checkbox"
                 checked={selectedItemIds.size > 0 && selectedItemIds.size === filteredItems.length}
                 onChange={(e) => handleSelectAll(e.target.checked)}
-                style={{ width: 16, height: 16, accentColor: '#0284c7' }}
               />
-              Chọn tất cả ({filteredItems.length} bài)
+              <span>Chọn tất cả ({filteredItems.length} bài)</span>
             </label>
             <span>
               Đã chọn <b>{selectedItemIds.size}</b> bài viết
