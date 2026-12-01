@@ -674,7 +674,16 @@
 }
 
 /* ─── 7. Responsive (Tablet & Mobile) ─── */
-@media (max-width: 960px) {
+@media (max-width: 920px) {
+  .news-header {
+    justify-content: flex-end;
+    padding-bottom: 0;
+  }
+
+  .news-header-title {
+    display: none;
+  }
+
   .news-control-bar {
     flex-direction: column;
     align-items: stretch;

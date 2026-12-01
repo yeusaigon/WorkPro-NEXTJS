@@ -254,13 +254,15 @@
    MOBILE – Journal (<= 640px)
    ══════════════════════════════════════════════════════════════════════ */
 
+@media (max-width: 920px) {
+  .journal-banner {
+    display: none;
+  }
+}
+
 @media (max-width: 640px) {
   .journal-page {
     gap: 12px;
-  }
-
-  .journal-banner {
-    display: none;
   }
 
   .journal-toolbar {

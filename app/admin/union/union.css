@@ -847,3 +847,74 @@
 .union-input:focus {
   border-color: #b91c1c;
 }
+
+/* ─── 9. Responsive (Tablet & Mobile) ─── */
+@media (max-width: 920px) {
+  .union-container {
+    gap: 12px;
+    padding: 4px 2px 16px;
+  }
+
+  .union-header-title h1 {
+    display: none;
+  }
+
+  .union-filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 640px) {
+  .union-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .union-header-tools {
+    justify-content: flex-start;
+    gap: 6px;
+  }
+
+  .union-tool-btn,
+  .union-danger-btn {
+    min-height: 32px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .union-tabs-nav {
+    scrollbar-width: none;
+  }
+
+  .union-tabs-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .union-tab-btn {
+    padding: 0 10px;
+    font-size: 12.5px;
+  }
+
+  .union-item-card {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .union-batch-bar {
+    width: calc(100vw - 24px);
+    max-width: calc(100vw - 24px);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .union-batch-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+}

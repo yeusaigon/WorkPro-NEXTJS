@@ -24,6 +24,18 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-01] - TRIỆT TIÊU TIÊU ĐỀ TRÙNG LẶP & TỐI ƯU KHÔNG GIAN MÀN HÌNH NHỎ TOÀN HỆ THỐNG (/admin/*)
+1. **Khắc phục lỗi Topbar & Nút Menu biến mất ở Tablet (`641px–920px`) ([sidebar.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/sidebar.css))**:
+   - Kích hoạt `.admin-mobile-topbar`, `.admin-mobile-brand` và `.admin-mobile-page-title` từ `@media (max-width: 920px)` khớp đúng ngưỡng ẩn `.admin-sidebar`, nới rộng `max-width` của `.admin-mobile-page-title` lên `240px` (tablet) và `165px` (mobile) để không cắt mất tên trang.
+   - Giảm padding `.admin-main` trên mobile (`10px 12px 20px`) giúp tận dụng tối đa diện tích hiển thị.
+2. **Triệt tiêu Tiêu đề Trùng lặp trên Màn hình Nhỏ (`<= 920px`)**:
+   - Khi `.admin-mobile-topbar` đã hiển thị pill tên trang ở góc trên phải, ẩn toàn bộ các tiêu đề `<h1>` / hero banner lặp lại bên dưới tại:
+     - `/admin/schedule/`, `/admin/video/`, `/admin/business/`, `/admin/ctv/` ([schedule.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/schedule.css)): Ẩn `.sched-header-title`, căn gọn cụm nút tác nghiệp sát mép phải; chuẩn hóa bo góc `.sched-dev-hero` (`12px`) và pills (`4px`).
+     - `/admin/news/` ([news.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/news/news.css)): Ẩn `.news-header-title`, giữ gọn cụm nút `Báo cáo & Thống kê` và `Làm mới` sát mép phải.
+     - `/admin/union/` ([union.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/union/union.css)): Ẩn `.union-header-title h1` (giữ lại huy hiệu Tổ trưởng & nút Khóa quyền), đồng thời bổ sung đầy đủ responsive mobile/tablet cho bộ lọc, tabs, card và thanh batch bar.
+     - `/admin/journal/` ([journal.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/journal/journal.css)): Mở rộng ẩn `.journal-banner` lên ngưỡng `<= 920px`.
+     - `/admin/settings/` ([settings.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/settings/settings.css)): Ẩn `.settings-hero` ở ngưỡng `<= 920px` để loại bỏ lặp tiêu đề *Cài đặt hệ thống* và giải phóng ~90px chiều cao đầu trang.
+
 ### [2026-12-01] - TỐI ƯU KHÔNG GIAN, LOẠI BỎ NỘI DUNG THỪA & BỔ SUNG RESPONSIVE TOÀN DIỆN TẠI /admin/news/
 1. **Tinh giản Bố cục & Loại bỏ Trùng lặp Nội dung ([app/admin/news/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/news/page.tsx))**:
    - Bổ sung nút truy cập nhanh `Báo cáo & Thống kê` liên kết trực tiếp đến `/admin/report/news/` trên thanh Header.

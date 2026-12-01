@@ -485,6 +485,12 @@
    MOBILE – Settings
    ══════════════════════════════════════════════════════════════════════ */
 
+@media (max-width: 920px) {
+  .settings-hero {
+    display: none;
+  }
+}
+
 @media (max-width: 640px) {
   .settings-page {
     gap: 12px;
