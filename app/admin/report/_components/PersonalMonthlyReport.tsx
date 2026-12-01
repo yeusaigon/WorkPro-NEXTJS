@@ -1632,13 +1632,12 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
 
           {/* Quick Guide Button */}
           <button
-            className="rp-btn-icon-toolbar"
+            className="rp-btn-icon-toolbar rp-btn-guide"
             onClick={() => setGuideModalOpen(true)}
             type="button"
             title="Xem hướng dẫn nhanh quy trình lập báo cáo chuẩn ICC"
-            style={{ width: "34px", height: "34px", borderRadius: "6px", border: "1px solid #cbd5e1", background: "#ffffff", color: "#1d4ed8", display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}
           >
-            <svg width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+            <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
               <circle cx="12" cy="12" r="10" />
               <path strokeLinecap="round" d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3" />
               <line x1="12" y1="17" x2="12.01" y2="17" strokeWidth="3" strokeLinecap="round" />
@@ -1652,20 +1651,6 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
             disabled={!canUndo}
             type="button"
             title="Hoàn tác thay đổi vừa thực hiện (Ctrl+Z)"
-            style={{
-              padding: "7px 11px",
-              borderRadius: "6px",
-              border: "1px solid #cbd5e1",
-              background: canUndo ? "#ffffff" : "#f8fafc",
-              color: canUndo ? "#1e293b" : "#94a3b8",
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "6px",
-              fontSize: "12.5px",
-              fontWeight: 600,
-              cursor: canUndo ? "pointer" : "not-allowed",
-              transition: "all 0.15s ease",
-            }}
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
               <path d="M3 7v6h6" />
@@ -1680,20 +1665,6 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
             onClick={() => setHistoryModalOpen(true)}
             type="button"
             title="Lịch sử phiên bản trong 24 giờ qua: Khôi phục khi lỡ tay nạp nhầm nội dung"
-            style={{
-              padding: "7px 11px",
-              borderRadius: "6px",
-              border: "1px solid #cbd5e1",
-              background: "#ffffff",
-              color: "#334155",
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "6px",
-              fontSize: "12.5px",
-              fontWeight: 600,
-              cursor: "pointer",
-              transition: "all 0.15s ease",
-            }}
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
               <circle cx="12" cy="12" r="10" />
@@ -1701,9 +1672,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
             </svg>
             <span>Lịch sử 24h</span>
             {snapshots.length > 0 && (
-              <span style={{ fontSize: "11px", fontWeight: 700, padding: "1px 5px", borderRadius: "4px", background: "#dbeafe", color: "#1d4ed8" }}>
-                {snapshots.length}
-              </span>
+              <span className="rp-history-badge">{snapshots.length}</span>
             )}
           </button>
 

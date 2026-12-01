@@ -26,11 +26,11 @@ const MONTH_LABELS = [
 ];
 
 const CATEGORY_TABS = [
-  { id: "all", label: "Tất cả hoạt động" },
-  { id: "sinh_hoat", label: "Sinh hoạt & Hội họp" },
-  { id: "cham_lo", label: "Chăm lo đời sống" },
-  { id: "phong_trao", label: "Phong trào VH - TT" },
-  { id: "thi_dua", label: "Thi đua & Khen thưởng" },
+  { id: "all", label: "Tất cả" },
+  { id: "sinh_hoat", label: "Sinh hoạt" },
+  { id: "cham_lo", label: "Chăm lo" },
+  { id: "phong_trao", label: "Phong trào" },
+  { id: "thi_dua", label: "Thi đua" },
 ];
 
 export default function UnionActivityReport({
@@ -250,38 +250,34 @@ export default function UnionActivityReport({
 
   return (
     <div className="rp-sub-module">
-      {/* ── Control Bar ── */}
-      <div className="rp-sub-toolbar">
-        <div className="rp-sub-toolbar-left">
-          <div className="rp-select-group">
-            <span className="rp-select-label">Tháng:</span>
-            <select
-              className="rp-select"
-              value={selMonth}
-              onChange={(e) => setSelMonth(Number(e.target.value))}
-            >
-              {MONTH_LABELS.map((m, idx) => (
-                <option key={idx} value={idx}>{m}</option>
-              ))}
-            </select>
-            <select
-              className="rp-select"
-              value={selYear}
-              onChange={(e) => setSelYear(Number(e.target.value))}
-            >
-              {[2025, 2026, 2027].map((y) => (
-                <option key={y} value={y}>{y}</option>
-              ))}
-            </select>
-          </div>
+      {/* ── Row 1: Sub Navigation & Primary Actions ── */}
+      <div className="rp-sub-nav">
+        <div className="rp-sub-tabs">
+          <button
+            type="button"
+            className={`rp-sub-tab ${subTab === "list" ? "active" : ""}`}
+            onClick={() => setSubTab("list")}
+          >
+            <span className="rp-sub-tab-title">Danh sách hoạt động</span>
+            <span className="rp-sub-tab-badge">{selectedList.length}/{activities.length}</span>
+          </button>
+          <button
+            type="button"
+            className={`rp-sub-tab ${subTab === "preview" ? "active" : ""}`}
+            onClick={() => setSubTab("preview")}
+          >
+            <span className="rp-sub-tab-title">Tổng hợp Mục I.5</span>
+          </button>
+          <button
+            type="button"
+            className={`rp-sub-tab ${subTab === "config" ? "active" : ""}`}
+            onClick={() => setSubTab("config")}
+          >
+            <span className="rp-sub-tab-title">Kế hoạch & Ký duyệt</span>
+          </button>
+        </div>
 
-          <div className="rp-toolbar-divider" />
-
-          {/* Quick Stats Pill */}
-          <div className="rp-badge-info" title="Tổng số đoàn viên công đoàn và nữ">
-            <span>Đoàn viên: <strong>{members.length || 7}</strong> (Nữ: <strong>{femaleCount || 3}</strong>)</span>
-          </div>
-
+        <div className="rp-sub-toolbar-right">
           <button
             type="button"
             className="rp-btn-action"
@@ -295,9 +291,21 @@ export default function UnionActivityReport({
             </svg>
             <span>{loading ? "Đang tải..." : "Tải lại"}</span>
           </button>
-        </div>
 
-        <div className="rp-sub-toolbar-right">
+          <button
+            type="button"
+            className="rp-btn-action rp-btn-copy"
+            onClick={handleCopy}
+            disabled={!previewString}
+            title="Sao chép đoạn văn tổng hợp Mục I.5 vào bộ nhớ tạm"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+            <span>Sao chép</span>
+          </button>
+
           <button
             type="button"
             className="rp-btn-action rp-btn-docx"
@@ -328,53 +336,59 @@ export default function UnionActivityReport({
               <line x1="20" y1="8" x2="20" y2="14" />
               <line x1="23" y1="11" x2="17" y2="11" />
             </svg>
-            <span>{isPushingToTasks ? "Đang nạp..." : "+ Nạp vào Mục I.5"}</span>
+            <span>{isPushingToTasks ? "Đang nạp..." : "+ Nạp Mục I.5"}</span>
           </button>
         </div>
       </div>
 
-      {/* ── Sub Navigation Tabs ── */}
-      <div className="rp-sub-nav">
-        <div className="rp-sub-tabs">
-          <button
-            type="button"
-            className={`rp-sub-tab ${subTab === "list" ? "active" : ""}`}
-            onClick={() => setSubTab("list")}
-          >
-            <span className="rp-sub-tab-title">Danh sách Hoạt động</span>
-            <span className="rp-sub-tab-badge">{selectedList.length}/{activities.length}</span>
-          </button>
-          <button
-            type="button"
-            className={`rp-sub-tab ${subTab === "preview" ? "active" : ""}`}
-            onClick={() => setSubTab("preview")}
-          >
-            <span className="rp-sub-tab-title">Xem trước Mục I.5</span>
-          </button>
-          <button
-            type="button"
-            className={`rp-sub-tab ${subTab === "config" ? "active" : ""}`}
-            onClick={() => setSubTab("config")}
-          >
-            <span className="rp-sub-tab-title">Kế hoạch & Ký duyệt</span>
-          </button>
+      {/* ── Row 2: Compact Filter & Period Bar ── */}
+      <div className="rp-sub-toolbar">
+        <div className="rp-sub-toolbar-left">
+          <div className="rp-select-group">
+            <select
+              className="rp-select"
+              value={selMonth}
+              onChange={(e) => setSelMonth(Number(e.target.value))}
+            >
+              {MONTH_LABELS.map((m, idx) => (
+                <option key={idx} value={idx}>{m}</option>
+              ))}
+            </select>
+            <select
+              className="rp-select"
+              value={selYear}
+              onChange={(e) => setSelYear(Number(e.target.value))}
+            >
+              {[2025, 2026, 2027].map((y) => (
+                <option key={y} value={y}>{y}</option>
+              ))}
+            </select>
+          </div>
+
+          {subTab === "list" && (
+            <>
+              <div className="rp-toolbar-divider" />
+              <div className="rp-filter-pills">
+                {CATEGORY_TABS.map((cat) => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    className={`rp-filter-pill ${catFilter === cat.id ? "active" : ""}`}
+                    onClick={() => setCatFilter(cat.id)}
+                  >
+                    {cat.label}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
         </div>
 
-        {/* Category Pills Filter */}
-        {subTab === "list" && (
-          <div className="rp-filter-pills">
-            {CATEGORY_TABS.map((cat) => (
-              <button
-                key={cat.id}
-                type="button"
-                className={`rp-filter-pill ${catFilter === cat.id ? "active" : ""}`}
-                onClick={() => setCatFilter(cat.id)}
-              >
-                {cat.label}
-              </button>
-            ))}
+        <div className="rp-sub-toolbar-right">
+          <div className="rp-badge-info" title="Tổng số đoàn viên công đoàn và nữ">
+            <span>Đoàn viên: <strong>{members.length || 7}</strong> (Nữ: <strong>{femaleCount || 3}</strong>)</span>
           </div>
-        )}
+        </div>
       </div>
 
       {/* ── Body ── */}
@@ -382,12 +396,7 @@ export default function UnionActivityReport({
         {subTab === "list" && (
           <div className="rp-card">
             <div className="rp-card-header">
-              <div>
-                <h3 className="rp-card-title">Hoạt động Công đoàn Tháng {unionMonth}/{unionYear}</h3>
-                <p className="rp-card-desc">
-                  Chọn các hoạt động sinh hoạt, chăm lo, phong trào để đưa vào báo cáo tổng hợp.
-                </p>
-              </div>
+              <h3 className="rp-card-title">Hoạt động Công đoàn Tháng {unionMonth}/{unionYear}</h3>
               <div className="rp-card-actions">
                 <button
                   type="button"
@@ -401,7 +410,7 @@ export default function UnionActivityReport({
                   className="rp-btn-sm"
                   onClick={() => handleToggleAll(false)}
                 >
-                  Bỏ chọn tất cả
+                  Bỏ chọn
                 </button>
               </div>
             </div>
@@ -464,12 +473,7 @@ export default function UnionActivityReport({
         {subTab === "preview" && (
           <div className="rp-card">
             <div className="rp-card-header">
-              <div>
-                <h3 className="rp-card-title">Đoạn văn nạp Báo cáo tháng Mục I.5 (Hoạt động khác)</h3>
-                <p className="rp-card-desc">
-                  Mỗi hoạt động công đoàn được định dạng thành một gạch đầu dòng bắt đầu bằng dấu + chuẩn văn bản hành chính.
-                </p>
-              </div>
+              <h3 className="rp-card-title">Văn bản Tổng hợp Công đoàn (Mục I.5)</h3>
               <div className="rp-card-actions">
                 <button
                   type="button"
@@ -481,8 +485,17 @@ export default function UnionActivityReport({
                     <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
                     <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
                   </svg>
-                  <span>Sao chép đoạn văn</span>
+                  <span>Sao chép</span>
                 </button>
+              </div>
+            </div>
+
+            <div className="rp-summary-config-bar">
+              <span className="rp-text-muted" style={{ fontSize: "12.5px" }}>
+                Định dạng gạch đầu dòng chuẩn Nghị định 30 cho Mục I.5
+              </span>
+              <div className="rp-summary-stats-badge">
+                <span>Đã chọn <strong>{selectedList.length}</strong> hoạt động</span>
               </div>
             </div>
 

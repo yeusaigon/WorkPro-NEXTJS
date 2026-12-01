@@ -24,6 +24,22 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-01] - ĐỒNG NHẤT THIẾT KẾ, TỐI ƯU KHÔNG GIAN & RESPONSIVE TOÀN DIỆN 5 PHÂN HỆ BÁO CÁO (/admin/report/*)
+1. **Kiến trúc Điều hướng & Khung hiển thị Chung ([ReportHubClient.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/_components/ReportHubClient.tsx), [report.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/report.css))**:
+   - Điều chỉnh `.rp-root` (`height: calc(100vh - 96px); min-height: 540px;`) và `.rp-sub-module` (`min-height: 0; flex: 1;`) để triệt tiêu tình trạng cuộn lồng đôi trên màn hình laptop (`1280x720` – `1366x768`).
+   - Hỗ trợ hiển thị nhãn rút gọn (`rp-hub-label-short`) và cuộn ngang mượt trên thiết bị di động (`<= 640px`), đồng bộ bán kính bo góc `12px` chuẩn Radius Hierarchy (bỏ `16px` cũ).
+   - Chuẩn hóa class `.rp-toast` sang CSS thay cho inline style.
+2. **Báo cáo Tổ Công đoàn ([UnionActivityReport.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/_components/UnionActivityReport.tsx))**:
+   - Đảo và hợp nhất cấu trúc thanh công cụ chuẩn 2 hàng giống Nhiếp ảnh & Website IUH: Hàng 1 `.rp-sub-nav` (3 tabs + `Tải lại`, `Sao chép`, `Xuất Word (.docx)`, `+ Nạp Mục I.5`); Hàng 2 `.rp-sub-toolbar` (Tháng/Năm + pills lọc gọn + badge Đoàn viên).
+   - Loại bỏ toàn bộ các dòng `.rp-card-desc` mô tả sáo rỗng, bổ sung `.rp-summary-config-bar` ở tab `Tổng hợp Mục I.5`.
+3. **Tổng hợp Số liệu ([ReportOverviewStats.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/_components/ReportOverviewStats.tsx))**:
+   - Bỏ nhãn `Tháng:` thừa và chữ mô tả dài ở góc phải, thay bằng `.rp-badge-info` gọn gàng; xóa inline `padding: 20px` để đồng bộ `.rp-sub-body` (`16px 20px`) và bổ sung `onKeyDown` truy cập bàn phím cho 4 thẻ KPI.
+4. **Báo cáo Tháng Cá nhân ([PersonalMonthlyReport.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/_components/PersonalMonthlyReport.tsx))**:
+   - Chuyển toàn bộ nút `Hướng dẫn`, `Hoàn tác`, `Lịch sử 24h` từ inline style sang class CSS chuẩn (`.rp-btn-action-toolbar`, `.rp-history-badge`, `.rp-btn-guide`), đồng bộ chiều cao `34px` và bo góc `6px` cho toàn bộ nút thanh công cụ.
+5. **Báo cáo Website IUH ([NewsWebsiteReport.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/_components/NewsWebsiteReport.tsx), [NewsDirectorReportView.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/_components/NewsDirectorReportView.tsx))**:
+   - Cho phép chọn Tháng/Năm ngay trên cả 2 tab `Tổng hợp Mục I.1` và `Báo cáo Đặc thù Giám đốc`.
+   - Loại bỏ các subtitle dài dòng trong các card biểu đồ/bảng ma trận và thay ghi chú tuần tĩnh bằng số liệu `peakWeek` tính động theo tháng đang chọn.
+
 ### [2026-12-01] - TINH GIẢN BÁO CÁO NHIẾP ẢNH & MẶC ĐỊNH TOÀN BỘ SỰ KIỆN TẠI /admin/report/photo/
 1. **Loại bỏ Bộ lọc Chuyên viên & Mặc định Toàn bộ Nhân sự (`all`)**:
    - Xóa bỏ dropdown chọn `Chuyên viên:` (`Hà Hữu Tài`, `Phan Minh Trí`, `Tùy chỉnh khác`) khỏi [PhotoSpecializedReport.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/_components/PhotoSpecializedReport.tsx).

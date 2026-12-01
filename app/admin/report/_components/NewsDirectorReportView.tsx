@@ -10,16 +10,25 @@ interface NewsDirectorReportViewProps {
   monthItems: IUHNewsItem[];
   allItems: IUHNewsItem[];
   selMonth: number; // 0-11
+  setSelMonth?: (m: number) => void;
   selYear: number;
+  setSelYear?: (y: number) => void;
   showToast: (message: string, type?: "success" | "error" | "warning" | "info") => void;
 }
+
+const MONTH_OPTIONS = [
+  "Tháng 1", "Tháng 2", "Tháng 3", "Tháng 4", "Tháng 5", "Tháng 6",
+  "Tháng 7", "Tháng 8", "Tháng 9", "Tháng 10", "Tháng 11", "Tháng 12"
+];
 
 export default function NewsDirectorReportView({
   user,
   monthItems,
   allItems,
   selMonth,
+  setSelMonth,
   selYear,
+  setSelYear,
   showToast,
 }: NewsDirectorReportViewProps) {
   const currentMonth = selMonth + 1;
@@ -184,6 +193,10 @@ export default function NewsDirectorReportView({
     return Math.max(...weeklyStats.map((w) => w.views), 1);
   }, [weeklyStats]);
 
+  const peakWeek = useMemo(() => {
+    return [...weeklyStats].sort((a, b) => b.views - a.views)[0] || null;
+  }, [weeklyStats]);
+
   // Executive Director Summary Text
   const executiveSummaryText = useMemo(() => {
     const leaderPillar = pillarStats[0]?.pillar || "Chung";
@@ -276,9 +289,35 @@ Nguồn: Trung tâm Thông tin và Truyền thông (ICC IUH) - iuh.edu.vn`;
       {/* ── Toolbar Điều hành ── */}
       <div className="rp-director-toolbar">
         <div className="rp-director-title-box">
-          <div className="rp-director-badge">GIÁM ĐỐC TRUYỀN THÔNG</div>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+            <div className="rp-director-badge">GIÁM ĐỐC TRUYỀN THÔNG</div>
+            {setSelMonth && setSelYear && (
+              <div className="rp-select-group">
+                <select
+                  className="rp-select"
+                  value={selMonth}
+                  onChange={(e) => setSelMonth(Number(e.target.value))}
+                  aria-label="Chọn tháng"
+                >
+                  {MONTH_OPTIONS.map((m, idx) => (
+                    <option key={idx} value={idx}>{m}</option>
+                  ))}
+                </select>
+                <select
+                  className="rp-select"
+                  value={selYear}
+                  onChange={(e) => setSelYear(Number(e.target.value))}
+                  aria-label="Chọn năm"
+                >
+                  {[2025, 2026, 2027].map((y) => (
+                    <option key={y} value={y}>{y}</option>
+                  ))}
+                </select>
+              </div>
+            )}
+          </div>
           <h2 className="rp-director-heading">
-            Báo cáo Đặc thù Đánh giá Hiệu quả Cổng thông tin IUH • Tháng {currentMonth}/{currentYear}
+            Báo cáo Đặc thù Cổng thông tin IUH • Tháng {currentMonth}/{currentYear}
           </h2>
         </div>
 
@@ -412,10 +451,7 @@ Nguồn: Trung tâm Thông tin và Truyền thông (ICC IUH) - iuh.edu.vn`;
         {/* Biểu đồ 1: Cơ cấu 4 Kênh Nội dung */}
         <div className="rp-director-chart-card">
           <div className="rp-chart-card-header">
-            <div>
-              <h3 className="rp-chart-card-title">Cơ cấu & Lưu lượng 4 Kênh Tác nghiệp</h3>
-              <p className="rp-chart-card-subtitle">Đối chiếu tỷ lệ sản lượng bài viết và số lượt xem thực tế</p>
-            </div>
+            <h3 className="rp-chart-card-title">Cơ cấu & Lưu lượng 4 Kênh Tác nghiệp</h3>
           </div>
 
           <div className="rp-channel-bars-list">
@@ -476,10 +512,7 @@ Nguồn: Trung tâm Thông tin và Truyền thông (ICC IUH) - iuh.edu.vn`;
         {/* Biểu đồ 2: Phân bổ Lưu lượng theo Tuần trong Tháng */}
         <div className="rp-director-chart-card">
           <div className="rp-chart-card-header">
-            <div>
-              <h3 className="rp-chart-card-title">Tiến độ Đăng tải & Lưu lượng theo Tuần</h3>
-              <p className="rp-chart-card-subtitle">Mật độ dòng tin và mức độ tương tác phân bổ theo thời gian</p>
-            </div>
+            <h3 className="rp-chart-card-title">Tiến độ Đăng tải & Lưu lượng theo Tuần</h3>
           </div>
 
           <div className="rp-weekly-columns-container">
@@ -502,24 +535,25 @@ Nguồn: Trung tâm Thông tin và Truyền thông (ICC IUH) - iuh.edu.vn`;
             })}
           </div>
 
-          <div className="rp-chart-note-box">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <circle cx="12" cy="12" r="10" />
-              <line x1="12" y1="16" x2="12" y2="12" />
-              <line x1="12" y1="8" x2="12.01" y2="8" />
-            </svg>
-            <span>Dòng tin tập trung cao điểm vào Tuần 3 và Tuần 4 với các hoạt động ký kết hợp tác và sự kiện chào mừng 70 năm IUH.</span>
-          </div>
+          {peakWeek && peakWeek.views > 0 && (
+            <div className="rp-chart-note-box">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="16" x2="12" y2="12" />
+                <line x1="12" y1="8" x2="12.01" y2="8" />
+              </svg>
+              <span>
+                Cao điểm lưu lượng rơi vào <strong>{peakWeek.label}</strong> với {peakWeek.count} bài ({peakWeek.views.toLocaleString("vi-VN")} lượt xem).
+              </span>
+            </div>
+          )}
         </div>
       </div>
 
       {/* ── Bảng Xếp hạng 10 Trụ cột Phát triển Chiến lược IUH ── */}
       <div className="rp-director-section-card">
         <div className="rp-section-header">
-          <div>
-            <h3 className="rp-section-title">Ma trận Tác động Truyền thông theo 10 Trụ cột Chiến lược</h3>
-            <p className="rp-section-subtitle">Đo lường mức độ đồng hành truyền thông với Chiến lược Phát triển Nhà trường</p>
-          </div>
+          <h3 className="rp-section-title">Ma trận Tác động theo 10 Trụ cột Chiến lược</h3>
           <span className="rp-section-badge">{pillarStats.length} Trụ cột ghi nhận tin bài</span>
         </div>
 
@@ -598,10 +632,7 @@ Nguồn: Trung tâm Thông tin và Truyền thông (ICC IUH) - iuh.edu.vn`;
       {/* ── Top 5 Bài viết Xuất sắc nhất Tháng ── */}
       <div className="rp-director-section-card">
         <div className="rp-section-header">
-          <div>
-            <h3 className="rp-section-title">Top 5 Bài viết có Sức Lan tỏa Mạnh mẽ nhất Kỳ</h3>
-            <p className="rp-section-subtitle">Các bài viết thu hút lưu lượng độc giả vượt trội và tạo hiệu ứng truyền thông tích cực</p>
-          </div>
+          <h3 className="rp-section-title">Top 5 Bài viết có Sức Lan tỏa Mạnh mẽ nhất Kỳ</h3>
           <span className="rp-viral-badge">Tiêu chuẩn &gt; 3.000 lượt xem</span>
         </div>
 

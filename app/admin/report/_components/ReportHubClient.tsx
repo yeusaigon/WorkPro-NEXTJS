@@ -215,7 +215,8 @@ export default function ReportHubClient({ initialTab = "personal" }: ReportHubCl
                 onClick={() => setActiveTab(tab.id)}
               >
                 {tab.icon(isActive)}
-                <span>{tab.label}</span>
+                <span className="rp-hub-label-full">{tab.label}</span>
+                <span className="rp-hub-label-short">{tab.shortLabel}</span>
               </Link>
             );
           })}
@@ -224,33 +225,7 @@ export default function ReportHubClient({ initialTab = "personal" }: ReportHubCl
 
       {/* ═══ GLOBAL TOAST NOTIFICATION ═══ */}
       {toast && (
-        <div
-          className={`rp-toast rp-toast-${toast.type}`}
-          style={{
-            position: "fixed",
-            bottom: "24px",
-            right: "24px",
-            zIndex: 99999,
-            padding: "10px 16px",
-            borderRadius: "10px",
-            background:
-              toast.type === "success"
-                ? "#059669"
-                : toast.type === "error"
-                ? "#dc2626"
-                : toast.type === "warning"
-                ? "#d97706"
-                : "#1d4ed8",
-            color: "#ffffff",
-            fontSize: "13px",
-            fontWeight: "600",
-            boxShadow: "0 10px 25px rgba(0, 0, 0, 0.2)",
-            display: "flex",
-            alignItems: "center",
-            gap: "8px",
-            animation: "page-enter 0.2s ease-out",
-          }}
-        >
+        <div className={`rp-toast rp-toast-${toast.type}`}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
             <polyline points="20 6 9 17 4 12" />
           </svg>

@@ -137,13 +137,19 @@ export default function ReportOverviewStats({
     loadAllStats();
   }, [loadAllStats]);
 
+  const handleCardKeyDown = (e: React.KeyboardEvent, tabId: "personal" | "photo" | "news" | "union") => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      onNavigateTab(tabId);
+    }
+  };
+
   return (
     <div className="rp-sub-module">
       {/* ── Control Bar ── */}
       <div className="rp-sub-toolbar">
         <div className="rp-sub-toolbar-left">
           <div className="rp-select-group">
-            <span className="rp-select-label">Tháng:</span>
             <select
               className="rp-select"
               value={selMonth}
@@ -182,18 +188,18 @@ export default function ReportOverviewStats({
         </div>
 
         <div className="rp-sub-toolbar-right">
-          <span className="rp-text-muted" style={{ fontSize: "12.5px" }}>
-            Dữ liệu tổng hợp thời gian thực cho kỳ báo cáo Tháng {mNum}/{yNum}
-          </span>
+          <div className="rp-badge-info">
+            <span>Kỳ báo cáo: <strong>Tháng {mNum}/{yNum}</strong></span>
+          </div>
         </div>
       </div>
 
       {/* ── Main Dashboard Body ── */}
-      <div className="rp-sub-body" style={{ padding: "20px" }}>
+      <div className="rp-sub-body">
         {/* Top KPI Cards Grid */}
         <div className="rp-kpi-grid">
           {/* Card 1: Báo cáo cá nhân */}
-          <div className="rp-kpi-card" onClick={() => onNavigateTab("personal")} role="button" tabIndex={0}>
+          <div className="rp-kpi-card" onClick={() => onNavigateTab("personal")} onKeyDown={(e) => handleCardKeyDown(e, "personal")} role="button" tabIndex={0}>
             <div className="rp-kpi-header">
               <span className="rp-kpi-badge kpi-blue">Cá nhân</span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="2.2">
@@ -210,7 +216,7 @@ export default function ReportOverviewStats({
           </div>
 
           {/* Card 2: Tác nghiệp Nhiếp ảnh */}
-          <div className="rp-kpi-card" onClick={() => onNavigateTab("photo")} role="button" tabIndex={0}>
+          <div className="rp-kpi-card" onClick={() => onNavigateTab("photo")} onKeyDown={(e) => handleCardKeyDown(e, "photo")} role="button" tabIndex={0}>
             <div className="rp-kpi-header">
               <span className="rp-kpi-badge kpi-purple">Nhiếp ảnh</span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" strokeWidth="2.2">
@@ -227,7 +233,7 @@ export default function ReportOverviewStats({
           </div>
 
           {/* Card 3: Tin tức Cổng thông tin */}
-          <div className="rp-kpi-card" onClick={() => onNavigateTab("news")} role="button" tabIndex={0}>
+          <div className="rp-kpi-card" onClick={() => onNavigateTab("news")} onKeyDown={(e) => handleCardKeyDown(e, "news")} role="button" tabIndex={0}>
             <div className="rp-kpi-header">
               <span className="rp-kpi-badge kpi-emerald">Website IUH</span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#059669" strokeWidth="2.2">
@@ -244,7 +250,7 @@ export default function ReportOverviewStats({
           </div>
 
           {/* Card 4: Tổ Công đoàn */}
-          <div className="rp-kpi-card" onClick={() => onNavigateTab("union")} role="button" tabIndex={0}>
+          <div className="rp-kpi-card" onClick={() => onNavigateTab("union")} onKeyDown={(e) => handleCardKeyDown(e, "union")} role="button" tabIndex={0}>
             <div className="rp-kpi-header">
               <span className="rp-kpi-badge kpi-amber">Công đoàn</span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d97706" strokeWidth="2.2">

@@ -6,8 +6,8 @@
   display: flex;
   flex-direction: column;
   position: relative;
-  height: calc(100vh - 110px);
-  min-height: 680px;
+  height: calc(100vh - 96px);
+  min-height: 540px;
   background: #cbd5e1;
   border-radius: 12px;
   border: 1px solid var(--border);
@@ -71,17 +71,61 @@
 .rp-btn-customize {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
+  gap: 7px;
+  height: 34px;
+  padding: 0 12px;
   border: 1px solid rgba(148, 163, 184, 0.25);
   border-radius: 6px;
   background: #fff;
   color: var(--text);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
   transition: all var(--duration-fast) ease;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+.rp-btn-action-toolbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 11px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--duration-fast) ease;
+}
+
+.rp-btn-action-toolbar:hover:not(:disabled) {
+  background: #f8fafc;
+  border-color: #94a3b8;
+  color: #0f172a;
+}
+
+.rp-btn-action-toolbar:disabled {
+  background: #f8fafc;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+.rp-history-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.rp-btn-guide {
+  color: #1d4ed8;
+  border-color: #cbd5e1;
+  background: #ffffff;
 }
 
 .rp-btn-customize:hover {
@@ -215,13 +259,14 @@
 .rp-btn-print-toolbar {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px;
   border: none;
   border-radius: 6px;
   background: var(--primary);
   color: #fff;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
   box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
@@ -1333,10 +1378,60 @@
 
 @media (max-width: 640px) {
   .rp-root {
-    border-radius: 16px;
+    border-radius: 12px;
     border: 1px solid var(--border);
-    height: calc(100dvh - 72px);
-    min-height: 520px;
+    height: auto;
+    min-height: calc(100dvh - 76px);
+  }
+
+  .rp-hub-bar {
+    padding: 6px 10px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .rp-hub-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .rp-hub-nav {
+    flex-wrap: nowrap;
+    width: max-content;
+  }
+
+  .rp-hub-label-full {
+    display: none;
+  }
+
+  .rp-hub-label-short {
+    display: inline;
+  }
+
+  .rp-sub-nav,
+  .rp-sub-toolbar {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .rp-sub-tabs {
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .rp-sub-tab {
+    white-space: nowrap;
+    padding: 6px 10px;
+    font-size: 12.5px;
+  }
+
+  .rp-sub-body {
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .rp-input-search {
+    width: 100%;
   }
 
   .rp-toolbar {
@@ -1454,12 +1549,13 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 14px;
+  height: 34px;
+  padding: 0 12px;
   border: 1px solid rgba(37, 99, 235, 0.3);
   border-radius: 6px;
   background: #eff6ff;
   color: #1d4ed8;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
   transition: all var(--duration-fast) ease;
@@ -1608,14 +1704,41 @@
   stroke: #1e3a8a;
 }
 
+.rp-hub-label-short {
+  display: none;
+}
+
+/* Global Toast Notification */
+.rp-toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 99999;
+  padding: 10px 16px;
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: page-enter 0.2s ease-out;
+}
+
+.rp-toast-success { background: #059669; }
+.rp-toast-error { background: #dc2626; }
+.rp-toast-warning { background: #d97706; }
+.rp-toast-info { background: #1d4ed8; }
+
 /* Sub-Module Common Layout */
 .rp-sub-module {
   display: flex;
   flex-direction: column;
   flex: 1;
+  min-height: 0;
   background: #f8fafc;
   overflow-y: auto;
-  min-height: calc(100vh - 180px);
 }
 
 .rp-sub-toolbar {
@@ -1623,7 +1746,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 20px;
+  padding: 10px 20px;
   background: #ffffff;
   border-bottom: 1px solid #e2e8f0;
   flex-wrap: wrap;
@@ -1842,10 +1965,10 @@
 
 /* Sub Body & Card Layout */
 .rp-sub-body {
-  padding: 18px 20px;
+  padding: 16px 20px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
 .rp-card {
@@ -3128,8 +3251,7 @@
 .rp-director-view {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  margin-top: 12px;
+  gap: 14px;
 }
 
 /* ── Toolbar Điều hành ── */
@@ -3142,7 +3264,7 @@
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 8px;
-  padding: 14px 18px;
+  padding: 12px 16px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
 }
 

@@ -365,8 +365,8 @@ export default function NewsWebsiteReport({
         )}
       </div>
 
-      {/* ── Sub Toolbar (Date & Category Filters, only in List mode) ── */}
-      {activeTab === "list" && (
+      {/* ── Sub Toolbar (Date & Category Filters) ── */}
+      {(activeTab === "list" || activeTab === "summary") && (
         <div className="rp-sub-toolbar">
           <div className="rp-sub-toolbar-left">
             <div className="rp-select-group">
@@ -390,9 +390,11 @@ export default function NewsWebsiteReport({
               </select>
             </div>
 
-            <div className="rp-toolbar-divider" />
+            {activeTab === "list" && (
+              <>
+                <div className="rp-toolbar-divider" />
 
-            <div className="rp-filter-pills">
+                <div className="rp-filter-pills">
               <button
                 type="button"
                 className={`rp-filter-pill ${typeFilter === "all" ? "active" : ""}`}
@@ -428,42 +430,54 @@ export default function NewsWebsiteReport({
               >
                 Hợp tác ({monthItems.filter((i) => i.type === "hop_tac").length})
               </button>
-            </div>
+                </div>
+              </>
+            )}
           </div>
 
           <div className="rp-sub-toolbar-right">
-            <div className="rp-select-group">
-              <select
-                className="rp-select"
-                value={selectedPillar}
-                onChange={(e) => setSelectedPillar(e.target.value)}
-              >
-                {PILLARS_LIST.map((p) => (
-                  <option key={p} value={p}>{p}</option>
-                ))}
-              </select>
-            </div>
+            {activeTab === "list" ? (
+              <>
+                <div className="rp-select-group">
+                  <select
+                    className="rp-select"
+                    value={selectedPillar}
+                    onChange={(e) => setSelectedPillar(e.target.value)}
+                  >
+                    {PILLARS_LIST.map((p) => (
+                      <option key={p} value={p}>{p}</option>
+                    ))}
+                  </select>
+                </div>
 
-            <div className="rp-select-group">
-              <select
-                className="rp-select"
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as any)}
-              >
-                <option value="date_desc">Mới nhất</option>
-                <option value="date_asc">Cũ nhất</option>
-                <option value="views_desc">Xem nhiều nhất</option>
-                <option value="views_asc">Xem ít nhất</option>
-              </select>
-            </div>
+                <div className="rp-select-group">
+                  <select
+                    className="rp-select"
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value as any)}
+                  >
+                    <option value="date_desc">Mới nhất</option>
+                    <option value="date_asc">Cũ nhất</option>
+                    <option value="views_desc">Xem nhiều nhất</option>
+                    <option value="views_asc">Xem ít nhất</option>
+                  </select>
+                </div>
 
-            <input
-              type="text"
-              className="rp-input-search"
-              placeholder="Tìm kiếm tin bài..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
+                <input
+                  type="text"
+                  className="rp-input-search"
+                  placeholder="Tìm kiếm tin bài..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+              </>
+            ) : (
+              <div className="rp-summary-stats-badge">
+                <span>Đã chọn <strong>{selectedList.length}/{monthItems.length}</strong> bài viết</span>
+                <span className="rp-divider-dot">&bull;</span>
+                <span><strong>{totalSelectedViews.toLocaleString("vi-VN")}</strong> lượt xem</span>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -517,7 +531,7 @@ export default function NewsWebsiteReport({
                     className="rp-btn-sm"
                     onClick={() => handleToggleAll(false)}
                   >
-                    Bỏ chọn tất cả
+                    Bỏ chọn
                   </button>
                 </div>
               </div>
@@ -618,7 +632,9 @@ export default function NewsWebsiteReport({
             monthItems={monthItems}
             allItems={allItems}
             selMonth={selMonth}
+            setSelMonth={setSelMonth}
             selYear={selYear}
+            setSelYear={setSelYear}
             showToast={showToast}
           />
         )}
