@@ -1,8 +1,8 @@
 "use client";
 
 import "../report.css";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { addDoc, collection, getDocs } from "firebase/firestore";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { addDoc, collection } from "firebase/firestore";
 import { getFirebaseDb } from "@/lib/firebase";
 import {
   fetchMonthEventsFromGoogleSheet,
@@ -42,38 +42,70 @@ export default function PhotoSpecializedReport({
   const photoMonth = selMonth + 1;
   const photoYear = selYear;
 
-  const [staffOption, setStaffOption] = useState<"tai" | "tri" | "all" | "custom">("tai");
-  const [customStaff, setCustomStaff] = useState("");
   const [loading, setLoading] = useState(false);
   const [isExportingWord, setIsExportingWord] = useState(false);
   const [isPushingToTasks, setIsPushingToTasks] = useState(false);
 
   // Data states
-  const [photoAlbums, setPhotoAlbums] = useState<ICCPhotoAlbum[]>([]);
+  const photoAlbumsRef = useRef<ICCPhotoAlbum[]>([]);
   const [groupedItems, setGroupedItems] = useState<PhotoGroupedItem[]>([]);
   const [photoParagraph, setPhotoParagraph] = useState("");
   const [includeLinks, setIncludeLinks] = useState(false);
 
+  // Filters
+  const [albumFilter, setAlbumFilter] = useState<"all" | "matched" | "unmatched">("all");
+  const [searchTerm, setSearchTerm] = useState("");
+
   // Document metadata & custom sections
-  const [authorName, setAuthorName] = useState("Hà Hữu Tài");
+  const [authorName, setAuthorName] = useState(user?.displayName || "Hà Hữu Tài");
   const [authorTitle, setAuthorTitle] = useState("Chuyên viên Nhiếp ảnh");
-  const [docDate, setDocDate] = useState(`TP. Hồ Chí Minh, ngày 02 tháng ${String(photoMonth === 12 ? 1 : photoMonth + 1).padStart(2, "0")} năm ${photoMonth === 12 ? photoYear + 1 : photoYear}`);
+  const [docDate, setDocDate] = useState(
+    `TP. Hồ Chí Minh, ngày 02 tháng ${String(photoMonth === 12 ? 1 : photoMonth + 1).padStart(2, "0")} năm ${photoMonth === 12 ? photoYear + 1 : photoYear}`
+  );
   const [otherActivities, setOtherActivities] = useState("");
   const [nextMonthPlan, setNextMonthPlan] = useState("");
   const [suggestions, setSuggestions] = useState("");
 
-  // Sub-tabs in Photo Report
+  // Sub-tabs: "events" | "paragraph" | "sections"
   const [activeTab, setActiveTab] = useState<"events" | "paragraph" | "sections">("events");
 
-  // Load Photo Albums once for matching
+  const attachAlbumMatches = useCallback(
+    (items: PhotoGroupedItem[], albums: ICCPhotoAlbum[]): PhotoGroupedItem[] => {
+      if (albums.length === 0) return items;
+      return items.map((it) => {
+        const firstDate = it.dates[0] || `${photoYear}-${String(photoMonth).padStart(2, "0")}-01`;
+        const match = findMatchingAlbum(it.title, firstDate, albums);
+        if (match.matchedAlbum) {
+          return {
+            ...it,
+            photo_link: match.matchedAlbum.photo_link,
+            web_link: match.matchedAlbum.web_link,
+            photo_count: match.matchedAlbum.photo_count,
+            matched_album_title: match.matchedAlbum.title,
+          };
+        }
+        return it;
+      });
+    },
+    [photoMonth, photoYear]
+  );
+
+  // Load Photo Albums once and re-match any already scanned items
   useEffect(() => {
     let isMounted = true;
     async function loadAlbums() {
       try {
         const res = await fetch("/data/icc_photos.json");
         if (res.ok) {
-          const data = await res.json();
-          if (isMounted) setPhotoAlbums(data);
+          const data: ICCPhotoAlbum[] = await res.json();
+          if (!isMounted) return;
+          photoAlbumsRef.current = data;
+          setGroupedItems((prev) => {
+            if (prev.length === 0) return prev;
+            const matched = attachAlbumMatches(prev, data);
+            setPhotoParagraph(buildPhotoReportParagraph(matched, photoMonth, photoYear, includeLinks));
+            return matched;
+          });
         }
       } catch (err) {
         console.warn("Không thể tải icc_photos.json:", err);
@@ -83,88 +115,82 @@ export default function PhotoSpecializedReport({
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [attachAlbumMatches, photoMonth, photoYear, includeLinks]);
 
-  // Scan month events from Google Sheet
-  const handleScanEvents = useCallback(async () => {
-    setLoading(true);
-    try {
-      const staffKeyword =
-        staffOption === "tai"
-          ? "Tài"
-          : staffOption === "tri"
-          ? "Trí"
-          : staffOption === "all"
-          ? "all"
-          : customStaff;
+  // Scan all month events from Google Sheet (all staff)
+  const handleScanEvents = useCallback(
+    async (notify = true) => {
+      setLoading(true);
+      try {
+        const rawEvents = await fetchMonthEventsFromGoogleSheet(photoYear, photoMonth);
+        const rawItems = processPhotoEvents(rawEvents, photoYear, photoMonth, "all");
+        const items = attachAlbumMatches(rawItems, photoAlbumsRef.current);
 
-      const rawEvents = await fetchMonthEventsFromGoogleSheet(photoYear, photoMonth);
-      const items = processPhotoEvents(rawEvents, photoYear, photoMonth, staffKeyword);
+        setGroupedItems(items);
+        setPhotoParagraph(buildPhotoReportParagraph(items, photoMonth, photoYear, includeLinks));
 
-      // Match Google Photos albums
-      items.forEach((it) => {
-        const firstDate = it.dates[0] || `${photoYear}-${String(photoMonth).padStart(2, "0")}-01`;
-        const match = findMatchingAlbum(it.title, firstDate, photoAlbums);
-        if (match.matchedAlbum) {
-          it.photo_link = match.matchedAlbum.photo_link;
-          it.web_link = match.matchedAlbum.web_link;
-          it.photo_count = match.matchedAlbum.photo_count;
-          it.matched_album_title = match.matchedAlbum.title;
+        const nextM = photoMonth === 12 ? 1 : photoMonth + 1;
+        const nextY = photoMonth === 12 ? photoYear + 1 : photoYear;
+        setDocDate(`TP. Hồ Chí Minh, ngày 02 tháng ${String(nextM).padStart(2, "0")} năm ${nextY}`);
+
+        if (notify) {
+          showToast(`Đã nhận diện ${items.length} sự kiện trong Tháng ${photoMonth}/${photoYear}.`, "success");
         }
-      });
-
-      setGroupedItems(items);
-      const para = buildPhotoReportParagraph(items, photoMonth, photoYear, includeLinks);
-      setPhotoParagraph(para);
-
-      const nextM = photoMonth === 12 ? 1 : photoMonth + 1;
-      const nextY = photoMonth === 12 ? photoYear + 1 : photoYear;
-      setDocDate(`TP. Hồ Chí Minh, ngày 02 tháng ${String(nextM).padStart(2, "0")} năm ${nextY}`);
-
-      if (staffOption === "tai") {
-        setAuthorName("Hà Hữu Tài");
-        setAuthorTitle("Chuyên viên Nhiếp ảnh");
-      } else if (staffOption === "tri") {
-        setAuthorName("Phan Minh Trí");
-        setAuthorTitle("Chuyên viên Truyền thông & Media");
+      } catch (err) {
+        console.error("Lỗi quét lịch chụp ảnh Google Sheet:", err);
+        showToast("Không thể tải lịch sự kiện từ Google Sheet. Vui lòng thử lại!", "error");
+      } finally {
+        setLoading(false);
       }
+    },
+    [photoMonth, photoYear, attachAlbumMatches, includeLinks, showToast]
+  );
 
-      showToast(`Đã nhận diện ${items.length} sự kiện chụp hình trong Tháng ${photoMonth}/${photoYear}!`, "success");
-    } catch (err) {
-      console.error("Lỗi quét lịch chụp ảnh Google Sheet:", err);
-      showToast("Không thể tải lịch sự kiện từ Google Sheet. Vui lòng thử lại!", "error");
-    } finally {
-      setLoading(false);
-    }
-  }, [photoMonth, photoYear, staffOption, customStaff, photoAlbums, includeLinks, showToast]);
-
-  // Initial scan or auto scan on month change
+  // Auto scan on month/year change
   useEffect(() => {
-    handleScanEvents();
-  }, [photoMonth, photoYear, staffOption]);
+    handleScanEvents(false);
+  }, [photoMonth, photoYear]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Derived filtered list
+  const filteredItems = useMemo(() => {
+    return groupedItems.filter((item) => {
+      if (albumFilter === "matched" && !item.photo_link) return false;
+      if (albumFilter === "unmatched" && item.photo_link) return false;
+      if (searchTerm.trim()) {
+        const q = searchTerm.toLowerCase();
+        const matchTitle = item.title.toLowerCase().includes(q);
+        const matchStaff = (item.assignedText || "").toLowerCase().includes(q);
+        const matchDate = item.dateDisplay.toLowerCase().includes(q);
+        if (!matchTitle && !matchStaff && !matchDate) return false;
+      }
+      return true;
+    });
+  }, [groupedItems, albumFilter, searchTerm]);
 
   // Toggle item selection
   const handleToggleItem = (id: string) => {
     setGroupedItems((prev) => {
       const updated = prev.map((it) => (it.id === id ? { ...it, selected: !it.selected } : it));
-      const newPara = buildPhotoReportParagraph(updated, photoMonth, photoYear, includeLinks);
-      setPhotoParagraph(newPara);
+      setPhotoParagraph(buildPhotoReportParagraph(updated, photoMonth, photoYear, includeLinks));
       return updated;
     });
   };
 
   const handleToggleAll = (selectAll: boolean) => {
+    const visibleIds = new Set(filteredItems.map((it) => it.id));
     setGroupedItems((prev) => {
-      const updated = prev.map((it) => ({ ...it, selected: selectAll }));
-      const newPara = buildPhotoReportParagraph(updated, photoMonth, photoYear, includeLinks);
-      setPhotoParagraph(newPara);
+      const updated = prev.map((it) => (visibleIds.has(it.id) ? { ...it, selected: selectAll } : it));
+      setPhotoParagraph(buildPhotoReportParagraph(updated, photoMonth, photoYear, includeLinks));
       return updated;
     });
   };
 
   // Copy paragraph to clipboard
   const handleCopyParagraph = () => {
-    if (!photoParagraph) return;
+    if (!photoParagraph) {
+      showToast("Chưa có sự kiện nào được chọn.", "warning");
+      return;
+    }
     navigator.clipboard.writeText(photoParagraph);
     showToast("Đã sao chép đoạn văn chụp hình vào bộ nhớ tạm!", "success");
   };
@@ -203,7 +229,7 @@ export default function PhotoSpecializedReport({
         });
         count++;
       }
-      showToast(`Đã nạp thành công ${count} sự kiện chụp hình vào Công việc & Báo cáo tháng!`, "success");
+      showToast(`Đã nạp thành công ${count} sự kiện chụp hình vào Báo cáo tháng Mục I.1!`, "success");
     } catch (err) {
       console.error("Lỗi khi nạp công việc:", err);
       showToast("Không thể lưu vào công việc cá nhân.", "error");
@@ -219,7 +245,7 @@ export default function PhotoSpecializedReport({
       const config: PhotoReportConfig = {
         year: photoYear,
         month: photoMonth,
-        staffKeyword: staffOption,
+        staffKeyword: "all",
         authorName,
         authorTitle,
         docDate,
@@ -259,75 +285,68 @@ export default function PhotoSpecializedReport({
   };
 
   const selectedCount = groupedItems.filter((it) => it.selected).length;
+  const matchedCount = groupedItems.filter((it) => Boolean(it.photo_link)).length;
+  const unmatchedCount = groupedItems.length - matchedCount;
+  const matchedSelectedCount = groupedItems.filter((it) => it.selected && Boolean(it.photo_link)).length;
 
   return (
     <div className="rp-sub-module">
-      {/* ── Control Bar ── */}
-      <div className="rp-sub-toolbar">
-        <div className="rp-sub-toolbar-left">
-          <div className="rp-select-group">
-            <span className="rp-select-label">Tháng:</span>
-            <select
-              className="rp-select"
-              value={selMonth}
-              onChange={(e) => setSelMonth(Number(e.target.value))}
-            >
-              {MONTH_LABELS.map((m, idx) => (
-                <option key={idx} value={idx}>{m}</option>
-              ))}
-            </select>
-            <select
-              className="rp-select"
-              value={selYear}
-              onChange={(e) => setSelYear(Number(e.target.value))}
-            >
-              {[2025, 2026, 2027].map((y) => (
-                <option key={y} value={y}>{y}</option>
-              ))}
-            </select>
-          </div>
+      {/* ── Row 1: Sub Navigation & Primary Actions ── */}
+      <div className="rp-sub-nav">
+        <div className="rp-sub-tabs">
+          <button
+            type="button"
+            className={`rp-sub-tab ${activeTab === "events" ? "active" : ""}`}
+            onClick={() => setActiveTab("events")}
+          >
+            <span className="rp-sub-tab-title">Danh sách sự kiện</span>
+            <span className="rp-sub-tab-badge">{selectedCount}/{groupedItems.length}</span>
+          </button>
+          <button
+            type="button"
+            className={`rp-sub-tab ${activeTab === "paragraph" ? "active" : ""}`}
+            onClick={() => setActiveTab("paragraph")}
+          >
+            <span className="rp-sub-tab-title">Tổng hợp Mục I.1</span>
+          </button>
+          <button
+            type="button"
+            className={`rp-sub-tab ${activeTab === "sections" ? "active" : ""}`}
+            onClick={() => setActiveTab("sections")}
+          >
+            <span className="rp-sub-tab-title">Kế hoạch & Ký duyệt</span>
+          </button>
+        </div>
 
-          <div className="rp-toolbar-divider" />
-
-          <div className="rp-select-group">
-            <span className="rp-select-label">Chuyên viên:</span>
-            <select
-              className="rp-select"
-              value={staffOption}
-              onChange={(e) => setStaffOption(e.target.value as any)}
-            >
-              <option value="tai">Hà Hữu Tài (Nhiếp ảnh)</option>
-              <option value="tri">Phan Minh Trí (Media)</option>
-              <option value="all">Tất cả chuyên viên</option>
-              <option value="custom">Tùy chỉnh khác</option>
-            </select>
-            {staffOption === "custom" && (
-              <input
-                type="text"
-                className="rp-input-sm"
-                placeholder="Nhập tên..."
-                value={customStaff}
-                onChange={(e) => setCustomStaff(e.target.value)}
-              />
-            )}
-          </div>
-
+        <div className="rp-sub-toolbar-right">
           <button
             type="button"
             className="rp-btn-action"
-            onClick={handleScanEvents}
+            onClick={() => handleScanEvents(true)}
             disabled={loading}
-            title="Quét lại toàn bộ sự kiện chụp hình trong tháng từ Google Sheet"
+            title="Quét lại toàn bộ sự kiện trong tháng từ Google Sheet"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
               <path d="M23 4v6h-6M1 20v-6h6" />
               <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
             </svg>
-            <span>{loading ? "Đang quét..." : "Quét Google Sheet"}</span>
+            <span>{loading ? "Đang quét..." : "Quét lại"}</span>
           </button>
-        </div>
 
-        <div className="rp-sub-toolbar-right">
+          <button
+            type="button"
+            className="rp-btn-action rp-btn-copy"
+            onClick={handleCopyParagraph}
+            disabled={!photoParagraph}
+            title="Sao chép đoạn văn tổng hợp vào bộ nhớ tạm"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+            <span>Sao chép</span>
+          </button>
+
           <button
             type="button"
             className="rp-btn-action rp-btn-docx"
@@ -350,7 +369,7 @@ export default function PhotoSpecializedReport({
             className="rp-btn-action rp-btn-push"
             onClick={handlePushToTasks}
             disabled={isPushingToTasks || selectedCount === 0}
-            title="Nạp các sự kiện đã chọn vào Công việc cá nhân & Báo cáo tháng (Mục I.1)"
+            title="Nạp các sự kiện đã chọn vào Công việc & Báo cáo tháng Mục I.1"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
               <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
@@ -358,51 +377,81 @@ export default function PhotoSpecializedReport({
               <line x1="20" y1="8" x2="20" y2="14" />
               <line x1="23" y1="11" x2="17" y2="11" />
             </svg>
-            <span>{isPushingToTasks ? "Đang nạp..." : "+ Nạp vào Báo cáo tháng"}</span>
+            <span>{isPushingToTasks ? "Đang nạp..." : "+ Nạp Mục I.1"}</span>
           </button>
         </div>
       </div>
 
-      {/* ── Sub Navigation Tabs ── */}
-      <div className="rp-sub-nav">
-        <div className="rp-sub-tabs">
-          <button
-            type="button"
-            className={`rp-sub-tab ${activeTab === "events" ? "active" : ""}`}
-            onClick={() => setActiveTab("events")}
-          >
-            <span className="rp-sub-tab-title">Danh sách Sự kiện</span>
-            <span className="rp-sub-tab-badge">{selectedCount}/{groupedItems.length}</span>
-          </button>
-          <button
-            type="button"
-            className={`rp-sub-tab ${activeTab === "paragraph" ? "active" : ""}`}
-            onClick={() => setActiveTab("paragraph")}
-          >
-            <span className="rp-sub-tab-title">Đoạn văn Tổng hợp (Mục I.1)</span>
-          </button>
-          <button
-            type="button"
-            className={`rp-sub-tab ${activeTab === "sections" ? "active" : ""}`}
-            onClick={() => setActiveTab("sections")}
-          >
-            <span className="rp-sub-tab-title">Mục II, III & Ký duyệt</span>
-          </button>
+      {/* ── Row 2: Compact Filter & Period Bar ── */}
+      <div className="rp-sub-toolbar">
+        <div className="rp-sub-toolbar-left">
+          <div className="rp-select-group">
+            <select
+              className="rp-select"
+              value={selMonth}
+              onChange={(e) => setSelMonth(Number(e.target.value))}
+            >
+              {MONTH_LABELS.map((m, idx) => (
+                <option key={idx} value={idx}>{m}</option>
+              ))}
+            </select>
+            <select
+              className="rp-select"
+              value={selYear}
+              onChange={(e) => setSelYear(Number(e.target.value))}
+            >
+              {[2025, 2026, 2027].map((y) => (
+                <option key={y} value={y}>{y}</option>
+              ))}
+            </select>
+          </div>
+
+          {activeTab === "events" && (
+            <>
+              <div className="rp-toolbar-divider" />
+              <div className="rp-filter-pills">
+                <button
+                  type="button"
+                  className={`rp-filter-pill ${albumFilter === "all" ? "active" : ""}`}
+                  onClick={() => setAlbumFilter("all")}
+                >
+                  Tất cả ({groupedItems.length})
+                </button>
+                <button
+                  type="button"
+                  className={`rp-filter-pill ${albumFilter === "matched" ? "active" : ""}`}
+                  onClick={() => setAlbumFilter("matched")}
+                >
+                  Có Album ({matchedCount})
+                </button>
+                <button
+                  type="button"
+                  className={`rp-filter-pill ${albumFilter === "unmatched" ? "active" : ""}`}
+                  onClick={() => setAlbumFilter("unmatched")}
+                >
+                  Chưa có Album ({unmatchedCount})
+                </button>
+              </div>
+            </>
+          )}
         </div>
 
-        <div className="rp-sub-nav-actions">
-          <label className="rp-checkbox-label" title="Đính kèm link Google Photos vào văn bản báo cáo">
+        <div className="rp-sub-toolbar-right">
+          {activeTab === "events" ? (
             <input
-              type="checkbox"
-              checked={includeLinks}
-              onChange={(e) => {
-                const next = e.target.checked;
-                setIncludeLinks(next);
-                setPhotoParagraph(buildPhotoReportParagraph(groupedItems, photoMonth, photoYear, next));
-              }}
+              type="text"
+              className="rp-input-search"
+              placeholder="Tìm kiếm sự kiện..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
             />
-            <span>Đính kèm link Google Photos</span>
-          </label>
+          ) : (
+            <div className="rp-summary-stats-badge">
+              <span>Đã chọn <strong>{selectedCount}/{groupedItems.length}</strong> sự kiện</span>
+              <span className="rp-divider-dot">&bull;</span>
+              <span><strong>{matchedSelectedCount}</strong> album ảnh</span>
+            </div>
+          )}
         </div>
       </div>
 
@@ -412,17 +461,13 @@ export default function PhotoSpecializedReport({
         {activeTab === "events" && (
           <div className="rp-card">
             <div className="rp-card-header">
-              <div>
-                <h3 className="rp-card-title">Sự kiện tác nghiệp chụp ảnh Tháng {photoMonth}/{photoYear}</h3>
-                <p className="rp-card-desc">
-                  Tự động gộp ngày thông minh cho sự kiện diễn ra nhiều ngày và khớp nối Album Google Photos.
-                </p>
-              </div>
+              <h3 className="rp-card-title">Sự kiện Nhiếp ảnh Tháng {photoMonth}/{photoYear}</h3>
               <div className="rp-card-actions">
                 <button
                   type="button"
                   className="rp-btn-sm"
                   onClick={() => handleToggleAll(true)}
+                  disabled={filteredItems.length === 0}
                 >
                   Chọn tất cả
                 </button>
@@ -430,8 +475,9 @@ export default function PhotoSpecializedReport({
                   type="button"
                   className="rp-btn-sm"
                   onClick={() => handleToggleAll(false)}
+                  disabled={filteredItems.length === 0}
                 >
-                  Bỏ chọn tất cả
+                  Bỏ chọn
                 </button>
               </div>
             </div>
@@ -439,11 +485,11 @@ export default function PhotoSpecializedReport({
             {loading ? (
               <div className="rp-loading-state">
                 <div className="rp-spinner" />
-                <span>Đang tải và khớp nối dữ liệu lịch chụp ảnh từ Google Sheet...</span>
+                <span>Đang tải lịch sự kiện từ Google Sheet...</span>
               </div>
-            ) : groupedItems.length === 0 ? (
+            ) : filteredItems.length === 0 ? (
               <div className="rp-empty-state">
-                <span>Không tìm thấy sự kiện chụp ảnh nào phù hợp trong Tháng {photoMonth}/{photoYear}.</span>
+                <span>Không có sự kiện nào phù hợp trong Tháng {photoMonth}/{photoYear}.</span>
               </div>
             ) : (
               <div className="rp-table-wrapper">
@@ -451,14 +497,14 @@ export default function PhotoSpecializedReport({
                   <thead>
                     <tr>
                       <th style={{ width: "42px", textAlign: "center" }}>#</th>
-                      <th style={{ width: "130px" }}>Thời gian gộp</th>
+                      <th style={{ width: "130px" }}>Thời gian</th>
                       <th>Tên sự kiện / Buổi tác nghiệp</th>
-                      <th style={{ width: "160px" }}>Người phân công</th>
-                      <th style={{ width: "240px" }}>Kho ảnh Google Photos</th>
+                      <th style={{ width: "160px" }}>Nhân sự</th>
+                      <th style={{ width: "160px" }}>Kho ảnh</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {groupedItems.map((item, idx) => (
+                    {filteredItems.map((item) => (
                       <tr key={item.id} className={item.selected ? "row-selected" : "row-unselected"}>
                         <td style={{ textAlign: "center" }}>
                           <input
@@ -492,7 +538,7 @@ export default function PhotoSpecializedReport({
                               <span>{item.photo_count ? `${item.photo_count} ảnh` : "Album ảnh"}</span>
                             </a>
                           ) : (
-                            <span className="rp-text-muted">Chưa khớp link</span>
+                            <span className="rp-text-muted">—</span>
                           )}
                         </td>
                       </tr>
@@ -508,12 +554,7 @@ export default function PhotoSpecializedReport({
         {activeTab === "paragraph" && (
           <div className="rp-card">
             <div className="rp-card-header">
-              <div>
-                <h3 className="rp-card-title">Đoạn văn Chuỗi chụp hình chuẩn ICC (Mục I.1)</h3>
-                <p className="rp-card-desc">
-                  Chuỗi văn bản theo đúng thể thức báo cáo của chuyên viên Nhiếp ảnh ICC. Nối các sự kiện bằng dấu chấm phẩy (;).
-                </p>
-              </div>
+              <h3 className="rp-card-title">Văn bản Tổng hợp Chuỗi sự kiện (Mục I.1)</h3>
               <div className="rp-card-actions">
                 <button
                   type="button"
@@ -525,8 +566,27 @@ export default function PhotoSpecializedReport({
                     <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
                     <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
                   </svg>
-                  <span>Sao chép đoạn văn</span>
+                  <span>Sao chép</span>
                 </button>
+              </div>
+            </div>
+
+            <div className="rp-summary-config-bar">
+              <label className="rp-checkbox-label">
+                <input
+                  type="checkbox"
+                  checked={includeLinks}
+                  onChange={(e) => {
+                    const next = e.target.checked;
+                    setIncludeLinks(next);
+                    setPhotoParagraph(buildPhotoReportParagraph(groupedItems, photoMonth, photoYear, next));
+                  }}
+                />
+                <span>Đính kèm liên kết Google Photos</span>
+              </label>
+
+              <div className="rp-summary-stats-badge">
+                <span>Đã chọn <strong>{selectedCount}</strong> sự kiện</span>
               </div>
             </div>
 
@@ -535,7 +595,7 @@ export default function PhotoSpecializedReport({
               rows={12}
               value={photoParagraph}
               onChange={(e) => setPhotoParagraph(e.target.value)}
-              placeholder="Đang tải đoạn văn tổng hợp..."
+              placeholder="Chưa có sự kiện nào được chọn..."
             />
           </div>
         )}
@@ -550,7 +610,7 @@ export default function PhotoSpecializedReport({
                 <textarea
                   className="rp-textarea-sm"
                   rows={4}
-                  placeholder="Nhập hoạt động khác (mỗi dòng một việc, bắt đầu bằng dấu +)... Hoặc để trống."
+                  placeholder="Mỗi dòng một việc, bắt đầu bằng dấu + (hoặc để trống)"
                   value={otherActivities}
                   onChange={(e) => setOtherActivities(e.target.value)}
                 />
@@ -561,7 +621,7 @@ export default function PhotoSpecializedReport({
                 <textarea
                   className="rp-textarea-sm"
                   rows={5}
-                  placeholder="Nhập các đầu việc dự kiến thực hiện trong tháng sau... Hoặc để trống."
+                  placeholder="Các đầu việc dự kiến tháng sau (hoặc để trống)"
                   value={nextMonthPlan}
                   onChange={(e) => setNextMonthPlan(e.target.value)}
                 />
@@ -569,13 +629,13 @@ export default function PhotoSpecializedReport({
             </div>
 
             <div className="rp-card">
-              <h3 className="rp-card-title">Đề xuất (Mục III) & Người ký duyệt</h3>
+              <h3 className="rp-card-title">Kiến nghị (Mục III) & Ký duyệt</h3>
               <div className="rp-form-group">
                 <label className="rp-form-label">Kiến nghị / Đề xuất (Mục III):</label>
                 <textarea
                   className="rp-textarea-sm"
                   rows={3}
-                  placeholder="Nhập kiến nghị (nếu có)... Hoặc để trống."
+                  placeholder="Nhập kiến nghị nếu có (hoặc để trống)"
                   value={suggestions}
                   onChange={(e) => setSuggestions(e.target.value)}
                 />

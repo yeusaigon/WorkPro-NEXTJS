@@ -24,6 +24,17 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-01] - TINH GIẢN BÁO CÁO NHIẾP ẢNH & MẶC ĐỊNH TOÀN BỘ SỰ KIỆN TẠI /admin/report/photo/
+1. **Loại bỏ Bộ lọc Chuyên viên & Mặc định Toàn bộ Nhân sự (`all`)**:
+   - Xóa bỏ dropdown chọn `Chuyên viên:` (`Hà Hữu Tài`, `Phan Minh Trí`, `Tùy chỉnh khác`) khỏi [PhotoSpecializedReport.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/_components/PhotoSpecializedReport.tsx).
+   - Mặc định truyền `staffKeyword = "all"` vào `processPhotoEvents(...)` để luôn hiển thị đầy đủ 100% sự kiện chụp ảnh ICC trong tháng từ Google Sheet, tránh hiểu nhầm lịch sự kiện bị thiếu khi chỉ lọc theo một cá nhân.
+2. **Tinh giản Bố cục & Loại bỏ Thành phần Dư thừa**:
+   - Hợp nhất các thanh điều khiển bị chồng tầng: Hàng 1 (`.rp-sub-nav`) gom gọn 3 sub-tabs (`Danh sách sự kiện`, `Tổng hợp Mục I.1`, `Kế hoạch & Ký duyệt`) cùng các nút tác nghiệp chính (`Quét lại`, `Sao chép`, `Xuất Word (.docx)`, `+ Nạp Mục I.1`).
+   - Hàng 2 (`.rp-sub-toolbar`) chỉ giữ bộ chọn `Tháng / Năm`, bộ lọc nhanh trạng thái Album ảnh (`Tất cả`, `Có Album`, `Chưa có Album`) và ô tìm kiếm sự kiện.
+   - Xóa bỏ các dòng mô tả giải thích rườm rà trong các card và khắc phục triệt để race-condition khớp nối `icc_photos.json` khi tải trang lần đầu.
+   - Loại bỏ rule CSS `.rp-btn-docx` bị trùng lặp cuối file [report.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/report.css).
+3. **Kiểm thử Thực nghiệm**: Chạy `npm run build` xác nhận **Exit code = 0**, 22/22 routes sinh tĩnh thành công.
+
 ### [2026-11-30] - XÂY DỰNG TRUNG TÂM QUẢN TRỊ BÁO CÁO SỐ CHUYÊN NGHIỆP (ICC REPORT HUB) TẠI /admin/report/
 1. **Bối cảnh & Yêu cầu Nghiệp vụ**:
    - Trước đây các tính năng báo cáo nằm rải rác ở nhiều trang con khác nhau (Báo cáo tháng cá nhân tại `/admin/report/`, Báo cáo Nhiếp ảnh dạng modal ẩn tại `/admin/schedule/`, Báo cáo Công đoàn tại `/admin/union/`, Báo cáo Tin bài Website tại `/admin/news/`).
