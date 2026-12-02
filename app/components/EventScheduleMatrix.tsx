@@ -1,0 +1,458 @@
+'use client';
+
+import './event-matrix.css';
+import { useMemo } from 'react';
+import {
+  BACKDROP_MATRIX_GROUPS,
+  BAN_BOOTH_MATRIX_GROUPS,
+  STATUS_LABELS,
+  STATUS_STYLES,
+  addDaysIso,
+  expandDatesBetween,
+  formatDisplayDate,
+  formatWeekdayVi,
+  getLocationShortName,
+  getMondayIso,
+  getTodayIso,
+} from '@/lib/event-booking-constants';
+import type {
+  EventPublicSlotRecord,
+  EventSpaceCategory,
+} from '@/lib/event-booking-types';
+
+export type MatrixPeriodMode = 'week' | 'month';
+
+export interface EventScheduleMatrixProps {
+  records: EventPublicSlotRecord[];
+  spaceCategory: EventSpaceCategory;
+  onSpaceCategoryChange: (cat: EventSpaceCategory) => void;
+  periodMode: MatrixPeriodMode;
+  onPeriodModeChange: (mode: MatrixPeriodMode) => void;
+  anchorDate: string; // YYYY-MM-DD (Monday for week, 1st or any day in target month for month)
+  onAnchorDateChange: (nextIso: string) => void;
+  onlyBookedDays: boolean;
+  onOnlyBookedDaysChange: (val: boolean) => void;
+  searchQuery?: string;
+  onSelectRecord?: (rec: EventPublicSlotRecord) => void;
+  onSelectEmptyCell?: (isoDate: string, locationId: string) => void;
+  isAdmin?: boolean;
+}
+
+function getMonthBounds(iso: string): { start: string; end: string; label: string } {
+  const [y, m] = iso.slice(0, 7).split('-').map(Number);
+  const start = `${y}-${String(m).padStart(2, '0')}-01`;
+  const lastDay = new Date(y, m, 0).getDate();
+  const end = `${y}-${String(m).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
+  return { start, end, label: `Tháng ${String(m).padStart(2, '0')}/${y}` };
+}
+
+function shiftMonthIso(iso: string, deltaMonths: number): string {
+  const [y, m] = iso.slice(0, 7).split('-').map(Number);
+  const d = new Date(y, m - 1 + deltaMonths, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
+}
+
+export default function EventScheduleMatrix({
+  records,
+  spaceCategory,
+  onSpaceCategoryChange,
+  periodMode,
+  onPeriodModeChange,
+  anchorDate,
+  onAnchorDateChange,
+  onlyBookedDays,
+  onOnlyBookedDaysChange,
+  searchQuery = '',
+  onSelectRecord,
+  onSelectEmptyCell,
+  isAdmin = false,
+}: EventScheduleMatrixProps) {
+  const todayIso = getTodayIso();
+
+  const columnGroups = useMemo(
+    () => (spaceCategory === 'backdrop' ? BACKDROP_MATRIX_GROUPS : BAN_BOOTH_MATRIX_GROUPS),
+    [spaceCategory]
+  );
+
+  const flatColumns = useMemo(
+    () => columnGroups.flatMap((g) => g.columns.map((c) => ({ ...c, cluster: g.cluster }))),
+    [columnGroups]
+  );
+
+  const { allDates, periodLabel } = useMemo(() => {
+    if (periodMode === 'month') {
+      const bounds = getMonthBounds(anchorDate);
+      return {
+        allDates: expandDatesBetween(bounds.start, bounds.end, 'all', 35),
+        periodLabel: bounds.label,
+      };
+    }
+    const mon = getMondayIso(anchorDate);
+    const sun = addDaysIso(mon, 6);
+    return {
+      allDates: Array.from({ length: 7 }, (_, i) => addDaysIso(mon, i)),
+      periodLabel: `${formatDisplayDate(mon)} – ${formatDisplayDate(sun)}`,
+    };
+  }, [periodMode, anchorDate]);
+
+  // Lập chỉ mục theo (date__locationId)
+  const cellMap = useMemo(() => {
+    const map = new Map<string, EventPublicSlotRecord[]>();
+    const dateSet = new Set(allDates);
+    const q = searchQuery.trim().toLowerCase();
+
+    for (const rec of records) {
+      if (rec.status === 'rejected' || rec.status === 'cancelled') continue;
+      if (!rec.isHolidayBlock && rec.spaceCategory !== spaceCategory) continue;
+
+      if (q) {
+        const match =
+          rec.companyName.toLowerCase().includes(q) ||
+          rec.eventTitle.toLowerCase().includes(q) ||
+          rec.refCode.toLowerCase().includes(q) ||
+          rec.locationIds.some((id) => getLocationShortName(id).toLowerCase().includes(q));
+        if (!match) continue;
+      }
+
+      const sessions =
+        rec.timeSlots && rec.timeSlots.length > 0
+          ? rec.timeSlots
+          : [
+              {
+                date: rec.date,
+                prepStart: rec.prepStart,
+                timeStart: rec.timeStart,
+                timeEnd: rec.timeEnd,
+                teardownEnd: rec.teardownEnd,
+              },
+            ];
+
+      for (const s of sessions) {
+        if (!dateSet.has(s.date)) continue;
+        if (rec.isHolidayBlock) {
+          for (const col of flatColumns) {
+            const key = `${s.date}__${col.id}`;
+            const arr = map.get(key) || [];
+            if (!arr.some((x) => x.id === rec.id)) arr.push(rec);
+            map.set(key, arr);
+          }
+          continue;
+        }
+        for (const locId of rec.locationIds) {
+          const key = `${s.date}__${locId}`;
+          const arr = map.get(key) || [];
+          if (!arr.some((x) => x.id === rec.id)) arr.push(rec);
+          map.set(key, arr);
+        }
+      }
+    }
+    return map;
+  }, [records, allDates, spaceCategory, flatColumns, searchQuery]);
+
+  const displayedDates = useMemo(() => {
+    if (!onlyBookedDays) return allDates;
+    return allDates.filter((iso) =>
+      flatColumns.some((col) => (cellMap.get(`${iso}__${col.id}`)?.length || 0) > 0)
+    );
+  }, [allDates, onlyBookedDays, flatColumns, cellMap]);
+
+  const handleStep = (dir: -1 | 1) => {
+    if (periodMode === 'month') {
+      onAnchorDateChange(shiftMonthIso(anchorDate, dir));
+    } else {
+      onAnchorDateChange(addDaysIso(getMondayIso(anchorDate), dir * 7));
+    }
+  };
+
+  return (
+    <div className="evm-root">
+      {/* Thanh điều khiển tinh gọn 1 dòng */}
+      <div className="evm-toolbar">
+        <div className="evm-tool-left">
+          <div className="evm-seg" role="tablist" aria-label="Loại mặt bằng">
+            <button
+              type="button"
+              className={`evm-seg-btn ${spaceCategory === 'ban_booth' ? 'active' : ''}`}
+              onClick={() => onSpaceCategoryChange('ban_booth')}
+            >
+              Đặt Bàn / Booth (12 vị trí)
+            </button>
+            <button
+              type="button"
+              className={`evm-seg-btn ${spaceCategory === 'backdrop' ? 'active' : ''}`}
+              onClick={() => onSpaceCategoryChange('backdrop')}
+            >
+              Đặt Backdrop (10 vị trí)
+            </button>
+          </div>
+
+          <label className="evm-toggle-check">
+            <input
+              type="checkbox"
+              checked={onlyBookedDays}
+              onChange={(e) => onOnlyBookedDaysChange(e.target.checked)}
+            />
+            <span>Chỉ hiện ngày có lịch</span>
+          </label>
+        </div>
+
+        <div className="evm-tool-right">
+          <div className="evm-seg" aria-label="Kiểu khoảng thời gian">
+            <button
+              type="button"
+              className={`evm-seg-btn ${periodMode === 'week' ? 'active' : ''}`}
+              onClick={() => onPeriodModeChange('week')}
+            >
+              Theo tuần
+            </button>
+            <button
+              type="button"
+              className={`evm-seg-btn ${periodMode === 'month' ? 'active' : ''}`}
+              onClick={() => onPeriodModeChange('month')}
+            >
+              Theo tháng
+            </button>
+          </div>
+
+          <div className="evm-seg" aria-label="Điều hướng thời gian">
+            <button
+              type="button"
+              className="evm-seg-btn"
+              onClick={() => handleStep(-1)}
+              title="Kỳ trước"
+            >
+              &lsaquo; Trước
+            </button>
+            <button
+              type="button"
+              className="evm-seg-btn"
+              onClick={() => onAnchorDateChange(todayIso)}
+              title="Về hôm nay"
+            >
+              Hôm nay
+            </button>
+            <button
+              type="button"
+              className="evm-seg-btn"
+              onClick={() => handleStep(1)}
+              title="Kỳ sau"
+            >
+              Sau &rsaquo;
+            </button>
+          </div>
+
+          <span className="evm-period-label">{periodLabel}</span>
+        </div>
+      </div>
+
+      {/* Chú thích màu trạng thái tối giản */}
+      <div className="evm-legend">
+        <span className="evm-legend-item">
+          <span className="evm-dot" style={{ background: '#16a34a' }} />
+          Đã duyệt
+        </span>
+        <span className="evm-legend-item">
+          <span className="evm-dot" style={{ background: '#d97706' }} />
+          Chờ duyệt / Trình BGH
+        </span>
+        <span className="evm-legend-item">
+          <span className="evm-dot" style={{ background: '#dc2626' }} />
+          Nghỉ lễ / Khóa
+        </span>
+        <span className="evm-legend-hint">
+          Bấm vào ô sự kiện để xem hoặc xử lý; bấm vào ô trống để đặt lịch đúng ngày và vị trí đó.
+        </span>
+      </div>
+
+      {/* Ma trận Ngày x Cột Địa điểm (giống Google Sheet) */}
+      {displayedDates.length === 0 ? (
+        <div className="evm-empty">
+          Không có sự kiện nào trong khoảng <strong>{periodLabel}</strong>. Bỏ chọn &ldquo;Chỉ hiện ngày có lịch&rdquo; hoặc chuyển sang tuần/tháng khác để xem lịch trống.
+        </div>
+      ) : (
+        <>
+          <div className="evm-table-wrap">
+            <table className="evm-table">
+              <thead>
+                <tr>
+                  <th rowSpan={2} className="evm-date-th">
+                    <div>THỜI GIAN</div>
+                    <div className="evm-th-sub">Ngày &amp; Thứ</div>
+                  </th>
+                  {columnGroups.map((group) => (
+                    <th
+                      key={group.cluster}
+                      colSpan={group.columns.length}
+                      className="evm-cluster-th"
+                    >
+                      <div>{group.cluster}</div>
+                      {group.capacityHint && (
+                        <div className="evm-th-sub">{group.capacityHint}</div>
+                      )}
+                    </th>
+                  ))}
+                </tr>
+                <tr>
+                  {flatColumns.map((col) => (
+                    <th key={col.id} className="evm-loc-th">
+                      {col.label}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {displayedDates.map((iso) => {
+                  const weekday = formatWeekdayVi(iso);
+                  const isToday = iso === todayIso;
+                  const isWeekend = weekday === 'Thứ Bảy' || weekday === 'Chủ Nhật';
+                  const isPast = iso < todayIso;
+
+                  return (
+                    <tr
+                      key={iso}
+                      className={`${isToday ? 'evm-row-today' : ''} ${
+                        isWeekend ? 'evm-row-weekend' : ''
+                      } ${isPast ? 'evm-row-past' : ''}`}
+                    >
+                      <td className="evm-date-td">
+                        <div className="evm-date-main">
+                          <span>{formatDisplayDate(iso)}</span>
+                          {isToday && <span className="evm-today-pill">Hôm nay</span>}
+                        </div>
+                        <div className="evm-date-week">{weekday}</div>
+                      </td>
+
+                      {flatColumns.map((col) => {
+                        const cellItems = cellMap.get(`${iso}__${col.id}`) || [];
+                        return (
+                          <td key={col.id} className="evm-cell-td">
+                            {cellItems.length > 0 ? (
+                              <div className="evm-cell-stack">
+                                {cellItems.map((rec) => {
+                                  const st = STATUS_STYLES[rec.status];
+                                  const tone = rec.isHolidayBlock
+                                    ? { bg: '#fef2f2', text: '#991b1b', border: '#fecaca' }
+                                    : st;
+                                  return (
+                                    <button
+                                      key={rec.id}
+                                      type="button"
+                                      className="evm-booking-chip"
+                                      style={{
+                                        background: tone.bg,
+                                        color: tone.text,
+                                        borderColor: tone.border,
+                                      }}
+                                      title={`${rec.companyName} — ${rec.eventTitle} (${rec.timeStart}–${rec.timeEnd}) [${STATUS_LABELS[rec.status]}]`}
+                                      onClick={() => onSelectRecord?.(rec)}
+                                    >
+                                      <span className="evm-chip-name">{rec.companyName}</span>
+                                      <span className="evm-chip-meta">
+                                        {rec.isHolidayBlock
+                                          ? 'Nghỉ lễ'
+                                          : `${rec.timeStart}–${rec.timeEnd}`}
+                                        {rec.needsThreePartySign ? ' • 3 bên' : ''}
+                                      </span>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            ) : !isPast || isAdmin ? (
+                              <button
+                                type="button"
+                                className="evm-empty-slot-btn"
+                                title={`Đặt ${col.cluster} (${col.label}) ngày ${formatDisplayDate(iso)}`}
+                                onClick={() => onSelectEmptyCell?.(iso, col.id)}
+                              >
+                                +
+                              </button>
+                            ) : (
+                              <span className="evm-empty-past">—</span>
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Mobile Agenda List (<= 640px) */}
+          <div className="evm-mobile-agenda">
+            {displayedDates.map((iso) => {
+              const weekday = formatWeekdayVi(iso);
+              const dayBookings: Array<{ colLabel: string; locId: string; rec: EventPublicSlotRecord }> = [];
+              for (const col of flatColumns) {
+                const items = cellMap.get(`${iso}__${col.id}`) || [];
+                for (const rec of items) {
+                  dayBookings.push({
+                    colLabel: `${col.cluster} — ${col.label}`,
+                    locId: col.id,
+                    rec,
+                  });
+                }
+              }
+              return (
+                <div key={iso} className="evm-mob-day">
+                  <div className="evm-mob-day-head">
+                    <span>
+                      <strong>{weekday}</strong>, {formatDisplayDate(iso)}
+                    </span>
+                    {iso === todayIso && <span className="evm-today-pill">Hôm nay</span>}
+                  </div>
+                  {dayBookings.length === 0 ? (
+                    <div className="evm-mob-empty">
+                      <span>Trống toàn bộ vị trí</span>
+                      {(! (iso < todayIso) || isAdmin) && onSelectEmptyCell && (
+                        <button
+                          type="button"
+                          className="evm-mob-add-btn"
+                          onClick={() => onSelectEmptyCell(iso, flatColumns[0].id)}
+                        >
+                          + Đặt lịch ngày này
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="evm-mob-list">
+                      {dayBookings.map(({ colLabel, locId, rec }) => {
+                        const st = STATUS_STYLES[rec.status];
+                        return (
+                          <button
+                            key={`${rec.id}_${locId}`}
+                            type="button"
+                            className="evm-mob-item"
+                            onClick={() => onSelectRecord?.(rec)}
+                          >
+                            <div className="evm-mob-item-top">
+                              <strong>{rec.companyName}</strong>
+                              <span
+                                className="evm-mob-badge"
+                                style={{
+                                  background: st.bg,
+                                  color: st.text,
+                                  borderColor: st.border,
+                                }}
+                              >
+                                {STATUS_LABELS[rec.status]}
+                              </span>
+                            </div>
+                            <div className="evm-mob-item-sub">
+                              {colLabel} • {rec.timeStart}–{rec.timeEnd}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

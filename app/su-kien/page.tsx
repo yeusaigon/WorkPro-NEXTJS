@@ -3,16 +3,16 @@
 import './su-kien.css';
 import Link from 'next/link';
 import { Suspense, useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
+import EventScheduleMatrix, { type MatrixPeriodMode } from '@/app/components/EventScheduleMatrix';
 import {
-  EVENT_LOCATIONS,
+  ICC_EVENT_DRIVE_FOLDER_URL,
+  ICC_REGULATION_PDF_URL,
   STATUS_LABELS,
   STATUS_STYLES,
   addDaysIso,
   formatDisplayDate,
-  formatWeekdayVi,
   getLocationName,
-  getMondayIso,
   getTodayIso,
 } from '@/lib/event-booking-constants';
 import {
@@ -25,18 +25,23 @@ type PublicTab = 'calendar' | 'lookup' | 'rules';
 type ViewType = 'matrix' | 'list';
 
 function PublicEventsContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const initialRef = searchParams.get('ref') || '';
+  const todayIso = getTodayIso();
 
   const [activeTab, setActiveTab] = useState<PublicTab>(initialRef ? 'lookup' : 'calendar');
-  const [spaceFilter, setSpaceFilter] = useState<'all' | EventSpaceCategory>('all');
+  const [spaceCategory, setSpaceCategory] = useState<EventSpaceCategory>('ban_booth');
+  const [periodMode, setPeriodMode] = useState<MatrixPeriodMode>('week');
+  const [anchorDate, setAnchorDate] = useState<string>(todayIso);
+  const [onlyBookedDays, setOnlyBookedDays] = useState(false);
   const [viewType, setViewType] = useState<ViewType>('matrix');
   const [searchText, setSearchText] = useState('');
-  const [weekMonday, setWeekMonday] = useState<string>(() => getMondayIso(getTodayIso()));
 
   const [slots, setSlots] = useState<EventPublicSlotRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [dataNotice, setDataNotice] = useState<string | null>(null);
+  const [selectedSlot, setSelectedSlot] = useState<EventPublicSlotRecord | null>(null);
 
   // Lookup tab state
   const [refInput, setRefInput] = useState(initialRef);
@@ -95,77 +100,16 @@ function PublicEventsContent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialRef]);
 
-  const todayIso = getTodayIso();
-
-  const weekDays = useMemo(
-    () => Array.from({ length: 7 }, (_, i) => addDaysIso(weekMonday, i)),
-    [weekMonday]
-  );
-
-  const visibleLocations = useMemo(() => {
-    const q = searchText.trim().toLowerCase();
-    return EVENT_LOCATIONS.filter((loc) => {
-      if (spaceFilter !== 'all' && loc.spaceCategory !== spaceFilter) return false;
-      if (!q) return true;
-      return (
-        loc.name.toLowerCase().includes(q) ||
-        loc.cluster.toLowerCase().includes(q) ||
-        slots.some(
-          (s) =>
-            s.locationIds.includes(loc.id) &&
-            (s.companyName.toLowerCase().includes(q) || s.eventTitle.toLowerCase().includes(q))
-        )
-      );
-    });
-  }, [spaceFilter, searchText, slots]);
-
-  // Lập chỉ mục slot theo (locationId + date) cho ma trận tuần
-  const slotMatrixMap = useMemo(() => {
-    const map = new Map<string, EventPublicSlotRecord[]>();
-    const weekSet = new Set(weekDays);
-    for (const rec of slots) {
-      if (rec.status === 'rejected' || rec.status === 'cancelled') continue;
-      const sessions =
-        rec.timeSlots && rec.timeSlots.length > 0
-          ? rec.timeSlots
-          : [
-              {
-                date: rec.date,
-                prepStart: rec.prepStart,
-                timeStart: rec.timeStart,
-                timeEnd: rec.timeEnd,
-                teardownEnd: rec.teardownEnd,
-              },
-            ];
-      for (const s of sessions) {
-        if (!weekSet.has(s.date)) continue;
-        if (rec.isHolidayBlock) {
-          for (const loc of EVENT_LOCATIONS) {
-            const key = `${loc.id}__${s.date}`;
-            const arr = map.get(key) || [];
-            if (!arr.some((x) => x.id === rec.id)) arr.push(rec);
-            map.set(key, arr);
-          }
-          continue;
-        }
-        for (const locId of rec.locationIds) {
-          const key = `${locId}__${s.date}`;
-          const arr = map.get(key) || [];
-          if (!arr.some((x) => x.id === rec.id)) arr.push(rec);
-          map.set(key, arr);
-        }
-      }
-    }
-    return map;
-  }, [slots, weekDays]);
-
   const upcomingList = useMemo(() => {
     const q = searchText.trim().toLowerCase();
     const minDate = addDaysIso(todayIso, -7);
     return slots
       .filter((rec) => {
         if (rec.status === 'rejected' || rec.status === 'cancelled') return false;
-        if (spaceFilter !== 'all' && rec.spaceCategory !== spaceFilter) return false;
+        if (rec.spaceCategory !== spaceCategory && viewType === 'list') {
+          // Cho phép lọc gọn theo nhóm đang chọn hoặc tất cả khi tìm kiếm
+          if (!q) return false;
+        }
         const lastDate =
           rec.timeSlots?.length > 0
             ? [...rec.timeSlots].map((s) => s.date).sort().slice(-1)[0]
@@ -180,7 +124,7 @@ function PublicEventsContent() {
         );
       })
       .sort((a, b) => a.date.localeCompare(b.date));
-  }, [slots, spaceFilter, searchText, todayIso]);
+  }, [slots, spaceCategory, viewType, searchText, todayIso]);
 
   return (
     <div className="ev-page">
@@ -202,6 +146,14 @@ function PublicEventsContent() {
           </div>
 
           <div className="ev-topbar-actions">
+            <a
+              href={ICC_EVENT_DRIVE_FOLDER_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ev-top-link"
+            >
+              Kho Hồ sơ mẫu (Drive)
+            </a>
             <Link href="/" className="ev-top-link">
               Về ICC WorkFlow
             </Link>
@@ -218,7 +170,7 @@ function PublicEventsContent() {
             <div>
               <h1 className="ev-page-title">Theo dõi Lịch Mặt bằng Bàn / Booth &amp; Backdrop</h1>
               <p className="ev-page-sub">
-                Tra cứu trực tuyến tình trạng trống tại 22 vị trí khuôn viên Trường ĐH Công nghiệp TP.HCM trước khi gửi hồ sơ đăng ký.
+                Tra cứu trực tuyến tình trạng trống theo từng cột địa điểm tại Trường ĐH Công nghiệp TP.HCM trước khi nộp hồ sơ.
               </p>
             </div>
             <Link href="/su-kien/dang-ky/" className="ev-btn ev-btn-primary">
@@ -234,7 +186,7 @@ function PublicEventsContent() {
               className={`ev-tab ${activeTab === 'calendar' ? 'active' : ''}`}
               onClick={() => setActiveTab('calendar')}
             >
-              Bảng lịch mặt bằng
+              Bảng lịch theo Cột Địa điểm
             </button>
             <button
               type="button"
@@ -252,7 +204,7 @@ function PublicEventsContent() {
               className={`ev-tab ${activeTab === 'rules' ? 'active' : ''}`}
               onClick={() => setActiveTab('rules')}
             >
-              Quy chế QĐ 919 &amp; Quy định vị trí
+              Quy chế QĐ 919 &amp; Hồ sơ mẫu (Drive)
             </button>
           </div>
 
@@ -262,151 +214,57 @@ function PublicEventsContent() {
             {activeTab === 'calendar' && (
               <>
                 <div className="ev-toolbar">
-                  <div className="ev-filter-group">
-                    <div className="ev-seg" aria-label="Nhóm mặt bằng">
-                      <button
-                        type="button"
-                        className={`ev-seg-btn ${spaceFilter === 'all' ? 'active' : ''}`}
-                        onClick={() => setSpaceFilter('all')}
-                      >
-                        Tất cả (22 vị trí)
-                      </button>
-                      <button
-                        type="button"
-                        className={`ev-seg-btn ${spaceFilter === 'ban_booth' ? 'active' : ''}`}
-                        onClick={() => setSpaceFilter('ban_booth')}
-                      >
-                        Bàn / Booth (12)
-                      </button>
-                      <button
-                        type="button"
-                        className={`ev-seg-btn ${spaceFilter === 'backdrop' ? 'active' : ''}`}
-                        onClick={() => setSpaceFilter('backdrop')}
-                      >
-                        Backdrop (10)
-                      </button>
-                    </div>
+                  <input
+                    type="search"
+                    className="ev-input ev-search-input"
+                    placeholder="Tìm doanh nghiệp, vị trí, mã..."
+                    value={searchText}
+                    onChange={(e) => setSearchText(e.target.value)}
+                  />
 
-                    <div className="ev-seg" aria-label="Kiểu hiển thị">
-                      <button
-                        type="button"
-                        className={`ev-seg-btn ${viewType === 'matrix' ? 'active' : ''}`}
-                        onClick={() => setViewType('matrix')}
-                      >
-                        Ma trận tuần
-                      </button>
-                      <button
-                        type="button"
-                        className={`ev-seg-btn ${viewType === 'list' ? 'active' : ''}`}
-                        onClick={() => setViewType('list')}
-                      >
-                        Danh sách sự kiện ({upcomingList.length})
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="ev-filter-group">
-                    <input
-                      type="search"
-                      className="ev-input ev-search-input"
-                      placeholder="Tìm doanh nghiệp, vị trí, mã..."
-                      value={searchText}
-                      onChange={(e) => setSearchText(e.target.value)}
-                    />
-                    {viewType === 'matrix' && (
-                      <div className="ev-seg">
-                        <button
-                          type="button"
-                          className={`ev-seg-btn ${weekMonday < getMondayIso(todayIso) ? 'active' : ''}`}
-                          onClick={() => setWeekMonday(addDaysIso(weekMonday, -7))}
-                        >
-                          Tuần trước
-                        </button>
-                        <button
-                          type="button"
-                          className={`ev-seg-btn ${weekMonday === getMondayIso(todayIso) ? 'active' : ''}`}
-                          onClick={() => setWeekMonday(getMondayIso(todayIso))}
-                        >
-                          Tuần này
-                        </button>
-                        <button
-                          type="button"
-                          className={`ev-seg-btn ${weekMonday > getMondayIso(todayIso) ? 'active' : ''}`}
-                          onClick={() => setWeekMonday(addDaysIso(weekMonday, 7))}
-                        >
-                          Tuần sau
-                        </button>
-                      </div>
-                    )}
+                  <div className="ev-seg" aria-label="Kiểu hiển thị">
+                    <button
+                      type="button"
+                      className={`ev-seg-btn ${viewType === 'matrix' ? 'active' : ''}`}
+                      onClick={() => setViewType('matrix')}
+                    >
+                      Bảng Ngày x Cột Địa điểm
+                    </button>
+                    <button
+                      type="button"
+                      className={`ev-seg-btn ${viewType === 'list' ? 'active' : ''}`}
+                      onClick={() => setViewType('list')}
+                    >
+                      Danh sách sự kiện ({upcomingList.length})
+                    </button>
                   </div>
                 </div>
 
                 {loading ? (
-                  <div className="ev-alert ev-alert-info">Đang tải dữ liệu lịch mặt bằng...</div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: 8 }}>
+                    <div className="wp-skeleton" style={{ height: 38, width: '100%' }} />
+                    <div className="wp-skeleton" style={{ height: 42, width: '100%' }} />
+                    <div className="wp-skeleton" style={{ height: 42, width: '94%' }} />
+                    <div className="wp-skeleton" style={{ height: 42, width: '100%' }} />
+                  </div>
                 ) : viewType === 'matrix' ? (
-                  <div className="ev-matrix-wrap">
-                    <table className="ev-matrix">
-                      <thead>
-                        <tr>
-                          <th className="ev-loc-col">Vị trí / Sảnh mặt bằng</th>
-                          {weekDays.map((iso) => (
-                            <th key={iso} className={iso === todayIso ? 'is-today' : ''}>
-                              <div>{formatWeekdayVi(iso)}</div>
-                              <div style={{ fontSize: 11.5, fontWeight: 600 }}>
-                                {formatDisplayDate(iso)}
-                              </div>
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {visibleLocations.map((loc) => (
-                          <tr key={loc.id}>
-                            <td className="ev-loc-col">
-                              <span>{loc.name}</span>
-                              <span className="ev-loc-sub">{loc.capacityRule}</span>
-                            </td>
-                            {weekDays.map((iso) => {
-                              const cellItems = slotMatrixMap.get(`${loc.id}__${iso}`) || [];
-                              return (
-                                <td key={iso}>
-                                  <div className="ev-cell-slot">
-                                    {cellItems.length > 0 ? (
-                                      cellItems.map((rec) => {
-                                        const cls = rec.isHolidayBlock
-                                          ? 'is-holiday'
-                                          : rec.status === 'approved' || rec.status === 'completed'
-                                          ? 'is-approved'
-                                          : 'is-pending';
-                                        return (
-                                          <div key={rec.id} className={`ev-slot-booked ${cls}`}>
-                                            <div style={{ fontWeight: 700 }}>{rec.companyName}</div>
-                                            <div style={{ fontSize: 11, opacity: 0.9 }}>
-                                              {rec.isHolidayBlock
-                                                ? 'Ngày nghỉ lễ'
-                                                : `${rec.timeStart}–${rec.timeEnd} | ${STATUS_LABELS[rec.status]}`}
-                                            </div>
-                                          </div>
-                                        );
-                                      })
-                                    ) : iso >= todayIso ? (
-                                      <Link
-                                        href={`/su-kien/dang-ky/?date=${iso}&loc=${encodeURIComponent(loc.id)}`}
-                                        className="ev-slot-empty-btn"
-                                      >
-                                        + Đặt trống
-                                      </Link>
-                                    ) : (
-                                      <span style={{ color: '#cbd5e1', fontSize: 11 }}>Trống</span>
-                                    )}
-                                  </div>
-                                </td>
-                              );
-                            })}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                  <div className="wp-tab-fade">
+                  <EventScheduleMatrix
+                    records={slots}
+                    spaceCategory={spaceCategory}
+                    onSpaceCategoryChange={setSpaceCategory}
+                    periodMode={periodMode}
+                    onPeriodModeChange={setPeriodMode}
+                    anchorDate={anchorDate}
+                    onAnchorDateChange={setAnchorDate}
+                    onlyBookedDays={onlyBookedDays}
+                    onOnlyBookedDaysChange={setOnlyBookedDays}
+                    searchQuery={searchText}
+                    onSelectRecord={(rec) => setSelectedSlot(rec)}
+                    onSelectEmptyCell={(iso, locId) =>
+                      router.push(`/su-kien/dang-ky/?date=${iso}&loc=${encodeURIComponent(locId)}`)
+                    }
+                  />
                   </div>
                 ) : upcomingList.length === 0 ? (
                   <div className="ev-alert ev-alert-info">
@@ -530,7 +388,7 @@ function PublicEventsContent() {
             {activeTab === 'rules' && (
               <div className="ev-grid-2">
                 <div className="ev-section-card">
-                  <h2 className="ev-section-title">Tóm tắt Quy chế 919/QĐ-ĐHCN (27/03/2025)</h2>
+                  <h2 className="ev-section-title">Quy chế 919/QĐ-ĐHCN &amp; Kho Hồ sơ Drive</h2>
                   <ul className="ev-rule-list">
                     <li>
                       <strong>Thời hạn nộp hồ sơ sân trường (Điều 5):</strong> Tối thiểu{' '}
@@ -540,20 +398,28 @@ function PublicEventsContent() {
                       <strong>Quy trình thẩm định &amp; trình BGH:</strong> Quảng bá sản phẩm/dịch vụ doanh nghiệp tham mưu BGH trong 03 ngày làm việc; sự kiện phức hợp lấy ý kiến các đơn vị liên quan (Dịch vụ, Quản trị, QL KTX, PCCC, ATVSLĐ, ATVSTP) trong 03–05 ngày làm việc trước khi trình BGH.
                     </li>
                     <li>
-                      <strong>Nguyên tắc ưu tiên &amp; chống trùng lịch:</strong> Ưu tiên sự kiện cấp trường, chương trình ý nghĩa, đơn vị đăng ký trước. Hệ thống khóa cứng các ô đã giữ chỗ để tránh trùng lặp.
+                      <strong>Nguyên tắc ưu tiên &amp; chống trùng lịch:</strong> Hệ thống khóa cứng các ô đã giữ chỗ để tránh trùng lặp.
                     </li>
                     <li>
                       <strong>Trách nhiệm an toàn &amp; hoàn trả:</strong> Không bán vé trái phép, không ủy quyền bên thứ ba, bồi thường nếu hư hỏng cơ sở vật chất và hoàn trả nguyên trạng mặt bằng.
                     </li>
                   </ul>
-                  <div style={{ marginTop: 12 }}>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
                     <a
-                      href="https://media.iuh.edu.vn/Media/1_eOffice_IUH/EOffice/ThongBao/202503/Documents/qd-919-2025-20250327042405-e.pdf"
+                      href={ICC_EVENT_DRIVE_FOLDER_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ev-btn ev-btn-primary"
+                    >
+                      Mở Kho Hồ sơ &amp; Biểu mẫu (Google Drive)
+                    </a>
+                    <a
+                      href={ICC_REGULATION_PDF_URL}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="ev-btn"
                     >
-                      Xem toàn văn QĐ 919/QĐ-ĐHCN (PDF)
+                      Tải toàn văn QĐ 919 (PDF)
                     </a>
                   </div>
                 </div>
@@ -587,6 +453,38 @@ function PublicEventsContent() {
           </div>
         </div>
       </main>
+
+      {selectedSlot && (
+        <div
+          className="ev-modal-backdrop"
+          onClick={(e) => e.target === e.currentTarget && setSelectedSlot(null)}
+        >
+          <div className="ev-modal">
+            <div className="ev-modal-head">
+              <h3 className="ev-modal-title">Chi tiết lịch giữ chỗ mặt bằng</h3>
+              <button type="button" className="ev-btn" onClick={() => setSelectedSlot(null)}>
+                Đóng
+              </button>
+            </div>
+            <div className="ev-modal-body">
+              <p><strong>Mã lịch:</strong> {selectedSlot.refCode}</p>
+              <p><strong>Đơn vị:</strong> {selectedSlot.companyName}</p>
+              <p><strong>Sự kiện:</strong> {selectedSlot.eventTitle}</p>
+              <p><strong>Vị trí:</strong> {selectedSlot.locationIds.map(getLocationName).join(', ')}</p>
+              <p>
+                <strong>Thời gian:</strong>{' '}
+                {(selectedSlot.timeSlots || []).map((s) => `${formatDisplayDate(s.date)} (${s.prepStart}–${s.teardownEnd})`).join('; ')}
+              </p>
+              <p><strong>Trạng thái:</strong> {STATUS_LABELS[selectedSlot.status]}</p>
+            </div>
+            <div className="ev-modal-foot">
+              <button type="button" className="ev-btn ev-btn-primary" onClick={() => setSelectedSlot(null)}>
+                Đóng
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

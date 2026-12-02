@@ -351,6 +351,17 @@
   transform: translateY(-3px) scale(1.02);
 }
 
+.dock-item-static {
+  cursor: default;
+}
+
+.dock-item-static:hover {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  transform: none;
+}
+
 .dock-icon {
   width: 44px;
   height: 44px;

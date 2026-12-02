@@ -8,6 +8,7 @@ import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { getFirebaseAuth } from '@/lib/firebase';
 import { fetchLiveIccAlbums } from '@/lib/live-data-fetcher';
 import type { ICCPhotoAlbum } from '@/lib/photo-matcher';
+import RevealSection from '@/app/components/RevealSection';
 
 const DEFAULT_LATEST_ALBUM: ICCPhotoAlbum = {
   id: 5892,
@@ -95,6 +96,10 @@ export default function HomePage() {
                 <span className="sync-dot" />
                 <span className="oneui-user-name">{user.displayName || 'Chuyên viên ICC'}</span>
                 <span className="oneui-user-sep" />
+                <Link href="/admin/" className="oneui-logout-btn" title="Mở không gian làm việc">
+                  Vào hệ thống
+                </Link>
+                <span className="oneui-user-sep" />
                 <button
                   type="button"
                   onClick={handleLogout}
@@ -125,14 +130,15 @@ export default function HomePage() {
       </section>
 
       {/* ─── 3. Bảng Lối tắt tác nghiệp ─── */}
-      <section className="dock-section">
+      <RevealSection delayMs={40}>
+        <section className="dock-section">
         <div className="dock-container">
           <div className="dock-header">
             <h2 className="dock-title">Dashboard</h2>
           </div>
 
           <div className="island-dock">
-            <Link href="/admin/schedule/" className="dock-item">
+            <div className="dock-item dock-item-static">
               <div className="dock-icon schedule">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
@@ -143,9 +149,9 @@ export default function HomePage() {
               </div>
               <span className="dock-label">Nhiếp ảnh sự kiện</span>
               <span className="dock-hint">{totalAlbums.toLocaleString('vi-VN')} album sự kiện</span>
-            </Link>
+            </div>
 
-            <Link href="/admin/report/" className="dock-item">
+            <div className="dock-item dock-item-static">
               <div className="dock-icon report">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
@@ -157,9 +163,9 @@ export default function HomePage() {
               </div>
               <span className="dock-label">Báo cáo tháng</span>
               <span className="dock-hint">Xuất file Word .docx</span>
-            </Link>
+            </div>
 
-            <Link href="/admin/ctv/" className="dock-item">
+            <div className="dock-item dock-item-static">
               <div className="dock-icon ctv">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
@@ -170,9 +176,9 @@ export default function HomePage() {
               </div>
               <span className="dock-label">Cộng tác viên</span>
               <span className="dock-hint">Bảng chấm công</span>
-            </Link>
+            </div>
 
-            <Link href="/admin/news/" className="dock-item">
+            <div className="dock-item dock-item-static">
               <div className="dock-icon news">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2" />
@@ -181,19 +187,19 @@ export default function HomePage() {
                   <path d="M10 6h8v4h-8V6Z" />
                 </svg>
               </div>
-              <span className="dock-label">Tin tức & truyền thông</span>
+              <span className="dock-label">Tin tức &amp; truyền thông</span>
               <span className="dock-hint">Cào tin iuh.edu.vn</span>
-            </Link>
+            </div>
 
-            <Link href="/admin/union/" className="dock-item">
+            <div className="dock-item dock-item-static">
               <div className="dock-icon union">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
                 </svg>
               </div>
               <span className="dock-label">Tổ Công đoàn</span>
-              <span className="dock-hint">Đoàn phí & hoạt động</span>
-            </Link>
+              <span className="dock-hint">Đoàn phí &amp; hoạt động</span>
+            </div>
 
             <Link href="/su-kien/" className="dock-item">
               <div className="dock-icon schedule">
@@ -207,9 +213,11 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      </RevealSection>
 
       {/* ─── 4. Tiện ích thực tế: Album ảnh sự kiện gần nhất (Spotlight Media Card) ─── */}
-      <section className="live-feed-section">
+      <RevealSection delayMs={100}>
+        <section className="live-feed-section">
         <div className="live-feed-container">
           <div className="live-feed-header">
             <h3 className="live-feed-title">
@@ -230,6 +238,8 @@ export default function HomePage() {
                 src={imgSrc}
                 alt={latestAlbum.title}
                 className="spotlight-cover-img"
+                loading="lazy"
+                decoding="async"
                 onError={() => {
                   if (latestAlbum.cover_image && imgSrc !== latestAlbum.cover_image) {
                     setImgSrc(latestAlbum.cover_image);
@@ -340,9 +350,11 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      </RevealSection>
 
       {/* ─── 5. Chân trang Chuẩn Trạm Truyền thông ICC (Mô phỏng đồ họa từ icc.iuh.edu.vn) ─── */}
-      <footer className="iuh-footer">
+      <RevealSection delayMs={140}>
+        <footer className="iuh-footer">
         {/* Lớp hoa văn Vector nền mô phỏng dải sóng đồ họa nhận diện ICC */}
         <div className="iuh-footer-vector-bg" aria-hidden="true">
           <svg viewBox="0 0 1440 280" fill="none" preserveAspectRatio="none" className="iuh-footer-svg-wave">
@@ -438,6 +450,7 @@ export default function HomePage() {
           </div>
         </div>
       </footer>
+      </RevealSection>
     </div>
   );
 }

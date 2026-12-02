@@ -7,6 +7,110 @@ import type {
   PostEventStatus,
 } from './event-booking-types';
 
+export const ICC_EVENT_DRIVE_FOLDER_URL =
+  'https://drive.google.com/drive/folders/1RAm-KdFTL0UsPaBShRwj3zrEmuOoGAsq?usp=sharing';
+
+export const ICC_REGULATION_PDF_URL =
+  'https://media.iuh.edu.vn/Media/1_eOffice_IUH/EOffice/ThongBao/202503/Documents/qd-919-2025-20250327042405-e.pdf';
+
+export interface MatrixColumnGroup {
+  cluster: string;
+  capacityHint?: string;
+  columns: Array<{
+    id: string;
+    label: string;
+  }>;
+}
+
+export const BAN_BOOTH_MATRIX_GROUPS: MatrixColumnGroup[] = [
+  {
+    cluster: 'NHÀ H',
+    capacityHint: 'Tối đa 02 bàn 1,2x2m',
+    columns: [
+      { id: 'nha_h_a', label: 'Phía nhà A' },
+      { id: 'nha_h_b', label: 'Phía nhà B' },
+    ],
+  },
+  {
+    cluster: 'NHÀ D',
+    capacityHint: 'Tối đa 02 bàn 1,2x2m',
+    columns: [
+      { id: 'nha_d_x', label: 'Phía nhà X' },
+      { id: 'nha_d_vhsv', label: 'Phía VHSV' },
+    ],
+  },
+  {
+    cluster: 'NHÀ F',
+    capacityHint: 'Tối đa 02 bàn 1,2x2m',
+    columns: [
+      { id: 'nha_f_vhsv', label: 'Phía VHSV' },
+      { id: 'nha_f_c', label: 'Phía nhà C' },
+    ],
+  },
+  {
+    cluster: 'NHÀ VHSV',
+    capacityHint: '02 bàn hoặc 01 booth',
+    columns: [
+      { id: 'vhsv_d', label: 'Phía nhà D' },
+      { id: 'vhsv_f', label: 'Phía nhà F' },
+    ],
+  },
+  {
+    cluster: 'SỰ KIỆN',
+    capacityHint: 'Khu tập trung',
+    columns: [
+      { id: 'sk_a7', label: 'Sân A7' },
+      { id: 'sk_e4', label: 'Sân E4' },
+    ],
+  },
+  {
+    cluster: 'NVD',
+    capacityHint: 'Khu NVD',
+    columns: [{ id: 'nvd', label: 'NVD' }],
+  },
+  {
+    cluster: 'NHÀ E',
+    capacityHint: 'Booth 3x3m',
+    columns: [{ id: 'nha_e_thang_cuon', label: 'Đầu thang cuốn' }],
+  },
+];
+
+export const BACKDROP_MATRIX_GROUPS: MatrixColumnGroup[] = [
+  {
+    cluster: 'NHÀ H',
+    columns: [
+      { id: 'bd_h_sanh', label: 'Sảnh chính' },
+      { id: 'bd_h_alu', label: 'Tường Alu (B)' },
+    ],
+  },
+  {
+    cluster: 'NHÀ E',
+    columns: [
+      { id: 'bd_e_xeo_b', label: 'Xéo (Nhà B)' },
+      { id: 'bd_e_giua', label: 'Giữa' },
+      { id: 'bd_e_xeo_f', label: 'Xéo (Nhà F)' },
+    ],
+  },
+  {
+    cluster: 'NHÀ D',
+    columns: [
+      { id: 'bd_d_alu', label: 'Tường Alu (E)' },
+      { id: 'bd_d_cauthang', label: 'Cầu thang (VHSV)' },
+    ],
+  },
+  {
+    cluster: 'NHÀ XE TT',
+    columns: [
+      { id: 'bd_xe_f', label: 'Phía nhà F' },
+      { id: 'bd_xe_h', label: 'Phía nhà H' },
+    ],
+  },
+  {
+    cluster: 'NHÀ B',
+    columns: [{ id: 'bd_b_nc3', label: 'Vách NC3' }],
+  },
+];
+
 export const EVENT_SLOTS_COLLECTION = 'icc_event_slots';
 export const EVENT_REGISTRATIONS_COLLECTION = 'icc_event_registrations';
 export const EVENT_CONFIG_COLLECTION = 'icc_event_config';

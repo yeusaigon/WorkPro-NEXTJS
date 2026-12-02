@@ -31,33 +31,34 @@ type NavGroup = {
 
 const navGroups: NavGroup[] = [
   {
-    title: 'Tác nghiệp chuyên môn',
+    title: 'Cá nhân',
     items: [
       { href: '/admin/', label: 'Cập nhật công việc', icon: DashboardIcon, badgeKey: 'doing' },
+      { href: '/admin/journal/', label: 'Nhật ký công việc', icon: JournalIcon, badgeKey: 'completed' },
+      { href: '/admin/templates/', label: 'Việc định kỳ', icon: RepeatIcon, badgeKey: 'templates' },
+    ],
+  },
+  {
+    title: 'Nghiệp vụ ICC',
+    items: [
+      { href: '/admin/business/', label: 'Sự kiện doanh nghiệp', icon: BusinessIcon, badgeKey: 'businessPending' },
       { href: '/admin/schedule/', label: 'Nhiếp ảnh sự kiện', icon: CameraIcon },
-      { href: '/admin/news/', label: 'Tin tức và truyền thông', icon: NewsIcon },
-      { href: '/admin/business/', label: 'Quan hệ doanh nghiệp', icon: BusinessIcon, badgeKey: 'businessPending' },
-      { href: '/admin/ctv/', label: 'Cộng tác viên', icon: UsersIcon },
-    ],
-  },
-  {
-    title: 'Đoàn thể & Tổ chức',
-    items: [
-      { href: '/admin/union/', label: 'Tổ Công đoàn', icon: UnionIcon },
-    ],
-  },
-  {
-    title: 'Quản lý công việc',
-    items: [
-      { href: '/admin/journal/', label: 'Nhật ký', icon: JournalIcon, badgeKey: 'completed' },
-      { href: '/admin/templates/', label: 'Định kỳ', icon: RepeatIcon, badgeKey: 'templates' },
+      { href: '/admin/news/', label: 'Tin tức & truyền thông', icon: NewsIcon },
     ],
   },
   {
     title: 'Báo cáo & Hệ thống',
     items: [
       { href: '/admin/report/', label: 'Báo cáo tháng', icon: ReportIcon },
-      { href: '/admin/settings/', label: 'Cài đặt', icon: SettingsIcon },
+      { href: '/admin/settings/', label: 'Cài đặt hệ thống', icon: SettingsIcon },
+    ],
+  },
+  {
+    title: 'Phân hệ đang phát triển',
+    items: [
+      { href: '/admin/video/', label: 'Đa phương tiện', icon: VideoIcon },
+      { href: '/admin/ctv/', label: 'Cộng tác viên', icon: UsersIcon },
+      { href: '/admin/union/', label: 'Tổ Công đoàn', icon: UnionIcon },
     ],
   },
 ];
@@ -81,6 +82,15 @@ function NewsIcon() {
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
       <path d="M18 14h-8M15 18h-5M10 6h8v4h-8V6Z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function VideoIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="m22 8-6 4 6 4V8Z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <rect width="14" height="12" x="2" y="6" rx="2" stroke="currentColor" strokeWidth="1.8" />
     </svg>
   );
 }

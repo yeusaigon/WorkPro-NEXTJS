@@ -5,9 +5,12 @@ import Link from 'next/link';
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import MathCaptcha, { type MathCaptchaRef } from '@/app/components/MathCaptcha';
+import RevealSection from '@/app/components/RevealSection';
 import {
   DEFAULT_EVENT_NOTIFICATION_CONFIG,
   EVENT_LOCATIONS,
+  ICC_EVENT_DRIVE_FOLDER_URL,
+  ICC_REGULATION_PDF_URL,
   SETUP_FORMAT_LABELS,
   STATUS_LABELS,
   countWorkingDaysBetween,
@@ -465,6 +468,14 @@ function RegistrationFormContent() {
                 <Link href="/su-kien/" className="ev-btn">
                   Xem Bảng lịch mặt bằng
                 </Link>
+                <a
+                  href={ICC_EVENT_DRIVE_FOLDER_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ev-btn"
+                >
+                  Tải Hồ sơ mẫu (Drive)
+                </a>
               </div>
             </div>
           </div>
@@ -533,6 +544,7 @@ function RegistrationFormContent() {
               )}
 
               {/* PHẦN 1 */}
+              <RevealSection delayMs={20}>
               <section className="ev-section-card">
                 <h2 className="ev-section-title">1. Thông tin Doanh nghiệp / Đơn vị đề nghị</h2>
                 <div className="ev-grid-2">
@@ -664,8 +676,10 @@ function RegistrationFormContent() {
                   </div>
                 </div>
               </section>
+              </RevealSection>
 
               {/* PHẦN 2 */}
+              <RevealSection delayMs={60}>
               <section className="ev-section-card">
                 <h2 className="ev-section-title">2. Chọn Vị trí Mặt bằng &amp; Thời gian Tổ chức</h2>
 
@@ -876,8 +890,10 @@ function RegistrationFormContent() {
                   </div>
                 </div>
               </section>
+              </RevealSection>
 
               {/* PHẦN 3 */}
+              <RevealSection delayMs={90}>
               <section className="ev-section-card">
                 <h2 className="ev-section-title">3. Nội dung Chương trình, An toàn &amp; Nhân sự Vào trường</h2>
                 <div className="ev-field" style={{ marginBottom: 12 }}>
@@ -1202,8 +1218,10 @@ function RegistrationFormContent() {
                   />
                 </div>
               </section>
+              </RevealSection>
 
               {/* PHẦN 4: CAM KẾT & CAPTCHA */}
+              <RevealSection delayMs={120}>
               <section className="ev-section-card">
                 <div style={{ marginBottom: 12 }}>
                   <MathCaptcha ref={captchaRef} />
@@ -1230,6 +1248,7 @@ function RegistrationFormContent() {
                   {submitting ? 'Đang kiểm tra & xử lý...' : 'Xem lại thông tin & Gửi hồ sơ'}
                 </button>
               </section>
+              </RevealSection>
             </div>
 
             {/* CỘT PHẢI: TÓM TẮT & QUY ĐỊNH */}
@@ -1281,9 +1300,32 @@ function RegistrationFormContent() {
                   ))}
                 </ul>
                 <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid #f1f5f9', fontSize: 12, color: '#475569' }}>
-                  <strong>Đầu mối hỗ trợ ICC:</strong>
-                  <div>ĐT: {config.hotlinePhone}</div>
-                  <div>Email: {config.hotlineEmail}</div>
+                  <strong>Kho hồ sơ mẫu &amp; QĐ 919:</strong>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 6 }}>
+                    <a
+                      href={ICC_EVENT_DRIVE_FOLDER_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ev-btn"
+                      style={{ width: '100%' }}
+                    >
+                      Mở thư mục Hồ sơ Drive ICC
+                    </a>
+                    <a
+                      href={ICC_REGULATION_PDF_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ev-btn"
+                      style={{ width: '100%' }}
+                    >
+                      Xem QĐ 919/QĐ-ĐHCN (PDF)
+                    </a>
+                  </div>
+                  <div style={{ marginTop: 10 }}>
+                    <strong>Đầu mối hỗ trợ ICC:</strong>
+                    <div>ĐT: {config.hotlinePhone}</div>
+                    <div>Email: {config.hotlineEmail}</div>
+                  </div>
                 </div>
               </div>
             </aside>

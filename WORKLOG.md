@@ -24,6 +24,20 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-02] - TÁI THIẾT KẾ LỊCH SỰ KIỆN THEO CỘT ĐỊA ĐIỂM, TÁI CẤU TRÚC MENU CÁ NHÂN & BẢO MẬT TRANG CHỦ
+1. **Tái thiết kế giao diện `/admin/business/` & `/su-kien/` theo Ma trận Ngày x Cột Địa điểm (`EventScheduleMatrix.tsx`)**:
+   - Tạo component dùng chung [EventScheduleMatrix.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/components/EventScheduleMatrix.tsx) + [event-matrix.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/components/event-matrix.css): Hàng dọc là **Thời gian (Ngày & Thứ)**, cột ngang chia nhóm 2 tầng theo đúng cấu trúc Google Sheet (`NHÀ H`, `NHÀ D`, `NHÀ F`, `NHÀ VHSV`, `SỰ KIỆN A7/E4`, `NVD`, `NHÀ E Booth 3x3m` và nhóm 10 vị trí `Backdrop`).
+   - Tinh gọn [app/admin/business/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/business/page.tsx) và [business.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/business/business.css): bỏ 4 thẻ KPI dư thừa thành thanh trạng thái gọn nhẹ, mặc định mở ngay bảng lịch theo tháng/tuần kèm lọc `"Chỉ hiện ngày có lịch"`, bấm ô trống mở thẳng modal tạo lịch.
+   - Bổ sung đường dẫn chính thức **Kho Hồ sơ & Biểu mẫu Google Drive** (`https://drive.google.com/drive/folders/1RAm-KdFTL0UsPaBShRwj3zrEmuOoGAsq?usp=sharing`) cùng nút sao chép nhanh tại `/admin/business/`, `/su-kien/` và `/su-kien/dang-ky/`.
+2. **Tái cấu trúc Sidebar Menu Admin thành 4 nhóm khoa học ([app/admin/layout.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/layout.tsx))**:
+   - **Cá nhân**: `Cập nhật công việc` (`/admin/`), `Nhật ký công việc` (`/admin/journal/`), `Việc định kỳ` (`/admin/templates/`).
+   - **Nghiệp vụ ICC**: `Sự kiện doanh nghiệp` (`/admin/business/`), `Nhiếp ảnh sự kiện` (`/admin/schedule/`), `Tin tức & truyền thông` (`/admin/news/`).
+   - **Báo cáo & Hệ thống**: `Báo cáo tháng` (`/admin/report/`), `Cài đặt hệ thống` (`/admin/settings/`).
+   - **Phân hệ đang phát triển**: Khôi phục `Đa phương tiện` (`/admin/video/`), gom cùng `Cộng tác viên` (`/admin/ctv/`) và `Tổ Công đoàn` (`/admin/union/`).
+3. **Bảo mật Trang chủ `/` ([app/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.tsx), [app/page.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.css)) & Hiệu ứng Cuộn Mở Mượt Mà**:
+   - Gỡ bỏ liên kết `/admin/*` khỏi 5 ô Dashboard nội bộ trên trang chủ (chỉ hiển thị thông tin tĩnh `dock-item-static` với khách ngoài), giữ liên kết công khai duy nhất tới `/su-kien/` (`Sự kiện doanh nghiệp`), và chỉ hiện lối tắt `Vào hệ thống` trên thanh trên cùng sau khi cán bộ đã đăng nhập.
+   - Bổ sung component [RevealSection.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/components/RevealSection.tsx) (`IntersectionObserver` mở từng khối khi cuộn tới khung nhìn, hỗ trợ `prefers-reduced-motion`) kết hợp hiệu ứng chuyển tab nhẹ `.wp-tab-fade`, `.admin-main` fade và bộ khung `.wp-skeleton` shimmer trong [globals.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/globals.css) (tham khảo kiến trúc từ `NghiepvuSo-Nextjs`).
+
 ### [2026-12-02] - ĐỔI TÊN MENU /admin/ SANG "CẬP NHẬT CÔNG VIỆC" CHO RÕ NGHĨA ĐIỀU HÀNH
 1. **Chuẩn hóa Nhãn Điều hướng Sidebar (`/admin/`)**:
    - Đổi tên mục đầu tiên trong sidebar [app/admin/layout.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/layout.tsx) từ `Tổng quan` sang **`Cập nhật công việc`** (giữ nguyên vị trí đầu tiên trên cùng), phản ánh đúng chức năng nhập và theo dõi các đầu việc thủ công hằng ngày, rõ nghĩa cho chuyên viên và Giám đốc ICC.
