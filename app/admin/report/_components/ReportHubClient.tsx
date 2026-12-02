@@ -184,7 +184,7 @@ export default function ReportHubClient({ initialTab = "personal" }: ReportHubCl
   useEffect(() => {
     return onAuthStateChanged(auth, (u) => {
       if (!u) {
-        window.location.href = "/login/";
+        window.location.href = "/";
         return;
       }
       setUser(u);

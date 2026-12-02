@@ -24,6 +24,17 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-02] - CHUYỂN ĐỔI CỔNG ĐĂNG NHẬP `/gate-icc/` (EMAIL + MẬT KHẨU), GỠ NÚT ĐĂNG NHẬP TRANG CHỦ & KHÓA FIRESTORE RULES
+1. **Cổng Đăng nhập Nội bộ `/gate-icc/` & Email + Mật khẩu ([app/gate-icc/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/gate-icc/page.tsx), [admin-auth-guard.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/admin-auth-guard.ts))**:
+   - Thay thế luồng Google Sign-In tự do cũ bằng cổng bí mật `/gate-icc/` sử dụng **Email + Mật khẩu** (`signInWithEmailAndPassword` + `sendPasswordResetEmail`), không mở form tự đăng ký công khai (`signup` bị tắt để Admin cấp phát nội bộ cho ~10 nhân sự Ban Giám đốc và chuyên viên ICC).
+   - Bổ sung lớp kiểm tra chuẩn hóa `isAuthorizedIccUser()` và giữ tùy chọn **Đăng nhập Quản trị (Google Allowlist)** giới hạn riêng email quản trị (`vietnam.tri@gmail.com`) có xác thực để không mất quyền truy cập dữ liệu cũ trước khi chuyển hẳn sang Email/Mật khẩu.
+2. **Ẩn hoàn toàn nút Đăng nhập khỏi Trang chủ `/` & Chuyển hướng `/login/`, `/admin/*`**:
+   - Gỡ bỏ hoàn toàn nút `Đăng nhập` khỏi [app/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.tsx) khi chưa đăng nhập; khách bên ngoài chỉ thấy thông tin tra cứu công khai và liên kết tới `/su-kien/`.
+   - Biến đường dẫn cũ `/login/` ([app/login/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/login/page.tsx)) và toàn bộ truy cập chưa đăng nhập vào `/admin/*` ([app/admin/layout.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/layout.tsx) cùng các trang nội bộ `page.tsx`, `journal`, `schedule`, `news`, `union`, `templates`, `ReportHubClient`, `PersonalMonthlyReport`) chuyển hướng im lặng về Trang chủ `/` (`PUBLIC_HOME_PATH`), không làm lộ đường dẫn `/gate-icc/`. Nút `Đăng xuất` chủ động trong sidebar điều hướng cán bộ về `/gate-icc/`.
+3. **Siết chặt & Deploy Firestore Security Rules ([firestore.rules](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/firestore.rules))**:
+   - Cập nhật hàm `isIccStaff()` trong `firestore.rules`: chỉ cho phép `sign_in_provider == 'password'` hoặc `sign_in_provider == 'google.com'` đã xác thực email nằm trong danh sách allowlist (`vietnam.tri@gmail.com`), chặn hoàn toàn Gmail bên ngoài đọc/ghi hồ sơ sự kiện doanh nghiệp (`icc_event_registrations`) và lịch nội bộ.
+   - Đã deploy thành công lên Firebase project `aworkpro-appsviet` qua `firebase-tools` và kiểm chứng `next build` (25/25 trang), `npx tsc --noEmit`, `npx eslint` cùng trình duyệt thật (Desktop 1440px & Mobile 390px) đều đạt `Exit 0` và 0 lỗi console/HTTP.
+
 ### [2026-12-02] - TÁI THIẾT KẾ LỊCH SỰ KIỆN THEO CỘT ĐỊA ĐIỂM, TÁI CẤU TRÚC MENU CÁ NHÂN & BẢO MẬT TRANG CHỦ
 1. **Tái thiết kế giao diện `/admin/business/` & `/su-kien/` theo Ma trận Ngày x Cột Địa điểm (`EventScheduleMatrix.tsx`)**:
    - Tạo component dùng chung [EventScheduleMatrix.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/components/EventScheduleMatrix.tsx) + [event-matrix.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/components/event-matrix.css): Hàng dọc là **Thời gian (Ngày & Thứ)**, cột ngang chia nhóm 2 tầng theo đúng cấu trúc Google Sheet (`NHÀ H`, `NHÀ D`, `NHÀ F`, `NHÀ VHSV`, `SỰ KIỆN A7/E4`, `NVD`, `NHÀ E Booth 3x3m` và nhóm 10 vị trí `Backdrop`).

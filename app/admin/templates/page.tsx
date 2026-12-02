@@ -84,7 +84,7 @@ export default function TemplatesPage() {
       offTasks?.();
 
       if (!user) {
-        window.location.href = '/login/';
+        window.location.href = '/';
         return;
       }
 

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { getFirebaseAuth } from '@/lib/firebase';
+import { isAuthorizedIccUser } from '@/lib/admin-auth-guard';
 import { fetchLiveIccAlbums } from '@/lib/live-data-fetcher';
 import type { ICCPhotoAlbum } from '@/lib/photo-matcher';
 import RevealSection from '@/app/components/RevealSection';
@@ -34,7 +35,7 @@ export default function HomePage() {
   useEffect(() => {
     const auth = getFirebaseAuth();
     const unsubscribe = onAuthStateChanged(auth, (u) => {
-      setUser(u && !u.isAnonymous ? u : null);
+      setUser(isAuthorizedIccUser(u) ? u : null);
     });
     return () => unsubscribe();
   }, []);
@@ -94,7 +95,9 @@ export default function HomePage() {
             {user ? (
               <div className="oneui-user-pill">
                 <span className="sync-dot" />
-                <span className="oneui-user-name">{user.displayName || 'Chuyên viên ICC'}</span>
+                <span className="oneui-user-name">
+                  {user.displayName || user.email || 'Chuyên viên ICC'}
+                </span>
                 <span className="oneui-user-sep" />
                 <Link href="/admin/" className="oneui-logout-btn" title="Mở không gian làm việc">
                   Vào hệ thống
@@ -109,11 +112,7 @@ export default function HomePage() {
                   Đăng xuất
                 </button>
               </div>
-            ) : (
-              <Link href="/login/" className="oneui-login-btn">
-                Đăng nhập
-              </Link>
-            )}
+            ) : null}
           </div>
         </div>
       </header>

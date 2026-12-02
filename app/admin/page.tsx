@@ -277,7 +277,7 @@ export default function AdminPage() {
       offTasks?.();
 
       if (!user) {
-        window.location.href = '/login/';
+        window.location.href = '/';
         return;
       }
 

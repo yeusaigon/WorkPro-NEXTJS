@@ -8,6 +8,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase';
 import {
+  ADMIN_GATE_PATH,
+  PUBLIC_HOME_PATH,
+  isAuthorizedIccUser,
+} from '@/lib/admin-auth-guard';
+import {
   EVENT_REGISTRATIONS_COLLECTION,
   formatDisplayDate,
 } from '@/lib/event-booking-constants';
@@ -207,14 +212,17 @@ export default function AdminLayout({
   useEffect(() => {
     const auth = getFirebaseAuth();
 
-    const offAuth = onAuthStateChanged(auth, (user) => {
-      if (user && !user.isAnonymous) {
+    const offAuth = onAuthStateChanged(auth, async (user) => {
+      if (isAuthorizedIccUser(user)) {
         setIsAuthenticated(true);
         setAuthReady(true);
       } else {
+        if (user && !user.isAnonymous) {
+          await signOut(auth);
+        }
         setIsAuthenticated(false);
         setAuthReady(true);
-        router.replace('/login/');
+        router.replace(PUBLIC_HOME_PATH);
       }
     });
 
@@ -258,7 +266,7 @@ export default function AdminLayout({
       unsubTemplates?.();
       unsubBusinessPending?.();
 
-      if (!user || user.isAnonymous) return;
+      if (!user || !isAuthorizedIccUser(user)) return;
       const db = getFirebaseDb();
       const tasksCol = collection(db, 'users', user.uid, 'tasks');
 
@@ -359,7 +367,8 @@ export default function AdminLayout({
     if (!isAuthenticated) return;
     const auth = getFirebaseAuth();
     return onAuthStateChanged(auth, (user) => {
-      setUserLabel(user?.displayName ? `Chào ${user.displayName}!` : 'Chào bạn!');
+      const displayName = user?.displayName || (user?.email ? user.email.split('@')[0] : '');
+      setUserLabel(displayName ? `Chào ${displayName}!` : 'Chào chuyên viên!');
     });
   }, [isAuthenticated]);
 
@@ -497,7 +506,7 @@ export default function AdminLayout({
                 className="admin-signout-icon"
                 onClick={async () => {
                   await signOut(getFirebaseAuth());
-                  window.location.href = '/login/';
+                  window.location.href = ADMIN_GATE_PATH;
                 }}
                 aria-label="Đăng xuất"
                 title="Đăng xuất"

@@ -109,7 +109,7 @@ export default function SchedulePage() {
   useEffect(() => {
     return onAuthStateChanged(auth, (u) => {
       if (!u) {
-        window.location.href = '/login/';
+        window.location.href = '/';
         return;
       }
       userRef.current = u;

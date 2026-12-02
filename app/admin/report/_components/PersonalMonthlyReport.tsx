@@ -306,7 +306,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
   useEffect(() => {
     return onAuthStateChanged(auth, async (u) => {
       if (!u) {
-        window.location.href = "/login/";
+        window.location.href = "/";
         return;
       }
       setUser(u);
