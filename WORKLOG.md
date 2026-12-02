@@ -24,6 +24,18 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-02] - KHẮC PHỤC LỖI EXIT CODE 128 WORKFLOW TỰ ĐỘNG CÀO TIN TỨC IUH (GITHUB ACTIONS)
+1. **Nguyên nhân lỗi thực tế**:
+   - File [.github/workflows/crawl-iuh-news.yml](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/.github/workflows/crawl-iuh-news.yml) thiếu khai báo quyền `permissions: contents: write`. Trên GitHub Actions, `GITHUB_TOKEN` mặc định chỉ có quyền `read`, khiến bước `git push` cuối job bị từ chối truy cập (403) và kết thúc với **Exit code 128**.
+   - Cảnh báo `Node.js 20 is deprecated` do dùng phiên bản action cũ (`actions/checkout@v4`, `actions/setup-python@v5`).
+   - Trong [scripts/crawl-iuh-news.py](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/scripts/crawl-iuh-news.py) bị lặp 2 khối `if __name__ == "__main__": main()` làm script chạy cào trùng 2 lần liên tiếp.
+2. **Xử lý triệt để**:
+   - Bổ sung `permissions: contents: write` và `concurrency` group vào `crawl-iuh-news.yml`.
+   - Nâng cấp `actions/checkout@v6`, `actions/setup-python@v6` (Node.js 24 native, triệt tiêu cảnh báo) với Python `3.12`, bỏ bước `pip install requests` thừa vì script chỉ dùng thư viện chuẩn `urllib.request`.
+   - Cải tiến bước commit & push dùng `git pull --rebase` trước khi `git push` để tránh xung đột.
+   - Xóa khối gọi `main()` bị lặp trong `scripts/crawl-iuh-news.py`.
+3. **Kiểm thử Thực nghiệm**: Chạy `python3 scripts/crawl-iuh-news.py` cục bộ hoàn tất trong ~11s với **Exit code = 0**, cập nhật 370 bài viết (4,450,231 lượt xem) vào [public/data/iuh_news.json](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/public/data/iuh_news.json).
+
 ### [2026-12-01] - TRIỆT TIÊU TIÊU ĐỀ TRÙNG LẶP & TỐI ƯU KHÔNG GIAN MÀN HÌNH NHỎ TOÀN HỆ THỐNG (/admin/*)
 1. **Khắc phục lỗi Topbar & Nút Menu biến mất ở Tablet (`641px–920px`) ([sidebar.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/sidebar.css))**:
    - Kích hoạt `.admin-mobile-topbar`, `.admin-mobile-brand` và `.admin-mobile-page-title` từ `@media (max-width: 920px)` khớp đúng ngưỡng ẩn `.admin-sidebar`, nới rộng `max-width` của `.admin-mobile-page-title` lên `240px` (tablet) và `165px` (mobile) để không cắt mất tên trang.

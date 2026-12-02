@@ -6,21 +6,24 @@ on:
     - cron: '0 0 * * *'
   workflow_dispatch: # Cho phep bam nut chay thu cong tren GitHub bat cu luc nao
 
+permissions:
+  contents: write
+
+concurrency:
+  group: crawl-iuh-news
+  cancel-in-progress: false
+
 jobs:
   crawl-and-update:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
-          python-version: '3.11'
-
-      - name: Install dependencies
-        run: |
-          pip install requests
+          python-version: '3.12'
 
       - name: Crawl IUH News and Announcements
         run: |
@@ -28,7 +31,13 @@ jobs:
 
       - name: Commit and push if changed
         run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
           git add public/data/iuh_news.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "chore(news): tu dong cap nhat tin tuc iuh moi nhat [skip ci]" && git push)
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(news): tu dong cap nhat tin tuc iuh moi nhat [skip ci]"
+            git pull --rebase origin "${{ github.ref_name || 'main' }}"
+            git push origin HEAD:"${{ github.ref_name || 'main' }}"
+          else
+            echo "Khong co tin bai moi thay doi."
+          fi
