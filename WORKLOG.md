@@ -24,6 +24,13 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-02] - NGHIỆM THU VẬN HÀNH GITHUB ACTIONS LIVE & CHỐT PHA ĐỒNG BỘ DỮ LIỆU
+1. **Xác nhận Workflow Tự động trên GitHub Actions (`crawl-iuh-news.yml`)**:
+   - Đã push các commit hoàn thiện (`c36905d`, `d3314ca`) lên nhánh `main` của repo `yeusaigon/WorkPro-NEXTJS`.
+   - Phiên chạy thực tế số `#4` (`Run ID 46813137017`, `workflow_dispatch`) hoàn tất thành công (**completed / success**), tự động đồng bộ 53 tuần Google Sheet, Tin tức IUH và Kho ảnh ICC, đồng thời bot `github-actions[bot]` tự động commit & push thành công mã `ec8a4cb` (`chore(data): tu dong dong bo tin tuc IUH, lich tuan va kho anh ICC [skip ci]`) không còn lỗi `403` / `Exit code 128`.
+2. **Đồng bộ Nhánh Local & Đóng Pha Bảo trì**:
+   - Thực hiện `git pull --ff-only origin main` để đưa bản `ec8a4cb` từ GitHub về máy cục bộ, kết thúc toàn bộ pha nâng cấp tự động hóa 4 nguồn dữ liệu & bảo mật hệ thống trước khi chuyển sang tác vụ mới.
+
 ### [2026-12-02] - VÁ LỖ HỔNG BẢO MẬT, GIA CỐ CRAWLER, CHỐNG LỖI NĂM 2027 & CHUẨN HÓA BUILD/LINT
 1. **Bảo mật Hệ thống & Kiểm soát Truy cập (Security Hardening)**:
    - Sửa lỗi nghiêm trọng trong [lib/security.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/security.ts): khắc phục hàm `sanitizeHtml()` và `escapeDataAttribute()` trước đây không mã hóa ký tự `<`, `>`, `"`, `&` sang HTML entities chuẩn (`&lt;`, `&gt;`, `&quot;`, `&amp;`, `&#x27;`, `&#x2F;`).
