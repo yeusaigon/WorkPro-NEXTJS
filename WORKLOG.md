@@ -24,6 +24,19 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-02] - TỰ ĐỘNG HÓA DANH MỤC TUẦN GOOGLE SHEET (53 TUẦN) & NGHIỆM THU ĐỒNG BỘ 4 NGUỒN DỮ LIỆU
+1. **Phát hiện lỗ hổng trong quá trình rà soát**:
+   - Bảng Google Sheet thực tế đã có đến **Tuần 53 (28/12-03/01)**, trong khi danh mục tĩnh `ICC_WEEKS_CATALOG` trong [schedule-parser.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/schedule-parser.ts) mới khai báo đến Tuần 50 (`07/12-13/12`).
+2. **Xây dựng Tự động Quét Danh mục Tuần Google Sheet**:
+   - Tạo script [scripts/sync-sheet-weeks.py](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/scripts/sync-sheet-weeks.py) trích xuất tự động toàn bộ tab tuần + GID từ `htmlview` của Google Sheet lưu vào [public/data/sheet_weeks.json](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/public/data/sheet_weeks.json) (đồng bộ đủ 53/53 tuần).
+   - Tích hợp vào workflow [.github/workflows/crawl-iuh-news.yml](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/.github/workflows/crawl-iuh-news.yml) chạy tự động mỗi 6 giờ cùng cào Tin tức IUH & Ảnh ICC.
+   - Bổ sung `fetchLiveSheetWeeks()` vào [lib/live-data-fetcher.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/live-data-fetcher.ts), kết nối vào [app/admin/schedule/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/page.tsx), [lib/photo-report-exporter.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/photo-report-exporter.ts) và cập nhật `findWeekByDate()` nhận danh mục động.
+3. **Kiểm thử Thực nghiệm Toàn diện (Acceptance Verification)**:
+   - Google Sheet CSV & 53 tuần: OK (`3,478 bytes` Tuần 49, 53/53 tuần).
+   - Tin tức IUH & Lượt xem (`crawl-iuh-news.py` + GitHub Raw): OK (`370` bài viết, mới nhất `01/12/2026`).
+   - Web ICC WP REST API + Google Photos Meta (`crawl-icc-photos.py`): OK (`903` album, mới nhất `01/12/2026`, `771 ảnh`).
+   - TypeScript (`npx tsc --noEmit`) & Next.js Build (`npm run build`): **Exit code = 0**, 22/22 routes.
+
 ### [2026-12-02] - ĐỒNG BỘ TRỰC TIẾP ALBUM ẢNH SỰ KIỆN GẦN NHẤT TỪ ICC TRÊN TRANG CHỦ (/)
 1. **Khắc phục tình trạng dữ liệu tĩnh ở Trang chủ ([app/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.tsx))**:
    - Trước đây khối *Album ảnh sự kiện gần nhất* (`spotlight-media-card`) và số đếm `894 album sự kiện` bị gắn cứng (hardcode) dữ liệu ngày `27/11/2026`.

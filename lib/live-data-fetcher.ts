@@ -1,4 +1,5 @@
 import type { ICCPhotoAlbum } from "./photo-matcher";
+import { ICC_WEEKS_CATALOG, type SheetWeekInfo } from "./schedule-parser";
 
 /**
  * Live JSON Data Fetcher for ICC WorkPro
@@ -224,4 +225,18 @@ export async function fetchLiveIccAlbums(options: { forceRefresh?: boolean } = {
     totalCount: Math.max(wpResult.wpTotal || 0, merged.length),
     syncedLive: true,
   };
+}
+
+/**
+ * Fetch the live Google Sheet weeks catalog (auto-synced by GitHub Actions)
+ * with seamless fallback to the static ICC_WEEKS_CATALOG.
+ */
+export async function fetchLiveSheetWeeks(
+  options: { forceRefresh?: boolean } = {}
+): Promise<SheetWeekInfo[]> {
+  const weeks = await fetchLiveJsonData<SheetWeekInfo>("sheet_weeks.json", options);
+  if (Array.isArray(weeks) && weeks.length > 0) {
+    return weeks;
+  }
+  return ICC_WEEKS_CATALOG;
 }

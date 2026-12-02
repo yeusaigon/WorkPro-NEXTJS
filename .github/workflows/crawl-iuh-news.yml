@@ -1,4 +1,4 @@
-name: Tu dong dong bo Tin tuc IUH va Anh ICC
+name: Tu dong dong bo Tin tuc IUH, Lich Google Sheet va Anh ICC
 
 on:
   schedule:
@@ -25,6 +25,10 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Sync Google Sheet Weeks Catalog
+        run: |
+          python3 scripts/sync-sheet-weeks.py
+
       - name: Crawl IUH News and Views
         run: |
           python3 scripts/crawl-iuh-news.py
@@ -37,9 +41,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add public/data/iuh_news.json public/data/icc_photos.json
+          git add public/data/iuh_news.json public/data/icc_photos.json public/data/sheet_weeks.json
           if ! git diff --cached --quiet; then
-            git commit -m "chore(data): tu dong dong bo tin tuc IUH va kho anh ICC [skip ci]"
+            git commit -m "chore(data): tu dong dong bo tin tuc IUH, lich tuan va kho anh ICC [skip ci]"
             git pull --rebase origin "${{ github.ref_name || 'main' }}"
             git push origin HEAD:"${{ github.ref_name || 'main' }}"
           else

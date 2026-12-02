@@ -6,11 +6,12 @@ import { addDoc, collection, doc, getDocs, query, setDoc, where } from 'firebase
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase';
 import { clearScheduleCache, readScheduleCache, writeScheduleCache } from '@/lib/schedule-cache';
-import { fetchLiveIccAlbums } from '@/lib/live-data-fetcher';
+import { fetchLiveIccAlbums, fetchLiveSheetWeeks } from '@/lib/live-data-fetcher';
 import {
   DEFAULT_CURRENT_WEEK,
   ICC_WEEKS_CATALOG,
   SHEET_ID,
+  findWeekByDate,
   parseScheduleCSV,
   type DutyItem,
   type ScheduleEvent,
@@ -232,6 +233,21 @@ export default function SchedulePage() {
         console.warn('Lỗi tải danh mục hình ảnh ICC:', err);
       });
   }, [syncLiveIccPhotos]);
+
+  /* ── Tự động cập nhật danh mục tuần Google Sheet (khám phá các tuần mới tạo) ── */
+  useEffect(() => {
+    fetchLiveSheetWeeks()
+      .then((weeks) => {
+        if (Array.isArray(weeks) && weeks.length > 0) {
+          setAvailableWeeks(weeks);
+          const matchedWeek = findWeekByDate(new Date(), weeks);
+          if (matchedWeek && matchedWeek.gid !== selectedGid) {
+            setSelectedGid((prev) => (prev === DEFAULT_CURRENT_WEEK.gid ? matchedWeek.gid : prev));
+          }
+        }
+      })
+      .catch(() => {});
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* ── Handler Ghim / Điều chỉnh album thủ công cho sự kiện ── */
   const handlePinAlbum = (eventId: string, link: string) => {

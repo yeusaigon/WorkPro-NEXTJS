@@ -39,6 +39,9 @@ export interface SheetWeekInfo {
 }
 
 export const ICC_WEEKS_CATALOG: SheetWeekInfo[] = [
+  { gid: '1198073933', name: 'Tuần 53 (28/12-03/01)', week: 53, startDate: '28/12', endDate: '03/01' },
+  { gid: '1735724046', name: 'Tuần 52 (21/12-27/12)', week: 52, startDate: '21/12', endDate: '27/12' },
+  { gid: '815380681', name: 'Tuần 51 (14/12-20/12)', week: 51, startDate: '14/12', endDate: '20/12' },
   { gid: '714606147', name: 'Tuần 50 (07/12-13/12)', week: 50, startDate: '07/12', endDate: '13/12' },
   { gid: '50511002', name: 'Tuần 49 (30/11-06/12)', week: 49, startDate: '30/11', endDate: '06/12' },
   { gid: '1583548984', name: 'Tuần 48 (23/11-29/11)', week: 48, startDate: '23/11', endDate: '29/11' },
@@ -95,14 +98,18 @@ export const ICC_WEEKS_CATALOG: SheetWeekInfo[] = [
  * Tự động tìm tuần trong Google Sheet khớp với ngày hiện tại (hoặc ngày chỉ định).
  * Ví dụ: Ngày 28/11/2026 nằm trong khoảng 23/11 - 29/11 -> Khớp Tuần 48 (GID 1583548984).
  */
-export function findWeekByDate(target: Date = new Date()): SheetWeekInfo {
+export function findWeekByDate(
+  target: Date = new Date(),
+  catalog: SheetWeekInfo[] = ICC_WEEKS_CATALOG
+): SheetWeekInfo {
+  const list = catalog.length > 0 ? catalog : ICC_WEEKS_CATALOG;
   const d = target.getDate();
   const m = target.getMonth() + 1; // 1-12
   const y = target.getFullYear();
 
   const targetTime = new Date(y, m - 1, d).getTime();
 
-  for (const item of ICC_WEEKS_CATALOG) {
+  for (const item of list) {
     if (!item.startDate || !item.endDate) continue;
     const [sDay, sMon] = item.startDate.split('/').map(Number);
     const [eDay, eMon] = item.endDate.split('/').map(Number);
@@ -122,9 +129,8 @@ export function findWeekByDate(target: Date = new Date()): SheetWeekInfo {
     }
   }
 
-  // Mặc định fallback về Tuần 48
-  const defaultWeek48 = ICC_WEEKS_CATALOG.find((w) => w.week === 48);
-  return defaultWeek48 || ICC_WEEKS_CATALOG[2];
+  // Fallback về tuần đầu tiên mới nhất hoặc Tuần 49
+  return list[0] || ICC_WEEKS_CATALOG[0];
 }
 
 export const SHEET_ID = '1KErvUkgKwXwgfXdabd_-Z05OnbIgh9iw99eDwWVnJbs';

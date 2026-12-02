@@ -18,6 +18,7 @@ import {
   type SheetWeekInfo,
   normalizeNoAccent,
 } from './schedule-parser';
+import { fetchLiveSheetWeeks } from './live-data-fetcher';
 
 export interface PhotoGroupedItem {
   id: string;
@@ -47,9 +48,13 @@ export interface PhotoReportConfig {
 /**
  * Tìm các tuần trong danh mục Google Sheet có chứa ngày thuộc tháng chỉ định
  */
-export function getWeeksForMonth(year: number, month: number): SheetWeekInfo[] {
+export function getWeeksForMonth(
+  year: number,
+  month: number,
+  catalog: SheetWeekInfo[] = ICC_WEEKS_CATALOG
+): SheetWeekInfo[] {
   const mStr = String(month).padStart(2, '0');
-  return ICC_WEEKS_CATALOG.filter((w) => {
+  return catalog.filter((w) => {
     const sMon = w.startDate?.split('/')[1];
     const eMon = w.endDate?.split('/')[1];
     return sMon === mStr || eMon === mStr;
@@ -111,7 +116,8 @@ export async function fetchMonthEventsFromGoogleSheet(
   year: number,
   month: number
 ): Promise<ScheduleEvent[]> {
-  const weeks = getWeeksForMonth(year, month);
+  const catalog = await fetchLiveSheetWeeks();
+  const weeks = getWeeksForMonth(year, month, catalog);
   if (weeks.length === 0) return [];
 
   const mStr = String(month).padStart(2, '0');
