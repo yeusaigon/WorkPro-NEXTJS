@@ -6,11 +6,29 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { getFirebaseAuth } from '@/lib/firebase';
+import { fetchLiveIccAlbums } from '@/lib/live-data-fetcher';
+import type { ICCPhotoAlbum } from '@/lib/photo-matcher';
+
+const DEFAULT_LATEST_ALBUM: ICCPhotoAlbum = {
+  id: 5892,
+  title: 'Lễ Bế giảng và Trao bằng Tốt nghiệp IUH năm 2026 Khoa Quản trị kinh doanh',
+  raw_title: '[01-12-2026] Lễ Bế giảng và Trao bằng Tốt nghiệp IUH năm 2026 Khoa Quản trị kinh doanh',
+  date: '2026-12-01',
+  display_date: '01/12/2026',
+  category: 'Lễ Khai giảng & Tốt nghiệp',
+  photo_link: 'https://photos.app.goo.gl/YsWdwyA5dLpVpegVA',
+  web_link: 'https://icc.iuh.edu.vn/web/01-12-2026-le-be-giang-va-trao-bang-tot-nghiep-iuh-nam-2026-khoa-quan-tri-kinh-doanh-buoi-sang/',
+  thumbnail: 'https://icc.iuh.edu.vn/web/wp-content/uploads/2026/12/IMG_9572.jpg',
+  photo_count: 771,
+};
 
 export default function HomePage() {
   const [user, setUser] = useState<any>(null);
   const [year] = useState(new Date().getFullYear());
   const [copiedLink, setCopiedLink] = useState(false);
+  const [latestAlbum, setLatestAlbum] = useState<ICCPhotoAlbum>(DEFAULT_LATEST_ALBUM);
+  const [totalAlbums, setTotalAlbums] = useState<number>(903);
+  const [imgSrc, setImgSrc] = useState<string>(DEFAULT_LATEST_ALBUM.thumbnail || '/images/latest-event-cover.jpg');
 
   useEffect(() => {
     const auth = getFirebaseAuth();
@@ -20,13 +38,40 @@ export default function HomePage() {
     return () => unsubscribe();
   }, []);
 
+  useEffect(() => {
+    let mounted = true;
+    fetchLiveIccAlbums()
+      .then(({ albums, totalCount }) => {
+        if (!mounted) return;
+        if (totalCount > 0) setTotalAlbums(totalCount);
+        if (albums.length > 0) {
+          const newest = albums[0];
+          setLatestAlbum(newest);
+          setImgSrc(newest.thumbnail || newest.cover_image || '/images/latest-event-cover.jpg');
+        }
+      })
+      .catch((err) => {
+        console.warn('Không thể đồng bộ album mới nhất:', err);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
   const handleLogout = () => signOut(getFirebaseAuth());
 
-  const handleCopySample = () => {
-    navigator.clipboard.writeText('https://photos.app.goo.gl/gRLn8NLKwVZ3KmAT8');
+  const handleCopyLatest = () => {
+    if (!latestAlbum.photo_link) return;
+    navigator.clipboard.writeText(latestAlbum.photo_link);
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 2000);
   };
+
+  const sessionLabel = latestAlbum.web_link?.includes('buoi-chieu')
+    ? 'Buổi chiều'
+    : latestAlbum.web_link?.includes('buoi-sang')
+    ? 'Buổi sáng'
+    : 'icc.iuh.edu.vn';
 
   return (
     <div className="landing-root">
@@ -97,7 +142,7 @@ export default function HomePage() {
                 </svg>
               </div>
               <span className="dock-label">Nhiếp ảnh sự kiện</span>
-              <span className="dock-hint">894 album sự kiện</span>
+              <span className="dock-hint">{totalAlbums.toLocaleString('vi-VN')} album sự kiện</span>
             </Link>
 
             <Link href="/admin/report/" className="dock-item">
@@ -183,9 +228,16 @@ export default function HomePage() {
             {/* Hình ảnh đại diện sự kiện */}
             <div className="spotlight-image-wrap">
               <img
-                src="/images/latest-event-cover.jpg"
-                alt="Lễ Bế giảng Viện TCKT"
+                src={imgSrc}
+                alt={latestAlbum.title}
                 className="spotlight-cover-img"
+                onError={() => {
+                  if (latestAlbum.cover_image && imgSrc !== latestAlbum.cover_image) {
+                    setImgSrc(latestAlbum.cover_image);
+                  } else if (imgSrc !== '/images/latest-event-cover.jpg') {
+                    setImgSrc('/images/latest-event-cover.jpg');
+                  }
+                }}
               />
               <div className="spotlight-overlay" />
               <div className="spotlight-floating-badges">
@@ -194,7 +246,7 @@ export default function HomePage() {
                     <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
                     <circle cx="12" cy="13" r="4"/>
                   </svg>
-                  1,088 ảnh
+                  {latestAlbum.photo_count ? `${latestAlbum.photo_count.toLocaleString('vi-VN')} ảnh` : 'Album ICC'}
                 </span>
                 <span className="spotlight-live-pill">
                   <span className="spotlight-live-dot" />
@@ -206,12 +258,12 @@ export default function HomePage() {
             {/* Chi tiết & Lối tắt tác nghiệp nhanh */}
             <div className="spotlight-content">
               <div className="spotlight-category-strip">
-                <span className="spotlight-cat-tag">Lễ Khai giảng & Tốt nghiệp</span>
-                <span className="spotlight-session-tag">Buổi sáng • 07:30</span>
+                <span className="spotlight-cat-tag">{latestAlbum.category || 'Hình ảnh sự kiện'}</span>
+                <span className="spotlight-session-tag">{sessionLabel}</span>
               </div>
 
               <h4 className="spotlight-event-title">
-                Lễ Bế giảng và Trao bằng Tốt nghiệp IUH năm 2026 Viện Tài chính Kế toán
+                {latestAlbum.title}
               </h4>
 
               <div className="spotlight-meta-row">
@@ -222,7 +274,7 @@ export default function HomePage() {
                     <line x1="8" y1="2" x2="8" y2="6"/>
                     <line x1="3" y1="10" x2="21" y2="10"/>
                   </svg>
-                  27/11/2026
+                  {latestAlbum.display_date}
                 </span>
                 <span className="spotlight-meta-dot">•</span>
                 <span className="spotlight-meta-item">
@@ -230,37 +282,41 @@ export default function HomePage() {
                     <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
                     <circle cx="12" cy="10" r="3"/>
                   </svg>
-                  Hội trường E4
+                  Trung tâm TT-TT (ICC)
                 </span>
               </div>
 
               <div className="spotlight-actions">
-                <a
-                  href="https://photos.app.goo.gl/gRLn8NLKwVZ3KmAT8"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="spotlight-btn-photos"
-                >
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                    <polyline points="15 3 21 3 21 9" />
-                    <line x1="10" y1="14" x2="21" y2="3" />
-                  </svg>
-                  Google Photos
-                </a>
+                {latestAlbum.photo_link && (
+                  <a
+                    href={latestAlbum.photo_link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="spotlight-btn-photos"
+                  >
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                      <polyline points="15 3 21 3 21 9" />
+                      <line x1="10" y1="14" x2="21" y2="3" />
+                    </svg>
+                    Google Photos
+                  </a>
+                )}
 
-                <a
-                  href="https://icc.iuh.edu.vn/web/27-11-2026-le-be-giang-va-trao-bang-tot-nghiep-iuh-nam-2026-vien-tai-chinh-ke-toan-buoi-sang/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="spotlight-btn-web"
-                >
-                  Bài viết ICC
-                </a>
+                {latestAlbum.web_link && (
+                  <a
+                    href={latestAlbum.web_link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="spotlight-btn-web"
+                  >
+                    Bài viết ICC
+                  </a>
+                )}
 
                 <button
                   type="button"
-                  onClick={handleCopySample}
+                  onClick={handleCopyLatest}
                   className={`spotlight-btn-copy ${copiedLink ? 'copied' : ''}`}
                 >
                   {copiedLink ? (

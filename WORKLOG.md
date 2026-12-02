@@ -24,6 +24,15 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-02] - ĐỒNG BỘ TRỰC TIẾP ALBUM ẢNH SỰ KIỆN GẦN NHẤT TỪ ICC TRÊN TRANG CHỦ (/)
+1. **Khắc phục tình trạng dữ liệu tĩnh ở Trang chủ ([app/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.tsx))**:
+   - Trước đây khối *Album ảnh sự kiện gần nhất* (`spotlight-media-card`) và số đếm `894 album sự kiện` bị gắn cứng (hardcode) dữ liệu ngày `27/11/2026`.
+   - Trong khi thực tế tại `https://icc.iuh.edu.vn/web/data/hinhanh/` đã có **903 album**, mới nhất là `[01-12-2026] Lễ Bế giảng và Trao bằng Tốt nghiệp IUH năm 2026 Khoa Quản trị kinh doanh` (`771 ảnh`).
+2. **Tích hợp Đồng bộ Thực (Real-time WordPress API + GitHub Raw CDN) ([lib/live-data-fetcher.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/live-data-fetcher.ts))**:
+   - Bổ sung hàm dùng chung `fetchLiveIccAlbums()` kết hợp đồng thời `icc_photos.json` (từ GitHub Raw CDN có `photo_count` & `cover_image`) với WordPress REST API trực tiếp từ `https://icc.iuh.edu.vn/web/wp-json/wp/v2/posts?categories=68`.
+   - Kết nối vào cả 3 điểm hiển thị ảnh: Trang chủ [app/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.tsx), [app/admin/schedule/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/page.tsx) và [PhotoSpecializedReport.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/_components/PhotoSpecializedReport.tsx).
+   - Trang chủ tự động cập nhật ngay ảnh bìa, tiêu đề, ngày chụp, buổi tác nghiệp, số lượng ảnh, link Google Photos và tổng số album mới nhất từ cổng ICC.
+
 ### [2026-12-02] - TỰ ĐỘNG HÓA TOÀN DIỆN ĐỒNG BỘ DỮ LIỆU TRỰC TUYẾN (ZERO-MANUAL PIPELINE)
 1. **Nâng cấp Pipeline Cào Dữ liệu Tự động Mỗi 6 Giờ ([.github/workflows/crawl-iuh-news.yml](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/.github/workflows/crawl-iuh-news.yml))**:
    - Chuyển lịch chạy từ mỗi ngày 1 lần sang **mỗi 6 giờ** (`cron: '0 0,6,12,18 * * *'` — 01:00, 07:00, 13:00, 19:00 giờ Việt Nam).

@@ -6,7 +6,7 @@ import { addDoc, collection, doc, getDocs, query, setDoc, where } from 'firebase
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase';
 import { clearScheduleCache, readScheduleCache, writeScheduleCache } from '@/lib/schedule-cache';
-import { fetchLiveJsonData } from '@/lib/live-data-fetcher';
+import { fetchLiveIccAlbums } from '@/lib/live-data-fetcher';
 import {
   DEFAULT_CURRENT_WEEK,
   ICC_WEEKS_CATALOG,
@@ -214,14 +214,18 @@ export default function SchedulePage() {
     }
   }, []);
 
-  /* ── Tải danh mục Album ảnh (Live GitHub Raw + Fallback tĩnh) và kích hoạt kiểm tra live tự động ── */
+  /* ── Tải danh mục Album ảnh (Live GitHub Raw + WordPress API trực tiếp từ icc.iuh.edu.vn) ── */
   useEffect(() => {
-    fetchLiveJsonData<ICCPhotoAlbum>('icc_photos.json')
-      .then((data) => {
-        if (Array.isArray(data) && data.length > 0) {
-          setPhotoAlbums(data);
-          // Tự động kiểm tra live sau 1.2 giây để lấy ảnh mới xuất bản trong 1-2 ngày qua
-          setTimeout(() => syncLiveIccPhotos(false), 1200);
+    fetchLiveIccAlbums()
+      .then(({ albums, syncedLive }) => {
+        if (Array.isArray(albums) && albums.length > 0) {
+          setPhotoAlbums(albums);
+          if (syncedLive) {
+            const now = new Date();
+            setLastSyncedTime(`${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`);
+          } else {
+            setTimeout(() => syncLiveIccPhotos(false), 1200);
+          }
         }
       })
       .catch((err) => {

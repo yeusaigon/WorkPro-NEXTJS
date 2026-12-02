@@ -13,7 +13,7 @@ import {
   type PhotoReportConfig,
 } from "@/lib/photo-report-exporter";
 import { findMatchingAlbum, type ICCPhotoAlbum } from "@/lib/photo-matcher";
-import { fetchLiveJsonData } from "@/lib/live-data-fetcher";
+import { fetchLiveIccAlbums } from "@/lib/live-data-fetcher";
 
 interface PhotoSpecializedReportProps {
   user: any;
@@ -91,12 +91,12 @@ export default function PhotoSpecializedReport({
     [photoMonth, photoYear]
   );
 
-  // Load Photo Albums once and re-match any already scanned items
+  // Load Photo Albums once (Live WP API + GitHub Raw) and re-match any already scanned items
   useEffect(() => {
     let isMounted = true;
     async function loadAlbums() {
       try {
-        const data = await fetchLiveJsonData<ICCPhotoAlbum>("icc_photos.json");
+        const { albums: data } = await fetchLiveIccAlbums();
         if (!isMounted || data.length === 0) return;
         photoAlbumsRef.current = data;
         setGroupedItems((prev) => {
