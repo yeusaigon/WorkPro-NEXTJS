@@ -185,17 +185,6 @@ export default function HomePage() {
               <span className="dock-hint">Cào tin iuh.edu.vn</span>
             </Link>
 
-            <Link href="/admin/video/" className="dock-item">
-              <div className="dock-icon video">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <polygon points="23 7 16 12 23 17 23 7" />
-                  <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
-                </svg>
-              </div>
-              <span className="dock-label">Sản xuất Video</span>
-              <span className="dock-hint">Kịch bản & tiến độ</span>
-            </Link>
-
             <Link href="/admin/union/" className="dock-item">
               <div className="dock-icon union">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

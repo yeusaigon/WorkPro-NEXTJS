@@ -24,6 +24,10 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-02] - TẠM GỠ PHÂN HỆ ĐA PHƯƠNG TIỆN (/admin/video/) THEO YÊU CẦU
+1. **Tinh gọn Menu & Trang chủ**:
+   - Gỡ tuyến `/admin/video/` (`app/admin/video/page.tsx`), ẩn mục `Đa phương tiện` khỏi sidebar [app/admin/layout.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/layout.tsx) và nút `Sản xuất Video` khỏi Dashboard trang chủ [app/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.tsx), đồng bộ lưới dock về 6 cột đều nhau trong [app/page.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.css) (mã cũ vẫn lưu trong Git history nếu cần bổ sung lại sau).
+
 ### [2026-12-02] - TRIỂN KHAI TRỰC TIẾP FIRESTORE SECURITY RULES LÊN FIREBASE (aworkpro-appsviet)
 1. **Cấu hình & Publish Security Rules lên Cloud Firestore**:
    - Bổ sung [firebase.json](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/firebase.json) và [.firebaserc](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/.firebaserc) trỏ tới dự án `aworkpro-appsviet`.
