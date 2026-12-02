@@ -1,16 +1,16 @@
-name: Tu dong cao tin tuc IUH moi nhat
+name: Tu dong dong bo Tin tuc IUH va Anh ICC
 
 on:
   schedule:
-    # Chay tu dong moi ngay vao luc 00:00 UTC (07:00 sang gio Viet Nam)
-    - cron: '0 0 * * *'
+    # Tu dong chay moi 6 gio (01:00, 07:00, 13:00, 19:00 gio Viet Nam)
+    - cron: '0 0,6,12,18 * * *'
   workflow_dispatch: # Cho phep bam nut chay thu cong tren GitHub bat cu luc nao
 
 permissions:
   contents: write
 
 concurrency:
-  group: crawl-iuh-news
+  group: crawl-iuh-data
   cancel-in-progress: false
 
 jobs:
@@ -25,19 +25,23 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Crawl IUH News and Announcements
+      - name: Crawl IUH News and Views
         run: |
           python3 scripts/crawl-iuh-news.py
+
+      - name: Crawl ICC Photo Albums
+        run: |
+          python3 scripts/crawl-icc-photos.py
 
       - name: Commit and push if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add public/data/iuh_news.json
+          git add public/data/iuh_news.json public/data/icc_photos.json
           if ! git diff --cached --quiet; then
-            git commit -m "chore(news): tu dong cap nhat tin tuc iuh moi nhat [skip ci]"
+            git commit -m "chore(data): tu dong dong bo tin tuc IUH va kho anh ICC [skip ci]"
             git pull --rebase origin "${{ github.ref_name || 'main' }}"
             git push origin HEAD:"${{ github.ref_name || 'main' }}"
           else
-            echo "Khong co tin bai moi thay doi."
+            echo "Khong co du lieu moi thay doi."
           fi

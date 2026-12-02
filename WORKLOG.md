@@ -24,6 +24,15 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-02] - TỰ ĐỘNG HÓA TOÀN DIỆN ĐỒNG BỘ DỮ LIỆU TRỰC TUYẾN (ZERO-MANUAL PIPELINE)
+1. **Nâng cấp Pipeline Cào Dữ liệu Tự động Mỗi 6 Giờ ([.github/workflows/crawl-iuh-news.yml](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/.github/workflows/crawl-iuh-news.yml))**:
+   - Chuyển lịch chạy từ mỗi ngày 1 lần sang **mỗi 6 giờ** (`cron: '0 0,6,12,18 * * *'` — 01:00, 07:00, 13:00, 19:00 giờ Việt Nam).
+   - Chạy đồng thời cả 2 trình cào tự động: `scripts/crawl-iuh-news.py` (Tin tức & Lượt xem Website IUH) và `scripts/crawl-icc-photos.py` (Kho tư liệu Ảnh ICC Google Photos), tự động commit và push lên `main`.
+2. **Đọc Dữ liệu Trực tuyến Tự động từ GitHub Raw CDN ([lib/live-data-fetcher.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/live-data-fetcher.ts))**:
+   - Xây dựng helper `fetchLiveJsonData`: Ưu tiên nạp trực tiếp `iuh_news.json` và `icc_photos.json` từ nhánh `main` trên `raw.githubusercontent.com` (`access-control-allow-origin: *`, cache bộ nhớ đệm 3 phút, timeout an toàn 4.5s) kèm fallback tự động về `/data/*.json` nội bộ nếu mất mạng.
+   - Nhờ cơ chế này, cả `localhost:3000` lẫn bản web deploy tĩnh đều **tự động có dữ liệu mới nhất** mà người dùng không cần `git pull`, không cần chạy script tay hay rebuild lại trang web.
+   - Tích hợp đồng bộ tại cả 5 phân hệ: [app/admin/news/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/news/page.tsx), [NewsWebsiteReport.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/_components/NewsWebsiteReport.tsx), [ReportOverviewStats.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/_components/ReportOverviewStats.tsx), [PhotoSpecializedReport.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/_components/PhotoSpecializedReport.tsx), [app/admin/schedule/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/page.tsx).
+
 ### [2026-12-02] - KHẮC PHỤC LỖI EXIT CODE 128 WORKFLOW TỰ ĐỘNG CÀO TIN TỨC IUH (GITHUB ACTIONS)
 1. **Nguyên nhân lỗi thực tế**:
    - File [.github/workflows/crawl-iuh-news.yml](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/.github/workflows/crawl-iuh-news.yml) thiếu khai báo quyền `permissions: contents: write`. Trên GitHub Actions, `GITHUB_TOKEN` mặc định chỉ có quyền `read`, khiến bước `git push` cuối job bị từ chối truy cập (403) và kết thúc với **Exit code 128**.

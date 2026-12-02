@@ -6,6 +6,7 @@ import { onAuthStateChanged } from 'firebase/auth';
 import { addDoc, collection, getDocs } from 'firebase/firestore';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase';
+import { fetchLiveJsonData } from '@/lib/live-data-fetcher';
 
 export interface IUHNewsItem {
   id: string;
@@ -113,20 +114,11 @@ export default function NewsPage() {
     [db]
   );
 
-  /* ── 3. Load News Data from local JSON ── */
-  const loadNewsData = useCallback(async () => {
+  /* ── 3. Load News Data (Live GitHub Raw + Local Fallback) ── */
+  const loadNewsData = useCallback(async (forceRefresh = false) => {
     setLoading(true);
     try {
-      let mergedData: IUHNewsItem[] = [];
-      try {
-        const res = await fetch('/data/iuh_news.json?_t=' + Date.now());
-        if (res.ok) {
-          mergedData = await res.json();
-        }
-      } catch (err) {
-        console.warn('Không thể đọc iuh_news.json:', err);
-      }
-
+      const mergedData = await fetchLiveJsonData<IUHNewsItem>('iuh_news.json', { forceRefresh });
       setAllItems(mergedData);
     } catch (err) {
       console.error('Lỗi nạp tin tức:', err);
@@ -137,7 +129,7 @@ export default function NewsPage() {
   }, []);
 
   useEffect(() => {
-    loadNewsData();
+    loadNewsData(false);
   }, [loadNewsData]);
 
   useEffect(() => {
@@ -401,7 +393,7 @@ export default function NewsPage() {
           <button
             type="button"
             className="news-tool-btn news-tool-btn-primary"
-            onClick={loadNewsData}
+            onClick={() => loadNewsData(true)}
             disabled={loading}
             title="Tải lại dữ liệu tin tức mới nhất từ Website IUH"
           >

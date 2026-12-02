@@ -7,6 +7,7 @@ import { getFirebaseDb } from "@/lib/firebase";
 import NewsComparisonView from "./NewsComparisonView";
 import NewsDirectorReportView from "./NewsDirectorReportView";
 import { exportNewsListExcel } from "@/lib/news-excel-export";
+import { fetchLiveJsonData } from "@/lib/live-data-fetcher";
 
 interface NewsWebsiteReportProps {
   user: any;
@@ -80,15 +81,12 @@ export default function NewsWebsiteReport({
   // Sub-tabs: "list" | "director" | "summary" | "compare"
   const [activeTab, setActiveTab] = useState<"list" | "director" | "summary" | "compare">("list");
 
-  // Load news data
+  // Load news data (Live GitHub Raw + Local Fallback)
   const loadNewsData = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch("/data/iuh_news.json?_t=" + Date.now());
-      if (res.ok) {
-        const data: IUHNewsItem[] = await res.json();
-        setAllItems(data);
-      }
+      const data = await fetchLiveJsonData<IUHNewsItem>("iuh_news.json");
+      setAllItems(data);
     } catch (err) {
       console.warn("Không thể nạp dữ liệu iuh_news.json:", err);
       showToast("Không thể tải danh sách tin tức IUH.", "error");

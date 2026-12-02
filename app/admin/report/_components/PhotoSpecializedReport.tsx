@@ -13,6 +13,7 @@ import {
   type PhotoReportConfig,
 } from "@/lib/photo-report-exporter";
 import { findMatchingAlbum, type ICCPhotoAlbum } from "@/lib/photo-matcher";
+import { fetchLiveJsonData } from "@/lib/live-data-fetcher";
 
 interface PhotoSpecializedReportProps {
   user: any;
@@ -95,18 +96,15 @@ export default function PhotoSpecializedReport({
     let isMounted = true;
     async function loadAlbums() {
       try {
-        const res = await fetch("/data/icc_photos.json");
-        if (res.ok) {
-          const data: ICCPhotoAlbum[] = await res.json();
-          if (!isMounted) return;
-          photoAlbumsRef.current = data;
-          setGroupedItems((prev) => {
-            if (prev.length === 0) return prev;
-            const matched = attachAlbumMatches(prev, data);
-            setPhotoParagraph(buildPhotoReportParagraph(matched, photoMonth, photoYear, includeLinks));
-            return matched;
-          });
-        }
+        const data = await fetchLiveJsonData<ICCPhotoAlbum>("icc_photos.json");
+        if (!isMounted || data.length === 0) return;
+        photoAlbumsRef.current = data;
+        setGroupedItems((prev) => {
+          if (prev.length === 0) return prev;
+          const matched = attachAlbumMatches(prev, data);
+          setPhotoParagraph(buildPhotoReportParagraph(matched, photoMonth, photoYear, includeLinks));
+          return matched;
+        });
       } catch (err) {
         console.warn("Không thể tải icc_photos.json:", err);
       }

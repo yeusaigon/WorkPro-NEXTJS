@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { collection, getDocs } from "firebase/firestore";
 import { getFirebaseDb } from "@/lib/firebase";
 import { fetchMonthEventsFromGoogleSheet, processPhotoEvents } from "@/lib/photo-report-exporter";
+import { fetchLiveJsonData } from "@/lib/live-data-fetcher";
 import type { IUHNewsItem } from "./NewsWebsiteReport";
 import type { UnionActivityItem, UnionMember } from "@/lib/union-report-exporter";
 
@@ -82,24 +83,21 @@ export default function ReportOverviewStats({
         console.warn("Lỗi tải photo events stats:", err);
       }
 
-      // 3. News Stats from JSON
+      // 3. News Stats from Live JSON
       try {
-        const res = await fetch("/data/iuh_news.json?_t=" + Date.now());
-        if (res.ok) {
-          const allNews: IUHNewsItem[] = await res.json();
-          const mStr = String(mNum).padStart(2, "0");
-          const yStr = String(yNum);
-          const filtered = allNews.filter((i) => i.date?.startsWith(`${yStr}-${mStr}`));
-          const totalViews = filtered.reduce((acc, i) => acc + (i.views || 0), 0);
-          setNewsCount({
-            total: filtered.length,
-            news: filtered.filter((i) => i.type === "tin_tuc").length,
-            notify: filtered.filter((i) => i.type === "thong_bao").length,
-            research: filtered.filter((i) => i.type === "nghien_cuu").length,
-            coop: filtered.filter((i) => i.type === "hop_tac").length,
-            views: totalViews,
-          });
-        }
+        const allNews = await fetchLiveJsonData<IUHNewsItem>("iuh_news.json");
+        const mStr = String(mNum).padStart(2, "0");
+        const yStr = String(yNum);
+        const filtered = allNews.filter((i) => i.date?.startsWith(`${yStr}-${mStr}`));
+        const totalViews = filtered.reduce((acc, i) => acc + (i.views || 0), 0);
+        setNewsCount({
+          total: filtered.length,
+          news: filtered.filter((i) => i.type === "tin_tuc").length,
+          notify: filtered.filter((i) => i.type === "thong_bao").length,
+          research: filtered.filter((i) => i.type === "nghien_cuu").length,
+          coop: filtered.filter((i) => i.type === "hop_tac").length,
+          views: totalViews,
+        });
       } catch (err) {
         console.warn("Lỗi tải news stats:", err);
       }
