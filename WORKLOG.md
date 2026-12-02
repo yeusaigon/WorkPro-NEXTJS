@@ -24,6 +24,11 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-02] - ĐỔI TÊN MENU /admin/ SANG "CẬP NHẬT CÔNG VIỆC" CHO RÕ NGHĨA ĐIỀU HÀNH
+1. **Chuẩn hóa Nhãn Điều hướng Sidebar (`/admin/`)**:
+   - Đổi tên mục đầu tiên trong sidebar [app/admin/layout.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/layout.tsx) từ `Tổng quan` sang **`Cập nhật công việc`** (giữ nguyên vị trí đầu tiên trên cùng), phản ánh đúng chức năng nhập và theo dõi các đầu việc thủ công hằng ngày, rõ nghĩa cho chuyên viên và Giám đốc ICC.
+   - Đồng bộ thuật ngữ tham chiếu tương ứng trong [app/admin/business/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/business/page.tsx) và [app/admin/templates/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/templates/page.tsx).
+
 ### [2026-12-02] - TẠM GỠ PHÂN HỆ ĐA PHƯƠNG TIỆN (/admin/video/) THEO YÊU CẦU
 1. **Tinh gọn Menu & Trang chủ**:
    - Gỡ tuyến `/admin/video/` (`app/admin/video/page.tsx`), ẩn mục `Đa phương tiện` khỏi sidebar [app/admin/layout.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/layout.tsx) và nút `Sản xuất Video` khỏi Dashboard trang chủ [app/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.tsx), đồng bộ lưới dock về 6 cột đều nhau trong [app/page.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.css) (mã cũ vẫn lưu trong Git history nếu cần bổ sung lại sau).

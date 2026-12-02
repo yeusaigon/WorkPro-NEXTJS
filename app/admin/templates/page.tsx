@@ -850,7 +850,7 @@ export default function TemplatesPage() {
 
             <h4 className="templates-guide-subtitle">Tạo công việc định kỳ</h4>
             <p className="templates-guide-text">
-              Bấm nút <strong>&ldquo;+ Tạo mẫu định kỳ&rdquo;</strong> ngay trên thanh công cụ của trang này, hoặc tạo công việc mới tại trang <strong>Tổng quan</strong> và bật tùy chọn <strong>&ldquo;Định kỳ&rdquo;</strong>.
+              Bấm nút <strong>&ldquo;+ Tạo mẫu định kỳ&rdquo;</strong> ngay trên thanh công cụ của trang này, hoặc tạo công việc mới tại trang <strong>Cập nhật công việc</strong> và bật tùy chọn <strong>&ldquo;Định kỳ&rdquo;</strong>.
             </p>
 
             <h4 className="templates-guide-subtitle">Thêm hàng loạt vào báo cáo</h4>

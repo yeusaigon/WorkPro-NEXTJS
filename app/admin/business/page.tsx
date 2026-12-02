@@ -410,12 +410,12 @@ function BusinessAdminContent() {
         rec.id,
         { refCode: rec.refCode, syncedToSchedule: true },
         actorName,
-        `Đẩy sự kiện ${rec.refCode} sang danh sách công việc Tổng quan`
+        `Đẩy sự kiện ${rec.refCode} sang danh sách Cập nhật công việc`
       );
       setSelected((prev) =>
         prev && prev.id === rec.id ? { ...prev, syncedToSchedule: true } : prev
       );
-      showToast('Đã đồng bộ sự kiện sang Công việc Tổng quan (/admin/).');
+      showToast('Đã đồng bộ sự kiện sang mục Cập nhật công việc (/admin/).');
     } catch {
       showToast('Không thể đồng bộ sang danh sách công việc cá nhân.');
     }
@@ -1562,7 +1562,7 @@ function BusinessAdminContent() {
                     className="biz-btn"
                     onClick={() => handleSyncToPersonalSchedule(selected)}
                   >
-                    + Đẩy sang Công việc Tổng quan
+                    + Đẩy sang Cập nhật công việc
                   </button>
                 )}
               </div>

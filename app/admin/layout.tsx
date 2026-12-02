@@ -33,7 +33,7 @@ const navGroups: NavGroup[] = [
   {
     title: 'Tác nghiệp chuyên môn',
     items: [
-      { href: '/admin/', label: 'Tổng quan', icon: DashboardIcon, badgeKey: 'doing' },
+      { href: '/admin/', label: 'Cập nhật công việc', icon: DashboardIcon, badgeKey: 'doing' },
       { href: '/admin/schedule/', label: 'Nhiếp ảnh sự kiện', icon: CameraIcon },
       { href: '/admin/news/', label: 'Tin tức và truyền thông', icon: NewsIcon },
       { href: '/admin/business/', label: 'Quan hệ doanh nghiệp', icon: BusinessIcon, badgeKey: 'businessPending' },
