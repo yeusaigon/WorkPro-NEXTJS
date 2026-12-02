@@ -24,6 +24,11 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-02] - TRIỂN KHAI TRỰC TIẾP FIRESTORE SECURITY RULES LÊN FIREBASE (aworkpro-appsviet)
+1. **Cấu hình & Publish Security Rules lên Cloud Firestore**:
+   - Bổ sung [firebase.json](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/firebase.json) và [.firebaserc](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/.firebaserc) trỏ tới dự án `aworkpro-appsviet`.
+   - Chạy `firebase-tools deploy --only firestore:rules --project aworkpro-appsviet` (Exit code = 0, released `firestore.rules` to `cloud.firestore`) kích hoạt quyền đọc/ghi cho các collection `icc_event_slots`, `icc_event_registrations`, `icc_event_config`, `icc_event_activity_logs` và `users/{userId}/...`.
+
 ### [2026-12-02] - XÂY DỰNG HỆ THỐNG ĐĂNG KÝ SỰ KIỆN DOANH NGHIỆP & ĐIỀU PHỐI MẶT BẰNG (QĐ 919/QĐ-ĐHCN)
 1. **Chuẩn hóa Nghiệp vụ Mặt bằng IUH & Chuyển đổi Dữ liệu Google Sheet (`lib/event-booking-types.ts`, `lib/event-booking-constants.ts`, `public/data/legacy_event_sheet.json`)**:
    - Số hóa đủ **22 vị trí mặt bằng** thực tế theo Google Sheet ICC (`12` vị trí Bàn/Booth tại Nhà H, D, F, VHSV, Sân A7, E4, NVD, Nhà E 3x3m; `10` vị trí Đặt Backdrop tại Nhà H, E, D, Nhà xe Trung tâm, Nhà B).
