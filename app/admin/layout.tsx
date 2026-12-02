@@ -1,12 +1,16 @@
 "use client";
 
 import { onAuthStateChanged, signOut } from 'firebase/auth';
-import { collection, onSnapshot, query, where } from 'firebase/firestore';
+import { collection, limit, onSnapshot, query, where } from 'firebase/firestore';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase';
+import {
+  EVENT_REGISTRATIONS_COLLECTION,
+  formatDisplayDate,
+} from '@/lib/event-booking-constants';
 import './sidebar.css';
 
 /* ─── Types ─── */
@@ -33,7 +37,7 @@ const navGroups: NavGroup[] = [
       { href: '/admin/schedule/', label: 'Nhiếp ảnh sự kiện', icon: CameraIcon },
       { href: '/admin/news/', label: 'Tin tức và truyền thông', icon: NewsIcon },
       { href: '/admin/video/', label: 'Đa phương tiện', icon: VideoIcon },
-      { href: '/admin/business/', label: 'Quan hệ doanh nghiệp', icon: BusinessIcon },
+      { href: '/admin/business/', label: 'Quan hệ doanh nghiệp', icon: BusinessIcon, badgeKey: 'businessPending' },
       { href: '/admin/ctv/', label: 'Cộng tác viên', icon: UsersIcon },
     ],
   },
@@ -169,6 +173,15 @@ function ReportIcon() {
   );
 }
 
+function BellIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M13.73 21a2 2 0 0 1-3.46 0" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 
 /* ─── Component ─── */
 
@@ -182,6 +195,9 @@ export default function AdminLayout({
   const currentPath = pathname.replace(/\/+$/, '') || '/';
   const [userLabel, setUserLabel] = useState('Đang tải...');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [bellOpen, setBellOpen] = useState(false);
+  const desktopBellRef = useRef<HTMLDivElement>(null);
+  const mobileBellRef = useRef<HTMLDivElement>(null);
 
   /* ─── Auth guard ─── */
 
@@ -192,7 +208,7 @@ export default function AdminLayout({
     const auth = getFirebaseAuth();
 
     const offAuth = onAuthStateChanged(auth, (user) => {
-      if (user) {
+      if (user && !user.isAnonymous) {
         setIsAuthenticated(true);
         setAuthReady(true);
       } else {
@@ -207,9 +223,26 @@ export default function AdminLayout({
     };
   }, [router]);
 
-  /* ─── Badge counts from Firestore ─── */
+  /* ─── Badge counts & Event Bell from Firestore ─── */
 
   const [badgeCounts, setBadgeCounts] = useState<Record<string, number>>({});
+  const [pendingEvents, setPendingEvents] = useState<
+    Array<{ id: string; refCode: string; companyName: string; eventTitle: string; date: string }>
+  >([]);
+
+  useEffect(() => {
+    if (!bellOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      const target = e.target as Node;
+      const outsideDesktop = !desktopBellRef.current || !desktopBellRef.current.contains(target);
+      const outsideMobile = !mobileBellRef.current || !mobileBellRef.current.contains(target);
+      if (outsideDesktop && outsideMobile) {
+        setBellOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, [bellOpen]);
 
   useEffect(() => {
     if (!isAuthenticated) return;
@@ -217,13 +250,15 @@ export default function AdminLayout({
     let unsubDoing: (() => void) | undefined;
     let unsubCompleted: (() => void) | undefined;
     let unsubTemplates: (() => void) | undefined;
+    let unsubBusinessPending: (() => void) | undefined;
 
     const offAuth = onAuthStateChanged(auth, (user) => {
       unsubDoing?.();
       unsubCompleted?.();
       unsubTemplates?.();
+      unsubBusinessPending?.();
 
-      if (!user) return;
+      if (!user || user.isAnonymous) return;
       const db = getFirebaseDb();
       const tasksCol = collection(db, 'users', user.uid, 'tasks');
 
@@ -245,12 +280,40 @@ export default function AdminLayout({
         const activeCount = snap.docs.filter((d) => !d.data().deletedAt).length;
         setBadgeCounts((prev) => ({ ...prev, templates: activeCount }));
       });
+
+      // Pending corporate event bookings
+      const qBizPending = query(
+        collection(db, EVENT_REGISTRATIONS_COLLECTION),
+        where('status', '==', 'pending'),
+        limit(25)
+      );
+      unsubBusinessPending = onSnapshot(
+        qBizPending,
+        (snap) => {
+          setBadgeCounts((prev) => ({ ...prev, businessPending: snap.size }));
+          const list = snap.docs.map((d) => {
+            const data = d.data() as Record<string, unknown>;
+            return {
+              id: d.id,
+              refCode: String(data.refCode || d.id),
+              companyName: String(data.companyName || ''),
+              eventTitle: String(data.eventTitle || ''),
+              date: String(data.date || ''),
+            };
+          });
+          setPendingEvents(list);
+        },
+        () => {
+          // Bỏ qua nhẹ nhàng nếu Firestore rules chưa bật collection mới
+        }
+      );
     });
 
     return () => {
       unsubDoing?.();
       unsubCompleted?.();
       unsubTemplates?.();
+      unsubBusinessPending?.();
       offAuth();
     };
   }, [isAuthenticated]);
@@ -454,6 +517,54 @@ export default function AdminLayout({
       </aside>
 
       <div className="admin-workspace">
+        <div className="admin-bell-bar">
+          <div className="admin-bell-wrap" ref={desktopBellRef}>
+            <button
+              type="button"
+              className="admin-bell-btn"
+              onClick={() => setBellOpen((v) => !v)}
+              aria-expanded={bellOpen}
+              aria-label="Thông báo đăng ký sự kiện"
+            >
+              <BellIcon />
+              <span>Hồ sơ sự kiện mới</span>
+              {pendingEvents.length > 0 && (
+                <span className="admin-bell-count">{pendingEvents.length}</span>
+              )}
+            </button>
+            {bellOpen && (
+              <div className="admin-bell-dropdown">
+                <div className="admin-bell-drop-head">
+                  <span>Hồ sơ doanh nghiệp chờ xử lý ({pendingEvents.length})</span>
+                  <Link href="/admin/business/" onClick={() => setBellOpen(false)} style={{ color: '#2563eb' }}>
+                    Mở quản lý
+                  </Link>
+                </div>
+                <div className="admin-bell-drop-list">
+                  {pendingEvents.length === 0 ? (
+                    <div className="admin-bell-drop-empty">Không có hồ sơ sự kiện nào đang chờ xử lý.</div>
+                  ) : (
+                    pendingEvents.map((ev) => (
+                      <Link
+                        key={ev.id}
+                        href={`/admin/business/?ref=${encodeURIComponent(ev.refCode)}`}
+                        className="admin-bell-drop-item"
+                        onClick={() => setBellOpen(false)}
+                      >
+                        <div style={{ fontWeight: 700, color: '#0f172a' }}>{ev.companyName}</div>
+                        <div style={{ color: '#475569', marginTop: 2 }}>{ev.eventTitle}</div>
+                        <div style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>
+                          {ev.refCode} | {formatDisplayDate(ev.date)}
+                        </div>
+                      </Link>
+                    ))
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
         <header className="admin-mobile-topbar">
           <button
             type="button"
@@ -476,9 +587,55 @@ export default function AdminLayout({
             </span>
           </Link>
 
-          {pageTitle && (
-            <span className="admin-mobile-page-title">{pageTitle}</span>
-          )}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            {pageTitle && (
+              <span className="admin-mobile-page-title">{pageTitle}</span>
+            )}
+            <div className="admin-bell-wrap admin-mobile-bell-slot" ref={mobileBellRef}>
+              <button
+                type="button"
+                className="admin-bell-btn"
+                style={{ minHeight: 30, padding: '0 8px' }}
+                onClick={() => setBellOpen((v) => !v)}
+                aria-label="Thông báo hồ sơ sự kiện"
+              >
+                <BellIcon />
+                {pendingEvents.length > 0 && (
+                  <span className="admin-bell-count">{pendingEvents.length}</span>
+                )}
+              </button>
+              {bellOpen && (
+                <div className="admin-bell-dropdown">
+                  <div className="admin-bell-drop-head">
+                    <span>Chờ xử lý ({pendingEvents.length})</span>
+                    <Link href="/admin/business/" onClick={() => setBellOpen(false)} style={{ color: '#2563eb' }}>
+                      Xem tất cả
+                    </Link>
+                  </div>
+                  <div className="admin-bell-drop-list">
+                    {pendingEvents.length === 0 ? (
+                      <div className="admin-bell-drop-empty">Chưa có hồ sơ chờ xử lý.</div>
+                    ) : (
+                      pendingEvents.map((ev) => (
+                        <Link
+                          key={ev.id}
+                          href={`/admin/business/?ref=${encodeURIComponent(ev.refCode)}`}
+                          className="admin-bell-drop-item"
+                          onClick={() => setBellOpen(false)}
+                        >
+                          <div style={{ fontWeight: 700, color: '#0f172a' }}>{ev.companyName}</div>
+                          <div style={{ color: '#475569' }}>{ev.eventTitle}</div>
+                          <div style={{ fontSize: 11, color: '#64748b' }}>
+                            {ev.refCode} | {formatDisplayDate(ev.date)}
+                          </div>
+                        </Link>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
         </header>
 
         <main className="admin-main">{children}</main>

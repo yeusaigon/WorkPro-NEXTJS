@@ -33,7 +33,7 @@ export default function HomePage() {
   useEffect(() => {
     const auth = getFirebaseAuth();
     const unsubscribe = onAuthStateChanged(auth, (u) => {
-      setUser(u);
+      setUser(u && !u.isAnonymous ? u : null);
     });
     return () => unsubscribe();
   }, []);
@@ -204,6 +204,16 @@ export default function HomePage() {
               </div>
               <span className="dock-label">Tổ Công đoàn</span>
               <span className="dock-hint">Đoàn phí & hoạt động</span>
+            </Link>
+
+            <Link href="/su-kien/" className="dock-item">
+              <div className="dock-icon schedule">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3 21h18M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16M9 9h1M9 13h1M14 9h1M14 13h1" />
+                </svg>
+              </div>
+              <span className="dock-label">Sự kiện doanh nghiệp</span>
+              <span className="dock-hint">Lịch mặt bằng &amp; đăng ký</span>
             </Link>
           </div>
         </div>

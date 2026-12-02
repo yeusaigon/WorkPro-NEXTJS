@@ -2,11 +2,19 @@
 
 import './settings.css';
 import { onAuthStateChanged } from 'firebase/auth';
-import { collection, getDocs, writeBatch } from 'firebase/firestore';
+import { getDocs, collection, writeBatch } from 'firebase/firestore';
 import { useEffect, useMemo, useState } from 'react';
 import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase';
+import { DEFAULT_EVENT_NOTIFICATION_CONFIG } from '@/lib/event-booking-constants';
+import {
+  getEventNotificationConfig,
+  saveEventNotificationConfig,
+  sendTestEmailViaConfig,
+} from '@/lib/event-email-service';
+import type { EventNotificationConfig } from '@/lib/event-booking-types';
 
 const tabs = [
+  { key: 'emailjs', label: 'Thông báo EmailJS', icon: MailIcon },
   { key: 'extension', label: 'Tiện ích Chrome', icon: PuzzleIcon },
   { key: 'data', label: 'Quản lý Dữ liệu', icon: DatabaseIcon },
   { key: 'overview', label: 'Tổng quan', icon: ClockIcon },
@@ -61,8 +69,16 @@ function RocketIcon() {
 }
 
 export default function SettingsPage() {
-  const [activeTab, setActiveTab] = useState('extension');
+  const [activeTab, setActiveTab] = useState('emailjs');
   const [user, setUser] = useState<any>(null);
+
+  // EmailJS & Event notification config state
+  const [eventConfig, setEventConfig] = useState<EventNotificationConfig>(
+    DEFAULT_EVENT_NOTIFICATION_CONFIG
+  );
+  const [recipientEmailsText, setRecipientEmailsText] = useState('');
+  const [savingEmailCfg, setSavingEmailCfg] = useState(false);
+  const [testingEmail, setTestingEmail] = useState(false);
 
   // Danger Zone / Reset states
   const [resetModalOpen, setResetModalOpen] = useState(false);
@@ -75,10 +91,56 @@ export default function SettingsPage() {
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
+      setUser(currentUser && !currentUser.isAnonymous ? currentUser : null);
+    });
+    getEventNotificationConfig().then((cfg) => {
+      setEventConfig(cfg);
+      setRecipientEmailsText((cfg.recipientEmails || []).join(', '));
     });
     return () => unsub();
   }, [auth]);
+
+  const handleSaveEmailConfig = async () => {
+    setSavingEmailCfg(true);
+    try {
+      const parsedEmails = recipientEmailsText
+        .split(/[\n,;]+/)
+        .map((e) => e.trim())
+        .filter(Boolean);
+      const nextCfg: EventNotificationConfig = {
+        ...eventConfig,
+        recipientEmails: parsedEmails,
+      };
+      await saveEventNotificationConfig(nextCfg, user?.displayName || user?.email || 'Admin ICC');
+      setEventConfig(nextCfg);
+      showToast('Đã lưu cấu hình EmailJS & Quy chế Sự kiện doanh nghiệp thành công!');
+    } catch (err) {
+      showToast(
+        err instanceof Error
+          ? `Không thể lưu lên Firestore (${err.message}). Kiểm tra lại Firestore Rules.`
+          : 'Lỗi khi lưu cấu hình EmailJS.'
+      );
+    } finally {
+      setSavingEmailCfg(false);
+    }
+  };
+
+  const handleTestEmailJs = async () => {
+    setTestingEmail(true);
+    try {
+      const parsedEmails = recipientEmailsText
+        .split(/[\n,;]+/)
+        .map((e) => e.trim())
+        .filter(Boolean);
+      const res = await sendTestEmailViaConfig(
+        { ...eventConfig, recipientEmails: parsedEmails },
+        parsedEmails[0] || ''
+      );
+      showToast(res.message);
+    } finally {
+      setTestingEmail(false);
+    }
+  };
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -157,6 +219,167 @@ export default function SettingsPage() {
 
       {/* Tab panels */}
       <div className="settings-panels">
+        {/* ═══ TAB 0: CẤU HÌNH EMAILJS & THÔNG BÁO SỰ KIỆN ═══ */}
+        {activeTab === 'emailjs' && (
+          <div className="settings-panel">
+            <div className="settings-card">
+              <div className="settings-card-head">
+                <div style={{ width: 40, height: 40, borderRadius: 8, background: '#eff6ff', display: 'grid', placeItems: 'center', color: '#2563eb' }}>
+                  <MailIcon />
+                </div>
+                <div>
+                  <h3 className="settings-card-title">Cấu hình EmailJS — Thông báo Sự kiện Doanh nghiệp</h3>
+                  <span style={{ fontSize: 13, color: '#64748b' }}>
+                    Gửi email tự động cho Chuyên viên ICC và Doanh nghiệp khi có hồ sơ mới tại /su-kien/dang-ky/
+                  </span>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 14 }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13.5, fontWeight: 600, color: '#0f172a', cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={eventConfig.enabled}
+                    onChange={(e) => setEventConfig({ ...eventConfig, enabled: e.target.checked })}
+                  />
+                  <span>Bật gửi thông báo qua EmailJS khi doanh nghiệp gửi hồ sơ đăng ký</span>
+                </label>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: 12.5, fontWeight: 600, marginBottom: 4, color: '#334155' }}>
+                    Danh sách Email chuyên viên ICC nhận thông báo (phân cách bằng dấu phẩy)
+                  </label>
+                  <input
+                    type="text"
+                    className="input"
+                    style={{ width: '100%' }}
+                    placeholder="VD: icc@iuh.edu.vn, vietnam.tri@gmail.com"
+                    value={recipientEmailsText}
+                    onChange={(e) => setRecipientEmailsText(e.target.value)}
+                  />
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: 12.5, fontWeight: 600, marginBottom: 4, color: '#334155' }}>
+                      EmailJS Service ID
+                    </label>
+                    <input
+                      type="text"
+                      className="input"
+                      style={{ width: '100%' }}
+                      placeholder="VD: service_xxxxxxx"
+                      value={eventConfig.emailjsServiceId}
+                      onChange={(e) => setEventConfig({ ...eventConfig, emailjsServiceId: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: 12.5, fontWeight: 600, marginBottom: 4, color: '#334155' }}>
+                      EmailJS Public Key
+                    </label>
+                    <input
+                      type="text"
+                      className="input"
+                      style={{ width: '100%' }}
+                      placeholder="VD: user_xxxxxxxxxxxx"
+                      value={eventConfig.emailjsPublicKey}
+                      onChange={(e) => setEventConfig({ ...eventConfig, emailjsPublicKey: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: 12.5, fontWeight: 600, marginBottom: 4, color: '#334155' }}>
+                      Template ID (Gửi Cán bộ ICC)
+                    </label>
+                    <input
+                      type="text"
+                      className="input"
+                      style={{ width: '100%' }}
+                      placeholder="VD: template_staff_xxxx"
+                      value={eventConfig.emailjsTemplateStaffId}
+                      onChange={(e) => setEventConfig({ ...eventConfig, emailjsTemplateStaffId: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: 12.5, fontWeight: 600, marginBottom: 4, color: '#334155' }}>
+                      Template ID (Xác nhận Doanh nghiệp)
+                    </label>
+                    <input
+                      type="text"
+                      className="input"
+                      style={{ width: '100%' }}
+                      placeholder="VD: template_user_xxxx"
+                      value={eventConfig.emailjsTemplateUserId}
+                      onChange={(e) => setEventConfig({ ...eventConfig, emailjsTemplateUserId: e.target.value })}
+                    />
+                  </div>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: 12.5, fontWeight: 600, marginBottom: 4, color: '#334155' }}>
+                      Quy tắc 10 ngày làm việc (Điều 5 QĐ 919)
+                    </label>
+                    <select
+                      className="input"
+                      style={{ width: '100%' }}
+                      value={eventConfig.tenDayRuleMode}
+                      onChange={(e) =>
+                        setEventConfig({
+                          ...eventConfig,
+                          tenDayRuleMode: e.target.value as 'advisory' | 'strict',
+                        })
+                      }
+                    >
+                      <option value="advisory">Cảnh báo &amp; gắn cờ nộp gấp (Cho phép nộp để ICC xét)</option>
+                      <option value="strict">Chặn cứng trên cổng công khai nếu dưới 10 ngày làm việc</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: 12.5, fontWeight: 600, marginBottom: 4, color: '#334155' }}>
+                      Hotline hỗ trợ hiển thị trên Form
+                    </label>
+                    <input
+                      type="text"
+                      className="input"
+                      style={{ width: '100%' }}
+                      value={eventConfig.hotlinePhone}
+                      onChange={(e) => setEventConfig({ ...eventConfig, hotlinePhone: e.target.value })}
+                    />
+                  </div>
+                </div>
+
+                <div style={{ padding: 12, background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 8, fontSize: 12, color: '#475569', lineHeight: 1.55 }}>
+                  <strong>Biến Template EmailJS được tự động truyền:</strong>{' '}
+                  <code>{'{{ref_code}}'}</code>, <code>{'{{company_name}}'}</code>, <code>{'{{event_title}}'}</code>,{' '}
+                  <code>{'{{setup_format}}'}</code>, <code>{'{{locations}}'}</code>, <code>{'{{schedule_summary}}'}</code>,{' '}
+                  <code>{'{{contact_name}}'}</code>, <code>{'{{contact_phone}}'}</code>, <code>{'{{contact_email}}'}</code>,{' '}
+                  <code>{'{{program_content}}'}</code>, <code>{'{{construction_power}}'}</code>, <code>{'{{sampling_food}}'}</code>,{' '}
+                  <code>{'{{rush_flag}}'}</code>, <code>{'{{to_email}}'}</code>, <code>{'{{admin_url}}'}</code>, <code>{'{{tracking_url}}'}</code>.
+                </div>
+
+                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    disabled={savingEmailCfg}
+                    onClick={handleSaveEmailConfig}
+                  >
+                    {savingEmailCfg ? 'Đang lưu...' : 'Lưu cấu hình EmailJS'}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    disabled={testingEmail}
+                    onClick={handleTestEmailJs}
+                  >
+                    {testingEmail ? 'Đang gửi thử...' : 'Gửi Email kiểm thử'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* ═══ TAB 1: TIỆN ÍCH CHROME EXTENSION ═══ */}
         {activeTab === 'extension' && (
           <div className="settings-panel">

@@ -551,3 +551,118 @@
     padding: 10px 12px calc(20px + env(safe-area-inset-bottom, 0px));
   }
 }
+
+/* ─── Notification Bell Bar (/admin/) ─── */
+.admin-bell-bar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 24px 0;
+}
+
+.admin-bell-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.admin-bell-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 11px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.admin-bell-btn:hover {
+  background: #f8fafc;
+  border-color: #94a3b8;
+  color: #0f172a;
+}
+
+.admin-bell-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.admin-bell-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.admin-bell-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: min(360px, 90vw);
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+  z-index: 70;
+  overflow: hidden;
+}
+
+.admin-bell-drop-head {
+  padding: 10px 12px;
+  border-bottom: 1px solid #e2e8f0;
+  background: #f8fafc;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.admin-bell-drop-list {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.admin-bell-drop-item {
+  display: block;
+  padding: 10px 12px;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 12px;
+  color: #334155;
+  text-decoration: none;
+}
+
+.admin-bell-drop-item:hover {
+  background: #eff6ff;
+}
+
+.admin-bell-drop-empty {
+  padding: 14px 12px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.admin-mobile-bell-slot {
+  display: inline-flex;
+  align-items: center;
+}
+
+@media (max-width: 920px) {
+  .admin-bell-bar {
+    display: none;
+  }
+}

@@ -1,0 +1,64 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isIccStaff() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
+    function isNonEmptyStr(val, maxLen) {
+      return val is string && val.size() > 0 && val.size() <= maxLen;
+    }
+
+    // Dữ liệu tác nghiệp riêng của từng chuyên viên ICC (/admin/)
+    match /users/{userId}/{document=**} {
+      allow read, write: if isIccStaff() && request.auth.uid == userId;
+    }
+
+    // Lịch mặt bằng công khai (/su-kien/) — KHÔNG chứa CCCD, SĐT, Email cá nhân
+    match /icc_event_slots/{slotId} {
+      allow read: if true;
+      allow create: if isIccStaff() || (
+        request.resource.data.status == 'pending'
+        && request.resource.data.isHolidayBlock == false
+        && request.resource.data.source == 'portal'
+        && isNonEmptyStr(request.resource.data.companyName, 200)
+        && isNonEmptyStr(request.resource.data.eventTitle, 300)
+        && request.resource.data.locationIds is list
+        && request.resource.data.locationIds.size() > 0
+      );
+      allow update, delete: if isIccStaff();
+    }
+
+    // Hồ sơ đăng ký sự kiện doanh nghiệp đầy đủ (bảo vệ PII: SĐT, Email, CCCD nhân sự)
+    match /icc_event_registrations/{regId} {
+      allow create: if isIccStaff() || (
+        request.resource.data.status == 'pending'
+        && request.resource.data.isHolidayBlock == false
+        && request.resource.data.source == 'portal'
+        && isNonEmptyStr(request.resource.data.companyName, 200)
+        && isNonEmptyStr(request.resource.data.contactName, 120)
+        && isNonEmptyStr(request.resource.data.contactPhone, 30)
+        && isNonEmptyStr(request.resource.data.contactEmail, 160)
+      );
+      allow read, update, delete: if isIccStaff();
+    }
+
+    // Cấu hình EmailJS & Quy chế (/su-kien/dang-ky/ đọc cấu hình công khai không chứa secret)
+    match /icc_event_config/{docId} {
+      allow read: if true;
+      allow write: if isIccStaff();
+    }
+
+    // Nhật ký xử lý nghiệp vụ sự kiện doanh nghiệp
+    match /icc_event_activity_logs/{logId} {
+      allow read, create: if isIccStaff();
+      allow update, delete: if false;
+    }
+
+    // Chặn mặc định mọi collection khác
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

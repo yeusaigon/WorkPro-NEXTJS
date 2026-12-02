@@ -24,6 +24,29 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-02] - XÂY DỰNG HỆ THỐNG ĐĂNG KÝ SỰ KIỆN DOANH NGHIỆP & ĐIỀU PHỐI MẶT BẰNG (QĐ 919/QĐ-ĐHCN)
+1. **Chuẩn hóa Nghiệp vụ Mặt bằng IUH & Chuyển đổi Dữ liệu Google Sheet (`lib/event-booking-types.ts`, `lib/event-booking-constants.ts`, `public/data/legacy_event_sheet.json`)**:
+   - Số hóa đủ **22 vị trí mặt bằng** thực tế theo Google Sheet ICC (`12` vị trí Bàn/Booth tại Nhà H, D, F, VHSV, Sân A7, E4, NVD, Nhà E 3x3m; `10` vị trí Đặt Backdrop tại Nhà H, E, D, Nhà xe Trung tâm, Nhà B).
+   - Tích hợp kiểm tra mốc **10 ngày làm việc** cho sự kiện sân trường theo Điều 5 Quyết định `919/QĐ-ĐHCN` (ngày 27/03/2025), cơ chế ngoại lệ BGH cho chuyên viên, và phân luồng tự động điều kiện thi công/điện (cần 3 bên ký: TT TT-TT, Phòng Dịch vụ, Phòng QL KTX) và phát mẫu đồ ăn/thức uống (ATVSTP).
+   - Trích xuất toàn bộ **203 lịch hiện có** (`201` ô Đặt bàn + `2` ô Đặt Backdrop, gồm cả lịch tháng `12/2026` như Vietnamobile, Siu Kay, HSBC, Sting) vào [legacy_event_sheet.json](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/public/data/legacy_event_sheet.json) kèm công cụ import idempotent lên Firestore trong `/admin/business/` để thay thế hoàn toàn Google Sheet.
+2. **Dịch vụ Firestore Bảo mật 2 Lớp, Khóa Cứng Trùng Lịch & EmailJS (`lib/event-booking-service.ts`, `lib/event-email-service.ts`, `firestore.rules`)**:
+   - Tách 2 collection bảo vệ dữ liệu cá nhân (`icc_event_slots` công khai chỉ chứa vị trí, ngày, giờ, trạng thái giữ chỗ; `icc_event_registrations` chứa CCCD, SĐT, Email, nhân sự chỉ chuyên viên ICC đăng nhập Auth mới được đọc/sửa/xóa).
+   - Cơ chế **khóa cứng không cho nộp trùng ngày/khung giờ** (`detectConflictsAgainstList` & `findLiveConflictsForSlots`) đối với mọi hồ sơ ở trạng thái giữ chỗ (`pending`, `coordinating`, `submitted_bgh`, `approved`) và ngày nghỉ lễ.
+   - Kết hợp gửi Email thông báo 2 chiều qua **EmailJS** (tương thích Static Export `output: 'export'`), chống spam bằng `MathCaptcha`, `honeypot` và giới hạn tần suất theo thiết bị.
+   - Bổ sung [firestore.rules](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/firestore.rules) chặn truy cập trái phép từ phiên ẩn danh (`sign_in_provider != 'anonymous'`) và gia cố kiểm tra `!user.isAnonymous` trong [app/admin/layout.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/layout.tsx) và [app/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.tsx).
+3. **Cổng Công Khai Cho Doanh Nghiệp (`/su-kien/`, `/su-kien/dang-ky/`, Trang chủ `/`)**:
+   - [app/su-kien/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/su-kien/page.tsx): Bảng ma trận lịch mặt bằng theo tuần (22 vị trí), danh sách sự kiện, cổng tra cứu tiến độ theo mã hồ sơ (`ICC-SK-...`), và tóm tắt quy chế QĐ 919.
+   - [app/su-kien/dang-ky/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/su-kien/dang-ky/page.tsx): Phiếu tự đăng ký chọn 1 ngày / chuỗi ngày / nhiều ngày tùy chọn, 3 mốc giờ (Chuẩn bị – Diễn ra – Tháo dỡ), khai báo trực tiếp Danh sách nhân sự (CCCD) & Thiết bị, tự động lưu nháp và khóa nút gửi ngay khi phát hiện trùng lịch.
+   - Gắn thẻ truy cập nhanh `Sự kiện doanh nghiệp` vào lưới Dashboard 7 cột trên Trang chủ [app/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.tsx) và [app/page.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.css).
+4. **Cổng Quản Trị `/admin/business/`, Chuông Thông Báo `/admin/`, Xuất Word/Excel & Cài Đặt EmailJS**:
+   - Thay thế trang giữ chỗ [app/admin/business/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/business/page.tsx): quản lý 4 tab (Hồ sơ & Điều phối 6 bước + Checklist QĐ 919; Ma trận tuần nội bộ; Tạo lịch/Khóa ngày lễ; Danh bạ Đối tác hậu kiểm Điều 9 & Import Google Sheet).
+   - [lib/event-docx-exporter.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/event-docx-exporter.ts): Xuất tự động 03 biểu mẫu từ dữ liệu hồ sơ: **Biên bản đề nghị cho phép đối tác vào trường (`.docx`)** (tự chọn Phiên bản 1 hoặc Phiên bản 2 3 bên ký), **Cam kết đảm bảo an toàn (`.docx`)** và **Danh sách nhân sự thực hiện chương trình (`.xlsx`)**.
+   - Bổ sung **Chuông thông báo real-time** và huy hiệu số hồ sơ chờ duyệt trực tiếp trên [app/admin/layout.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/layout.tsx), cùng tab **Thông báo EmailJS** (nhập Service ID, Template IDs, Public Key, Email chuyên viên, quy tắc 10 ngày và nút gửi thử) trong [app/admin/settings/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/settings/page.tsx).
+5. **Kiểm thử & Nghiệm thu Thực nghiệm**:
+   - Unit test TypeScript (`lib/event-booking-constants.ts`, `lib/event-booking-service.ts`) & kiểm tra JSON legacy (`203` mục, `6` mục tháng 12/2026): PASS.
+   - `npx tsc --noEmit`, ESLint sạch lỗi trên toàn bộ module mới, `npm run build` (**Exit code = 0**, `24/24` routes).
+   - Kiểm thử trình duyệt thực tế (`http://localhost:3000/`, `/su-kien/`, `/su-kien/dang-ky/`, `/admin/business/` -> `/login/`): `0` console errors, `0` HTTP `>= 400`, xác nhận khóa cứng trùng lịch (ngày `09/12/2026` vị trí `Nhà H — Phía nhà B` trùng `HSBC` -> nút gửi `disabled === true`), mở khóa sạch khi đổi ngày trống (`22/12/2026`).
+
 ### [2026-12-02] - NGHIỆM THU VẬN HÀNH GITHUB ACTIONS LIVE & CHỐT PHA ĐỒNG BỘ DỮ LIỆU
 1. **Xác nhận Workflow Tự động trên GitHub Actions (`crawl-iuh-news.yml`)**:
    - Đã push các commit hoàn thiện (`c36905d`, `d3314ca`) lên nhánh `main` của repo `yeusaigon/WorkPro-NEXTJS`.
