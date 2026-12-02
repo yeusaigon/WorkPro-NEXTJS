@@ -137,6 +137,16 @@ def fetch_item_views(item):
 
 def main():
     print("=== THU THẬP DỮ LIỆU TỪ CỔNG THÔNG TIN IUH ===")
+    existing_views_map = {}
+    if os.path.exists(OUT_FILE):
+        try:
+            with open(OUT_FILE, "r", encoding="utf-8") as f:
+                for old_it in json.load(f):
+                    if old_it.get("link"):
+                        existing_views_map[old_it["link"]] = old_it.get("views", 0) or 0
+        except Exception:
+            pass
+
     news = scrape_url("https://iuh.edu.vn/vi/tin-tuc.html", "tin-tuc", "tin_tuc", "Tin tức", "10. Dấu ấn 70 năm & Trách nhiệm XH", 8)
     print(f"-> Thu thập được {len(news)} bài Tin tức")
 
@@ -156,9 +166,19 @@ def main():
     all_list = list(all_dict.values())
     all_list.sort(key=lambda x: x["date"], reverse=True)
 
+    if len(all_list) == 0 or (len(existing_views_map) >= 50 and len(all_list) < 10):
+        print(f"Cảnh báo: Chỉ thu thập được {len(all_list)} bài (dữ liệu cũ có {len(existing_views_map)} bài), giữ nguyên {OUT_FILE} để tránh mất dữ liệu do lỗi mạng.")
+        return
+
     print(f"-> Đang lấy lượt xem thực tế cho {len(all_list)} bài viết...")
     with ThreadPoolExecutor(max_workers=15) as executor:
         all_list = list(executor.map(fetch_item_views, all_list))
+
+    # Bảo toàn lượt xem cũ nếu bài viết tạm thời timeout khi quét
+    for it in all_list:
+        prev_views = existing_views_map.get(it.get("link", ""), 0)
+        if prev_views > (it.get("views", 0) or 0):
+            it["views"] = prev_views
 
     total_views = sum(i.get("views", 0) for i in all_list)
     print(f"-> Tổng lượt xem ghi nhận: {total_views:,}")

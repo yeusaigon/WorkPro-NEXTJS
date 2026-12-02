@@ -378,6 +378,15 @@
         }
 
         // --- Rendering ---
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#x27;');
+        }
+
         function renderSortList() {
             const el = document.getElementById('sort-list');
             const frag = document.createDocumentFragment();
@@ -396,7 +405,7 @@
                 div.innerHTML = `
                     <div class="cursor-move text-slate-400 hover:text-slate-600"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8h16M4 16h16"></path></svg></div>
                     <input type="checkbox" ${item.reportInclude ? 'checked' : ''} class="w-4 h-4 text-a-primary rounded focus:ring-a-primary border-gray-300">
-                    <span class="flex-1 truncate select-none ${!item.reportInclude ? 'opacity-50 line-through' : ''}">${item.title}</span>
+                    <span class="flex-1 truncate select-none ${!item.reportInclude ? 'opacity-50 line-through' : ''}">${escapeHtml(item.title)}</span>
                     ${item.isGroup ? '<button class="text-rose-400 hover:text-rose-600 p-1 rounded-full hover:bg-rose-50 transition-colors">×</button>' : ''}
                 `;
                 
@@ -452,23 +461,23 @@
                     const hasActiveChildren = children.some(c => c.reportInclude);
 
                     if (hasActiveChildren || item.reportInclude) {
-                         html += `<tr><td colspan="5" class="border border-black p-2 font-bold bg-slate-100 text-left">${item.title}</td></tr>`;
+                         html += `<tr><td colspan="5" class="border border-black p-2 font-bold bg-slate-100 text-left">${escapeHtml(item.title)}</td></tr>`;
                     }
                 } else if(item.reportInclude) {
                     const d1 = item.startDate ? new Date(item.startDate).toLocaleDateString('vi-VN', {day:'2-digit', month:'2-digit'}) : '';
                     const d2 = item.endDate ? new Date(item.endDate).toLocaleDateString('vi-VN', {day:'2-digit', month:'2-digit'}) : '';
-                    const desc = (item.description || '').replace(/- /g, '• ').replace(/\n/g, '<br>');
+                    const desc = escapeHtml((item.description || '').replace(/- /g, '• ')).replace(/\n/g, '<br>');
                     
                     html += `
                         <tr>
                             <td class="border border-black p-1.5 text-center align-top">${stt++}</td>
                             <td class="border border-black p-1.5 align-top text-justify">
-                                <b>${item.title}</b>
+                                <b>${escapeHtml(item.title)}</b>
                                 ${desc ? `<div class="text-[10pt] mt-1">${desc}</div>` : ''}
                             </td>
-                            <td class="border border-black p-1.5 text-center align-top text-[10pt]">${d1}</td>
-                            <td class="border border-black p-1.5 text-center align-top text-[10pt]">${d2}</td>
-                            <td class="border border-black p-1.5 align-top text-[10pt] text-center">${item.collaborator || ''}</td>
+                            <td class="border border-black p-1.5 text-center align-top text-[10pt]">${escapeHtml(d1)}</td>
+                            <td class="border border-black p-1.5 text-center align-top text-[10pt]">${escapeHtml(d2)}</td>
+                            <td class="border border-black p-1.5 align-top text-[10pt] text-center">${escapeHtml(item.collaborator || '')}</td>
                         </tr>`;
                 }
             });

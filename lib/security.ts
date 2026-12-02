@@ -12,10 +12,10 @@
  */
 export function sanitizeHtml(input: string): string {
   const map: Record<string, string> = {
-    '&': '&',
-    '<': '<',
-    '>': '>',
-    '"': '"',
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
     "'": '&#x27;',
     '/': '&#x2F;',
   };
@@ -44,7 +44,12 @@ export function sanitizeInput(input: string, maxLength = 5000): string {
  * Escape a string for safe use in HTML data attributes.
  */
 export function escapeDataAttribute(value: string): string {
-  return value.replace(/"/g, '"').replace(/</g, '<').replace(/>/g, '>');
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#x27;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
 }
 
 /**

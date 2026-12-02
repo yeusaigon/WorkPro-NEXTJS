@@ -32,6 +32,7 @@ import {
   getICCSectionTitle,
   mergeMultiDayEvents,
 } from "@/lib/icc";
+import { sanitizeHtml } from "@/lib/security";
 
 /* ─── Types ─── */
 
@@ -1433,7 +1434,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
       .split("\n")
       .map((l) => l.trim())
       .filter(Boolean);
-    const recipientHtml = `<b><i>Nơi nhận:</i></b><br>` + recipientLines.map((l) => `${l}<br>`).join("");
+    const recipientHtml = `<b><i>Nơi nhận:</i></b><br>` + recipientLines.map((l) => `${sanitizeHtml(l)}<br>`).join("");
 
     let sigHtml = "";
     if (config.showApprover) {
@@ -1442,16 +1443,16 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
           <tr style="border:none!important;">
             <td style="width:36%;font-size:11pt;border:none!important;">${recipientHtml}</td>
             <td style="width:32%;text-align:center;border:none!important;">
-              <b>${config.creatorSignLabel || "NGƯỜI BÁO CÁO"}</b><br>
-              <i>${config.creatorSignNote || "(Ký và ghi rõ họ tên)"}</i>
+              <b>${sanitizeHtml(config.creatorSignLabel || "NGƯỜI BÁO CÁO")}</b><br>
+              <i>${sanitizeHtml(config.creatorSignNote || "(Ký và ghi rõ họ tên)")}</i>
               <div style="height:55px;"></div>
-              <b>${config.creatorName}</b>
+              <b>${sanitizeHtml(config.creatorName || "")}</b>
             </td>
             <td style="width:32%;text-align:center;border:none!important;">
-              <b>${config.approverTitle || "GIÁM ĐỐC TRUNG TÂM"}</b><br>
-              <i>${config.approverSignNote || "(Ký và ghi rõ họ tên)"}</i>
+              <b>${sanitizeHtml(config.approverTitle || "GIÁM ĐỐC TRUNG TÂM")}</b><br>
+              <i>${sanitizeHtml(config.approverSignNote || "(Ký và ghi rõ họ tên)")}</i>
               <div style="height:55px;"></div>
-              <b>${config.approverName || ""}</b>
+              <b>${sanitizeHtml(config.approverName || "")}</b>
             </td>
           </tr>
         </table>
@@ -1462,10 +1463,10 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
           <tr style="border:none!important;">
             <td style="width:45%;font-size:11pt;border:none!important;">${recipientHtml}</td>
             <td style="width:55%;text-align:center;border:none!important;">
-              <b>${config.creatorSignLabel || "NGƯỜI BÁO CÁO"}</b><br>
-              <i>${config.creatorSignNote || "(Ký và ghi rõ họ tên)"}</i>
+              <b>${sanitizeHtml(config.creatorSignLabel || "NGƯỜI BÁO CÁO")}</b><br>
+              <i>${sanitizeHtml(config.creatorSignNote || "(Ký và ghi rõ họ tên)")}</i>
               <div style="height:55px;"></div>
-              <b>${config.creatorName}</b>
+              <b>${sanitizeHtml(config.creatorName || "")}</b>
             </td>
           </tr>
         </table>
@@ -1483,7 +1484,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
           if (item.title.toLowerCase().includes("kế hoạch công tác tháng tới") || item.title.toLowerCase().includes("kế hoạch tháng tới")) {
             return;
           }
-          bodyHtml += `<div class="group-title">${item.title}</div>`;
+          bodyHtml += `<div class="group-title">${sanitizeHtml(item.title)}</div>`;
         } else {
           if (item.category === "ke_hoach") return;
 
@@ -1494,9 +1495,9 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
           cleanDesc = cleanDesc.replace(/^\((Cả ngày|\d{1,2}:\d{2})\)$/i, "").trim();
           cleanDesc = cleanDesc.replace(/^:\s*/, "").trim();
 
-          const metaSpan = fullMeta ? ` <span style="color:#334155;">${fullMeta}</span>` : "";
-          const descText = cleanDesc && cleanDesc !== item.title ? `: ${cleanDesc}` : "";
-          bodyHtml += `<p class="item-line">+ ${item.title}${metaSpan}${descText}</p>`;
+          const metaSpan = fullMeta ? ` <span style="color:#334155;">${sanitizeHtml(fullMeta)}</span>` : "";
+          const descText = cleanDesc && cleanDesc !== item.title ? `: ${sanitizeHtml(cleanDesc)}` : "";
+          bodyHtml += `<p class="item-line">+ ${sanitizeHtml(item.title)}${metaSpan}${descText}</p>`;
         }
       });
 
@@ -1506,11 +1507,11 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
       if (planNotes && planNotes.trim()) {
         const lines = planNotes.split("\n").map((l) => l.trim()).filter(Boolean);
         lines.forEach((line) => {
-          bodyHtml += `<p class="item-line">${line}</p>`;
+          bodyHtml += `<p class="item-line">${sanitizeHtml(line)}</p>`;
         });
       } else if (plannedTasks.length > 0) {
         plannedTasks.forEach((pTask, idx) => {
-          bodyHtml += `<p class="item-line">${idx + 1}. ${pTask.title}</p>`;
+          bodyHtml += `<p class="item-line">${idx + 1}. ${sanitizeHtml(pTask.title)}</p>`;
         });
       } else {
         bodyHtml += `<p class="item-line">1. Tác nghiệp chụp ảnh các sự kiện định kỳ và đoàn công tác theo sự phân công của Lãnh đạo.</p>`;
@@ -1519,7 +1520,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
       }
 
       bodyHtml += `<div class="sec-title" style="margin-top:16px;">III. MỘT SỐ KIẾN NGHỊ - ĐỀ XUẤT</div>`;
-      bodyHtml += `<p class="item-line">${suggestions || "- Kính đề nghị Ban Giám đốc tiếp tục tạo điều kiện thuận lợi để bản thân hoàn thành tốt nhiệm vụ."}</p>`;
+      bodyHtml += `<p class="item-line">${sanitizeHtml(suggestions || "- Kính đề nghị Ban Giám đốc tiếp tục tạo điều kiện thuận lợi để bản thân hoàn thành tốt nhiệm vụ.")}</p>`;
     } else {
       // 2. Thể thức Bảng chi tiết
       let stt = 1;
@@ -1530,24 +1531,25 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
           const sliceEnd = nextGroupIdx === -1 ? reportItems.length : nextGroupIdx;
           const children = reportItems.slice(idx + 1, sliceEnd);
           if (children.some((c) => c.reportInclude) || item.reportInclude) {
-            tableRowsHtml += `<tr><td colspan="5" class="group-cell">${item.title}</td></tr>`;
+            tableRowsHtml += `<tr><td colspan="5" class="group-cell">${sanitizeHtml(item.title)}</td></tr>`;
           }
         } else if (item.reportInclude) {
           const d1 = item.startDate ? new Date(item.startDate).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" }) : "";
           const d2 = item.endDate ? new Date(item.endDate).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" }) : "";
-          const desc = (item.description || "").replace(/- /g, "• ").replace(/\n/g, "<br>");
-          tableRowsHtml += `<tr><td class="col-stt">${stt++}</td><td class="col-desc">${item.title}${desc ? `<div class="desc-text">${desc}</div>` : ""}</td><td class="col-date">${d1}</td><td class="col-date">${d2}</td><td class="col-note">${item.collaborator || ""}</td></tr>`;
+          const desc = sanitizeHtml((item.description || "").replace(/- /g, "• ")).replace(/\n/g, "<br>");
+          tableRowsHtml += `<tr><td class="col-stt">${stt++}</td><td class="col-desc">${sanitizeHtml(item.title)}${desc ? `<div class="desc-text">${desc}</div>` : ""}</td><td class="col-date">${sanitizeHtml(d1)}</td><td class="col-date">${sanitizeHtml(d2)}</td><td class="col-note">${sanitizeHtml(item.collaborator || "")}</td></tr>`;
         }
       });
       bodyHtml += `<div class="sec-title">I. Nội dung chi tiết:</div>`;
       bodyHtml += `<table class="data-tbl"><thead><tr><th class="col-stt">STT</th><th class="col-desc">Nội dung công việc</th><th class="col-date">Bắt đầu</th><th class="col-date">Kết thúc</th><th class="col-note">Ghi chú/Phối hợp</th></tr></thead><tbody>${tableRowsHtml}</tbody></table>`;
-      bodyHtml += `<div class="sec-title">II. Đề xuất/Kiến nghị:</div><div class="suggest-text">${suggestions || "Không có."}</div>`;
+      bodyHtml += `<div class="sec-title">II. Đề xuất/Kiến nghị:</div><div class="suggest-text">${sanitizeHtml(suggestions || "Không có.")}</div>`;
     }
 
-    const printHtml = `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>Báo cáo tháng ${monthLabel}/${selYear}</title><style>@page{size:A4;margin:20mm 18mm 20mm 20mm}*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Times New Roman',serif;font-size:13pt;line-height:1.35;color:#000;padding:0}.header-tbl{width:100%;border-collapse:collapse;margin-bottom:16px;border:none!important;outline:none!important}.header-tbl tr, .header-tbl td{border:none!important;outline:none!important;vertical-align:top;padding:2px}.unit{font-size:11pt;text-align:center}.dept{font-size:11pt;font-weight:700;text-align:center}.country{font-size:11.5pt;font-weight:700;text-align:center}.motto{font-size:12pt;font-weight:700;text-align:center}.line{width:110px;height:1px;background:#000;margin:2px auto 4px auto}.so{font-size:11pt;font-style:italic;text-align:center}.date{font-size:11.5pt;font-style:italic;text-align:center}.title-wrap{text-align:center;margin:16px 0 10px}.title{font-size:14pt;font-weight:700}.subtitle{font-size:13pt;font-weight:700}.author{font-size:12pt;font-style:italic;margin-top:4px}.sec-title{font-weight:700;font-size:13pt;margin:12px 0 4px}.group-title{font-weight:700;font-size:13pt;margin:8px 0 2px}.item-line{margin:3px 0 3px 20px;text-align:justify;font-size:13pt;font-weight:normal}.data-tbl{width:100%;border-collapse:collapse;border:1px solid #000;margin:10px 0;font-size:11pt}.data-tbl th{border:1px solid #000;padding:6px;background:#f3f4f6;font-weight:700}.data-tbl td{border:1px solid #000;padding:6px;vertical-align:top}.col-stt{width:40px;text-align:center}.col-desc{text-align:justify}.col-date{width:96px;text-align:center}.col-note{width:112px;text-align:center}.group-cell{font-weight:700;background:#f8fafc;text-align:left}.sig-tbl{width:100%;border-collapse:collapse;margin-top:32px;page-break-inside:avoid;border:none!important;outline:none!important}.sig-tbl tr, .sig-tbl td{border:none!important;outline:none!important;vertical-align:top}</style></head><body><table class="header-tbl" style="border:none!important;outline:none!important;"><tr><td style="width:48%;border:none!important;"><div class="unit">${config.unit}</div><div class="dept">${config.dept}</div><div class="line"></div><div class="so">${reportDocNo}</div></td><td style="width:52%;border:none!important;"><div class="country">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div><div class="motto">Độc lập - Tự do - Hạnh phúc</div><div class="line"></div><div class="date">${reportDateStr}</div></td></tr></table><div class="title-wrap"><div class="title">${config.customTitle || `BÁO CÁO HOẠT ĐỘNG THÁNG ${monthLabel}/${selYear}`}</div><div class="subtitle">VÀ KẾ HOẠCH THÁNG ${nextMonthLabel}/${nextYear}</div><div class="author">(Người thực hiện: ${config.creatorName} - ${config.creatorTitle})</div></div><div class="body-content">${bodyHtml}</div>${sigHtml}</body></html>`;
+    const printHtml = `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>Báo cáo tháng ${monthLabel}/${selYear}</title><style>@page{size:A4;margin:20mm 18mm 20mm 20mm}*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Times New Roman',serif;font-size:13pt;line-height:1.35;color:#000;padding:0}.header-tbl{width:100%;border-collapse:collapse;margin-bottom:16px;border:none!important;outline:none!important}.header-tbl tr, .header-tbl td{border:none!important;outline:none!important;vertical-align:top;padding:2px}.unit{font-size:11pt;text-align:center}.dept{font-size:11pt;font-weight:700;text-align:center}.country{font-size:11.5pt;font-weight:700;text-align:center}.motto{font-size:12pt;font-weight:700;text-align:center}.line{width:110px;height:1px;background:#000;margin:2px auto 4px auto}.so{font-size:11pt;font-style:italic;text-align:center}.date{font-size:11.5pt;font-style:italic;text-align:center}.title-wrap{text-align:center;margin:16px 0 10px}.title{font-size:14pt;font-weight:700}.subtitle{font-size:13pt;font-weight:700}.author{font-size:12pt;font-style:italic;margin-top:4px}.sec-title{font-weight:700;font-size:13pt;margin:12px 0 4px}.group-title{font-weight:700;font-size:13pt;margin:8px 0 2px}.item-line{margin:3px 0 3px 20px;text-align:justify;font-size:13pt;font-weight:normal}.data-tbl{width:100%;border-collapse:collapse;border:1px solid #000;margin:10px 0;font-size:11pt}.data-tbl th{border:1px solid #000;padding:6px;background:#f3f4f6;font-weight:700}.data-tbl td{border:1px solid #000;padding:6px;vertical-align:top}.col-stt{width:40px;text-align:center}.col-desc{text-align:justify}.col-date{width:96px;text-align:center}.col-note{width:112px;text-align:center}.group-cell{font-weight:700;background:#f8fafc;text-align:left}.sig-tbl{width:100%;border-collapse:collapse;margin-top:32px;page-break-inside:avoid;border:none!important;outline:none!important}.sig-tbl tr, .sig-tbl td{border:none!important;outline:none!important;vertical-align:top}</style></head><body><table class="header-tbl" style="border:none!important;outline:none!important;"><tr><td style="width:48%;border:none!important;"><div class="unit">${sanitizeHtml(config.unit || "")}</div><div class="dept">${sanitizeHtml(config.dept || "")}</div><div class="line"></div><div class="so">${sanitizeHtml(reportDocNo)}</div></td><td style="width:52%;border:none!important;"><div class="country">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div><div class="motto">Độc lập - Tự do - Hạnh phúc</div><div class="line"></div><div class="date">${sanitizeHtml(reportDateStr)}</div></td></tr></table><div class="title-wrap"><div class="title">${sanitizeHtml(config.customTitle || `BÁO CÁO HOẠT ĐỘNG THÁNG ${monthLabel}/${selYear}`)}</div><div class="subtitle">VÀ KẾ HOẠCH THÁNG ${nextMonthLabel}/${nextYear}</div><div class="author">(Người thực hiện: ${sanitizeHtml(config.creatorName || "")} - ${sanitizeHtml(config.creatorTitle || "")})</div></div><div class="body-content">${bodyHtml}</div>${sigHtml}</body></html>`;
 
     const printWindow = window.open("", "_blank");
     if (printWindow) {
+      printWindow.opener = null;
       printWindow.document.write(printHtml);
       printWindow.document.close();
       printWindow.focus();

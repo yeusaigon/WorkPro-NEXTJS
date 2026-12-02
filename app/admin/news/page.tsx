@@ -45,8 +45,12 @@ export default function NewsPage() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Filters
-  const [selectedYear, setSelectedYear] = useState<number>(2026);
-  const [selectedMonth, setSelectedMonth] = useState<number>(11); // Default: Tháng 11
+  const [selectedYear, setSelectedYear] = useState<number>(() => new Date().getFullYear());
+  const [selectedMonth, setSelectedMonth] = useState<number>(() => new Date().getMonth() + 1);
+  const yearOptions = useMemo(() => {
+    const maxYear = Math.max(2027, new Date().getFullYear() + 1);
+    return Array.from({ length: maxYear - 2024 + 1 }, (_, idx) => maxYear - idx);
+  }, []);
   const [typeFilter, setTypeFilter] = useState<'all' | 'tin_tuc' | 'thong_bao' | 'nghien_cuu' | 'hop_tac'>('all');
   const [selectedPillar, setSelectedPillar] = useState<string>('Tất cả trụ cột');
   const [searchTerm, setSearchTerm] = useState('');
@@ -440,9 +444,11 @@ export default function NewsPage() {
             onChange={(e) => setSelectedYear(Number(e.target.value))}
             title="Chọn năm"
           >
-            <option value={2026}>2026</option>
-            <option value={2025}>2025</option>
-            <option value={2024}>2024</option>
+            {yearOptions.map((y) => (
+              <option key={y} value={y}>
+                {y}
+              </option>
+            ))}
           </select>
 
           <select

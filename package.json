@@ -11,7 +11,7 @@
     "crawl:news": "python3 scripts/crawl-iuh-news.py",
     "update:views": "python3 scripts/update-news-views.py",
     "crawl:photos": "python3 scripts/crawl-icc-photos.py",
-    "lint": "next lint"
+    "lint": "eslint ."
   },
   "dependencies": {
     "@emnapi/core": "^1.11.3",

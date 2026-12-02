@@ -80,21 +80,26 @@ def get_google_photos_meta(url):
         pass
     return 0, ""
 
-def enrich_album_counts(albums, max_enrich=100):
-    print(f"Đang lấy thống kê số lượng ảnh cho {min(len(albums), max_enrich)} album gần nhất...")
-    def worker(item):
-        if not item.get("photo_count") and item.get("photo_link"):
+def enrich_album_counts(albums, max_enrich=80, refresh_latest=15):
+    limit = min(len(albums), max_enrich)
+    print(f"Đang lấy/làm mới thống kê số lượng ảnh cho {limit} album gần nhất (luôn quét live {min(limit, refresh_latest)} album mới nhất)...")
+    def worker(idx_item):
+        idx, item = idx_item
+        if not item.get("photo_link"):
+            return item
+        should_fetch = (idx < refresh_latest) or (not item.get("photo_count"))
+        if should_fetch:
             count, cover = get_google_photos_meta(item["photo_link"])
-            if count:
+            if count > 0:
                 item["photo_count"] = count
             if cover and not item.get("cover_image"):
                 item["cover_image"] = cover
         return item
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=10) as executor:
-        enriched_first = list(executor.map(worker, albums[:max_enrich]))
+        enriched_first = list(executor.map(worker, enumerate(albums[:limit])))
     
-    albums[:max_enrich] = enriched_first
+    albums[:limit] = enriched_first
     return albums
 
 def fetch_all_photos():
@@ -202,8 +207,8 @@ if __name__ == "__main__":
             if existing_map[pl].get("cover_image"):
                 item["cover_image"] = existing_map[pl]["cover_image"]
 
-    # Bổ sung photo count cho 100 album gần nhất
-    items = enrich_album_counts(items, max_enrich=80)
+    # Bổ sung photo count cho 80 album gần nhất và luôn làm mới 15 album mới nhất
+    items = enrich_album_counts(items, max_enrich=80, refresh_latest=15)
 
     # Đảm bảo thư mục tồn tại
     os.makedirs(os.path.dirname(OUTPUT_FILE), exist_ok=True)

@@ -190,12 +190,8 @@ export default function AdminLayout({
 
   useEffect(() => {
     const auth = getFirebaseAuth();
-    let handled = false;
 
     const offAuth = onAuthStateChanged(auth, (user) => {
-      if (handled) return;
-      handled = true;
-
       if (user) {
         setIsAuthenticated(true);
         setAuthReady(true);

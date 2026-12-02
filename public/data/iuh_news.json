@@ -9,7 +9,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 368
+    "views": 388
   },
   {
     "id": "iuh-20261130-002",
@@ -21,7 +21,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 2225
+    "views": 2268
   },
   {
     "id": "iuh-20261127-001",
@@ -33,7 +33,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 3231
+    "views": 3262
   },
   {
     "id": "iuh-20261126-002",
@@ -45,7 +45,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "5. Hợp tác Quốc tế",
-    "views": 3844
+    "views": 3883
   },
   {
     "id": "iuh-20261125-003",
@@ -57,7 +57,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 3890
+    "views": 3915
   },
   {
     "id": "iuh-20261119-004",
@@ -69,7 +69,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 3240
+    "views": 3252
   },
   {
     "id": "iuh-20261118-003",
@@ -81,7 +81,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "9. Xếp hạng & Thành tựu",
-    "views": 8263
+    "views": 8280
   },
   {
     "id": "iuh-20261118-004",
@@ -93,7 +93,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 5893
+    "views": 5898
   },
   {
     "id": "iuh-20261117-005",
@@ -105,7 +105,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 5912
+    "views": 5922
   },
   {
     "id": "iuh-20261117-006",
@@ -117,7 +117,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 5808
+    "views": 5812
   },
   {
     "id": "iuh-20261117-007",
@@ -129,7 +129,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "9. Xếp hạng & Thành tựu",
-    "views": 5258
+    "views": 5264
   },
   {
     "id": "iuh-20261117-008",
@@ -141,7 +141,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "8. Đảng bộ & Công đoàn",
-    "views": 2801
+    "views": 2804
   },
   {
     "id": "iuh-20261112-009",
@@ -153,7 +153,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "5. Hợp tác Quốc tế",
-    "views": 7179
+    "views": 7186
   },
   {
     "id": "iuh-20261112-010",
@@ -165,7 +165,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 4288
+    "views": 4297
   },
   {
     "id": "iuh-20261112-011",
@@ -177,7 +177,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 4645
+    "views": 4652
   },
   {
     "id": "iuh-20261111-012",
@@ -189,7 +189,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 4779
+    "views": 4784
   },
   {
     "id": "iuh-20261110-013",
@@ -201,7 +201,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "7. Đoàn - Hội & Sinh viên",
-    "views": 8398
+    "views": 8403
   },
   {
     "id": "iuh-20261109-014",
@@ -213,7 +213,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 11047
+    "views": 11054
   },
   {
     "id": "iuh-20261109-005",
@@ -225,7 +225,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 1658
+    "views": 1665
   },
   {
     "id": "iuh-20261107-015",
@@ -237,7 +237,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 12546
+    "views": 12551
   },
   {
     "id": "iuh-20261106-016",
@@ -249,7 +249,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 11390
+    "views": 11395
   },
   {
     "id": "iuh-20261105-017",
@@ -261,7 +261,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "5. Hợp tác Quốc tế",
-    "views": 10428
+    "views": 10434
   },
   {
     "id": "iuh-20261104-018",
@@ -273,7 +273,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 12047
+    "views": 12056
   },
   {
     "id": "iuh-20261103-019",
@@ -285,7 +285,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 16411
+    "views": 16419
   },
   {
     "id": "iuh-20261103-020",
@@ -297,7 +297,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 8640
+    "views": 8649
   },
   {
     "id": "iuh-20261103-021",
@@ -309,7 +309,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 13395
+    "views": 13400
   },
   {
     "id": "iuh-20261103-022",
@@ -321,7 +321,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 7900
+    "views": 7905
   },
   {
     "id": "iuh-20261103-001",
@@ -333,7 +333,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 1112
+    "views": 1117
   },
   {
     "id": "iuh-20261102-023",
@@ -345,7 +345,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 6699
+    "views": 6704
   },
   {
     "id": "iuh-20261102-001",
@@ -357,7 +357,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 985
+    "views": 990
   },
   {
     "id": "iuh-20261102-002",
@@ -369,7 +369,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 1038
+    "views": 1044
   },
   {
     "id": "iuh-20261030-024",
@@ -381,7 +381,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 4230
+    "views": 4233
   },
   {
     "id": "iuh-20261028-025",
@@ -393,7 +393,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 5780
+    "views": 5792
   },
   {
     "id": "iuh-20261026-026",
@@ -405,7 +405,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 8338
+    "views": 8346
   },
   {
     "id": "iuh-20261022-027",
@@ -417,7 +417,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 7810
+    "views": 7814
   },
   {
     "id": "iuh-20261022-028",
@@ -429,7 +429,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "7. Đoàn - Hội & Sinh viên",
-    "views": 5084
+    "views": 5090
   },
   {
     "id": "iuh-20261020-029",
@@ -441,7 +441,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "8. Đảng bộ & Công đoàn",
-    "views": 4961
+    "views": 4966
   },
   {
     "id": "iuh-20261016-030",
@@ -453,7 +453,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 6537
+    "views": 6542
   },
   {
     "id": "iuh-20261015-006",
@@ -465,7 +465,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 34515
+    "views": 34576
   },
   {
     "id": "iuh-20261009-031",
@@ -477,7 +477,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 16187
+    "views": 16196
   },
   {
     "id": "iuh-20261009-007",
@@ -489,7 +489,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 26547
+    "views": 26564
   },
   {
     "id": "iuh-20260930-032",
@@ -501,7 +501,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "9. Xếp hạng & Thành tựu",
-    "views": 85417
+    "views": 85427
   },
   {
     "id": "iuh-20260929-033",
@@ -513,7 +513,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 95131
+    "views": 95135
   },
   {
     "id": "iuh-20260928-008",
@@ -525,7 +525,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 4666
+    "views": 4670
   },
   {
     "id": "iuh-20260925-034",
@@ -537,7 +537,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 112089
+    "views": 112093
   },
   {
     "id": "iuh-20260921-035",
@@ -549,7 +549,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 187361
+    "views": 187366
   },
   {
     "id": "iuh-20260921-036",
@@ -561,7 +561,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 180622
+    "views": 180626
   },
   {
     "id": "iuh-20260915-037",
@@ -573,7 +573,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 131994
+    "views": 132002
   },
   {
     "id": "iuh-20260915-038",
@@ -585,7 +585,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 124625
+    "views": 124633
   },
   {
     "id": "iuh-20260915-003",
@@ -597,7 +597,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 2828
+    "views": 2834
   },
   {
     "id": "iuh-20260914-039",
@@ -609,7 +609,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "8. Đảng bộ & Công đoàn",
-    "views": 96267
+    "views": 96271
   },
   {
     "id": "iuh-20260910-004",
@@ -621,7 +621,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 2395
+    "views": 2399
   },
   {
     "id": "iuh-20260909-005",
@@ -633,7 +633,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 1973
+    "views": 1979
   },
   {
     "id": "iuh-20260909-006",
@@ -645,7 +645,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 1970
+    "views": 1975
   },
   {
     "id": "iuh-20260909-007",
@@ -657,7 +657,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 15424
+    "views": 15428
   },
   {
     "id": "iuh-20260905-040",
@@ -669,7 +669,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 112505
+    "views": 112512
   },
   {
     "id": "iuh-20260905-041",
@@ -681,7 +681,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 101037
+    "views": 101041
   },
   {
     "id": "iuh-20260905-042",
@@ -693,7 +693,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 53666
+    "views": 53671
   },
   {
     "id": "iuh-20260904-043",
@@ -705,7 +705,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 45324
+    "views": 45328
   },
   {
     "id": "iuh-20260828-008",
@@ -717,7 +717,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "5. Hợp tác Quốc tế",
-    "views": 1731
+    "views": 1735
   },
   {
     "id": "iuh-20260824-009",
@@ -729,7 +729,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "5. Hợp tác Quốc tế",
-    "views": 30781
+    "views": 30787
   },
   {
     "id": "iuh-20260821-044",
@@ -741,7 +741,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 32941
+    "views": 32948
   },
   {
     "id": "iuh-20260820-009",
@@ -753,7 +753,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 35319
+    "views": 35326
   },
   {
     "id": "iuh-20260817-045",
@@ -765,7 +765,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 13330
+    "views": 13334
   },
   {
     "id": "iuh-20260817-046",
@@ -777,7 +777,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 19641
+    "views": 19645
   },
   {
     "id": "iuh-20260817-002",
@@ -789,7 +789,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "5. Hợp tác Quốc tế",
-    "views": 25196
+    "views": 25201
   },
   {
     "id": "iuh-20260810-010",
@@ -801,7 +801,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 29645
+    "views": 29651
   },
   {
     "id": "iuh-20260810-011",
@@ -813,7 +813,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 60250
+    "views": 60254
   },
   {
     "id": "iuh-20260810-010",
@@ -825,7 +825,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 3527
+    "views": 3531
   },
   {
     "id": "iuh-20260804-047",
@@ -837,7 +837,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 5064
+    "views": 5068
   },
   {
     "id": "iuh-20260804-012",
@@ -849,7 +849,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 31218
+    "views": 31223
   },
   {
     "id": "iuh-20260803-048",
@@ -861,7 +861,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 4972
+    "views": 4975
   },
   {
     "id": "iuh-20260803-013",
@@ -873,7 +873,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 22553
+    "views": 22557
   },
   {
     "id": "iuh-20260730-049",
@@ -885,7 +885,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "7. Đoàn - Hội & Sinh viên",
-    "views": 40833
+    "views": 40841
   },
   {
     "id": "iuh-20260728-050",
@@ -897,7 +897,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 59774
+    "views": 59778
   },
   {
     "id": "iuh-20260725-051",
@@ -909,7 +909,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 103990
+    "views": 103996
   },
   {
     "id": "iuh-20260716-052",
@@ -921,7 +921,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "8. Đảng bộ & Công đoàn",
-    "views": 72257
+    "views": 72260
   },
   {
     "id": "iuh-20260716-053",
@@ -933,7 +933,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 74047
+    "views": 74050
   },
   {
     "id": "iuh-20260710-054",
@@ -945,7 +945,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 51010
+    "views": 51013
   },
   {
     "id": "iuh-20260710-014",
@@ -957,7 +957,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 16535
+    "views": 16540
   },
   {
     "id": "iuh-20260707-055",
@@ -969,7 +969,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 36448
+    "views": 36451
   },
   {
     "id": "iuh-20260707-056",
@@ -981,7 +981,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 17906
+    "views": 17911
   },
   {
     "id": "iuh-20260707-015",
@@ -993,7 +993,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 11791
+    "views": 11796
   },
   {
     "id": "iuh-20260707-011",
@@ -1005,7 +1005,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 4466
+    "views": 4470
   },
   {
     "id": "iuh-20260703-057",
@@ -1017,7 +1017,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "6. CSVC & Chuyển đổi số",
-    "views": 8851
+    "views": 8855
   },
   {
     "id": "iuh-20260703-058",
@@ -1029,7 +1029,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "8. Đảng bộ & Công đoàn",
-    "views": 4213
+    "views": 4216
   },
   {
     "id": "iuh-20260703-059",
@@ -1041,7 +1041,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 3409
+    "views": 3413
   },
   {
     "id": "iuh-20260703-016",
@@ -1053,7 +1053,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 9966
+    "views": 9970
   },
   {
     "id": "iuh-20260630-060",
@@ -1065,7 +1065,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "8. Đảng bộ & Công đoàn",
-    "views": 3352
+    "views": 3355
   },
   {
     "id": "iuh-20260629-061",
@@ -1077,7 +1077,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 2427
+    "views": 2431
   },
   {
     "id": "iuh-20260629-062",
@@ -1089,7 +1089,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "5. Hợp tác Quốc tế",
-    "views": 2769
+    "views": 2772
   },
   {
     "id": "iuh-20260629-063",
@@ -1101,7 +1101,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 2265
+    "views": 2268
   },
   {
     "id": "iuh-20260622-064",
@@ -1113,7 +1113,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 3571
+    "views": 3577
   },
   {
     "id": "iuh-20260622-065",
@@ -1125,7 +1125,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 2963
+    "views": 2968
   },
   {
     "id": "iuh-20260616-066",
@@ -1137,7 +1137,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "7. Đoàn - Hội & Sinh viên",
-    "views": 52561
+    "views": 52566
   },
   {
     "id": "iuh-20260616-012",
@@ -1149,7 +1149,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "5. Hợp tác Quốc tế",
-    "views": 46316
+    "views": 46321
   },
   {
     "id": "iuh-20260611-067",
@@ -1161,7 +1161,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 3154
+    "views": 3161
   },
   {
     "id": "iuh-20260604-068",
@@ -1173,7 +1173,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "8. Đảng bộ & Công đoàn",
-    "views": 2753
+    "views": 2757
   },
   {
     "id": "iuh-20260529-069",
@@ -1185,7 +1185,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 3368
+    "views": 3374
   },
   {
     "id": "iuh-20260528-013",
@@ -1197,7 +1197,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "5. Hợp tác Quốc tế",
-    "views": 1309
+    "views": 1313
   },
   {
     "id": "iuh-20260525-070",
@@ -1209,7 +1209,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 2980
+    "views": 2987
   },
   {
     "id": "iuh-20260522-071",
@@ -1221,7 +1221,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 3005
+    "views": 3011
   },
   {
     "id": "iuh-20260522-072",
@@ -1233,7 +1233,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 2787
+    "views": 2791
   },
   {
     "id": "iuh-20260520-017",
@@ -1245,7 +1245,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 5892
+    "views": 5897
   },
   {
     "id": "iuh-20260518-073",
@@ -1257,7 +1257,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 3508
+    "views": 3515
   },
   {
     "id": "iuh-20260515-074",
@@ -1269,7 +1269,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 86744
+    "views": 86752
   },
   {
     "id": "iuh-20260512-075",
@@ -1281,7 +1281,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "7. Đoàn - Hội & Sinh viên",
-    "views": 80905
+    "views": 80912
   },
   {
     "id": "iuh-20260511-076",
@@ -1293,7 +1293,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "5. Hợp tác Quốc tế",
-    "views": 3918
+    "views": 3921
   },
   {
     "id": "iuh-20260507-077",
@@ -1305,7 +1305,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "5. Hợp tác Quốc tế",
-    "views": 2627
+    "views": 2630
   },
   {
     "id": "iuh-20260507-078",
@@ -1317,7 +1317,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 2712
+    "views": 2717
   },
   {
     "id": "iuh-20260505-018",
@@ -1329,7 +1329,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 28260
+    "views": 28264
   },
   {
     "id": "iuh-20260429-079",
@@ -1341,7 +1341,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 3398
+    "views": 3402
   },
   {
     "id": "iuh-20260428-080",
@@ -1353,7 +1353,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 3449
+    "views": 3452
   },
   {
     "id": "iuh-20260428-019",
@@ -1365,7 +1365,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "8. Đảng bộ & Công đoàn",
-    "views": 2092
+    "views": 2095
   },
   {
     "id": "iuh-20260424-081",
@@ -1377,7 +1377,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 2469
+    "views": 2472
   },
   {
     "id": "iuh-20260424-014",
@@ -1389,7 +1389,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 3703
+    "views": 3706
   },
   {
     "id": "iuh-20260422-082",
@@ -1401,7 +1401,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 2443
+    "views": 2447
   },
   {
     "id": "iuh-20260422-003",
@@ -1413,7 +1413,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "5. Hợp tác Quốc tế",
-    "views": 25982
+    "views": 25990
   },
   {
     "id": "iuh-20260417-083",
@@ -1425,7 +1425,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 3609
+    "views": 3615
   },
   {
     "id": "iuh-20260417-021",
@@ -1437,7 +1437,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 8476
+    "views": 8480
   },
   {
     "id": "iuh-20260417-022",
@@ -1449,7 +1449,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 39384
+    "views": 39389
   },
   {
     "id": "iuh-20260417-015",
@@ -1461,7 +1461,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 2156
+    "views": 2159
   },
   {
     "id": "iuh-20260415-023",
@@ -1473,7 +1473,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 17593
+    "views": 17598
   },
   {
     "id": "iuh-20260411-084",
@@ -1485,7 +1485,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 3183
+    "views": 3187
   },
   {
     "id": "iuh-20260411-004",
@@ -1497,7 +1497,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 25434
+    "views": 25441
   },
   {
     "id": "iuh-20260406-085",
@@ -1509,7 +1509,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 2914
+    "views": 2917
   },
   {
     "id": "iuh-20260401-086",
@@ -1521,7 +1521,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 3760
+    "views": 3764
   },
   {
     "id": "iuh-20260401-025",
@@ -1533,7 +1533,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 23761
+    "views": 23764
   },
   {
     "id": "iuh-20260401-005",
@@ -1545,7 +1545,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 25686
+    "views": 25691
   },
   {
     "id": "iuh-20260330-087",
@@ -1557,7 +1557,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "7. Đoàn - Hội & Sinh viên",
-    "views": 3619
+    "views": 3622
   },
   {
     "id": "iuh-20260330-088",
@@ -1569,7 +1569,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "9. Xếp hạng & Thành tựu",
-    "views": 3740
+    "views": 3745
   },
   {
     "id": "iuh-20260324-089",
@@ -1581,7 +1581,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 2937
+    "views": 2941
   },
   {
     "id": "iuh-20260324-090",
@@ -1593,7 +1593,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 2303
+    "views": 2306
   },
   {
     "id": "iuh-20260323-091",
@@ -1605,7 +1605,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 3188
+    "views": 3192
   },
   {
     "id": "iuh-20260323-026",
@@ -1617,7 +1617,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 3204
+    "views": 3207
   },
   {
     "id": "iuh-20260318-027",
@@ -1629,7 +1629,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 12916
+    "views": 12923
   },
   {
     "id": "iuh-20260318-016",
@@ -1641,7 +1641,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 2977
+    "views": 2981
   },
   {
     "id": "iuh-20260317-017",
@@ -1653,7 +1653,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 21048
+    "views": 21052
   },
   {
     "id": "iuh-20260316-092",
@@ -1665,7 +1665,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 2390
+    "views": 2394
   },
   {
     "id": "iuh-20260316-028",
@@ -1677,7 +1677,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 11418
+    "views": 11421
   },
   {
     "id": "iuh-20260312-093",
@@ -1689,7 +1689,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 16513
+    "views": 16521
   },
   {
     "id": "iuh-20260311-029",
@@ -1701,7 +1701,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "5. Hợp tác Quốc tế",
-    "views": 9423
+    "views": 9427
   },
   {
     "id": "iuh-20260310-094",
@@ -1713,7 +1713,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "6. CSVC & Chuyển đổi số",
-    "views": 1633
+    "views": 1637
   },
   {
     "id": "iuh-20260305-030",
@@ -1725,7 +1725,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 2051
+    "views": 2055
   },
   {
     "id": "iuh-20260302-095",
@@ -1737,7 +1737,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "8. Đảng bộ & Công đoàn",
-    "views": 3101
+    "views": 3105
   },
   {
     "id": "iuh-20260206-096",
@@ -1749,7 +1749,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 3352
+    "views": 3355
   },
   {
     "id": "iuh-20260206-018",
@@ -1761,7 +1761,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 2175
+    "views": 2179
   },
   {
     "id": "iuh-20260205-097",
@@ -1773,7 +1773,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 16145
+    "views": 16148
   },
   {
     "id": "iuh-20260204-098",
@@ -1785,7 +1785,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "7. Đoàn - Hội & Sinh viên",
-    "views": 2753
+    "views": 2757
   },
   {
     "id": "iuh-20260204-006",
@@ -1797,7 +1797,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 26202
+    "views": 26209
   },
   {
     "id": "iuh-20260204-019",
@@ -1809,7 +1809,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 2482
+    "views": 2489
   },
   {
     "id": "iuh-20260129-099",
@@ -1821,7 +1821,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "8. Đảng bộ & Công đoàn",
-    "views": 2219
+    "views": 2222
   },
   {
     "id": "iuh-20260129-020",
@@ -1833,7 +1833,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 2304
+    "views": 2308
   },
   {
     "id": "iuh-20260126-100",
@@ -1845,7 +1845,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 20248
+    "views": 20251
   },
   {
     "id": "iuh-20260126-021",
@@ -1857,7 +1857,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 22808
+    "views": 22813
   },
   {
     "id": "iuh-20260115-101",
@@ -1869,7 +1869,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 2191
+    "views": 2194
   },
   {
     "id": "iuh-20260115-022",
@@ -1881,7 +1881,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 2210
+    "views": 2214
   },
   {
     "id": "iuh-20260113-102",
@@ -1893,7 +1893,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "7. Đoàn - Hội & Sinh viên",
-    "views": 2304
+    "views": 2307
   },
   {
     "id": "iuh-20260113-007",
@@ -1905,7 +1905,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 9944
+    "views": 9949
   },
   {
     "id": "iuh-20260112-103",
@@ -1917,7 +1917,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 2327
+    "views": 2331
   },
   {
     "id": "iuh-20260106-104",
@@ -1929,7 +1929,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 3362
+    "views": 3365
   },
   {
     "id": "iuh-20260105-105",
@@ -1941,7 +1941,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 3372
+    "views": 3376
   },
   {
     "id": "iuh-20251230-106",
@@ -1953,7 +1953,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "5. Hợp tác Quốc tế",
-    "views": 8365
+    "views": 8371
   },
   {
     "id": "iuh-20251226-107",
@@ -1965,7 +1965,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 2382
+    "views": 2385
   },
   {
     "id": "iuh-20251226-108",
@@ -1977,7 +1977,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 4250
+    "views": 4254
   },
   {
     "id": "iuh-20251226-023",
@@ -1989,7 +1989,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 2532
+    "views": 2536
   },
   {
     "id": "iuh-20251225-031",
@@ -2001,7 +2001,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 5352
+    "views": 5357
   },
   {
     "id": "iuh-20251223-109",
@@ -2013,7 +2013,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 14715
+    "views": 14718
   },
   {
     "id": "iuh-20251223-110",
@@ -2025,7 +2025,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 1395
+    "views": 1399
   },
   {
     "id": "iuh-20251223-111",
@@ -2037,7 +2037,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 1241
+    "views": 1244
   },
   {
     "id": "iuh-20251219-112",
@@ -2049,7 +2049,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "8. Đảng bộ & Công đoàn",
-    "views": 1368
+    "views": 1372
   },
   {
     "id": "iuh-20251216-113",
@@ -2061,7 +2061,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 1784
+    "views": 1787
   },
   {
     "id": "iuh-20251215-114",
@@ -2073,7 +2073,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 2725
+    "views": 2729
   },
   {
     "id": "iuh-20251215-115",
@@ -2085,7 +2085,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 2513
+    "views": 2516
   },
   {
     "id": "iuh-20251213-116",
@@ -2097,7 +2097,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "5. Hợp tác Quốc tế",
-    "views": 14150
+    "views": 14154
   },
   {
     "id": "iuh-20251211-117",
@@ -2109,7 +2109,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "5. Hợp tác Quốc tế",
-    "views": 13965
+    "views": 13968
   },
   {
     "id": "iuh-20251209-118",
@@ -2121,7 +2121,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 2140
+    "views": 2143
   },
   {
     "id": "iuh-20251209-032",
@@ -2133,7 +2133,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 15540
+    "views": 15546
   },
   {
     "id": "iuh-20251208-119",
@@ -2145,7 +2145,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 3098
+    "views": 3101
   },
   {
     "id": "iuh-20251208-008",
@@ -2157,7 +2157,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 11483
+    "views": 11487
   },
   {
     "id": "iuh-20251205-120",
@@ -2169,7 +2169,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 1648
+    "views": 1651
   },
   {
     "id": "iuh-20251203-009",
@@ -2181,7 +2181,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 1735
+    "views": 1738
   },
   {
     "id": "iuh-20251127-024",
@@ -2193,7 +2193,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 2193
+    "views": 2198
   },
   {
     "id": "iuh-20251126-025",
@@ -2205,7 +2205,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "5. Hợp tác Quốc tế",
-    "views": 1683
+    "views": 1689
   },
   {
     "id": "iuh-20251124-033",
@@ -2217,7 +2217,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 10393
+    "views": 10397
   },
   {
     "id": "iuh-20251122-034",
@@ -2229,7 +2229,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 13490
+    "views": 13495
   },
   {
     "id": "iuh-20251118-011",
@@ -2241,7 +2241,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 1673
+    "views": 1677
   },
   {
     "id": "iuh-20251114-010",
@@ -2253,7 +2253,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 2133
+    "views": 2137
   },
   {
     "id": "iuh-20251113-035",
@@ -2265,7 +2265,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 14485
+    "views": 14489
   },
   {
     "id": "iuh-20251111-026",
@@ -2277,7 +2277,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 1421
+    "views": 1426
   },
   {
     "id": "iuh-20251110-027",
@@ -2289,7 +2289,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 1135
+    "views": 1139
   },
   {
     "id": "iuh-20251105-028",
@@ -2301,7 +2301,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 1066
+    "views": 1070
   },
   {
     "id": "iuh-20251103-036",
@@ -2313,7 +2313,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "8. Đảng bộ & Công đoàn",
-    "views": 1328
+    "views": 1331
   },
   {
     "id": "iuh-20251103-012",
@@ -2325,7 +2325,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 2482
+    "views": 2485
   },
   {
     "id": "iuh-20251103-029",
@@ -2337,7 +2337,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 992
+    "views": 995
   },
   {
     "id": "iuh-20251031-030",
@@ -2349,7 +2349,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 759
+    "views": 763
   },
   {
     "id": "iuh-20251024-031",
@@ -2361,7 +2361,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 1528
+    "views": 1532
   },
   {
     "id": "iuh-20251022-013",
@@ -2373,7 +2373,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 946
+    "views": 950
   },
   {
     "id": "iuh-20251022-032",
@@ -2385,7 +2385,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 1609
+    "views": 1614
   },
   {
     "id": "iuh-20251021-037",
@@ -2397,7 +2397,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 13050
+    "views": 13055
   },
   {
     "id": "iuh-20251020-038",
@@ -2409,7 +2409,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 2163
+    "views": 2166
   },
   {
     "id": "iuh-20251018-014",
@@ -2421,7 +2421,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "5. Hợp tác Quốc tế",
-    "views": 1080
+    "views": 1083
   },
   {
     "id": "iuh-20251013-033",
@@ -2433,7 +2433,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 1216
+    "views": 1220
   },
   {
     "id": "iuh-20251010-015",
@@ -2445,7 +2445,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 932
+    "views": 937
   },
   {
     "id": "iuh-20250925-044",
@@ -2457,7 +2457,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 816
+    "views": 820
   },
   {
     "id": "iuh-20250918-039",
@@ -2469,7 +2469,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 1899
+    "views": 1904
   },
   {
     "id": "iuh-20250918-016",
@@ -2481,7 +2481,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "5. Hợp tác Quốc tế",
-    "views": 654
+    "views": 657
   },
   {
     "id": "iuh-20250910-040",
@@ -2493,7 +2493,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 1697
+    "views": 1702
   },
   {
     "id": "iuh-20250910-041",
@@ -2505,7 +2505,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 1124
+    "views": 1127
   },
   {
     "id": "iuh-20250908-045",
@@ -2517,7 +2517,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "6. CSVC & Chuyển đổi số",
-    "views": 926
+    "views": 929
   },
   {
     "id": "iuh-20250905-046",
@@ -2529,7 +2529,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 1643
+    "views": 1646
   },
   {
     "id": "iuh-20250904-042",
@@ -2541,7 +2541,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 1334
+    "views": 1338
   },
   {
     "id": "iuh-20250904-017",
@@ -2553,7 +2553,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 678
+    "views": 681
   },
   {
     "id": "iuh-20250904-034",
@@ -2565,7 +2565,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 469
+    "views": 473
   },
   {
     "id": "iuh-20250828-043",
@@ -2577,7 +2577,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 4616
+    "views": 4620
   },
   {
     "id": "iuh-20250827-047",
@@ -2589,7 +2589,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 935
+    "views": 938
   },
   {
     "id": "iuh-20250826-071",
@@ -2601,7 +2601,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 488
+    "views": 491
   },
   {
     "id": "iuh-20250820-048",
@@ -2613,7 +2613,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 1168
+    "views": 1171
   },
   {
     "id": "iuh-20250820-049",
@@ -2625,7 +2625,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 1737
+    "views": 1740
   },
   {
     "id": "iuh-20250811-050",
@@ -2637,7 +2637,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 9819
+    "views": 9822
   },
   {
     "id": "iuh-20250811-018",
@@ -2649,7 +2649,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 728
+    "views": 732
   },
   {
     "id": "iuh-20250811-035",
@@ -2661,7 +2661,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 439
+    "views": 443
   },
   {
     "id": "iuh-20250806-019",
@@ -2673,7 +2673,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 481
+    "views": 484
   },
   {
     "id": "iuh-20250806-036",
@@ -2685,7 +2685,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "5. Hợp tác Quốc tế",
-    "views": 496
+    "views": 500
   },
   {
     "id": "iuh-20250805-051",
@@ -2697,7 +2697,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 702
+    "views": 705
   },
   {
     "id": "iuh-20250805-052",
@@ -2709,7 +2709,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 484
+    "views": 487
   },
   {
     "id": "iuh-20250801-053",
@@ -2721,7 +2721,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 827
+    "views": 830
   },
   {
     "id": "iuh-20250801-054",
@@ -2733,7 +2733,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 1100
+    "views": 1103
   },
   {
     "id": "iuh-20250801-055",
@@ -2745,7 +2745,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 1659
+    "views": 1662
   },
   {
     "id": "iuh-20250728-020",
@@ -2769,7 +2769,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 539
+    "views": 542
   },
   {
     "id": "iuh-20250708-037",
@@ -2781,7 +2781,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 440
+    "views": 443
   },
   {
     "id": "iuh-20250617-056",
@@ -2793,7 +2793,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 1225
+    "views": 1229
   },
   {
     "id": "iuh-20250613-023",
@@ -2805,7 +2805,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 6703
+    "views": 6707
   },
   {
     "id": "iuh-20250605-022",
@@ -2817,7 +2817,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 6388
+    "views": 6393
   },
   {
     "id": "iuh-20250527-057",
@@ -2829,7 +2829,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 406
+    "views": 409
   },
   {
     "id": "iuh-20250524-038",
@@ -2841,7 +2841,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 9336
+    "views": 9339
   },
   {
     "id": "iuh-20250519-024",
@@ -2853,7 +2853,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "5. Hợp tác Quốc tế",
-    "views": 474
+    "views": 477
   },
   {
     "id": "iuh-20250517-025",
@@ -2877,7 +2877,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 482
+    "views": 486
   },
   {
     "id": "iuh-20250513-040",
@@ -2889,7 +2889,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 492
+    "views": 496
   },
   {
     "id": "iuh-20250512-058",
@@ -2901,7 +2901,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 1038
+    "views": 1041
   },
   {
     "id": "iuh-20250429-059",
@@ -2913,7 +2913,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 2334
+    "views": 2337
   },
   {
     "id": "iuh-20250429-060",
@@ -2925,7 +2925,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 2417
+    "views": 2420
   },
   {
     "id": "iuh-20250424-061",
@@ -2937,7 +2937,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 2651
+    "views": 2654
   },
   {
     "id": "iuh-20250422-062",
@@ -2949,7 +2949,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 2981
+    "views": 2984
   },
   {
     "id": "iuh-20250422-026",
@@ -2961,7 +2961,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "5. Hợp tác Quốc tế",
-    "views": 2180
+    "views": 2184
   },
   {
     "id": "iuh-20250331-063",
@@ -2985,7 +2985,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 2353
+    "views": 2357
   },
   {
     "id": "iuh-20250324-027",
@@ -2997,7 +2997,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 2226
+    "views": 2229
   },
   {
     "id": "iuh-20250324-041",
@@ -3009,7 +3009,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "5. Hợp tác Quốc tế",
-    "views": 2227
+    "views": 2230
   },
   {
     "id": "iuh-20250324-042",
@@ -3021,7 +3021,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 2530
+    "views": 2534
   },
   {
     "id": "iuh-20250320-065",
@@ -3033,7 +3033,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 2101
+    "views": 2104
   },
   {
     "id": "iuh-20250318-066",
@@ -3045,7 +3045,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 3091
+    "views": 3094
   },
   {
     "id": "iuh-20250317-067",
@@ -3057,7 +3057,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "5. Hợp tác Quốc tế",
-    "views": 2211
+    "views": 2214
   },
   {
     "id": "iuh-20250313-068",
@@ -3069,7 +3069,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 2071
+    "views": 2074
   },
   {
     "id": "iuh-20250313-069",
@@ -3081,7 +3081,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "6. CSVC & Chuyển đổi số",
-    "views": 725
+    "views": 728
   },
   {
     "id": "iuh-20250109-043",
@@ -3093,7 +3093,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 2675
+    "views": 2679
   },
   {
     "id": "iuh-20250108-072",
@@ -3105,7 +3105,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 309
+    "views": 312
   },
   {
     "id": "iuh-20241224-044",
@@ -3117,7 +3117,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 5979
+    "views": 5983
   },
   {
     "id": "iuh-20241224-045",
@@ -3129,7 +3129,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 3994
+    "views": 3997
   },
   {
     "id": "iuh-20241204-070",
@@ -3141,7 +3141,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 6547
+    "views": 6550
   },
   {
     "id": "iuh-20241203-046",
@@ -3153,7 +3153,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 2853
+    "views": 2857
   },
   {
     "id": "iuh-20241125-073",
@@ -3165,7 +3165,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 4795
+    "views": 4798
   },
   {
     "id": "iuh-20241112-047",
@@ -3177,7 +3177,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 1430
+    "views": 1433
   },
   {
     "id": "iuh-20241106-074",
@@ -3189,7 +3189,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 16429
+    "views": 16432
   },
   {
     "id": "iuh-20241028-075",
@@ -3201,7 +3201,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 4319
+    "views": 4322
   },
   {
     "id": "iuh-20241023-076",
@@ -3213,7 +3213,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 1475
+    "views": 1478
   },
   {
     "id": "iuh-20241022-077",
@@ -3225,7 +3225,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 10897
+    "views": 10900
   },
   {
     "id": "iuh-20241016-078",
@@ -3237,7 +3237,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 4061
+    "views": 4064
   },
   {
     "id": "iuh-20241015-079",
@@ -3249,7 +3249,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "7. Đoàn - Hội & Sinh viên",
-    "views": 1186
+    "views": 1189
   },
   {
     "id": "iuh-20241007-080",
@@ -3261,7 +3261,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 2746
+    "views": 2749
   },
   {
     "id": "iuh-20241007-081",
@@ -3273,7 +3273,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 3694
+    "views": 3697
   },
   {
     "id": "iuh-20241002-082",
@@ -3285,7 +3285,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 3006
+    "views": 3009
   },
   {
     "id": "iuh-20240926-083",
@@ -3297,7 +3297,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 3112
+    "views": 3115
   },
   {
     "id": "iuh-20240923-084",
@@ -3309,7 +3309,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 5600
+    "views": 5603
   },
   {
     "id": "iuh-20240922-085",
@@ -3321,7 +3321,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 1973
+    "views": 1976
   },
   {
     "id": "iuh-20240917-086",
@@ -3333,7 +3333,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 3658
+    "views": 3662
   },
   {
     "id": "iuh-20240913-048",
@@ -3345,7 +3345,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 2194
+    "views": 2198
   },
   {
     "id": "iuh-20240912-087",
@@ -3357,7 +3357,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 2901
+    "views": 2904
   },
   {
     "id": "iuh-20240909-088",
@@ -3369,7 +3369,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 4906
+    "views": 4909
   },
   {
     "id": "iuh-20240906-049",
@@ -3381,7 +3381,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 1363
+    "views": 1367
   },
   {
     "id": "iuh-20240830-089",
@@ -3393,7 +3393,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 9990
+    "views": 9993
   },
   {
     "id": "iuh-20240827-050",
@@ -3405,7 +3405,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "5. Hợp tác Quốc tế",
-    "views": 3042
+    "views": 3046
   },
   {
     "id": "iuh-20240822-051",
@@ -3417,7 +3417,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 2848
+    "views": 2852
   },
   {
     "id": "iuh-20240816-052",
@@ -3429,7 +3429,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 1838
+    "views": 1841
   },
   {
     "id": "iuh-20240812-053",
@@ -3441,7 +3441,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 1977
+    "views": 1981
   },
   {
     "id": "iuh-20240807-090",
@@ -3453,7 +3453,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 5743
+    "views": 5747
   },
   {
     "id": "iuh-20240606-054",
@@ -3465,7 +3465,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 3023
+    "views": 3026
   },
   {
     "id": "iuh-20240327-055",
@@ -3477,7 +3477,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 3525
+    "views": 3528
   },
   {
     "id": "iuh-20240119-056",
@@ -3489,7 +3489,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 3097
+    "views": 3102
   },
   {
     "id": "iuh-20240102-057",
@@ -3501,7 +3501,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "6. CSVC & Chuyển đổi số",
-    "views": 3703
+    "views": 3707
   },
   {
     "id": "iuh-20231202-058",
@@ -3513,7 +3513,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 1676
+    "views": 1680
   },
   {
     "id": "iuh-20231122-059",
@@ -3525,7 +3525,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 2030
+    "views": 2035
   },
   {
     "id": "iuh-20230913-060",
@@ -3537,7 +3537,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "5. Hợp tác Quốc tế",
-    "views": 4451
+    "views": 4455
   },
   {
     "id": "iuh-20230706-061",
@@ -3549,7 +3549,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 2697
+    "views": 2701
   },
   {
     "id": "iuh-20230630-028",
@@ -3561,7 +3561,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 8519
+    "views": 8522
   },
   {
     "id": "iuh-20230623-062",
@@ -3573,7 +3573,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 1913
+    "views": 1916
   },
   {
     "id": "iuh-20230527-029",
@@ -3585,7 +3585,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 6043
+    "views": 6047
   },
   {
     "id": "iuh-20230523-063",
@@ -3597,7 +3597,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "5. Hợp tác Quốc tế",
-    "views": 4184
+    "views": 4187
   },
   {
     "id": "iuh-20230519-064",
@@ -3609,7 +3609,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 3393
+    "views": 3396
   },
   {
     "id": "iuh-20230414-065",
@@ -3621,7 +3621,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 3523
+    "views": 3527
   },
   {
     "id": "iuh-20230224-066",
@@ -3633,7 +3633,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 3683
+    "views": 3686
   },
   {
     "id": "iuh-20221114-067",
@@ -3645,7 +3645,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 4967
+    "views": 4970
   },
   {
     "id": "iuh-20221016-030",
@@ -3657,7 +3657,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 7204
+    "views": 7209
   },
   {
     "id": "iuh-20220925-068",
@@ -3669,7 +3669,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 4912
+    "views": 4915
   },
   {
     "id": "iuh-20220712-069",
@@ -3681,7 +3681,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 5763
+    "views": 5766
   },
   {
     "id": "iuh-20220605-070",
@@ -3693,7 +3693,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 2820
+    "views": 2823
   },
   {
     "id": "iuh-20220426-071",
@@ -3705,7 +3705,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 5305
+    "views": 5308
   },
   {
     "id": "iuh-20220415-072",
@@ -3717,7 +3717,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 6541
+    "views": 6544
   },
   {
     "id": "iuh-20220322-073",
@@ -3729,7 +3729,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "7. Đoàn - Hội & Sinh viên",
-    "views": 1736
+    "views": 1739
   },
   {
     "id": "iuh-20220316-074",
@@ -3741,7 +3741,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 1760
+    "views": 1763
   },
   {
     "id": "iuh-20220215-075",
@@ -3753,7 +3753,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "6. CSVC & Chuyển đổi số",
-    "views": 1093
+    "views": 1096
   },
   {
     "id": "iuh-20211229-031",
@@ -3765,7 +3765,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 9748
+    "views": 9752
   },
   {
     "id": "iuh-20211226-032",
@@ -3777,7 +3777,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 5877
+    "views": 5881
   },
   {
     "id": "iuh-20211201-076",
@@ -3789,7 +3789,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "5. Hợp tác Quốc tế",
-    "views": 1344
+    "views": 1347
   },
   {
     "id": "iuh-20211104-077",
@@ -3801,7 +3801,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 6464
+    "views": 6467
   },
   {
     "id": "iuh-20210929-033",
@@ -3813,7 +3813,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 7776
+    "views": 7780
   },
   {
     "id": "iuh-20210823-034",
@@ -3825,7 +3825,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 8007
+    "views": 8011
   },
   {
     "id": "iuh-20210822-035",
@@ -3837,7 +3837,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 6681
+    "views": 6684
   },
   {
     "id": "iuh-20210806-036",
@@ -3849,7 +3849,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 7138
+    "views": 7141
   },
   {
     "id": "iuh-20210625-037",
@@ -3861,7 +3861,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 6648
+    "views": 6651
   },
   {
     "id": "iuh-20210624-038",
@@ -3873,7 +3873,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 6485
+    "views": 6488
   },
   {
     "id": "iuh-20210323-078",
@@ -3885,7 +3885,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 9153
+    "views": 9158
   },
   {
     "id": "iuh-20210305-039",
@@ -3897,7 +3897,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 7503
+    "views": 7506
   },
   {
     "id": "iuh-20210112-040",
@@ -3909,7 +3909,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 3572
+    "views": 3575
   },
   {
     "id": "iuh-20201009-079",
@@ -3921,7 +3921,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 8319
+    "views": 8322
   },
   {
     "id": "iuh-20200903-041",
@@ -3933,7 +3933,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 19297
+    "views": 19300
   },
   {
     "id": "iuh-20200724-042",
@@ -3945,7 +3945,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 11491
+    "views": 11494
   },
   {
     "id": "iuh-20200712-043",
@@ -3957,7 +3957,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 14652
+    "views": 14655
   },
   {
     "id": "iuh-20191129-044",
@@ -3969,7 +3969,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 3677
+    "views": 3680
   },
   {
     "id": "iuh-20191022-080",
@@ -3981,7 +3981,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 10784
+    "views": 10788
   },
   {
     "id": "iuh-20191003-081",
@@ -3993,7 +3993,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 11846
+    "views": 11849
   },
   {
     "id": "iuh-20190919-045",
@@ -4005,7 +4005,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 8361
+    "views": 8364
   },
   {
     "id": "iuh-20190919-082",
@@ -4017,7 +4017,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 8375
+    "views": 8378
   },
   {
     "id": "iuh-20190909-046",
@@ -4029,7 +4029,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "7. Đoàn - Hội & Sinh viên",
-    "views": 10806
+    "views": 10809
   },
   {
     "id": "iuh-20190830-083",
@@ -4041,7 +4041,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 8095
+    "views": 8098
   },
   {
     "id": "iuh-20190816-084",
@@ -4053,7 +4053,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 14382
+    "views": 14385
   },
   {
     "id": "iuh-20190801-047",
@@ -4065,7 +4065,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 7252
+    "views": 7255
   },
   {
     "id": "iuh-20190715-048",
@@ -4077,7 +4077,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 5891
+    "views": 5894
   },
   {
     "id": "iuh-20190528-085",
@@ -4089,7 +4089,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 9172
+    "views": 9176
   },
   {
     "id": "iuh-20190422-086",
@@ -4101,7 +4101,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 8876
+    "views": 8879
   },
   {
     "id": "iuh-20190330-049",
@@ -4113,7 +4113,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 17102
+    "views": 17105
   },
   {
     "id": "iuh-20190330-087",
@@ -4125,7 +4125,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 16985
+    "views": 16988
   },
   {
     "id": "iuh-20190315-050",
@@ -4137,7 +4137,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 32123
+    "views": 32127
   },
   {
     "id": "iuh-20190222-088",
@@ -4149,7 +4149,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 15882
+    "views": 15885
   },
   {
     "id": "iuh-20190116-089",
@@ -4161,7 +4161,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 8690
+    "views": 8694
   },
   {
     "id": "iuh-20181203-090",
@@ -4173,7 +4173,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 4955
+    "views": 4960
   },
   {
     "id": "iuh-20180822-051",
@@ -4185,7 +4185,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 4302
+    "views": 4305
   },
   {
     "id": "iuh-20180228-052",
@@ -4197,7 +4197,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 11827
+    "views": 11831
   },
   {
     "id": "iuh-20180130-053",
@@ -4209,7 +4209,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 10502
+    "views": 10505
   },
   {
     "id": "iuh-20171123-054",
@@ -4221,7 +4221,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "5. Hợp tác Quốc tế",
-    "views": 10335
+    "views": 10338
   },
   {
     "id": "iuh-20171020-055",
@@ -4233,7 +4233,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 11572
+    "views": 11575
   },
   {
     "id": "iuh-20170901-056",
@@ -4245,7 +4245,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 10903
+    "views": 10906
   },
   {
     "id": "iuh-20170801-057",
@@ -4257,7 +4257,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 15444
+    "views": 15447
   },
   {
     "id": "iuh-20170201-058",
@@ -4269,7 +4269,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 15636
+    "views": 15639
   },
   {
     "id": "iuh-20161214-059",
@@ -4281,7 +4281,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 10937
+    "views": 10940
   },
   {
     "id": "iuh-20160823-060",
@@ -4293,7 +4293,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 13702
+    "views": 13706
   },
   {
     "id": "iuh-20160801-061",
@@ -4305,7 +4305,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 16894
+    "views": 16898
   },
   {
     "id": "iuh-20160616-062",
@@ -4317,7 +4317,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 31645
+    "views": 31649
   },
   {
     "id": "iuh-20151231-063",
@@ -4329,7 +4329,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 22271
+    "views": 22274
   },
   {
     "id": "iuh-20151127-064",
@@ -4341,7 +4341,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 14327
+    "views": 14330
   },
   {
     "id": "iuh-20150728-065",
@@ -4353,7 +4353,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 11184
+    "views": 11187
   },
   {
     "id": "iuh-20150116-066",
@@ -4365,7 +4365,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 7375
+    "views": 7378
   },
   {
     "id": "iuh-20140910-067",
@@ -4377,7 +4377,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "9. Xếp hạng & Thành tựu",
-    "views": 8485
+    "views": 8488
   },
   {
     "id": "iuh-20140715-068",
@@ -4389,7 +4389,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "9. Xếp hạng & Thành tựu",
-    "views": 13618
+    "views": 13621
   },
   {
     "id": "iuh-20140627-069",
@@ -4401,7 +4401,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 27151
+    "views": 27154
   },
   {
     "id": "iuh-20131219-070",
@@ -4413,7 +4413,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 4968
+    "views": 4971
   },
   {
     "id": "iuh-19561111-020",
@@ -4425,7 +4425,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 38570
+    "views": 38574
   },
   {
     "id": "iuh-19561111-024",
@@ -4437,6 +4437,6 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 2633
+    "views": 2637
   }
 ]

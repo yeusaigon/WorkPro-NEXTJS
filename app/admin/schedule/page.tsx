@@ -69,8 +69,12 @@ export default function SchedulePage() {
 
   /* ── Photo Report Modal States ── */
   const [openPhotoModal, setOpenPhotoModal] = useState(false);
-  const [photoYear, setPhotoYear] = useState<number>(2026);
-  const [photoMonth, setPhotoMonth] = useState<number>(new Date().getMonth() + 1); // 1-12
+  const [photoYear, setPhotoYear] = useState<number>(() => new Date().getFullYear());
+  const [photoMonth, setPhotoMonth] = useState<number>(() => new Date().getMonth() + 1); // 1-12
+  const photoYearOptions = useMemo(() => {
+    const maxYear = Math.max(2027, new Date().getFullYear() + 1);
+    return Array.from({ length: maxYear - 2022 + 1 }, (_, idx) => maxYear - idx);
+  }, []);
   const [photoStaffOption, setPhotoStaffOption] = useState<'tai' | 'tri' | 'all' | 'custom'>('all');
   const [photoCustomStaff, setPhotoCustomStaff] = useState<string>('');
   const [photoLoading, setPhotoLoading] = useState(false);
@@ -1355,8 +1359,13 @@ export default function SchedulePage() {
                     handleScanPhotoMonth(photoMonth, y, photoStaffOption, photoCustomStaff);
                   }}
                 >
-                  <option value={2026}>Năm 2026</option>
-                  <option value={2027}>Năm 2027</option>
+                  {photoYearOptions
+                    .filter((y) => y >= 2024)
+                    .map((y) => (
+                      <option key={y} value={y}>
+                        Năm {y}
+                      </option>
+                    ))}
                 </select>
 
                 <span className="photo-config-label" style={{ marginLeft: 6 }}>Phạm vi:</span>
@@ -1764,11 +1773,11 @@ export default function SchedulePage() {
                 onChange={(e) => setLibraryYear(e.target.value)}
               >
                 <option value="">Tất cả năm</option>
-                <option value="2026">Năm 2026</option>
-                <option value="2025">Năm 2025</option>
-                <option value="2024">Năm 2024</option>
-                <option value="2023">Năm 2023</option>
-                <option value="2022">Năm 2022</option>
+                {photoYearOptions.map((y) => (
+                  <option key={y} value={String(y)}>
+                    Năm {y}
+                  </option>
+                ))}
               </select>
 
               <select

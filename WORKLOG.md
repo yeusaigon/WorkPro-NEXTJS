@@ -24,6 +24,25 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-02] - VÁ LỖ HỔNG BẢO MẬT, GIA CỐ CRAWLER, CHỐNG LỖI NĂM 2027 & CHUẨN HÓA BUILD/LINT
+1. **Bảo mật Hệ thống & Kiểm soát Truy cập (Security Hardening)**:
+   - Sửa lỗi nghiêm trọng trong [lib/security.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/security.ts): khắc phục hàm `sanitizeHtml()` và `escapeDataAttribute()` trước đây không mã hóa ký tự `<`, `>`, `"`, `&` sang HTML entities chuẩn (`&lt;`, `&gt;`, `&quot;`, `&amp;`, `&#x27;`, `&#x2F;`).
+   - Chống XSS khi in/xuất báo cáo: tích hợp `sanitizeHtml()` cho toàn bộ dữ liệu động trong `handlePrint()` ở [PersonalMonthlyReport.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/report/_components/PersonalMonthlyReport.tsx) (kèm `printWindow.opener = null`) và bổ sung `escapeHtml()` trong [public/admin/report/index.html](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/public/admin/report/index.html).
+   - Loại bỏ cơ chế tự động xóa dữ liệu qua URL query (`?wipe=1` / `?clean=1` / `?reset=1`) và bỏ tham số `skipConfirm` trong [app/admin/union/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/union/page.tsx), đảm bảo thao tác xóa chỉ chạy qua nút giao diện có hộp thoại xác nhận.
+   - Gỡ cờ `handled = true` trong `onAuthStateChanged` ở [app/admin/layout.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/layout.tsx) để liên tục kiểm tra và chuyển hướng về `/login/` nếu phiên đăng nhập hết hạn hoặc đăng xuất ở tab khác.
+2. **Chuẩn hóa Năm/Tháng Động (Chống lỗi sang năm 2027) & Gia cố Crawler**:
+   - Thay thế các giá trị cứng `2026` / tháng `11` và danh sách năm tĩnh bằng `new Date()` và dải năm động (`Math.max(2027, currentYear + 1)` → `2024`/`2022`) tại [app/admin/news/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/news/page.tsx), [app/admin/union/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/union/page.tsx) và [app/admin/schedule/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/schedule/page.tsx).
+   - Bổ sung guard chống ghi đè dữ liệu rỗng khi mạng lỗi và bảo toàn lượt xem cũ trong [scripts/crawl-iuh-news.py](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/scripts/crawl-iuh-news.py).
+   - Cập nhật [scripts/crawl-icc-photos.py](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/scripts/crawl-icc-photos.py) luôn làm mới thống kê ảnh live cho `15` album gần nhất ở mỗi lần chạy và không ghi đè số ảnh dương bằng `0` nếu Google Photos tạm nghẽn.
+3. **Sửa Cấu hình Prebuild CI & ESLint 9**:
+   - Cập nhật [scripts/generate-firebase-config.js](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/scripts/generate-firebase-config.js) đọc fallback từ `process.env.NEXT_PUBLIC_FIREBASE_*` khi triển khai CI/Cloudflare Pages không có `.env.local`, đồng thời tránh ghi đè timestamp gây bẩn `git status`.
+   - Chuẩn hóa [eslint.config.mjs](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/eslint.config.mjs) dùng `eslint-config-next/core-web-vitals` kèm `globalIgnores` và cập nhật script `"lint": "eslint ."` trong [package.json](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/package.json).
+4. **Kiểm thử Sau Chỉnh sửa**:
+   - Unit test `sanitizeHtml()` & `escapeDataAttribute()`: PASS.
+   - Chạy thực tế crawler: `crawl-icc-photos.py` (`903` album, exit `0`) và `crawl-iuh-news.py` (`370` bài, `4,451,966` lượt xem, exit `0`).
+   - `npx tsc --noEmit` & `npm run build`: **Exit code = 0** (22/22 routes).
+   - Browser runtime check tại `http://localhost:3000/` & `/admin/union/?wipe=1`: Trang chủ hiển thị `903` album (`0` console errors, `0` HTTP `>= 400`), `/admin/union/?wipe=1` redirect sạch sang `/login/`.
+
 ### [2026-12-02] - TỰ ĐỘNG HÓA DANH MỤC TUẦN GOOGLE SHEET (53 TUẦN) & NGHIỆM THU ĐỒNG BỘ 4 NGUỒN DỮ LIỆU
 1. **Phát hiện lỗ hổng trong quá trình rà soát**:
    - Bảng Google Sheet thực tế đã có đến **Tuần 53 (28/12-03/01)**, trong khi danh mục tĩnh `ICC_WEEKS_CATALOG` trong [schedule-parser.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/schedule-parser.ts) mới khai báo đến Tuần 50 (`07/12-13/12`).

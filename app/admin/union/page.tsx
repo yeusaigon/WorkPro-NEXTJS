@@ -15,8 +15,12 @@ import {
 
 export default function UnionPage() {
   const [user, setUser] = useState<any>(null);
-  const [selectedYear, setSelectedYear] = useState<number>(2026);
-  const [selectedMonth, setSelectedMonth] = useState<number>(11);
+  const [selectedYear, setSelectedYear] = useState<number>(() => new Date().getFullYear());
+  const [selectedMonth, setSelectedMonth] = useState<number>(() => new Date().getMonth() + 1);
+  const yearOptions = useMemo(() => {
+    const maxYear = Math.max(2027, new Date().getFullYear() + 1);
+    return Array.from({ length: maxYear - 2024 + 1 }, (_, idx) => maxYear - idx);
+  }, []);
   const [currentTab, setCurrentTab] = useState<'all' | 'sinh_hoat' | 'cham_lo' | 'phong_trao' | 'thi_dua'>('all');
 
   const [isApplyingTemplate, setIsApplyingTemplate] = useState(false);
@@ -470,9 +474,9 @@ export default function UnionPage() {
   };
 
   /* ── 14e. Dọn sạch sẽ 100% toàn bộ dữ liệu mẫu Công đoàn (Đoàn viên & Hoạt động & Tasks) ── */
-  const handleWipeAllUnionData = useCallback(async (skipConfirm = false) => {
+  const handleWipeAllUnionData = useCallback(async () => {
     if (!user) return;
-    if (!skipConfirm && !window.confirm('CẢNH BÁO: Thao tác này sẽ dọn sạch sẽ 100% toàn bộ dữ liệu mẫu trong Tổ Công đoàn (xóa tất cả đoàn viên, các hoạt động và các mục công đoàn đã nạp vào báo cáo). Bạn có chắc chắn muốn thực hiện?')) {
+    if (!window.confirm('CẢNH BÁO: Thao tác này sẽ dọn sạch sẽ 100% toàn bộ dữ liệu mẫu trong Tổ Công đoàn (xóa tất cả đoàn viên, các hoạt động và các mục công đoàn đã nạp vào báo cáo). Bạn có chắc chắn muốn thực hiện?')) {
       return;
     }
     try {
@@ -505,16 +509,6 @@ export default function UnionPage() {
       showToast('Không thể dọn sạch dữ liệu.');
     }
   }, [user, db, showToast]);
-
-  /* ── Tự động dọn sạch qua URL query: ?clean=1 hoặc ?wipe=1 ── */
-  useEffect(() => {
-    if (typeof window === 'undefined' || !user) return;
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('clean') === '1' || params.get('reset') === '1' || params.get('wipe') === '1') {
-      window.history.replaceState({}, '', '/admin/union/');
-      handleWipeAllUnionData(true);
-    }
-  }, [user, handleWipeAllUnionData]);
 
   /* ── 14c. Áp dụng bộ Mẫu Hoạt động Công đoàn chuẩn tháng (5 hoạt động cốt lõi) ── */
   const handleApplyMonthlyTemplate = async () => {
@@ -774,7 +768,7 @@ export default function UnionPage() {
             <button
               type="button"
               className="union-danger-btn"
-              onClick={() => handleWipeAllUnionData(false)}
+              onClick={() => handleWipeAllUnionData()}
               title="Dọn sạch sẽ 100% toàn bộ đoàn viên và hoạt động mẫu trong tài khoản"
               style={{ fontWeight: 700 }}
             >
@@ -887,8 +881,11 @@ export default function UnionPage() {
             value={selectedYear}
             onChange={(e) => setSelectedYear(Number(e.target.value))}
           >
-            <option value={2026}>Năm 2026</option>
-            <option value={2025}>Năm 2025</option>
+            {yearOptions.map((y) => (
+              <option key={y} value={y}>
+                Năm {y}
+              </option>
+            ))}
           </select>
         </div>
 
