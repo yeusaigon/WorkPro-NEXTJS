@@ -24,6 +24,13 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-03] - TINH GỌN THANH CÔNG CỤ `/su-kien/` THEO PHƯƠNG ÁN A
+- **Giảm tải đầu trang & thống nhất còn 1 thanh công cụ** ([page.tsx](app/su-kien/page.tsx), [su-kien.css](app/su-kien/su-kien.css), [EventScheduleMatrix.tsx](app/components/EventScheduleMatrix.tsx), [event-matrix.css](app/components/event-matrix.css), [EventSupportSystem.tsx](app/components/EventSupportSystem.tsx)):
+  - Rút gọn phần đầu `/su-kien/` còn đúng 2 nút hành động (`Sơ đồ vị trí` và `Đăng ký mặt bằng`), bỏ mô tả lặp số lượng và chuyển 3 tab chính sang kiểu gạch chân nhẹ màu `#21409a`.
+  - Gộp toàn bộ điều khiển chính vào 1 hàng thống nhất `.ev-unified-toolbar` (`Bàn / Booth | Backdrop`, điều hướng tuần/tháng + `Hôm nay`, ô tìm kiếm và nút mở Popover `Bộ lọc & hiển thị`), truyền `hideToolbar` cho `EventScheduleMatrix` trên `/su-kien/` để loại bỏ thanh lặp thứ hai (giữ nguyên hành vi cho `/admin/business/`).
+  - Đưa 4 điều khiển phụ (`Bảng lịch | Danh sách`, `Theo tuần | Theo tháng`, `Trạng thái hồ sơ`, `Chỉ hiện ngày có lịch`) vào Popover `Bộ lọc & hiển thị` kèm chấm báo khi lọc, hỗ trợ `Escape` / click ra ngoài và nút `Đặt lại` / `Áp dụng`.
+  - Tinh giản thanh nhắc hỗ trợ thành 1 dòng `.ev-assist-line` với mốc 10 ngày làm việc + link `Chi tiết`, đồng bộ sắc xanh active sang chuẩn Navy `#21409a`, và dời chú giải màu `.evm-legend` xuống bên dưới bảng ma trận.
+
 ### [2026-12-03] - XÂY DỰNG HỆ THỐNG THÔNG BÁO & TRỢ GIÚP TOÀN DỰ ÁN (PUBLIC + ADMIN)
 - **Global Notification, Confirm & Contextual Help Provider** ([AppNotificationProvider.tsx](app/components/AppNotificationProvider.tsx), [app-notifications.css](app/components/app-notifications.css), [layout.tsx](app/layout.tsx), [PublicFooter.tsx](app/components/PublicFooter.tsx)):
   - Tích hợp `useAppNotify()` tại root `app/layout.tsx` phục vụ toàn bộ 29 route: hàng đợi Toast đa tầng (tối đa 4 toast xếp chồng, `actionLabel`, tự ghi nhật ký phiên), hộp thoại Confirm/Prompt thay thế `window.confirm` / `window.prompt`, giám sát trạng thái mạng `online`/`offline`, và **Trung tâm Trợ giúp & Nhật ký Thông báo** tự nhận diện hướng dẫn đúng từng trang (mở từ Footer Công khai hoặc nút `Trợ giúp` trên Admin Topbar).

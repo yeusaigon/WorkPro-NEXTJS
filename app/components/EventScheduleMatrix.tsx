@@ -38,10 +38,11 @@ export interface EventScheduleMatrixProps {
   onSelectRecord?: (rec: EventPublicSlotRecord) => void;
   onSelectEmptyCell?: (isoDate: string, locationId: string) => void;
   onSelectEmptyDay?: (isoDate: string) => void;
+  hideToolbar?: boolean;
   isAdmin?: boolean;
 }
 
-function getMonthBounds(iso: string): { start: string; end: string; label: string } {
+export function getMonthBounds(iso: string): { start: string; end: string; label: string } {
   const [y, m] = iso.slice(0, 7).split('-').map(Number);
   const start = `${y}-${String(m).padStart(2, '0')}-01`;
   const lastDay = new Date(y, m, 0).getDate();
@@ -49,10 +50,33 @@ function getMonthBounds(iso: string): { start: string; end: string; label: strin
   return { start, end, label: `Tháng ${String(m).padStart(2, '0')}/${y}` };
 }
 
-function shiftMonthIso(iso: string, deltaMonths: number): string {
+export function shiftMonthIso(iso: string, deltaMonths: number): string {
   const [y, m] = iso.slice(0, 7).split('-').map(Number);
   const d = new Date(y, m - 1 + deltaMonths, 1);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
+}
+
+/** Format human-readable period range label for either week or month view. */
+export function formatMatrixPeriodLabel(anchorDate: string, periodMode: MatrixPeriodMode): string {
+  if (periodMode === 'month') {
+    return getMonthBounds(anchorDate).label;
+  }
+  const mon = getMondayIso(anchorDate);
+  const sun = addDaysIso(mon, 6);
+  const sameYear = mon.slice(0, 4) === sun.slice(0, 4);
+  const left = sameYear ? formatDisplayDate(mon).slice(0, 5) : formatDisplayDate(mon);
+  return `${left} – ${formatDisplayDate(sun)}`;
+}
+
+/** Step anchor date forward or backward by 1 week or 1 month. */
+export function stepMatrixAnchorDate(
+  anchorDate: string,
+  periodMode: MatrixPeriodMode,
+  dir: -1 | 1
+): string {
+  return periodMode === 'month'
+    ? shiftMonthIso(anchorDate, dir)
+    : addDaysIso(getMondayIso(anchorDate), dir * 7);
 }
 
 export default function EventScheduleMatrix({
@@ -70,6 +94,7 @@ export default function EventScheduleMatrix({
   onSelectRecord,
   onSelectEmptyCell,
   onSelectEmptyDay,
+  hideToolbar = false,
   isAdmin = false,
 }: EventScheduleMatrixProps) {
   const todayIso = getTodayIso();
@@ -176,112 +201,90 @@ export default function EventScheduleMatrix({
   }, [allDates, onlyBookedDays, flatColumns, cellMap]);
 
   const handleStep = (dir: -1 | 1) => {
-    if (periodMode === 'month') {
-      onAnchorDateChange(shiftMonthIso(anchorDate, dir));
-    } else {
-      onAnchorDateChange(addDaysIso(getMondayIso(anchorDate), dir * 7));
-    }
+    onAnchorDateChange(stepMatrixAnchorDate(anchorDate, periodMode, dir));
   };
 
   return (
     <div className="evm-root">
-      {/* Thanh điều khiển tinh gọn 1 dòng */}
-      <div className="evm-toolbar">
-        <div className="evm-tool-left">
-          <div className="evm-seg" role="tablist" aria-label="Loại mặt bằng">
-            <button
-              type="button"
-              className={`evm-seg-btn ${spaceCategory === 'ban_booth' ? 'active' : ''}`}
-              onClick={() => onSpaceCategoryChange('ban_booth')}
-            >
-              Đặt Bàn / Booth (12 vị trí)
-            </button>
-            <button
-              type="button"
-              className={`evm-seg-btn ${spaceCategory === 'backdrop' ? 'active' : ''}`}
-              onClick={() => onSpaceCategoryChange('backdrop')}
-            >
-              Đặt Backdrop (10 vị trí)
-            </button>
+      {!hideToolbar && (
+        <div className="evm-toolbar">
+          <div className="evm-tool-left">
+            <div className="evm-seg" role="tablist" aria-label="Loại mặt bằng">
+              <button
+                type="button"
+                className={`evm-seg-btn ${spaceCategory === 'ban_booth' ? 'active' : ''}`}
+                onClick={() => onSpaceCategoryChange('ban_booth')}
+              >
+                Bàn / Booth
+              </button>
+              <button
+                type="button"
+                className={`evm-seg-btn ${spaceCategory === 'backdrop' ? 'active' : ''}`}
+                onClick={() => onSpaceCategoryChange('backdrop')}
+              >
+                Backdrop
+              </button>
+            </div>
+
+            <label className="evm-toggle-check">
+              <input
+                type="checkbox"
+                checked={onlyBookedDays}
+                onChange={(e) => onOnlyBookedDaysChange(e.target.checked)}
+              />
+              <span>Chỉ hiện ngày có lịch</span>
+            </label>
           </div>
 
-          <label className="evm-toggle-check">
-            <input
-              type="checkbox"
-              checked={onlyBookedDays}
-              onChange={(e) => onOnlyBookedDaysChange(e.target.checked)}
-            />
-            <span>Chỉ hiện ngày có lịch</span>
-          </label>
+          <div className="evm-tool-right">
+            <div className="evm-seg" aria-label="Kiểu khoảng thời gian">
+              <button
+                type="button"
+                className={`evm-seg-btn ${periodMode === 'week' ? 'active' : ''}`}
+                onClick={() => onPeriodModeChange('week')}
+              >
+                Theo tuần
+              </button>
+              <button
+                type="button"
+                className={`evm-seg-btn ${periodMode === 'month' ? 'active' : ''}`}
+                onClick={() => onPeriodModeChange('month')}
+              >
+                Theo tháng
+              </button>
+            </div>
+
+            <div className="evm-seg" aria-label="Điều hướng thời gian">
+              <button
+                type="button"
+                className="evm-seg-btn"
+                onClick={() => handleStep(-1)}
+                title="Kỳ trước"
+              >
+                &lsaquo; Trước
+              </button>
+              <button
+                type="button"
+                className="evm-seg-btn"
+                onClick={() => onAnchorDateChange(todayIso)}
+                title="Về hôm nay"
+              >
+                Hôm nay
+              </button>
+              <button
+                type="button"
+                className="evm-seg-btn"
+                onClick={() => handleStep(1)}
+                title="Kỳ sau"
+              >
+                Sau &rsaquo;
+              </button>
+            </div>
+
+            <span className="evm-period-label">{periodLabel}</span>
+          </div>
         </div>
-
-        <div className="evm-tool-right">
-          <div className="evm-seg" aria-label="Kiểu khoảng thời gian">
-            <button
-              type="button"
-              className={`evm-seg-btn ${periodMode === 'week' ? 'active' : ''}`}
-              onClick={() => onPeriodModeChange('week')}
-            >
-              Theo tuần
-            </button>
-            <button
-              type="button"
-              className={`evm-seg-btn ${periodMode === 'month' ? 'active' : ''}`}
-              onClick={() => onPeriodModeChange('month')}
-            >
-              Theo tháng
-            </button>
-          </div>
-
-          <div className="evm-seg" aria-label="Điều hướng thời gian">
-            <button
-              type="button"
-              className="evm-seg-btn"
-              onClick={() => handleStep(-1)}
-              title="Kỳ trước"
-            >
-              &lsaquo; Trước
-            </button>
-            <button
-              type="button"
-              className="evm-seg-btn"
-              onClick={() => onAnchorDateChange(todayIso)}
-              title="Về hôm nay"
-            >
-              Hôm nay
-            </button>
-            <button
-              type="button"
-              className="evm-seg-btn"
-              onClick={() => handleStep(1)}
-              title="Kỳ sau"
-            >
-              Sau &rsaquo;
-            </button>
-          </div>
-
-          <span className="evm-period-label">{periodLabel}</span>
-        </div>
-      </div>
-
-      {/* Chú thích màu trạng thái tối giản */}
-      <div className="evm-legend">
-        <span className="evm-legend-item">
-          <span className="evm-dot" style={{ background: '#16a34a' }} />
-          Đã duyệt
-        </span>
-        <span className="evm-legend-item">
-          <span className="evm-dot" style={{ background: '#d97706' }} />
-          Chờ duyệt / Trình BGH
-        </span>
-        <span className="evm-legend-item">
-          <span className="evm-dot" style={{ background: '#dc2626' }} />
-          Nghỉ lễ / Khóa
-        </span>
-        <span className="evm-legend-hint">
-          Bấm vào ô sự kiện để xem hoặc xử lý; bấm vào ô trống để đặt lịch đúng ngày và vị trí đó.
-        </span>
-      </div>
+      )}
 
       {/* Ma trận Ngày x Cột Địa điểm (giống Google Sheet) */}
       {displayedDates.length === 0 ? (
@@ -480,6 +483,25 @@ export default function EventScheduleMatrix({
           </div>
         </>
       )}
+
+      {/* Chú thích màu trạng thái đặt bên dưới bảng giúp phần đầu gọn thoáng */}
+      <div className="evm-legend">
+        <span className="evm-legend-item">
+          <span className="evm-dot" style={{ background: '#16a34a' }} />
+          Đã duyệt
+        </span>
+        <span className="evm-legend-item">
+          <span className="evm-dot" style={{ background: '#d97706' }} />
+          Chờ duyệt / Trình BGH
+        </span>
+        <span className="evm-legend-item">
+          <span className="evm-dot" style={{ background: '#dc2626' }} />
+          Nghỉ lễ / Khóa
+        </span>
+        <span className="evm-legend-hint">
+          Bấm ô trống (+) để đặt đúng ngày và vị trí
+        </span>
+      </div>
     </div>
   );
 }

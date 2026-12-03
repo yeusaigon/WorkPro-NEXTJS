@@ -1,11 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import {
   EVENT_LOCATIONS,
-  ICC_EVENT_DRIVE_FOLDER_URL,
-  ICC_REGULATION_PDF_URL,
   STATUS_LABELS,
   STATUS_STYLES,
   addDaysIso,
@@ -518,31 +515,27 @@ export function CampusVenueMapModal({
   );
 }
 
-/** Comprehensive Support Banner Stack: empty-period jump, 10-day SLA calculator, and quick ICC hotline. */
+/** Comprehensive Support Banner Stack: empty-period 1-click jump & concise 1-line 10-day reminder. */
 export function SupportBannerStack({
   todayIso,
   dataNotice,
   periodEmptyButFutureHasSlots,
   nextUpcomingSlot,
   futureCount,
-  notificationConfig,
   onJumpToNextUpcoming,
-  onOpenMap,
   onOpenRules,
-  onCopyContact,
 }: {
   todayIso: string;
   dataNotice: string | null;
   periodEmptyButFutureHasSlots: boolean;
   nextUpcomingSlot: EventPublicSlotRecord | null;
   futureCount: number;
-  notificationConfig: EventNotificationConfig;
+  notificationConfig?: EventNotificationConfig;
   onJumpToNextUpcoming: (isoDate: string, spaceCategory: EventSpaceCategory) => void;
-  onOpenMap: () => void;
+  onOpenMap?: () => void;
   onOpenRules: () => void;
-  onCopyContact: (value: string, label: string) => void;
+  onCopyContact?: (value: string, label: string) => void;
 }) {
-  const [tipsCollapsed, setTipsCollapsed] = useState(false);
   const [emptyDismissed, setEmptyDismissed] = useState(false);
 
   const earliestStandardDate = getEarliestStandardDateIso(todayIso, 10);
@@ -564,8 +557,8 @@ export function SupportBannerStack({
               <line x1="12" y1="16" x2="12.01" y2="16" />
             </svg>
             <div>
-              <strong>Khoảng thời gian đang xem hiện trống toàn bộ 22 vị trí.</strong>{' '}
-              Hiện có <strong>{futureCount} sự kiện</strong> sắp diễn ra gần nhất từ ngày{' '}
+              <strong>Kỳ đang xem hiện trống lịch.</strong>{' '}
+              Có <strong>{futureCount} sự kiện</strong> sắp diễn ra gần nhất từ{' '}
               <strong>{formatDisplayDate(nextUpcomingSlot.date)}</strong> ({nextUpcomingSlot.companyName}).
             </div>
           </div>
@@ -591,74 +584,19 @@ export function SupportBannerStack({
         </div>
       )}
 
-      <div className={`ev-assist-strip ${tipsCollapsed ? 'is-collapsed' : ''}`}>
-        <div className="ev-assist-main">
-          <span className="ev-assist-pill">Hỗ trợ đặt lịch</span>
-          {!tipsCollapsed ? (
-            <span className="ev-assist-text">
-              Hồ sơ chuẩn gửi trước tối thiểu <strong>10 ngày làm việc</strong> (tổ chức từ{' '}
-              <strong>{formatDisplayDate(earliestStandardDate)}</strong> trở đi). Có thi công/điện cần Biên bản 3 bên.{' '}
-              <button
-                type="button"
-                className="ev-inline-link-btn"
-                onClick={onOpenMap}
-              >
-                Xem sơ đồ 22 vị trí
-              </button>
-              {' · '}
-              <button
-                type="button"
-                className="ev-inline-link-btn"
-                onClick={onOpenRules}
-              >
-                Quy định &amp; Hồ sơ mẫu
-              </button>
-              {' · '}
-              <button
-                type="button"
-                className="ev-inline-link-btn"
-                onClick={() =>
-                  onCopyContact(notificationConfig.hotlinePhone, 'SĐT điều phối ICC')
-                }
-              >
-                Hotline: {notificationConfig.hotlinePhone}
-              </button>
-            </span>
-          ) : (
-            <span className="ev-assist-text">
-              Đang thu gọn thanh hướng dẫn đặt lịch (Mốc 10 ngày: từ {formatDisplayDate(earliestStandardDate)}).
-            </span>
-          )}
-        </div>
-
-        <div className="ev-assist-right">
-          <Link href="/su-kien/dang-ky/" className="ev-inline-link-btn">
-            Đăng ký nhanh
-          </Link>
-          <a
-            href={ICC_EVENT_DRIVE_FOLDER_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="ev-inline-link-btn"
-          >
-            Drive mẫu
-          </a>
-          <a
-            href={ICC_REGULATION_PDF_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="ev-inline-link-btn"
-          >
-            PDF Quy định
-          </a>
+      <div className="ev-assist-line">
+        <span className="ev-assist-dot" aria-hidden="true" />
+        <span className="ev-assist-line-text">
+          Gửi hồ sơ trước tối thiểu <strong>10 ngày làm việc</strong>, sớm nhất{' '}
+          <strong>{formatDisplayDate(earliestStandardDate)}</strong>. Có thi công, dùng điện cần Biên bản 3 bên.{' '}
           <button
             type="button"
-            className="ev-banner-dismiss"
-            onClick={() => setTipsCollapsed((v) => !v)}
+            className="ev-inline-link-btn"
+            onClick={onOpenRules}
           >
-            {tipsCollapsed ? 'Mở rộng' : 'Thu gọn'}
+            Chi tiết
           </button>
-        </div>
+        </span>
       </div>
     </div>
   );

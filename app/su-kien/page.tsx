@@ -2,14 +2,15 @@
 
 import './su-kien.css';
 import Link from 'next/link';
-import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import EventScheduleMatrix, {
+  formatMatrixPeriodLabel,
+  stepMatrixAnchorDate,
   type MatrixPeriodMode,
   type MatrixStatusFilter,
 } from '@/app/components/EventScheduleMatrix';
 import {
-  ActionToastBar,
   CampusVenueMapModal,
   LookupProgressCard,
   SupportBannerStack,
@@ -19,7 +20,6 @@ import PublicHeader from '@/app/components/PublicHeader';
 import PublicFooter from '@/app/components/PublicFooter';
 import { useAppNotify } from '@/app/components/AppNotificationProvider';
 import {
-  DEFAULT_EVENT_NOTIFICATION_CONFIG,
   EVENT_LOCATIONS,
   ICC_EVENT_DRIVE_FOLDER_URL,
   ICC_REGULATION_PDF_URL,
@@ -37,9 +37,7 @@ import {
   lookupSlotByRefCode,
   subscribePublicEventSlotsWithFallback,
 } from '@/lib/event-booking-service';
-import { getEventNotificationConfig } from '@/lib/event-email-service';
 import type {
-  EventNotificationConfig,
   EventPublicSlotRecord,
   EventSpaceCategory,
 } from '@/lib/event-booking-types';
@@ -84,15 +82,13 @@ function PublicEventsContent() {
   const [slots, setSlots] = useState<EventPublicSlotRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [dataNotice, setDataNotice] = useState<string | null>(null);
-  const [notificationConfig, setNotificationConfig] = useState<EventNotificationConfig>(
-    DEFAULT_EVENT_NOTIFICATION_CONFIG
-  );
 
-  // Modals & Toasts
+  // Modals & Popover
   const [selectedSlot, setSelectedSlot] = useState<EventPublicSlotRecord | null>(null);
   const [mapOpen, setMapOpen] = useState(false);
   const [quickPickDay, setQuickPickDay] = useState<string | null>(null);
-  const [toast, setToast] = useState<ToastNotice | null>(null);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const filterPopoverRef = useRef<HTMLDivElement>(null);
 
   // Lookup tab state
   const [refInput, setRefInput] = useState(initialRef);
@@ -134,16 +130,22 @@ function PublicEventsContent() {
   }, []);
 
   useEffect(() => {
-    let active = true;
-    getEventNotificationConfig()
-      .then((cfg) => {
-        if (active && cfg) setNotificationConfig(cfg);
-      })
-      .catch(() => undefined);
-    return () => {
-      active = false;
+    if (!filterOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (filterPopoverRef.current && !filterPopoverRef.current.contains(e.target as Node)) {
+        setFilterOpen(false);
+      }
     };
-  }, []);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setFilterOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [filterOpen]);
 
   useEffect(() => {
     if (!selectedSlot && !quickPickDay) return;
@@ -313,12 +315,23 @@ function PublicEventsContent() {
       .slice(0, 4);
   }, [slots, todayIso]);
 
+  const periodLabel = useMemo(
+    () => formatMatrixPeriodLabel(anchorDate, periodMode),
+    [anchorDate, periodMode]
+  );
+
   const hasActiveFilters = Boolean(searchText.trim() || statusFilter !== 'all' || onlyBookedDays);
+  const hasSecondaryOverrides = Boolean(
+    statusFilter !== 'all' || onlyBookedDays || viewType !== 'matrix' || periodMode !== 'week'
+  );
 
   const resetFilters = () => {
     setSearchText('');
     setStatusFilter('all');
     setOnlyBookedDays(false);
+    setViewType('matrix');
+    setPeriodMode('week');
+    setFilterOpen(false);
     pushToast('Đã đặt lại toàn bộ bộ lọc hiển thị.', 'info');
   };
 
@@ -352,17 +365,10 @@ function PublicEventsContent() {
             <div>
               <h1 className="ev-page-title">Lịch Mặt bằng Sự kiện</h1>
               <p className="ev-page-sub">
-                Tra cứu lịch trống và đặt chỗ 22 vị trí đặt Bàn, Booth &amp; Backdrop tại cơ sở chính IUH (12 vị trí Bàn/Booth · 10 vị trí Backdrop)
+                22 vị trí đặt Bàn, Booth &amp; Backdrop tại cơ sở chính IUH
               </p>
             </div>
             <div className="ev-header-actions">
-              <Link href="/su-kien/dang-ky/" className="ev-btn ev-btn-primary">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
-                  <line x1="12" y1="5" x2="12" y2="19" />
-                  <line x1="5" y1="12" x2="19" y2="12" />
-                </svg>
-                <span>Đăng ký mặt bằng</span>
-              </Link>
               <button
                 type="button"
                 className="ev-btn"
@@ -373,16 +379,15 @@ function PublicEventsContent() {
                   <line x1="8" y1="2" x2="8" y2="18" />
                   <line x1="16" y1="6" x2="16" y2="22" />
                 </svg>
-                <span>Sơ đồ 22 vị trí</span>
+                <span>Sơ đồ vị trí</span>
               </button>
-              <a
-                href={ICC_EVENT_DRIVE_FOLDER_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="ev-btn"
-              >
-                Kho Hồ sơ mẫu (Drive)
-              </a>
+              <Link href="/su-kien/dang-ky/" className="ev-btn ev-btn-primary">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                <span>Đăng ký mặt bằng</span>
+              </Link>
             </div>
           </div>
 
@@ -419,13 +424,186 @@ function PublicEventsContent() {
           <div className="ev-body">
             {activeTab === 'calendar' && (
               <>
+                <div className="ev-unified-toolbar">
+                  <div className="ev-tool-cluster">
+                    <div className="ev-seg" role="tablist" aria-label="Loại mặt bằng">
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={spaceCategory === 'ban_booth'}
+                        className={`ev-seg-btn ${spaceCategory === 'ban_booth' ? 'active' : ''}`}
+                        onClick={() => setSpaceCategory('ban_booth')}
+                      >
+                        Bàn / Booth
+                      </button>
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={spaceCategory === 'backdrop'}
+                        className={`ev-seg-btn ${spaceCategory === 'backdrop' ? 'active' : ''}`}
+                        onClick={() => setSpaceCategory('backdrop')}
+                      >
+                        Backdrop
+                      </button>
+                    </div>
+
+                    <div className="ev-seg" aria-label="Điều hướng khoảng thời gian">
+                      <button
+                        type="button"
+                        className="ev-seg-btn ev-seg-icon"
+                        onClick={() =>
+                          setAnchorDate(stepMatrixAnchorDate(anchorDate, periodMode, -1))
+                        }
+                        aria-label="Kỳ trước"
+                        title="Kỳ trước"
+                      >
+                        &lsaquo;
+                      </button>
+                      <span className="ev-seg-label">{periodLabel}</span>
+                      <button
+                        type="button"
+                        className="ev-seg-btn ev-seg-icon"
+                        onClick={() =>
+                          setAnchorDate(stepMatrixAnchorDate(anchorDate, periodMode, 1))
+                        }
+                        aria-label="Kỳ sau"
+                        title="Kỳ sau"
+                      >
+                        &rsaquo;
+                      </button>
+                    </div>
+
+                    <button
+                      type="button"
+                      className={`ev-btn ev-btn-compact ${anchorDate === todayIso ? 'is-today-active' : ''}`}
+                      onClick={() => setAnchorDate(todayIso)}
+                      title="Quay về hôm nay"
+                    >
+                      Hôm nay
+                    </button>
+                  </div>
+
+                  <div className="ev-tool-cluster ev-tool-right-cluster">
+                    <input
+                      type="search"
+                      className="ev-input ev-search-input"
+                      aria-label="Tìm đơn vị, vị trí hoặc mã hồ sơ"
+                      placeholder="Tìm đơn vị, vị trí, mã hồ sơ"
+                      value={searchText}
+                      onChange={(e) => setSearchText(e.target.value)}
+                    />
+
+                    <div className="ev-filter-pop-wrap" ref={filterPopoverRef}>
+                      <button
+                        type="button"
+                        className={`ev-btn ev-btn-compact ${filterOpen || hasSecondaryOverrides ? 'is-active-filter' : ''}`}
+                        aria-expanded={filterOpen}
+                        aria-haspopup="dialog"
+                        onClick={() => setFilterOpen((v) => !v)}
+                      >
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                          <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+                        </svg>
+                        <span>Bộ lọc &amp; hiển thị</span>
+                        {hasSecondaryOverrides && <span className="ev-filter-dot" aria-hidden="true" />}
+                      </button>
+
+                      {filterOpen && (
+                        <div className="ev-filter-popover" role="dialog" aria-label="Bộ lọc và tùy chọn hiển thị">
+                          <div className="ev-pop-section">
+                            <div className="ev-pop-label">Kiểu hiển thị</div>
+                            <div className="ev-seg ev-seg-full">
+                              <button
+                                type="button"
+                                className={`ev-seg-btn ${viewType === 'matrix' ? 'active' : ''}`}
+                                onClick={() => setViewType('matrix')}
+                              >
+                                Bảng lịch
+                              </button>
+                              <button
+                                type="button"
+                                className={`ev-seg-btn ${viewType === 'list' ? 'active' : ''}`}
+                                onClick={() => setViewType('list')}
+                              >
+                                Danh sách ({upcomingList.length})
+                              </button>
+                            </div>
+                          </div>
+
+                          <div className="ev-pop-section">
+                            <div className="ev-pop-label">Khoảng thời gian</div>
+                            <div className="ev-seg ev-seg-full">
+                              <button
+                                type="button"
+                                className={`ev-seg-btn ${periodMode === 'week' ? 'active' : ''}`}
+                                onClick={() => setPeriodMode('week')}
+                              >
+                                Theo tuần
+                              </button>
+                              <button
+                                type="button"
+                                className={`ev-seg-btn ${periodMode === 'month' ? 'active' : ''}`}
+                                onClick={() => setPeriodMode('month')}
+                              >
+                                Theo tháng
+                              </button>
+                            </div>
+                          </div>
+
+                          <div className="ev-pop-section">
+                            <label htmlFor="ev-status-filter" className="ev-pop-label">
+                              Trạng thái hồ sơ
+                            </label>
+                            <select
+                              id="ev-status-filter"
+                              className="ev-select"
+                              value={statusFilter}
+                              onChange={(e) => setStatusFilter(e.target.value as MatrixStatusFilter)}
+                            >
+                              <option value="all">Tất cả trạng thái</option>
+                              <option value="approved">Đã duyệt tổ chức</option>
+                              <option value="pending_group">Chờ duyệt / Trình BGH</option>
+                              <option value="holiday">Ngày nghỉ lễ / Khóa</option>
+                            </select>
+                          </div>
+
+                          <label className="ev-pop-check">
+                            <input
+                              type="checkbox"
+                              checked={onlyBookedDays}
+                              onChange={(e) => setOnlyBookedDays(e.target.checked)}
+                            />
+                            <span>Chỉ hiện ngày có lịch</span>
+                          </label>
+
+                          <div className="ev-pop-foot">
+                            <button
+                              type="button"
+                              className="ev-inline-link-btn"
+                              onClick={resetFilters}
+                            >
+                              Đặt lại
+                            </button>
+                            <button
+                              type="button"
+                              className="ev-btn ev-btn-sm ev-btn-primary"
+                              onClick={() => setFilterOpen(false)}
+                            >
+                              Áp dụng
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
                 <SupportBannerStack
                   todayIso={todayIso}
                   dataNotice={dataNotice}
                   periodEmptyButFutureHasSlots={periodEmptyButFutureHasSlots}
                   nextUpcomingSlot={nextUpcomingSlot}
                   futureCount={futureCount}
-                  notificationConfig={notificationConfig}
                   onJumpToNextUpcoming={(iso, cat) => {
                     setSpaceCategory(cat);
                     setAnchorDate(iso);
@@ -434,62 +612,8 @@ function PublicEventsContent() {
                       'success'
                     );
                   }}
-                  onOpenMap={() => setMapOpen(true)}
                   onOpenRules={() => setActiveTab('rules')}
-                  onCopyContact={handleCopyText}
                 />
-
-                <div className="ev-toolbar">
-                  <div className="ev-filter-group">
-                    <input
-                      type="search"
-                      className="ev-input ev-search-input"
-                      aria-label="Tìm theo tên đơn vị, vị trí hoặc mã hồ sơ"
-                      placeholder="Tìm doanh nghiệp, vị trí, mã..."
-                      value={searchText}
-                      onChange={(e) => setSearchText(e.target.value)}
-                    />
-
-                    <select
-                      className="ev-select ev-select-inline"
-                      aria-label="Lọc theo trạng thái xử lý"
-                      value={statusFilter}
-                      onChange={(e) => setStatusFilter(e.target.value as MatrixStatusFilter)}
-                    >
-                      <option value="all">Tất cả trạng thái</option>
-                      <option value="approved">Đã duyệt tổ chức</option>
-                      <option value="pending_group">Chờ duyệt / Trình BGH</option>
-                      <option value="holiday">Ngày nghỉ lễ / Khóa</option>
-                    </select>
-
-                    {hasActiveFilters && (
-                      <button
-                        type="button"
-                        className="ev-btn ev-btn-sm"
-                        onClick={resetFilters}
-                      >
-                        Đặt lại lọc
-                      </button>
-                    )}
-                  </div>
-
-                  <div className="ev-seg" aria-label="Kiểu hiển thị">
-                    <button
-                      type="button"
-                      className={`ev-seg-btn ${viewType === 'matrix' ? 'active' : ''}`}
-                      onClick={() => setViewType('matrix')}
-                    >
-                      Bảng Ngày x Địa điểm
-                    </button>
-                    <button
-                      type="button"
-                      className={`ev-seg-btn ${viewType === 'list' ? 'active' : ''}`}
-                      onClick={() => setViewType('list')}
-                    >
-                      Danh sách sự kiện ({upcomingList.length})
-                    </button>
-                  </div>
-                </div>
 
                 {loading ? (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: 8 }}>
@@ -512,6 +636,7 @@ function PublicEventsContent() {
                       onOnlyBookedDaysChange={setOnlyBookedDays}
                       searchQuery={searchText}
                       statusFilter={statusFilter}
+                      hideToolbar
                       onSelectRecord={(rec) => setSelectedSlot(rec)}
                       onSelectEmptyCell={(iso, locId) =>
                         router.push(`/su-kien/dang-ky/?date=${iso}&loc=${encodeURIComponent(locId)}`)
@@ -879,7 +1004,6 @@ function PublicEventsContent() {
         }}
       />
 
-      <ActionToastBar toast={toast} onDismiss={() => setToast(null)} />
       <PublicFooter />
     </div>
   );
