@@ -36,8 +36,9 @@
 }
 
 .iuh-logo-img {
-  height: 38px;
+  height: 50px;
   width: auto;
+  max-width: 100%;
   display: block;
   object-fit: contain;
 }
@@ -193,12 +194,26 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.14);
 }
 
-.iuh-footer-logo {
-  height: 44px;
-  width: auto;
-  display: block;
-  object-fit: contain;
-  margin-bottom: 16px;
+.iuh-footer-brand-copy {
+  margin-bottom: 14px;
+}
+
+.iuh-footer-uni {
+  margin: 0 0 3px;
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  color: #ffffff;
+}
+
+.iuh-footer-unit {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #fdb924;
 }
 
 .iuh-footer-meta {
@@ -294,6 +309,10 @@
     display: none;
   }
 
+  .iuh-logo-img {
+    height: 42px;
+  }
+
   .iuh-mobile-toggle {
     display: inline-flex;
   }
@@ -345,7 +364,7 @@
 
   .iuh-logo-img {
     height: auto;
-    max-height: 32px;
+    max-height: 38px;
     max-width: 100%;
     width: auto;
   }

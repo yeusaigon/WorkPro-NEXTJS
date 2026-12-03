@@ -24,6 +24,11 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-03] - TĂNG KÍCH THƯỚC LOGO HEADER & CHUYỂN FOOTER SANG DẠNG CHỮ THUẦN
+- **Tăng kích thước logo Header (`app/components/public-shell.css`)**: Nâng `.iuh-logo-img` lên `50 px` trên Desktop (`292.09 × 50 px`), `42 px` ở ngưỡng `<= 960 px` và `max-height: 38 px` (`222 × 38 px`) trên Mobile `<= 640 px` nhằm tăng sự uy tín, trang trọng mà vẫn giữ nguyên `0` tràn ngang.
+- **Bỏ logo hình ở Footer, giữ chữ nhận diện đơn vị (`app/components/PublicFooter.tsx`, `app/components/public-shell.css`)**: Thay `<img src="/assets/logo-icc-white.png" />` bằng cụm chữ rõ nét `.iuh-footer-brand-copy` gồm `TRƯỜNG ĐẠI HỌC CÔNG NGHIỆP TP. HỒ CHÍ MINH` (`.iuh-footer-uni`, trắng `#ffffff`) và `TRUNG TÂM THÔNG TIN - TRUYỀN THÔNG (ICC)` (`.iuh-footer-unit`, vàng `#fdb924`).
+- **Kiểm chứng thực tế**: `npx eslint app/components/PublicFooter.tsx app/components/PublicHeader.tsx`, `npm run build` (`27/27` route) và `npx tsc --noEmit` đều Exit 0; kiểm tra trực tiếp `http://localhost:3000/` trên Desktop `1440x900` và Mobile `390x844` xác nhận logo Header hiển thị cân đối (`50 px` / `38 px`), Footer không còn thẻ `<img>` (`0`), `0` tràn ngang, `0` lỗi console và `0` lỗi HTTP localhost.
+
 ### [2026-12-03] - TRÌNH CHIẾU SLIDE ĐỒNG BỘ CHO PHÓNG SỰ ẢNH & HOẠT ĐỘNG MỚI NHẤT
 - **Nâng cấp khối `Phóng sự Ảnh & Hoạt động Mới nhất` thành Slide trình chiếu (`app/page.tsx`, `app/page.css`)**:
   - Đồng bộ top 5 hoạt động mới nhất giữa khung sân khấu nổi bật bên trái (tự động chuyển mỗi `5` giây, tạm dừng khi rê chuột hoặc focus, chuyển mượt theo hiệu ứng `iuh-slide-img-in`/`iuh-slide-copy-in`) và danh sách `Hoạt động gần đây` bên phải (hiển thị nhãn `Slide X/5` cùng viền Navy + vạch vàng đánh dấu mục đang chiếu).

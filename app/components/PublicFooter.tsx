@@ -12,12 +12,10 @@ export default function PublicFooter() {
       <div className="iuh-footer-inner">
         <div className="iuh-footer-grid">
           <div>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/assets/logo-icc-white.png"
-              alt="Trường Đại học Công nghiệp TP. Hồ Chí Minh - Trung tâm Thông tin Truyền thông"
-              className="iuh-footer-logo"
-            />
+            <div className="iuh-footer-brand-copy">
+              <p className="iuh-footer-uni">TRƯỜNG ĐẠI HỌC CÔNG NGHIỆP TP. HỒ CHÍ MINH</p>
+              <p className="iuh-footer-unit">TRUNG TÂM THÔNG TIN - TRUYỀN THÔNG (ICC)</p>
+            </div>
 
             <div className="iuh-footer-meta">
               <div className="iuh-footer-meta-row">
