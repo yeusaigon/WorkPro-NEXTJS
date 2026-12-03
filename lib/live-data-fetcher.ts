@@ -84,12 +84,26 @@ export async function fetchLiveJsonData<T>(
   const localUrl = `/data/${cleanName}${cacheBuster}`;
   const liveUrl = `${GITHUB_RAW_BASE}/${cleanName}${cacheBuster}`;
 
-  const localData = await fetchJsonWithTimeout<T[]>(localUrl, 3000, forceRefresh);
-  if (Array.isArray(localData) && localData.length > 0) {
-    memoryCache.set(cleanName, { data: localData, fetchedAt: Date.now() });
-    if (!forceRefresh) {
+  // Khi yêu cầu làm mới trực tiếp (forceRefresh), ưu tiên GitHub Raw mới nhất trước rồi mới fallback static local
+  if (forceRefresh) {
+    const liveData = await fetchJsonWithTimeout<T[]>(liveUrl, 4500, true);
+    if (Array.isArray(liveData) && liveData.length > 0) {
+      memoryCache.set(cleanName, { data: liveData, fetchedAt: Date.now() });
+      return liveData;
+    }
+    const localData = await fetchJsonWithTimeout<T[]>(localUrl, 3000, true);
+    if (Array.isArray(localData) && localData.length > 0) {
+      memoryCache.set(cleanName, { data: localData, fetchedAt: Date.now() });
       return localData;
     }
+    return [];
+  }
+
+  // Nạp tức thì từ tệp nội bộ cho lần render đầu tiên
+  const localData = await fetchJsonWithTimeout<T[]>(localUrl, 3000, false);
+  if (Array.isArray(localData) && localData.length > 0) {
+    memoryCache.set(cleanName, { data: localData, fetchedAt: Date.now() });
+    return localData;
   }
 
   const liveData = await fetchJsonWithTimeout<T[]>(liveUrl, 3500, true);
@@ -98,7 +112,7 @@ export async function fetchLiveJsonData<T>(
     return liveData;
   }
 
-  return Array.isArray(localData) ? localData : [];
+  return [];
 }
 
 function decodeHtmlEntities(text: string): string {
@@ -298,22 +312,31 @@ export async function fetchLiveSheetWeeks(
   return ICC_WEEKS_CATALOG;
 }
 
-function getLocalTodayIso(): string {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, "0");
-  const d = String(now.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
+function getVietnamTodayIso(): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}
+
+function getVietnamNowDate(): Date {
+  const iso = getVietnamTodayIso();
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(y, m - 1, d, 12, 0, 0);
 }
 
 /**
- * Fetch exact photography & work-schedule events for TODAY from Google Sheet
+ * Fetch exact photography & work-schedule events for TODAY (Vietnam time) from Google Sheet
  * Exposes ONLY public fields (title, exact timeLabel, location) without staff assignments.
  */
-export async function fetchTodayPhotographyEvents(): Promise<TodayPhotographyResult> {
-  const todayIso = getLocalTodayIso();
-  const weeks = await fetchLiveSheetWeeks();
-  const currentWeek = findWeekByDate(new Date(), weeks);
+export async function fetchTodayPhotographyEvents(
+  options: { forceRefresh?: boolean } = {}
+): Promise<TodayPhotographyResult> {
+  const todayIso = getVietnamTodayIso();
+  const weeks = await fetchLiveSheetWeeks({ forceRefresh: options.forceRefresh ?? true });
+  const currentWeek = findWeekByDate(getVietnamNowDate(), weeks);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 8000);
 
@@ -330,7 +353,11 @@ export async function fetchTodayPhotographyEvents(): Promise<TodayPhotographyRes
         dateIso: todayIso,
         weekName: currentWeek.name,
         events: [],
-        syncedAt: new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }),
+        syncedAt: new Date().toLocaleTimeString("vi-VN", {
+          timeZone: "Asia/Ho_Chi_Minh",
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
         isLive: false,
       };
     }
@@ -351,7 +378,11 @@ export async function fetchTodayPhotographyEvents(): Promise<TodayPhotographyRes
       dateIso: todayIso,
       weekName: currentWeek.name,
       events: todayEvents,
-      syncedAt: new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }),
+      syncedAt: new Date().toLocaleTimeString("vi-VN", {
+        timeZone: "Asia/Ho_Chi_Minh",
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
       isLive: true,
     };
   } catch {
@@ -359,7 +390,11 @@ export async function fetchTodayPhotographyEvents(): Promise<TodayPhotographyRes
       dateIso: todayIso,
       weekName: currentWeek.name,
       events: [],
-      syncedAt: new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }),
+      syncedAt: new Date().toLocaleTimeString("vi-VN", {
+        timeZone: "Asia/Ho_Chi_Minh",
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
       isLive: false,
     };
   } finally {

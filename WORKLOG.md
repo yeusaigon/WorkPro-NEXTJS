@@ -24,6 +24,14 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-03] - TỐI ƯU ĐỒNG BỘ MÔI TRƯỜNG LIVE (`job.appsviet.com` -> `ketnoi.iuh.edu.vn`)
+1. **Service Worker an toàn cho tên miền Live ([public/sw.js](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/public/sw.js))**:
+   - Nâng phiên bản cache lên `icc-portal-cache-v6` và cập nhật danh sách pre-cache (thay `/login/` bằng `/led-nha-h/`, `/su-kien/`, `/su-kien/dang-ky/`) để tự động dọn cache cũ trên trình duyệt người dùng.
+   - Chặn triệt để việc Service Worker can thiệp các request chéo tên miền (`icc.iuh.edu.vn/web/wp-json`, Google Sheet CSV, GitHub Raw, Firestore, EmailJS) và ép mạng ưu tiên trước cho `/data/*.json`.
+2. **Chuẩn hóa Múi giờ Việt Nam & Nguồn đồng bộ ưu tiên Live ([lib/live-data-fetcher.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/live-data-fetcher.ts), [lib/event-booking-constants.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/event-booking-constants.ts), [app/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.tsx))**:
+   - Khóa `getTodayIso()` và `fetchTodayPhotographyEvents()` theo múi giờ `Asia/Ho_Chi_Minh` để hiển thị chính xác ngày Việt Nam bất kể vị trí máy khách.
+   - Khi đồng bộ làm mới (`forceRefresh: true`), ưu tiên tải `sheet_weeks.json` từ GitHub Raw và gọi trực tiếp API WordPress / Google Sheet `no-store`; xác thực CORS `HTTP 200` cho cả `https://job.appsviet.com` lẫn `https://ketnoi.iuh.edu.vn`, và `out/` không chứa `localhost:3000`.
+
 ### [2026-12-03] - KHAI THÁC MÀN HÌNH LED NHÀ H (/led-nha-h/), SỰ KIỆN NHIẾP ẢNH HÔM NAY & ĐỒNG BỘ TỨC THỜI CỔNG ICC
 1. **Dịch vụ Công khai & Quản lý Khai thác Màn hình LED Nhà H (Phòng Truyền thống)**:
    - Xây dựng [lib/led-booking-constants.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/led-booking-constants.ts) và [lib/led-booking-service.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/led-booking-service.ts) tách biệt hoàn toàn với phân hệ Sự kiện Doanh nghiệp (`/su-kien/`): chuẩn hóa thông số từ tài liệu kỹ thuật `.docx` (`MHL lớn 3328×768 px`, khe `Phần Alu`, `MHL nhỏ 3328×64 px`, file ghép tổng bắt buộc `3328×832 px`), quy tắc chống lệch bán kính cong $R$ và kiểm tra trùng khung giờ.

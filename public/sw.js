@@ -1,5 +1,12 @@
-const CACHE_NAME = 'aworkpro-cache-v5';
-const urlsToCache = ['/', '/login/', '/admin/', '/admin/dashboard/', '/admin/journal/', '/admin/templates/', '/admin/settings/', '/admin/report/', '/logo.svg', '/manifest.json'];
+const CACHE_NAME = 'icc-portal-cache-v6';
+const urlsToCache = [
+  '/',
+  '/su-kien/',
+  '/su-kien/dang-ky/',
+  '/led-nha-h/',
+  '/logo.svg',
+  '/manifest.json',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -13,13 +20,25 @@ self.addEventListener('fetch', (event) => {
   }
 
   const requestUrl = new URL(event.request.url);
+
+  // Không can thiệp các request chéo tên miền (Google Sheet, icc.iuh.edu.vn, GitHub Raw, Firestore)
+  if (requestUrl.origin !== self.location.origin) {
+    return;
+  }
+
+  // Dữ liệu JSON nội bộ luôn ưu tiên mạng trước để không giữ bản cũ khi deploy/sync
+  if (requestUrl.pathname.startsWith('/data/')) {
+    event.respondWith(
+      fetch(event.request, { cache: 'no-store' }).catch(() => caches.match(event.request)),
+    );
+    return;
+  }
+
   const isHtmlRequest =
     event.request.mode === 'navigate' ||
     event.request.headers.get('accept')?.includes('text/html');
   const isStaticAsset =
     requestUrl.pathname.startsWith('/_next/static/') ||
-    requestUrl.pathname.endsWith('.js') ||
-    requestUrl.pathname.endsWith('.css') ||
     requestUrl.pathname.endsWith('.woff2');
 
   if (isHtmlRequest) {

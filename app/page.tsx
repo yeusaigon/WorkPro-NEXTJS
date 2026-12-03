@@ -101,7 +101,7 @@ export default function HomePage() {
         setAlbumsLoading(false);
       });
 
-    fetchTodayPhotographyEvents()
+    fetchTodayPhotographyEvents({ forceRefresh })
       .then((res) => {
         setTodayPhotoEvents(res.events);
         setTodayWeekName(res.weekName);
@@ -117,6 +117,7 @@ export default function HomePage() {
     let mounted = true;
     const rafId = requestAnimationFrame(() => {
       const formatted = new Intl.DateTimeFormat('vi-VN', {
+        timeZone: 'Asia/Ho_Chi_Minh',
         weekday: 'long',
         day: '2-digit',
         month: '2-digit',
@@ -136,7 +137,7 @@ export default function HomePage() {
       })
       .catch(() => undefined);
 
-    syncAllLiveFeeds(false);
+    syncAllLiveFeeds(true);
 
     // Tự động đồng bộ liên tục mỗi 3 phút và ngay khi quay lại tab
     const intervalId = setInterval(() => {
