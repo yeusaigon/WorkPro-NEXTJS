@@ -30,9 +30,16 @@ function PublicEventsContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const initialRef = searchParams.get('ref') || '';
+  const initialTab = searchParams.get('tab');
   const todayIso = getTodayIso();
 
-  const [activeTab, setActiveTab] = useState<PublicTab>(initialRef ? 'lookup' : 'calendar');
+  const [activeTab, setActiveTab] = useState<PublicTab>(
+    initialRef || initialTab === 'lookup'
+      ? 'lookup'
+      : initialTab === 'rules'
+      ? 'rules'
+      : 'calendar'
+  );
   const [spaceCategory, setSpaceCategory] = useState<EventSpaceCategory>('ban_booth');
   const [periodMode, setPeriodMode] = useState<MatrixPeriodMode>('week');
   const [anchorDate, setAnchorDate] = useState<string>(todayIso);
@@ -92,6 +99,19 @@ function PublicEventsContent() {
       setLookupLoading(false);
     }
   };
+
+  useEffect(() => {
+    const target: PublicTab =
+      initialRef || initialTab === 'lookup'
+        ? 'lookup'
+        : initialTab === 'rules'
+        ? 'rules'
+        : 'calendar';
+    const rafId = requestAnimationFrame(() => {
+      setActiveTab(target);
+    });
+    return () => cancelAnimationFrame(rafId);
+  }, [initialRef, initialTab]);
 
   useEffect(() => {
     if (!initialRef) return;

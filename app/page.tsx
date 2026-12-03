@@ -7,7 +7,7 @@ import PublicHeader from '@/app/components/PublicHeader';
 import PublicFooter from '@/app/components/PublicFooter';
 import RevealSection from '@/app/components/RevealSection';
 import { IuhRosetteIcon, IuhThreeArrowsSvg } from '@/app/components/IuhMotifs';
-import { fetchLiveIccAlbums } from '@/lib/live-data-fetcher';
+import { fetchLiveIccAlbums, fetchLiveJsonData } from '@/lib/live-data-fetcher';
 import { subscribePublicEventSlotsWithFallback } from '@/lib/event-booking-service';
 import {
   ICC_EVENT_DRIVE_FOLDER_URL,
@@ -33,9 +33,32 @@ const DEFAULT_LATEST_ALBUM: ICCPhotoAlbum = {
   photo_count: 771,
 };
 
+function RecentAlbumThumb({ album }: { album: ICCPhotoAlbum }) {
+  const [src, setSrc] = useState(
+    album.thumbnail || album.cover_image || '/images/latest-event-cover.jpg'
+  );
+
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt={album.title}
+      loading="lazy"
+      onError={() => {
+        if (album.cover_image && src !== album.cover_image) {
+          setSrc(album.cover_image);
+        } else if (src !== '/images/latest-event-cover.jpg') {
+          setSrc('/images/latest-event-cover.jpg');
+        }
+      }}
+    />
+  );
+}
+
 export default function HomePage() {
   const [copiedLink, setCopiedLink] = useState(false);
   const [albums, setAlbums] = useState<ICCPhotoAlbum[]>([DEFAULT_LATEST_ALBUM]);
+  const [albumsLoading, setAlbumsLoading] = useState(true);
   const [totalAlbums, setTotalAlbums] = useState<number>(903);
   const [imgSrc, setImgSrc] = useState<string>(
     DEFAULT_LATEST_ALBUM.thumbnail || '/images/latest-event-cover.jpg'
@@ -45,6 +68,19 @@ export default function HomePage() {
 
   useEffect(() => {
     let mounted = true;
+
+    // Nạp ngay snapshot nội bộ để tránh khung trống, sau đó cập nhật ngầm từ Cổng ICC
+    fetchLiveJsonData<ICCPhotoAlbum>('icc_photos.json')
+      .then((localAlbums) => {
+        if (!mounted || localAlbums.length === 0) return;
+        setAlbums(localAlbums);
+        setTotalAlbums(localAlbums.length);
+        const first = localAlbums[0];
+        setImgSrc(first.thumbnail || first.cover_image || '/images/latest-event-cover.jpg');
+        setAlbumsLoading(false);
+      })
+      .catch(() => undefined);
+
     fetchLiveIccAlbums()
       .then(({ albums: fetched, totalCount }) => {
         if (!mounted) return;
@@ -55,7 +91,11 @@ export default function HomePage() {
           setImgSrc(newest.thumbnail || newest.cover_image || '/images/latest-event-cover.jpg');
         }
       })
-      .catch(() => undefined);
+      .catch(() => undefined)
+      .finally(() => {
+        if (mounted) setAlbumsLoading(false);
+      });
+
     return () => {
       mounted = false;
     };
@@ -97,6 +137,8 @@ export default function HomePage() {
     ? 'Buổi sáng'
     : 'icc.iuh.edu.vn';
 
+  const showSideFeed = albumsLoading || recentAlbums.length > 0;
+
   return (
     <div className="iuh-portal-root">
       <PublicHeader />
@@ -113,17 +155,10 @@ export default function HomePage() {
 
         <div className="iuh-hero-inner">
           <div className="iuh-hero-copy">
-            <div className="iuh-hero-kicker">
-              <span className="iuh-kicker-bar" aria-hidden="true" />
-              <span>Trung tâm Thông tin - Truyền thông (ICC)</span>
-            </div>
-
-            <h1 className="iuh-hero-title">
-              Trạm Truyền thông &amp; Điều phối Sự kiện IUH
-            </h1>
+            <h1 className="iuh-hero-title">Trạm Truyền thông ICC</h1>
 
             <p className="iuh-hero-desc">
-              Tra cứu lịch sử dụng mặt bằng theo ngày, nộp hồ sơ sự kiện doanh nghiệp (QĐ 919) và xem thư viện ảnh hoạt động Trường.
+              Tra cứu lịch mặt bằng sự kiện (QĐ 919) và thư viện phóng sự ảnh Trường Đại học Công nghiệp TP.HCM.
             </p>
 
             <div className="iuh-hero-actions">
@@ -135,16 +170,6 @@ export default function HomePage() {
                   <line x1="9" y1="15" x2="15" y2="15" />
                 </svg>
                 <span>Đăng ký sự kiện</span>
-              </Link>
-
-              <Link href="/su-kien/" className="iuh-btn-outline-light">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                  <rect x="3" y="4" width="18" height="18" rx="2" />
-                  <line x1="16" y1="2" x2="16" y2="6" />
-                  <line x1="8" y1="2" x2="8" y2="6" />
-                  <line x1="3" y1="10" x2="21" y2="10" />
-                </svg>
-                <span>Xem lịch mặt bằng</span>
               </Link>
 
               <a
@@ -160,12 +185,9 @@ export default function HomePage() {
 
           <aside className="iuh-hero-widget" aria-label="Lịch mặt bằng sắp diễn ra">
             <div className="iuh-widget-head">
-              <div>
-                <span className="iuh-widget-tag">QĐ 919/QĐ-ĐHCN</span>
-                <h2 className="iuh-widget-title">Lịch mặt bằng sắp diễn ra</h2>
-              </div>
+              <h2 className="iuh-widget-title">Lịch mặt bằng sắp diễn ra</h2>
               <Link href="/su-kien/" className="iuh-widget-more">
-                Xem đầy đủ
+                Xem tất cả
               </Link>
             </div>
 
@@ -178,7 +200,7 @@ export default function HomePage() {
                 </>
               ) : upcomingEvents.length === 0 ? (
                 <div className="iuh-widget-empty">
-                  Chưa có lịch mới từ hôm nay. Mời xem toàn bộ lịch tại{' '}
+                  Chưa có lịch mới từ hôm nay. Mời tra cứu toàn bộ tại{' '}
                   <Link href="/su-kien/">Lịch mặt bằng</Link>.
                 </div>
               ) : (
@@ -253,7 +275,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="iuh-media-grid">
+            <div className={`iuh-media-grid ${showSideFeed ? '' : 'is-single'}`}>
               <article className="iuh-featured-album">
                 <div className="iuh-featured-thumb-wrap">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -326,53 +348,45 @@ export default function HomePage() {
                 </div>
               </article>
 
-              <aside className="iuh-recent-feed">
-                <div className="iuh-recent-head">
-                  <h3>Hoạt động gần đây</h3>
-                  <span>Cổng ICC</span>
-                </div>
+              {showSideFeed && (
+                <aside className="iuh-recent-feed">
+                  <div className="iuh-recent-head">
+                    <h3>Hoạt động gần đây</h3>
+                  </div>
 
-                <div className="iuh-recent-list">
-                  {recentAlbums.length === 0 ? (
-                    <div className="iuh-recent-fallback">
-                      <a
-                        href="https://icc.iuh.edu.vn/web/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="iuh-btn-secondary"
-                      >
-                        Xem danh sách trên icc.iuh.edu.vn
-                      </a>
-                    </div>
-                  ) : (
-                    recentAlbums.map((item) => (
-                      <a
-                        key={item.id}
-                        href={item.web_link || item.photo_link || 'https://icc.iuh.edu.vn/web/'}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="iuh-recent-item"
-                      >
-                        <div className="iuh-recent-thumb-box">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={item.thumbnail || item.cover_image || '/images/latest-event-cover.jpg'}
-                            alt={item.title}
-                            loading="lazy"
-                          />
-                        </div>
-                        <div className="iuh-recent-copy">
-                          <div className="iuh-recent-meta">
-                            <span>{item.display_date}</span>
-                            {item.photo_count ? <span>{item.photo_count} ảnh</span> : null}
+                  <div className="iuh-recent-list">
+                    {albumsLoading ? (
+                      <>
+                        <div className="wp-skeleton" style={{ height: 68 }} />
+                        <div className="wp-skeleton" style={{ height: 68 }} />
+                        <div className="wp-skeleton" style={{ height: 68 }} />
+                        <div className="wp-skeleton" style={{ height: 68 }} />
+                      </>
+                    ) : (
+                      recentAlbums.map((item) => (
+                        <a
+                          key={item.id}
+                          href={item.web_link || item.photo_link || 'https://icc.iuh.edu.vn/web/'}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="iuh-recent-item"
+                        >
+                          <div className="iuh-recent-thumb-box">
+                            <RecentAlbumThumb album={item} />
                           </div>
-                          <h4 className="iuh-recent-title">{item.title}</h4>
-                        </div>
-                      </a>
-                    ))
-                  )}
-                </div>
-              </aside>
+                          <div className="iuh-recent-copy">
+                            <div className="iuh-recent-meta">
+                              <span>{item.display_date}</span>
+                              {item.photo_count ? <span>{item.photo_count} ảnh</span> : null}
+                            </div>
+                            <h4 className="iuh-recent-title">{item.title}</h4>
+                          </div>
+                        </a>
+                      ))
+                    )}
+                  </div>
+                </aside>
+              )}
             </div>
           </div>
         </section>

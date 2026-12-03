@@ -24,6 +24,16 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-03] - HOÀN THIỆN TINH GỌN VÒNG 2: "TRẠM TRUYỀN THÔNG ICC", XÓA TRÙNG LẶP FOOTER & TỐI ƯU NẠP DỮ LIỆU ẢNH
+1. **Định danh Ngắn gọn "Trạm Truyền thông ICC" & Tối ưu Hero ([app/layout.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/layout.tsx), [app/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.tsx), [app/page.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.css))**:
+   - Đổi tên trang & `h1` thành **Trạm Truyền thông ICC** (1 dòng sắc nét), gỡ badge kicker lặp tên đơn vị trên Hero, gỡ thẻ pill `QĐ 919/QĐ-ĐHCN` thừa trong widget Lịch mặt bằng và thu gọn nút Hero còn 2 hành động thực chất (`Đăng ký sự kiện`, `Kho Biểu mẫu (Drive)`).
+2. **Xử lý Triệt để Footer Trùng lặp ([PublicFooter.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/components/PublicFooter.tsx), [public-shell.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/components/public-shell.css), [app/su-kien/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/su-kien/page.tsx))**:
+   - Xóa bỏ 2 dòng chữ tên trường/đơn vị lặp ngay dưới logo trắng-vàng ở Footer.
+   - Cơ cấu lại cột **Hỗ trợ & Quy chế** (`/su-kien/?tab=lookup`, `/su-kien/?tab=rules`, Google Drive) và **Hệ thống IUH** (`iuh.edu.vn`, `icc.iuh.edu.vn/web/`, `eoffice.iuh.edu.vn`, `anhtotnghiep.iuh.link`): không còn bất kỳ liên kết nào trùng nhau trong Footer hoặc trùng với Header. Đồng thời hỗ trợ deep-link `?tab=lookup` và `?tab=rules` ngay trên `/su-kien/`.
+3. **Nạp Tức thì Kho Ảnh 900+ Album ([lib/live-data-fetcher.ts](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/lib/live-data-fetcher.ts))**:
+   - Ưu tiên nạp ngay snapshot `/data/icc_photos.json` trước khi đồng bộ WordPress API ở chế độ nền, giúp khối **Hoạt động gần đây** trên Trang chủ hiển thị tức thì 4 phóng sự ảnh thật thay vì khoảng trống chờ mạng.
+   - Kiểm chứng `npx eslint` (0 lỗi), `npm run build` (`25/25` trang), `npx tsc --noEmit` (Exit 0) và kiểm tra trình duyệt Desktop `1440px` + Mobile `390px` (0 tràn ngang, 0 lỗi console/HTTP nội bộ).
+
 ### [2026-12-03] - TINH GIẢN TOÀN SITE: FONT `SF PRO DISPLAY`, BỎ TOPBAR & ĐỊNH DANH "TRẠM TRUYỀN THÔNG & ĐIỀU PHỐI SỰ KIỆN IUH"
 1. **Font chữ chính thức `SF Pro Display` (QĐ 3186/QĐ-ĐHCN) & Định danh Trang**:
    - Nén tối ưu 4 trọng số `SFProDisplay-{Regular,Medium,Semibold,Bold}.otf` sang `.woff2` (tổng 79 KB) vào `public/fonts/`, khai báo `@font-face` tại [globals.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/globals.css) và gỡ bỏ `Bai Jamjuree` khỏi [layout.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/layout.tsx).

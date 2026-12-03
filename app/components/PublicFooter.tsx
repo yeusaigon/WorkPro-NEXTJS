@@ -15,11 +15,9 @@ export default function PublicFooter() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/assets/logo-icc-white.png"
-              alt="Trung tâm Thông tin - Truyền thông IUH"
+              alt="Trường Đại học Công nghiệp TP. Hồ Chí Minh - Trung tâm Thông tin Truyền thông"
               className="iuh-footer-logo"
             />
-            <p className="iuh-footer-org">TRƯỜNG ĐẠI HỌC CÔNG NGHIỆP THÀNH PHỐ HỒ CHÍ MINH</p>
-            <p className="iuh-footer-unit">TRUNG TÂM THÔNG TIN - TRUYỀN THÔNG (ICC)</p>
 
             <div className="iuh-footer-meta">
               <div className="iuh-footer-meta-row">
@@ -28,7 +26,7 @@ export default function PublicFooter() {
                   <circle cx="12" cy="10" r="3" />
                 </svg>
                 <span>
-                  Tầng 4, Tòa nhà T · 12 Nguyễn Văn Bảo, phường Hạnh Thông, Thành phố Hồ Chí Minh
+                  Tầng 4, Tòa nhà T · 12 Nguyễn Văn Bảo, phường Hạnh Thông, TP. Hồ Chí Minh
                 </span>
               </div>
               <div className="iuh-footer-meta-row">
@@ -36,7 +34,7 @@ export default function PublicFooter() {
                   <path strokeLinecap="round" strokeLinejoin="round" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" />
                 </svg>
                 <span>
-                  Điện thoại: <a href="tel:02838940390">0283.8940.390</a> (máy lẻ 829)
+                  <a href="tel:02838940390">0283.8940.390</a> (máy lẻ 829)
                 </span>
               </div>
               <div className="iuh-footer-meta-row">
@@ -45,52 +43,45 @@ export default function PublicFooter() {
                   <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                 </svg>
                 <span>
-                  Email: <a href="mailto:dhcn@iuh.edu.vn">dhcn@iuh.edu.vn</a>
+                  <a href="mailto:dhcn@iuh.edu.vn">dhcn@iuh.edu.vn</a>
                 </span>
               </div>
             </div>
           </div>
 
           <div>
-            <h4 className="iuh-footer-col-title">Dịch vụ Trực tuyến</h4>
+            <h4 className="iuh-footer-col-title">Hỗ trợ &amp; Quy chế</h4>
             <ul className="iuh-footer-links">
               <li>
-                <Link href="/su-kien/">Lịch mặt bằng sự kiện (Nhà H, D, E4, A7)</Link>
+                <Link href="/su-kien/?tab=lookup">Tra cứu hồ sơ theo mã</Link>
               </li>
               <li>
-                <Link href="/su-kien/dang-ky/">Đăng ký phối hợp tổ chức sự kiện (QĐ 919)</Link>
-              </li>
-              <li>
-                <Link href="/su-kien/">Tra cứu tình trạng hồ sơ sự kiện</Link>
+                <Link href="/su-kien/?tab=rules">Quy chế sự kiện (QĐ 919)</Link>
               </li>
               <li>
                 <a href={ICC_EVENT_DRIVE_FOLDER_URL} target="_blank" rel="noopener noreferrer">
-                  Kho Biểu mẫu &amp; Hồ sơ sự kiện (Drive)
+                  Kho Biểu mẫu (Google Drive)
                 </a>
               </li>
             </ul>
           </div>
 
           <div>
-            <h4 className="iuh-footer-col-title">Hệ sinh thái Cổng IUH</h4>
+            <h4 className="iuh-footer-col-title">Hệ thống IUH</h4>
             <ul className="iuh-footer-links">
               <li>
                 <a href="https://www.iuh.edu.vn" target="_blank" rel="noopener noreferrer">
-                  Cổng Thông tin Điện tử IUH (iuh.edu.vn)
+                  Cổng Thông tin IUH (iuh.edu.vn)
                 </a>
               </li>
               <li>
                 <a href="https://icc.iuh.edu.vn/web/" target="_blank" rel="noopener noreferrer">
-                  Trang Tin tức &amp; Hoạt động ICC
+                  Trang Thông tin ICC (icc.iuh.edu.vn)
                 </a>
               </li>
               <li>
-                <a
-                  href="https://icc.iuh.edu.vn/web/he-thong-nhan-dien-thuong-hieu/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Bộ Nhận diện Thương hiệu IUH 2025
+                <a href="https://eoffice.iuh.edu.vn" target="_blank" rel="noopener noreferrer">
+                  Văn phòng Điện tử (E-Office)
                 </a>
               </li>
               <li>
@@ -99,7 +90,7 @@ export default function PublicFooter() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Cổng Tra cứu Ảnh Tốt nghiệp
+                  Tra cứu Ảnh Tốt nghiệp
                 </a>
               </li>
             </ul>
@@ -107,7 +98,7 @@ export default function PublicFooter() {
         </div>
 
         <div className="iuh-footer-bottom">
-          <span>Trạm Truyền thông &amp; Điều phối Sự kiện IUH</span>
+          <span>Trạm Truyền thông ICC</span>
           <span>
             &copy; {year} Trung tâm Thông tin - Truyền thông (ICC) IUH · Phát triển bởi Phan Minh Trí (
             <a href="https://www.appsviet.com/" target="_blank" rel="noopener noreferrer">

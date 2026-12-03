@@ -52,7 +52,7 @@ export default function PublicHeader() {
   return (
     <header className="iuh-site-header">
       <div className="iuh-site-header-inner">
-        <Link href="/" className="iuh-logo-link" aria-label="Về trang chủ Trạm Truyền thông & Điều phối Sự kiện IUH">
+        <Link href="/" className="iuh-logo-link" aria-label="Về trang chủ Trạm Truyền thông ICC">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/brand/logo-icc-web.png"

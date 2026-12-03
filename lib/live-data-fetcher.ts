@@ -59,23 +59,25 @@ export async function fetchLiveJsonData<T>(
   }
 
   const cacheBuster = forceRefresh ? `?_t=${Date.now()}` : "";
+  const localUrl = `/data/${cleanName}${cacheBuster}`;
   const liveUrl = `${GITHUB_RAW_BASE}/${cleanName}${cacheBuster}`;
-  const liveData = await fetchJsonWithTimeout<T[]>(liveUrl, 4500);
 
+  // Nạp tức thì dữ liệu đóng gói nội bộ trước để tránh màn hình chờ khi CDN chậm/ngoại tuyến
+  const localData = await fetchJsonWithTimeout<T[]>(localUrl, 2500);
+  if (Array.isArray(localData) && localData.length > 0) {
+    memoryCache.set(cleanName, { data: localData, fetchedAt: Date.now() });
+    if (!forceRefresh) {
+      return localData;
+    }
+  }
+
+  const liveData = await fetchJsonWithTimeout<T[]>(liveUrl, 2500);
   if (Array.isArray(liveData) && liveData.length > 0) {
     memoryCache.set(cleanName, { data: liveData, fetchedAt: Date.now() });
     return liveData;
   }
 
-  // Transparent fallback to local static file
-  const localUrl = `/data/${cleanName}?_t=${Date.now()}`;
-  const localData = await fetchJsonWithTimeout<T[]>(localUrl, 5000);
-  if (Array.isArray(localData)) {
-    memoryCache.set(cleanName, { data: localData, fetchedAt: Date.now() });
-    return localData;
-  }
-
-  return [];
+  return Array.isArray(localData) ? localData : [];
 }
 
 function decodeHtmlEntities(text: string): string {
@@ -125,7 +127,7 @@ export async function fetchLiveIccAlbums(options: { forceRefresh?: boolean } = {
 
   const wpPromise = (async () => {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 5000);
+    const timer = setTimeout(() => controller.abort(), 1800);
     try {
       const res = await fetch(ICC_WP_PHOTO_API, { signal: controller.signal });
       if (!res.ok) return null;
