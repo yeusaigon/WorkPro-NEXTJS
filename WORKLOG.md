@@ -24,6 +24,12 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-03] - ĐỒNG BỘ CHUYỂN ĐỘNG MƯỢT LIQUID GLASS & HOVER INTENT CHO MEGA MENU
+- **Mở/đóng êm theo chuẩn `--ease-out-expo` & Hover Intent `160ms`** ([PublicHeader.tsx](app/components/PublicHeader.tsx), [public-shell.css](app/components/public-shell.css)):
+  - Chuyển 4 nút nhóm trên Desktop (`.iuh-nav-trigger`) sang `<button>` thống nhất hỗ trợ Click Toggle tức thì và Hover Intent (`160ms` mở, `160ms` đóng khi rời chuột; chuyển giữa các nhóm khi đang mở có độ trễ `0ms`), loại bỏ hoàn toàn tình trạng bật bất ngờ khi lướt chuột ngang qua Header.
+  - Giữ `.iuh-mega-bridge` trong DOM với hiệu ứng transition 2 chiều (`opacity`, `transform: translateY(-8px) scale(0.985)`, `visibility`, đường cong `cubic-bezier(0.16, 1, 0.3, 1)` 220–260ms) giúp cả lúc mở và đóng đều mượt mà không giật cục.
+  - Đồng bộ hiệu ứng trượt `grid-template-rows: 0fr -> 1fr` (240–280ms `--ease-out-expo`) cho `.iuh-mobile-drawer-wrap` và 4 nhóm Accordion `.iuh-mobile-acc-panel` trên Mobile, kèm hỗ trợ `prefers-reduced-motion: reduce`.
+
 ### [2026-12-03] - TÁI CẤU TRÚC ĐIỀU HƯỚNG THÀNH MEGA MENU 4 NHÓM & TINH GỌN TRANG CHỦ
 - **Bỏ nút `Trang chủ` thừa & nâng cấp thành Mega Menu thông minh** ([PublicHeader.tsx](app/components/PublicHeader.tsx), [public-shell.css](app/components/public-shell.css)):
   - Loại bỏ mục `Trang chủ` khỏi thanh điều hướng chính vì nhấn vào Logo IUH–ICC ở Header đã điều hướng về `/`.

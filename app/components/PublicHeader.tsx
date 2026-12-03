@@ -46,6 +46,52 @@ export default function PublicHeader() {
   });
   const [user, setUser] = useState<User | null>(null);
   const navRef = useRef<HTMLElement>(null);
+  const openTimerRef = useRef<number | null>(null);
+  const closeTimerRef = useRef<number | null>(null);
+
+  const clearHoverTimers = () => {
+    if (openTimerRef.current !== null) {
+      window.clearTimeout(openTimerRef.current);
+      openTimerRef.current = null;
+    }
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      if (openTimerRef.current !== null) window.clearTimeout(openTimerRef.current);
+      if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
+    };
+  }, []);
+
+  const handleGroupMouseEnter = (groupId: string) => {
+    clearHoverTimers();
+    // Nếu đang có menu mở sẵn thì chuyển mượt sang nhóm mới, chưa mở thì trễ nhẹ 160ms tránh bật bất ngờ khi lướt chuột ngang
+    if (openDesktopGroup !== null) {
+      setOpenDesktopGroup(groupId);
+      return;
+    }
+    openTimerRef.current = window.setTimeout(() => {
+      setOpenDesktopGroup(groupId);
+      openTimerRef.current = null;
+    }, 160);
+  };
+
+  const handleGroupMouseLeave = () => {
+    clearHoverTimers();
+    closeTimerRef.current = window.setTimeout(() => {
+      setOpenDesktopGroup(null);
+      closeTimerRef.current = null;
+    }, 160);
+  };
+
+  const handleGroupClickToggle = (groupId: string) => {
+    clearHoverTimers();
+    setOpenDesktopGroup((prev) => (prev === groupId ? null : groupId));
+  };
 
   useEffect(() => {
     const auth = getFirebaseAuth();
@@ -358,92 +404,83 @@ export default function PublicHeader() {
               <div
                 key={group.id}
                 className={`iuh-nav-group ${isOpen ? 'is-open' : ''}`}
-                onMouseEnter={() => setOpenDesktopGroup(group.id)}
-                onMouseLeave={() => setOpenDesktopGroup(null)}
+                onMouseEnter={() => handleGroupMouseEnter(group.id)}
+                onMouseLeave={handleGroupMouseLeave}
               >
-                <div className={`iuh-nav-trigger-wrap ${active ? 'active' : ''}`}>
-                  <Link
-                    href={group.href}
-                    className={`iuh-nav-link iuh-nav-group-link ${active ? 'active' : ''}`}
-                    onClick={() => setOpenDesktopGroup(null)}
+                <button
+                  type="button"
+                  className={`iuh-nav-link iuh-nav-trigger ${active ? 'active' : ''} ${isOpen ? 'is-open' : ''}`}
+                  aria-expanded={isOpen}
+                  aria-haspopup="menu"
+                  onClick={() => handleGroupClickToggle(group.id)}
+                >
+                  <span>{group.label}</span>
+                  <svg
+                    width="13"
+                    height="13"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="iuh-nav-chevron-icon"
+                    aria-hidden="true"
                   >
-                    <span>{group.label}</span>
-                  </Link>
-                  <button
-                    type="button"
-                    className={`iuh-nav-chevron-btn ${active ? 'active' : ''}`}
-                    aria-label={`Mở mega menu ${group.label}`}
-                    aria-expanded={isOpen}
-                    aria-haspopup="menu"
-                    onClick={() =>
-                      setOpenDesktopGroup((prev) => (prev === group.id ? null : group.id))
-                    }
-                  >
-                    <svg
-                      width="13"
-                      height="13"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.3"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      <polyline points="6 9 12 15 18 9" />
-                    </svg>
-                  </button>
-                </div>
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
+                </button>
 
-                {isOpen && (
-                  <div className={`iuh-mega-bridge align-${group.align}`}>
-                    <div
-                      className="iuh-mega-menu"
-                      role="menu"
-                      aria-label={`Mega menu ${group.label}`}
-                    >
-                      <div className="iuh-mega-col">
-                        <div className="iuh-mega-col-title">{group.primaryColTitle}</div>
-                        {group.featuredCta && group.id === 'nghiep-vu' && (
-                          <Link
-                            href={group.featuredCta.href}
-                            role="menuitem"
-                            className="iuh-mega-featured"
-                            onClick={() => setOpenDesktopGroup(null)}
-                          >
-                            <span className="iuh-mega-featured-title">{group.featuredCta.label}</span>
-                            <span className="iuh-mega-featured-desc">{group.featuredCta.desc}</span>
-                          </Link>
+                <div
+                  className={`iuh-mega-bridge align-${group.align} ${isOpen ? 'is-open' : ''}`}
+                  aria-hidden={!isOpen}
+                >
+                  <div
+                    className="iuh-mega-menu"
+                    role="menu"
+                    aria-label={`Mega menu ${group.label}`}
+                  >
+                    <div className="iuh-mega-col">
+                      <div className="iuh-mega-col-title">{group.primaryColTitle}</div>
+                      {group.featuredCta && group.id === 'nghiep-vu' && (
+                        <Link
+                          href={group.featuredCta.href}
+                          role="menuitem"
+                          className="iuh-mega-featured"
+                          onClick={() => setOpenDesktopGroup(null)}
+                        >
+                          <span className="iuh-mega-featured-title">{group.featuredCta.label}</span>
+                          <span className="iuh-mega-featured-desc">{group.featuredCta.desc}</span>
+                        </Link>
+                      )}
+                      <div className="iuh-mega-list">
+                        {group.primaryItems.map((item) =>
+                          renderLinkItem(item, () => setOpenDesktopGroup(null))
                         )}
-                        <div className="iuh-mega-list">
-                          {group.primaryItems.map((item) =>
-                            renderLinkItem(item, () => setOpenDesktopGroup(null))
-                          )}
-                        </div>
                       </div>
+                    </div>
 
-                      <div className="iuh-mega-col iuh-mega-col-secondary">
-                        <div className="iuh-mega-col-title">{group.secondaryColTitle}</div>
-                        {group.featuredCta && group.id !== 'nghiep-vu' && (
-                          <Link
-                            href={group.featuredCta.href}
-                            role="menuitem"
-                            className="iuh-mega-featured"
-                            onClick={() => setOpenDesktopGroup(null)}
-                          >
-                            <span className="iuh-mega-featured-title">{group.featuredCta.label}</span>
-                            <span className="iuh-mega-featured-desc">{group.featuredCta.desc}</span>
-                          </Link>
+                    <div className="iuh-mega-col iuh-mega-col-secondary">
+                      <div className="iuh-mega-col-title">{group.secondaryColTitle}</div>
+                      {group.featuredCta && group.id !== 'nghiep-vu' && (
+                        <Link
+                          href={group.featuredCta.href}
+                          role="menuitem"
+                          className="iuh-mega-featured"
+                          onClick={() => setOpenDesktopGroup(null)}
+                        >
+                          <span className="iuh-mega-featured-title">{group.featuredCta.label}</span>
+                          <span className="iuh-mega-featured-desc">{group.featuredCta.desc}</span>
+                        </Link>
+                      )}
+                      <div className="iuh-mega-list">
+                        {group.secondaryItems.map((item) =>
+                          renderLinkItem(item, () => setOpenDesktopGroup(null))
                         )}
-                        <div className="iuh-mega-list">
-                          {group.secondaryItems.map((item) =>
-                            renderLinkItem(item, () => setOpenDesktopGroup(null))
-                          )}
-                        </div>
                       </div>
                     </div>
                   </div>
-                )}
+                </div>
               </div>
             );
           })}
@@ -488,79 +525,80 @@ export default function PublicHeader() {
         </div>
       </div>
 
-      {mobileOpen && (
-        <div className="iuh-mobile-drawer">
-          {megaGroups.map((group) => {
-            const isExpanded = expandedMobileGroup === group.id;
-            const active = isGroupActive(group);
-            const allItems: MegaItem[] = [
-              ...(group.featuredCta
-                ? [{ label: group.featuredCta.label, desc: group.featuredCta.desc, href: group.featuredCta.href, tone: 'gold' as const }]
-                : []),
-              ...group.primaryItems,
-              ...group.secondaryItems,
-            ];
-            return (
-              <div key={group.id} className="iuh-mobile-group">
-                <button
-                  type="button"
-                  className={`iuh-mobile-nav-link iuh-mobile-acc-btn ${active ? 'active' : ''}`}
-                  aria-expanded={isExpanded}
-                  onClick={() =>
-                    setExpandedMobileGroup((prev) => (prev === group.id ? null : group.id))
-                  }
-                >
-                  <span>{group.label}</span>
-                  <svg
-                    width="15"
-                    height="15"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    style={{
-                      transform: isExpanded ? 'rotate(180deg)' : 'none',
-                      transition: 'transform 0.16s ease',
-                    }}
-                    aria-hidden="true"
+      <div className={`iuh-mobile-drawer-wrap ${mobileOpen ? 'is-open' : ''}`} aria-hidden={!mobileOpen}>
+        <div className="iuh-mobile-drawer-inner">
+          <div className="iuh-mobile-drawer">
+            {megaGroups.map((group) => {
+              const isExpanded = expandedMobileGroup === group.id;
+              const active = isGroupActive(group);
+              const allItems: MegaItem[] = [
+                ...(group.featuredCta
+                  ? [{ label: group.featuredCta.label, desc: group.featuredCta.desc, href: group.featuredCta.href, tone: 'gold' as const }]
+                  : []),
+                ...group.primaryItems,
+                ...group.secondaryItems,
+              ];
+              return (
+                <div key={group.id} className="iuh-mobile-group">
+                  <button
+                    type="button"
+                    className={`iuh-mobile-nav-link iuh-mobile-acc-btn ${active ? 'active' : ''}`}
+                    aria-expanded={isExpanded}
+                    onClick={() =>
+                      setExpandedMobileGroup((prev) => (prev === group.id ? null : group.id))
+                    }
                   >
-                    <polyline points="6 9 12 15 18 9" />
-                  </svg>
-                </button>
-                {isExpanded && (
-                  <div className="iuh-mobile-sublist">
-                    {allItems.map((sub) =>
-                      sub.external ? (
-                        <a
-                          key={`${sub.href}_${sub.label}`}
-                          href={sub.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={`iuh-mobile-sublink tone-${sub.tone || 'navy'}`}
-                          onClick={() => setMobileOpen(false)}
-                        >
-                          <span className="iuh-sublink-dot" aria-hidden="true" />
-                          <span>{sub.label}</span>
-                        </a>
-                      ) : (
-                        <Link
-                          key={`${sub.href}_${sub.label}`}
-                          href={sub.href}
-                          className={`iuh-mobile-sublink tone-${sub.tone || 'navy'}`}
-                          onClick={() => setMobileOpen(false)}
-                        >
-                          <span className="iuh-sublink-dot" aria-hidden="true" />
-                          <span>{sub.label}</span>
-                        </Link>
-                      )
-                    )}
+                    <span>{group.label}</span>
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      className={`iuh-mobile-acc-chevron ${isExpanded ? 'is-open' : ''}`}
+                      aria-hidden="true"
+                    >
+                      <polyline points="6 9 12 15 18 9" />
+                    </svg>
+                  </button>
+                  <div className={`iuh-mobile-acc-panel ${isExpanded ? 'is-open' : ''}`} aria-hidden={!isExpanded}>
+                    <div className="iuh-mobile-acc-inner">
+                      <div className="iuh-mobile-sublist">
+                        {allItems.map((sub) =>
+                          sub.external ? (
+                            <a
+                              key={`${sub.href}_${sub.label}`}
+                              href={sub.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className={`iuh-mobile-sublink tone-${sub.tone || 'navy'}`}
+                              onClick={() => setMobileOpen(false)}
+                            >
+                              <span className="iuh-sublink-dot" aria-hidden="true" />
+                              <span>{sub.label}</span>
+                            </a>
+                          ) : (
+                            <Link
+                              key={`${sub.href}_${sub.label}`}
+                              href={sub.href}
+                              className={`iuh-mobile-sublink tone-${sub.tone || 'navy'}`}
+                              onClick={() => setMobileOpen(false)}
+                            >
+                              <span className="iuh-sublink-dot" aria-hidden="true" />
+                              <span>{sub.label}</span>
+                            </Link>
+                          )
+                        )}
+                      </div>
+                    </div>
                   </div>
-                )}
-              </div>
-            );
-          })}
+                </div>
+              );
+            })}
+          </div>
         </div>
-      )}
+      </div>
     </header>
   );
 }
