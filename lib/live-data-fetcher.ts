@@ -1,20 +1,25 @@
 import type { ICCPhotoAlbum } from "./photo-matcher";
-import { ICC_WEEKS_CATALOG, type SheetWeekInfo } from "./schedule-parser";
+import {
+  ICC_WEEKS_CATALOG,
+  SHEET_ID,
+  findWeekByDate,
+  parseScheduleCSV,
+  type SheetWeekInfo,
+} from "./schedule-parser";
 
 /**
- * Live JSON Data Fetcher for ICC WorkPro
- * Automatically pulls the latest crawled datasets from GitHub Raw CDN
- * (updated automatically every 6 hours by GitHub Actions) with transparent
- * fallback to bundled local static files in /public/data/.
+ * Live Data Fetcher for Trạm Truyền thông ICC
+ * Synchronizes photo albums (icc.iuh.edu.vn/web/data/hinhanh/), photography calendar
+ * (Google Sheet), and JSON datasets in real time with bundled static fallback.
  */
 
 const GITHUB_RAW_BASE =
   "https://raw.githubusercontent.com/yeusaigon/WorkPro-NEXTJS/main/public/data";
 
 const ICC_WP_PHOTO_API =
-  "https://icc.iuh.edu.vn/web/wp-json/wp/v2/posts?categories=68&per_page=15&_embed=1";
+  "https://icc.iuh.edu.vn/web/wp-json/wp/v2/posts?categories=68&per_page=10&_embed=wp:featuredmedia";
 
-const MEMORY_TTL_MS = 180_000; // 3 minutes client-side cache
+const MEMORY_TTL_MS = 180_000;
 
 interface CacheEntry {
   data: unknown;
@@ -23,11 +28,33 @@ interface CacheEntry {
 
 const memoryCache = new Map<string, CacheEntry>();
 
-async function fetchJsonWithTimeout<T>(url: string, timeoutMs: number): Promise<T | null> {
+export interface PublicTodayPhotoEvent {
+  id: string;
+  title: string;
+  timeLabel: string;
+  location: string;
+}
+
+export interface TodayPhotographyResult {
+  dateIso: string;
+  weekName: string;
+  events: PublicTodayPhotoEvent[];
+  syncedAt: string;
+  isLive: boolean;
+}
+
+async function fetchJsonWithTimeout<T>(
+  url: string,
+  timeoutMs: number,
+  noStore = false
+): Promise<T | null> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetch(url, { signal: controller.signal });
+    const res = await fetch(url, {
+      signal: controller.signal,
+      cache: noStore ? "no-store" : "default",
+    });
     if (!res.ok) return null;
     const data = await res.json();
     if (Array.isArray(data) && data.length === 0) return null;
@@ -39,11 +66,6 @@ async function fetchJsonWithTimeout<T>(url: string, timeoutMs: number): Promise<
   }
 }
 
-/**
- * Fetch a dataset (e.g. "iuh_news.json" or "icc_photos.json") from GitHub Raw first
- * so both localhost and live static deployments always display the latest data
- * without requiring manual git pull or rebuilds.
- */
 export async function fetchLiveJsonData<T>(
   fileName: string,
   options: { forceRefresh?: boolean } = {}
@@ -58,12 +80,11 @@ export async function fetchLiveJsonData<T>(
     }
   }
 
-  const cacheBuster = forceRefresh ? `?_t=${Date.now()}` : "";
+  const cacheBuster = `?_t=${Date.now()}`;
   const localUrl = `/data/${cleanName}${cacheBuster}`;
   const liveUrl = `${GITHUB_RAW_BASE}/${cleanName}${cacheBuster}`;
 
-  // Nạp tức thì dữ liệu đóng gói nội bộ trước để tránh màn hình chờ khi CDN chậm/ngoại tuyến
-  const localData = await fetchJsonWithTimeout<T[]>(localUrl, 2500);
+  const localData = await fetchJsonWithTimeout<T[]>(localUrl, 3000, forceRefresh);
   if (Array.isArray(localData) && localData.length > 0) {
     memoryCache.set(cleanName, { data: localData, fetchedAt: Date.now() });
     if (!forceRefresh) {
@@ -71,7 +92,7 @@ export async function fetchLiveJsonData<T>(
     }
   }
 
-  const liveData = await fetchJsonWithTimeout<T[]>(liveUrl, 2500);
+  const liveData = await fetchJsonWithTimeout<T[]>(liveUrl, 3500, true);
   if (Array.isArray(liveData) && liveData.length > 0) {
     memoryCache.set(cleanName, { data: liveData, fetchedAt: Date.now() });
     return liveData;
@@ -91,6 +112,22 @@ function decodeHtmlEntities(text: string): string {
     .replace(/&#8217;/g, "'");
 }
 
+function extractFallbackPostTitle(contentHtml: string, postId: number): string {
+  const dataTitleMatch = contentHtml.match(/data-title=["']([^"']+)["']/i);
+  if (dataTitleMatch?.[1]) {
+    return decodeHtmlEntities(dataTitleMatch[1]).trim();
+  }
+  const plain = decodeHtmlEntities(
+    contentHtml
+      .replace(/<[^>]+>/g, " ")
+      .replace(/LINK\s+TẠI[\s\S]*$/i, "")
+      .replace(/\s+/g, " ")
+      .trim()
+  );
+  if (plain) return plain;
+  return `Album sự kiện ICC #${postId}`;
+}
+
 function detectPhotoCategory(title: string): string {
   const t = title.toLowerCase();
   if (["tốt nghiệp", "khai giảng", "bế giảng", "trao bằng"].some((k) => t.includes(k))) {
@@ -106,7 +143,7 @@ function detectPhotoCategory(title: string): string {
     return "Đảng bộ & Công đoàn";
   }
   if (["đoàn", "hội", "sinh viên", "mùa hè xanh", "tình nguyện", "giải"].some((k) => t.includes(k))) {
-    return "Đảng bộ, Đoàn - Hội & Sinh viên";
+    return "Đoàn - Hội & Sinh viên";
   }
   if (["khoa ", "viện ", "trung tâm "].some((k) => t.includes(k))) {
     return "Hoạt động Khoa / Viện";
@@ -114,9 +151,20 @@ function detectPhotoCategory(title: string): string {
   return "Sự kiện & Hoạt động chung";
 }
 
+interface WpPhotoPost {
+  id: number;
+  date?: string;
+  link?: string;
+  title?: { rendered?: string };
+  content?: { rendered?: string };
+  _embedded?: {
+    "wp:featuredmedia"?: Array<{ source_url?: string }>;
+  };
+}
+
 /**
- * Fetch ICC Photo Albums combining icc_photos.json (GitHub Raw / local) with
- * real-time WordPress REST API from https://icc.iuh.edu.vn/web/data/hinhanh/
+ * Fetch ICC Photo Albums combining bundled/cached JSON with real-time
+ * WordPress REST API from https://icc.iuh.edu.vn/web/data/hinhanh/
  */
 export async function fetchLiveIccAlbums(options: { forceRefresh?: boolean } = {}): Promise<{
   albums: ICCPhotoAlbum[];
@@ -127,21 +175,27 @@ export async function fetchLiveIccAlbums(options: { forceRefresh?: boolean } = {
 
   const wpPromise = (async () => {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 1800);
+    const timer = setTimeout(() => controller.abort(), 8000);
     try {
-      const res = await fetch(ICC_WP_PHOTO_API, { signal: controller.signal });
+      const liveApiUrl = `${ICC_WP_PHOTO_API}&_t=${Date.now()}`;
+      const res = await fetch(liveApiUrl, {
+        signal: controller.signal,
+        cache: "no-store",
+      });
       if (!res.ok) return null;
       const totalHeader = res.headers.get("X-WP-Total");
       const wpTotal = totalHeader ? parseInt(totalHeader, 10) : 0;
-      const posts = await res.json();
+      const posts = (await res.json()) as WpPhotoPost[];
       if (!Array.isArray(posts)) return null;
 
       const parsed: ICCPhotoAlbum[] = [];
       for (const p of posts) {
-        const rawTitle = decodeHtmlEntities(
+        const renderedTitle = decodeHtmlEntities(
           (p.title?.rendered || "").replace(/<.*?>/g, "")
         ).trim();
         const content = p.content?.rendered || "";
+        const rawTitle = renderedTitle || extractFallbackPostTitle(content, p.id);
+
         const photoMatch =
           content.match(/href=["'](https:\/\/photos\.app\.goo\.gl\/[a-zA-Z0-9_-]+)["']/i) ||
           content.match(/https?:\/\/photos\.app\.goo\.gl\/[a-zA-Z0-9_-]+/);
@@ -167,8 +221,7 @@ export async function fetchLiveIccAlbums(options: { forceRefresh?: boolean } = {
         const cleanTitle =
           rawTitle.replace(/^\s*\[\d{1,2}[-/]\d{1,2}[-/]\d{4}\]\s*/, "").trim() || rawTitle;
 
-        const thumbnail =
-          p._embedded?.["wp:featuredmedia"]?.[0]?.source_url || "";
+        const thumbnail = p._embedded?.["wp:featuredmedia"]?.[0]?.source_url || "";
 
         parsed.push({
           id: p.id,
@@ -201,16 +254,20 @@ export async function fetchLiveIccAlbums(options: { forceRefresh?: boolean } = {
     };
   }
 
-  // Merge: map existing metadata (photo_count, cover_image) into live WP posts
+  const baseById = new Map<string, ICCPhotoAlbum>();
   const baseByLink = new Map<string, ICCPhotoAlbum>();
   baseAlbums.forEach((a) => {
+    if (a.id !== undefined && a.id !== null) baseById.set(String(a.id), a);
     if (a.photo_link) baseByLink.set(a.photo_link, a);
   });
 
+  const liveIds = new Set<string>();
   const liveLinks = new Set<string>();
   const mergedHead: ICCPhotoAlbum[] = wpResult.parsed.map((live) => {
-    liveLinks.add(live.photo_link);
-    const existing = baseByLink.get(live.photo_link);
+    const idKey = String(live.id);
+    liveIds.add(idKey);
+    if (live.photo_link) liveLinks.add(live.photo_link);
+    const existing = baseById.get(idKey) || baseByLink.get(live.photo_link);
     return {
       ...live,
       photo_count: existing?.photo_count || 0,
@@ -219,7 +276,9 @@ export async function fetchLiveIccAlbums(options: { forceRefresh?: boolean } = {
     };
   });
 
-  const remaining = baseAlbums.filter((a) => !liveLinks.has(a.photo_link));
+  const remaining = baseAlbums.filter(
+    (a) => !liveIds.has(String(a.id)) && (!a.photo_link || !liveLinks.has(a.photo_link))
+  );
   const merged = [...mergedHead, ...remaining];
 
   return {
@@ -229,10 +288,6 @@ export async function fetchLiveIccAlbums(options: { forceRefresh?: boolean } = {
   };
 }
 
-/**
- * Fetch the live Google Sheet weeks catalog (auto-synced by GitHub Actions)
- * with seamless fallback to the static ICC_WEEKS_CATALOG.
- */
 export async function fetchLiveSheetWeeks(
   options: { forceRefresh?: boolean } = {}
 ): Promise<SheetWeekInfo[]> {
@@ -241,4 +296,73 @@ export async function fetchLiveSheetWeeks(
     return weeks;
   }
   return ICC_WEEKS_CATALOG;
+}
+
+function getLocalTodayIso(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+/**
+ * Fetch exact photography & work-schedule events for TODAY from Google Sheet
+ * Exposes ONLY public fields (title, exact timeLabel, location) without staff assignments.
+ */
+export async function fetchTodayPhotographyEvents(): Promise<TodayPhotographyResult> {
+  const todayIso = getLocalTodayIso();
+  const weeks = await fetchLiveSheetWeeks();
+  const currentWeek = findWeekByDate(new Date(), weeks);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+
+  try {
+    const csvUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${encodeURIComponent(
+      currentWeek.gid
+    )}&_t=${Date.now()}`;
+    const res = await fetch(csvUrl, {
+      signal: controller.signal,
+      cache: "no-store",
+    });
+    if (!res.ok) {
+      return {
+        dateIso: todayIso,
+        weekName: currentWeek.name,
+        events: [],
+        syncedAt: new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }),
+        isLive: false,
+      };
+    }
+
+    const csvText = await res.text();
+    const parsed = parseScheduleCSV(csvText, currentWeek.gid);
+    const todayEvents: PublicTodayPhotoEvent[] = parsed.events
+      .filter((ev) => ev.date === todayIso && ev.title.trim().length > 0)
+      .sort((a, b) => (a.start || "99:99").localeCompare(b.start || "99:99"))
+      .map((ev) => ({
+        id: ev.id,
+        title: ev.title.replace(/\s+/g, " ").trim(),
+        timeLabel: ev.start ? ev.start : "Trong ngày",
+        location: ev.location || "Khuôn viên IUH",
+      }));
+
+    return {
+      dateIso: todayIso,
+      weekName: currentWeek.name,
+      events: todayEvents,
+      syncedAt: new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }),
+      isLive: true,
+    };
+  } catch {
+    return {
+      dateIso: todayIso,
+      weekName: currentWeek.name,
+      events: [],
+      syncedAt: new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }),
+      isLive: false,
+    };
+  } finally {
+    clearTimeout(timer);
+  }
 }

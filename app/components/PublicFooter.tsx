@@ -53,10 +53,13 @@ export default function PublicFooter() {
             <h4 className="iuh-footer-col-title">Hỗ trợ &amp; Quy chế</h4>
             <ul className="iuh-footer-links">
               <li>
-                <Link href="/su-kien/?tab=lookup">Tra cứu hồ sơ theo mã</Link>
+                <Link href="/su-kien/?tab=lookup">Tra cứu hồ sơ sự kiện</Link>
               </li>
               <li>
                 <Link href="/su-kien/?tab=rules">Quy chế sự kiện (QĐ 919)</Link>
+              </li>
+              <li>
+                <Link href="/led-nha-h/">Quy chuẩn LED Nhà H (3328×832)</Link>
               </li>
               <li>
                 <a href={ICC_EVENT_DRIVE_FOLDER_URL} target="_blank" rel="noopener noreferrer">

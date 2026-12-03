@@ -119,6 +119,13 @@ def fetch_all_photos():
                 for post in data:
                     raw_title = clean_html(post.get("title", {}).get("rendered", ""))
                     content_html = post.get("content", {}).get("rendered", "")
+                    if not raw_title:
+                        m_dt = re.search(r'data-title=["\']([^"\']+)["\']', content_html)
+                        if m_dt:
+                            raw_title = clean_html(m_dt.group(1))
+                        else:
+                            plain = clean_html(re.sub(r'LINK TẠI.*$', '', content_html, flags=re.S | re.I))
+                            raw_title = plain.splitlines()[0].strip() if plain else f"Album #{post.get('id')}"
 
                     # 1. Trích xuất link Google Photos
                     photo_match = re.search(r'https?://photos\.app\.goo\.gl/[A-Za-z0-9_-]+', content_html)
@@ -176,8 +183,8 @@ def fetch_all_photos():
             print(f"Lỗi kết nối: {e}")
             break
 
-    # Sắp xếp theo ngày giảm dần
-    all_items.sort(key=lambda x: x["date"], reverse=True)
+    # Sắp xếp theo ngày giảm dần, ưu tiên bài mới đăng cùng ngày
+    all_items.sort(key=lambda x: (x["date"], x.get("id") or 0), reverse=True)
     return all_items
 
 if __name__ == "__main__":

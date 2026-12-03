@@ -18,6 +18,7 @@ const PUBLIC_NAV_ITEMS: NavItem[] = [
   { label: 'Trang chủ', href: '/' },
   { label: 'Lịch mặt bằng', href: '/su-kien/' },
   { label: 'Đăng ký sự kiện', href: '/su-kien/dang-ky/' },
+  { label: 'LED Nhà H', href: '/led-nha-h/' },
   {
     label: 'Bộ nhận diện IUH',
     href: 'https://icc.iuh.edu.vn/web/he-thong-nhan-dien-thuong-hieu/',

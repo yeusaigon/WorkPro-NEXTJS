@@ -2,12 +2,17 @@
 
 import './page.css';
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import PublicHeader from '@/app/components/PublicHeader';
 import PublicFooter from '@/app/components/PublicFooter';
 import RevealSection from '@/app/components/RevealSection';
 import { IuhRosetteIcon, IuhThreeArrowsSvg } from '@/app/components/IuhMotifs';
-import { fetchLiveIccAlbums, fetchLiveJsonData } from '@/lib/live-data-fetcher';
+import {
+  fetchLiveIccAlbums,
+  fetchLiveJsonData,
+  fetchTodayPhotographyEvents,
+  type PublicTodayPhotoEvent,
+} from '@/lib/live-data-fetcher';
 import { subscribePublicEventSlotsWithFallback } from '@/lib/event-booking-service';
 import {
   ICC_EVENT_DRIVE_FOLDER_URL,
@@ -20,23 +25,29 @@ import type { ICCPhotoAlbum } from '@/lib/photo-matcher';
 import type { EventPublicSlotRecord } from '@/lib/event-booking-types';
 
 const DEFAULT_LATEST_ALBUM: ICCPhotoAlbum = {
-  id: 5892,
-  title: 'Lễ Bế giảng và Trao bằng Tốt nghiệp IUH năm 2026 Khoa Quản trị kinh doanh',
-  raw_title: '[01-12-2026] Lễ Bế giảng và Trao bằng Tốt nghiệp IUH năm 2026 Khoa Quản trị kinh doanh',
-  date: '2026-12-01',
-  display_date: '01/12/2026',
-  category: 'Lễ Khai giảng & Tốt nghiệp',
-  photo_link: 'https://photos.app.goo.gl/YsWdwyA5dLpVpegVA',
-  web_link:
-    'https://icc.iuh.edu.vn/web/01-12-2026-le-be-giang-va-trao-bang-tot-nghiep-iuh-nam-2026-khoa-quan-tri-kinh-doanh-buoi-sang/',
-  thumbnail: 'https://icc.iuh.edu.vn/web/wp-content/uploads/2026/12/IMG_9572.jpg',
-  photo_count: 771,
+  id: 5898,
+  title: 'Làm việc với Tổng Công ty Công nghiệp Sài Gòn',
+  raw_title: '[02-12-2026] Làm việc với Tổng Công ty Công nghiệp Sài Gòn',
+  date: '2026-12-02',
+  display_date: '02/12/2026',
+  category: 'Sự kiện & Hoạt động chung',
+  photo_link: 'https://photos.app.goo.gl/jRJiJFWFSYRNEjTe7',
+  web_link: 'https://icc.iuh.edu.vn/web/5898-2/',
+  thumbnail: 'https://icc.iuh.edu.vn/web/wp-content/uploads/2026/12/ICC_1672.jpg',
+  photo_count: 41,
 };
 
 function RecentAlbumThumb({ album }: { album: ICCPhotoAlbum }) {
   const [src, setSrc] = useState(
     album.thumbnail || album.cover_image || '/images/latest-event-cover.jpg'
   );
+
+  useEffect(() => {
+    const rafId = requestAnimationFrame(() => {
+      setSrc(album.thumbnail || album.cover_image || '/images/latest-event-cover.jpg');
+    });
+    return () => cancelAnimationFrame(rafId);
+  }, [album.thumbnail, album.cover_image]);
 
   return (
     // eslint-disable-next-line @next/next/no-img-element
@@ -59,17 +70,61 @@ export default function HomePage() {
   const [copiedLink, setCopiedLink] = useState(false);
   const [albums, setAlbums] = useState<ICCPhotoAlbum[]>([DEFAULT_LATEST_ALBUM]);
   const [albumsLoading, setAlbumsLoading] = useState(true);
-  const [totalAlbums, setTotalAlbums] = useState<number>(903);
+  const [totalAlbums, setTotalAlbums] = useState<number>(904);
   const [imgSrc, setImgSrc] = useState<string>(
     DEFAULT_LATEST_ALBUM.thumbnail || '/images/latest-event-cover.jpg'
   );
+
+  // Lịch mặt bằng doanh nghiệp (Firestore)
   const [publicSlots, setPublicSlots] = useState<EventPublicSlotRecord[]>([]);
   const [slotsLoading, setSlotsLoading] = useState(true);
 
+  // Sự kiện nhiếp ảnh hôm nay (Google Sheet)
+  const [todayPhotoEvents, setTodayPhotoEvents] = useState<PublicTodayPhotoEvent[]>([]);
+  const [todayPhotoLoading, setTodayPhotoLoading] = useState(true);
+  const [todayWeekName, setTodayWeekName] = useState('');
+  const [lastSyncedAt, setLastSyncedAt] = useState('');
+  const [todayHeadingDate, setTodayHeadingDate] = useState('');
+
+  const syncAllLiveFeeds = useCallback((forceRefresh = false) => {
+    fetchLiveIccAlbums({ forceRefresh })
+      .then(({ albums: fetched, totalCount }) => {
+        if (totalCount > 0) setTotalAlbums(totalCount);
+        if (fetched.length > 0) {
+          setAlbums(fetched);
+          const newest = fetched[0];
+          setImgSrc(newest.thumbnail || newest.cover_image || '/images/latest-event-cover.jpg');
+        }
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        setAlbumsLoading(false);
+      });
+
+    fetchTodayPhotographyEvents()
+      .then((res) => {
+        setTodayPhotoEvents(res.events);
+        setTodayWeekName(res.weekName);
+        setLastSyncedAt(res.syncedAt);
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        setTodayPhotoLoading(false);
+      });
+  }, []);
+
   useEffect(() => {
     let mounted = true;
+    const rafId = requestAnimationFrame(() => {
+      const formatted = new Intl.DateTimeFormat('vi-VN', {
+        weekday: 'long',
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+      }).format(new Date());
+      setTodayHeadingDate(formatted.charAt(0).toUpperCase() + formatted.slice(1));
+    });
 
-    // Nạp ngay snapshot nội bộ để tránh khung trống, sau đó cập nhật ngầm từ Cổng ICC
     fetchLiveJsonData<ICCPhotoAlbum>('icc_photos.json')
       .then((localAlbums) => {
         if (!mounted || localAlbums.length === 0) return;
@@ -81,25 +136,27 @@ export default function HomePage() {
       })
       .catch(() => undefined);
 
-    fetchLiveIccAlbums()
-      .then(({ albums: fetched, totalCount }) => {
-        if (!mounted) return;
-        if (totalCount > 0) setTotalAlbums(totalCount);
-        if (fetched.length > 0) {
-          setAlbums(fetched);
-          const newest = fetched[0];
-          setImgSrc(newest.thumbnail || newest.cover_image || '/images/latest-event-cover.jpg');
-        }
-      })
-      .catch(() => undefined)
-      .finally(() => {
-        if (mounted) setAlbumsLoading(false);
-      });
+    syncAllLiveFeeds(false);
+
+    // Tự động đồng bộ liên tục mỗi 3 phút và ngay khi quay lại tab
+    const intervalId = setInterval(() => {
+      syncAllLiveFeeds(true);
+    }, 180_000);
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        syncAllLiveFeeds(true);
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
 
     return () => {
       mounted = false;
+      cancelAnimationFrame(rafId);
+      clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', handleVisibility);
     };
-  }, []);
+  }, [syncAllLiveFeeds]);
 
   useEffect(() => {
     return subscribePublicEventSlotsWithFallback((items) => {
@@ -158,7 +215,7 @@ export default function HomePage() {
             <h1 className="iuh-hero-title">Trạm Truyền thông ICC</h1>
 
             <p className="iuh-hero-desc">
-              Tra cứu lịch mặt bằng sự kiện (QĐ 919) và thư viện phóng sự ảnh Trường Đại học Công nghiệp TP.HCM.
+              Tra cứu lịch mặt bằng sự kiện (QĐ 919), khai thác Màn hình LED Nhà H và cập nhật phóng sự ảnh hoạt động IUH.
             </p>
 
             <div className="iuh-hero-actions">
@@ -170,6 +227,10 @@ export default function HomePage() {
                   <line x1="9" y1="15" x2="15" y2="15" />
                 </svg>
                 <span>Đăng ký sự kiện</span>
+              </Link>
+
+              <Link href="/led-nha-h/" className="iuh-btn-outline-light">
+                <span>Khai thác LED Nhà H</span>
               </Link>
 
               <a
@@ -241,8 +302,63 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ─── 2. Phóng sự Ảnh & Hoạt động Mới nhất ─── */}
-      <RevealSection delayMs={60}>
+      {/* ─── 2. Sự kiện nhiếp ảnh hôm nay (Đồng bộ Google Sheet) ─── */}
+      <RevealSection delayMs={40}>
+        <section className="iuh-today-photo-section" aria-labelledby="today-photo-heading">
+          <div className="iuh-section-container">
+            <div className="iuh-section-head">
+              <div className="iuh-section-heading-group">
+                <IuhRosetteIcon size={22} />
+                <h2 id="today-photo-heading" className="iuh-section-title">
+                  Sự kiện nhiếp ảnh hôm nay
+                </h2>
+                {todayHeadingDate && (
+                  <span className="iuh-today-date-chip">{todayHeadingDate}</span>
+                )}
+              </div>
+
+              <div className="iuh-section-actions">
+                {todayWeekName && <span className="iuh-sync-meta">{todayWeekName}</span>}
+                {lastSyncedAt && (
+                  <span className="iuh-sync-meta">Cập nhật lúc {lastSyncedAt}</span>
+                )}
+              </div>
+            </div>
+
+            <div className="iuh-today-card">
+              {todayPhotoLoading ? (
+                <div className="iuh-today-skeleton">
+                  <div className="wp-skeleton" style={{ height: 42 }} />
+                  <div className="wp-skeleton" style={{ height: 42 }} />
+                </div>
+              ) : todayPhotoEvents.length === 0 ? (
+                <div className="iuh-today-empty">
+                  Hôm nay chưa ghi nhận lịch sự kiện nhiếp ảnh trên bảng công tác trực tuyến.
+                </div>
+              ) : (
+                <div className="iuh-today-list">
+                  {todayPhotoEvents.map((ev) => (
+                    <div key={ev.id} className="iuh-today-row">
+                      <div className="iuh-today-time">{ev.timeLabel}</div>
+                      <div className="iuh-today-title">{ev.title}</div>
+                      <div className="iuh-today-location">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                          <circle cx="12" cy="10" r="3" />
+                        </svg>
+                        <span>{ev.location}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      </RevealSection>
+
+      {/* ─── 3. Phóng sự Ảnh & Hoạt động Mới nhất (Đồng bộ icc.iuh.edu.vn/web/data/hinhanh/) ─── */}
+      <RevealSection delayMs={70}>
         <section className="iuh-media-section">
           <div className="iuh-section-container">
             <div className="iuh-section-head">
@@ -258,7 +374,7 @@ export default function HomePage() {
                   rel="noopener noreferrer"
                   className="iuh-section-pill-link"
                 >
-                  Kho ảnh ({totalAlbums.toLocaleString('vi-VN')}+ album)
+                  Kho ảnh ({totalAlbums.toLocaleString('vi-VN')} album)
                 </a>
                 <a
                   href="https://icc.iuh.edu.vn/web/tin-tuc-hoat-dong/"

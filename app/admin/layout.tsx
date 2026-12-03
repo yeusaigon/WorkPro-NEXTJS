@@ -16,6 +16,7 @@ import {
   EVENT_REGISTRATIONS_COLLECTION,
   formatDisplayDate,
 } from '@/lib/event-booking-constants';
+import { LED_BOOKINGS_COLLECTION } from '@/lib/led-booking-constants';
 import './sidebar.css';
 
 /* ─── Types ─── */
@@ -47,6 +48,7 @@ const navGroups: NavGroup[] = [
     title: 'Nghiệp vụ ICC',
     items: [
       { href: '/admin/business/', label: 'Sự kiện doanh nghiệp', icon: BusinessIcon, badgeKey: 'businessPending' },
+      { href: '/admin/led/', label: 'LED Phòng Truyền thống', icon: LedIcon, badgeKey: 'ledPending' },
       { href: '/admin/schedule/', label: 'Nhiếp ảnh sự kiện', icon: CameraIcon },
       { href: '/admin/news/', label: 'Tin tức & truyền thông', icon: NewsIcon },
     ],
@@ -114,6 +116,15 @@ function BusinessIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path d="M3 21h18M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16M9 9h1M9 13h1M9 17h1M14 9h1M14 13h1M14 17h1" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function LedIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="2" y="4" width="20" height="12" rx="2" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M8 20h8M12 16v4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
     </svg>
   );
 }
@@ -259,12 +270,14 @@ export default function AdminLayout({
     let unsubCompleted: (() => void) | undefined;
     let unsubTemplates: (() => void) | undefined;
     let unsubBusinessPending: (() => void) | undefined;
+    let unsubLedPending: (() => void) | undefined;
 
     const offAuth = onAuthStateChanged(auth, (user) => {
       unsubDoing?.();
       unsubCompleted?.();
       unsubTemplates?.();
       unsubBusinessPending?.();
+      unsubLedPending?.();
 
       if (!user || !isAuthorizedIccUser(user)) return;
       const db = getFirebaseDb();
@@ -315,6 +328,20 @@ export default function AdminLayout({
           // Bỏ qua nhẹ nhàng nếu Firestore rules chưa bật collection mới
         }
       );
+      const qLedPending = query(
+        collection(db, LED_BOOKINGS_COLLECTION),
+        where('status', '==', 'pending'),
+        limit(25)
+      );
+      unsubLedPending = onSnapshot(
+        qLedPending,
+        (snap) => {
+          setBadgeCounts((prev) => ({ ...prev, ledPending: snap.size }));
+        },
+        () => {
+          // Bỏ qua nhẹ nhàng nếu collection LED chưa bật quyền
+        }
+      );
     });
 
     return () => {
@@ -322,6 +349,7 @@ export default function AdminLayout({
       unsubCompleted?.();
       unsubTemplates?.();
       unsubBusinessPending?.();
+      unsubLedPending?.();
       offAuth();
     };
   }, [isAuthenticated]);

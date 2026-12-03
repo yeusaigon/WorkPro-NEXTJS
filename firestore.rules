@@ -63,6 +63,36 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Lịch công khai Màn hình LED Nhà H (/led-nha-h/) — KHÔNG chứa SĐT, Email, link nội bộ
+    match /icc_led_slots/{slotId} {
+      allow read: if true;
+      allow create: if isIccStaff() || (
+        request.resource.data.status == 'pending'
+        && request.resource.data.source == 'portal'
+        && isNonEmptyStr(request.resource.data.unitName, 200)
+        && isNonEmptyStr(request.resource.data.programTitle, 300)
+        && isNonEmptyStr(request.resource.data.date, 20)
+        && isNonEmptyStr(request.resource.data.timeStart, 10)
+        && isNonEmptyStr(request.resource.data.timeEnd, 10)
+      );
+      allow update, delete: if isIccStaff();
+    }
+
+    // Hồ sơ đăng ký khai thác Màn hình LED Nhà H đầy đủ (bảo vệ SĐT, Email, Drive link)
+    match /icc_led_bookings/{bookingId} {
+      allow create: if isIccStaff() || (
+        request.resource.data.status == 'pending'
+        && request.resource.data.source == 'portal'
+        && isNonEmptyStr(request.resource.data.unitName, 200)
+        && isNonEmptyStr(request.resource.data.programTitle, 300)
+        && isNonEmptyStr(request.resource.data.requesterName, 120)
+        && isNonEmptyStr(request.resource.data.requesterPhone, 30)
+        && isNonEmptyStr(request.resource.data.requesterEmail, 160)
+        && isNonEmptyStr(request.resource.data.driveFileUrl, 500)
+      );
+      allow read, update, delete: if isIccStaff();
+    }
+
     // Chặn mặc định mọi collection khác
     match /{document=**} {
       allow read, write: if false;
