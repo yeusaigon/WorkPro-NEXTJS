@@ -1357,6 +1357,37 @@ function BusinessAdminContent() {
                     <div><strong>Liên hệ:</strong> {selected.contactName || 'Chưa cập nhật'} | SĐT: {selected.contactPhone || '-'} | Email: {selected.contactEmail || '-'}</div>
                     <div><strong>Giám sát đối tác:</strong> {selected.supervisorName || '-'} — CCCD: {selected.supervisorCccd || 'Chưa cập nhật'}</div>
                     <div><strong>Nội dung chương trình:</strong> {selected.programContent}</div>
+                    <div>
+                      <strong>Hồ sơ bản scan:</strong>{' '}
+                      {selected.scanDeliveryMethod === 'drive' && selected.scanDriveUrl ? (
+                        <a
+                          href={selected.scanDriveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{ color: '#21409a', fontWeight: 600, textDecoration: 'underline', wordBreak: 'break-all' }}
+                        >
+                          Mở link Google Drive công khai
+                        </a>
+                      ) : selected.scanDeliveryMethod === 'email' ? (
+                        'Gửi bản scan qua Email ICC (dhcn@iuh.edu.vn)'
+                      ) : (
+                        'Chưa đính kèm link Drive'
+                      )}
+                    </div>
+                    {(selected.samplingCosmetics || selected.samplingFood || selected.hasSamplingFood) && (
+                      <div>
+                        <strong>Phát mẫu dùng thử:</strong>{' '}
+                        {[
+                          selected.samplingCosmetics ? 'Hóa mỹ phẩm (Công bố & Kiểm định CL)' : '',
+                          selected.samplingFood || (selected.hasSamplingFood && !selected.samplingCosmetics)
+                            ? 'Đồ ăn / Thức uống (Công bố & ATVSTP)'
+                            : '',
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                        {selected.samplingDetails ? ` — ${selected.samplingDetails}` : ''}
+                      </div>
+                    )}
                     {selected.staffList?.length > 0 && (
                       <div style={{ marginTop: 4 }}>
                         <strong>Nhân sự vào trường ({selected.staffList.length}):</strong>{' '}

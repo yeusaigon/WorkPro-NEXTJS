@@ -31,6 +31,7 @@ import {
   getTodayIso,
   isPhoneLookupQuery,
   normalizePhoneDigits,
+  sanitizePublicHttpUrl,
   timeToMinutes,
 } from './event-booking-constants';
 import type {
@@ -151,6 +152,10 @@ function normalizeRegistrationDoc(id: string, data: DocumentData): EventRegistra
     hasCommunicationPlan: Boolean(data.hasCommunicationPlan),
     communicationDetails: cleanStr(data.communicationDetails, 600),
     samplingDetails: cleanStr(data.samplingDetails, 600),
+    samplingCosmetics: Boolean(data.samplingCosmetics),
+    samplingFood: Boolean(data.samplingFood),
+    scanDeliveryMethod: data.scanDeliveryMethod === 'email' ? 'email' : data.scanDeliveryMethod === 'drive' ? 'drive' : undefined,
+    scanDriveUrl: sanitizePublicHttpUrl(cleanStr(data.scanDriveUrl, 500)),
     equipmentDetailsSummary: cleanStr(data.equipmentDetailsSummary, 600),
     notes: cleanStr(data.notes, 1000),
     staffList: Array.isArray(data.staffList) ? data.staffList : [],
@@ -473,6 +478,10 @@ export interface CreatePublicRegistrationInput {
   staffFemale: number;
   needsConstructionOrPower: boolean;
   hasSamplingFood: boolean;
+  samplingCosmetics?: boolean;
+  samplingFood?: boolean;
+  scanDeliveryMethod?: 'drive' | 'email';
+  scanDriveUrl?: string;
   hasCommunicationPlan: boolean;
   communicationDetails?: string;
   samplingDetails?: string;
@@ -620,6 +629,10 @@ export async function createEventRegistration(
     hasCommunicationPlan: Boolean(input.hasCommunicationPlan),
     communicationDetails: cleanStr(input.communicationDetails, 600),
     samplingDetails: cleanStr(input.samplingDetails, 600),
+    samplingCosmetics: Boolean(input.samplingCosmetics),
+    samplingFood: Boolean(input.samplingFood),
+    scanDeliveryMethod: input.scanDeliveryMethod === 'email' ? 'email' : 'drive',
+    scanDriveUrl: sanitizePublicHttpUrl(cleanStr(input.scanDriveUrl, 500)),
     equipmentDetailsSummary: cleanStr(input.equipmentDetailsSummary, 600),
     notes: cleanStr(input.notes, 1000),
     staffList: input.staffList.slice(0, 60),

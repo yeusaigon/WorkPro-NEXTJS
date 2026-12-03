@@ -350,6 +350,72 @@ export const SETUP_FORMAT_LABELS: Record<EventSetupFormat, string> = {
   ket_hop: 'Kết hợp Bàn / Booth & Backdrop',
 };
 
+export interface RequiredScanDocumentItem {
+  key: string;
+  label: string;
+  group: 'base' | 'sampling';
+}
+
+/** Trả về danh sách bản scan hồ sơ cần chuẩn bị đúng theo quy trình ICC. */
+export function getRequiredScanDocuments(params: {
+  setupFormat: EventSetupFormat;
+  spaceCategory?: 'ban_booth' | 'backdrop';
+  samplingCosmetics?: boolean;
+  samplingFood?: boolean;
+}): RequiredScanDocumentItem[] {
+  const isBanOnly = params.spaceCategory !== 'backdrop' && params.setupFormat === 'ban_12x20';
+  const docs: RequiredScanDocumentItem[] = isBanOnly
+    ? [
+        { key: 'thu_ngo', label: 'Thư ngỏ', group: 'base' },
+        { key: 'danh_sach_nhan_su', label: 'Danh sách nhân sự', group: 'base' },
+      ]
+    : [
+        { key: 'thu_ngo', label: 'Thư ngỏ', group: 'base' },
+        {
+          key: 'bien_ban_phoi_hop',
+          label: 'Biên bản phối hợp cho đối tác vào trường',
+          group: 'base',
+        },
+        {
+          key: 'cam_ket_an_toan',
+          label: 'Mẫu cam kết an toàn thi công',
+          group: 'base',
+        },
+        { key: 'danh_sach_nhan_su', label: 'Danh sách nhân sự', group: 'base' },
+      ];
+
+  if (params.samplingCosmetics) {
+    docs.push({
+      key: 'hoa_my_pham',
+      label: 'Bản công bố & Kiểm định chất lượng (Hóa mỹ phẩm)',
+      group: 'sampling',
+    });
+  }
+  if (params.samplingFood) {
+    docs.push({
+      key: 'do_an_thuc_uong',
+      label: 'Bản công bố & Kiểm định an toàn thực phẩm (Đồ ăn / Thức uống)',
+      group: 'sampling',
+    });
+  }
+  return docs;
+}
+
+/** Chuẩn hóa URL link Google Drive / hồ sơ scan công khai (chỉ chấp nhận http/https). */
+export function sanitizePublicHttpUrl(raw: string): string {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed) return '';
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.toString();
+    }
+  } catch {
+    return '';
+  }
+  return '';
+}
+
 export const STATUS_LABELS: Record<EventBookingStatus, string> = {
   pending: 'Chờ kiểm tra hồ sơ',
   coordinating: 'Đang lấy ý kiến đơn vị',
@@ -422,10 +488,10 @@ export const DEFAULT_EVENT_NOTIFICATION_CONFIG: EventNotificationConfig = {
   tenDayRuleMode: 'advisory',
   showHomeQuickLink: true,
   rulesSummary: [
-    'Đơn vị tổ chức sự kiện tại sân trường cần gửi hồ sơ đăng ký tới Trung tâm Thông tin - Truyền thông (ICC) tối thiểu 10 ngày làm việc trước ngày dự kiến.',
-    'Mỗi vị trí trong cùng một ngày/khung giờ chỉ tiếp nhận 01 hồ sơ đang xử lý hoặc đã duyệt; hệ thống tự động khóa trùng lịch để tránh chồng chéo mặt bằng.',
-    'Doanh nghiệp có thi công, dùng nguồn điện, xe vận chuyển hoặc phát mẫu dùng thử (đồ ăn/thức uống) bắt buộc khai báo danh sách nhân sự (CCCD), danh sách thiết bị và cam kết an toàn, ATVSTP, PCCC.',
-    'Nghiêm cấm bán vé, thu tiền vào cổng trái phép, ủy quyền cho bên thứ ba hoặc quảng bá sản phẩm trái quy định pháp luật và thuần phong mỹ tục.',
+    'Kiểm tra lịch trống trên Cổng sự kiện trước khi nộp hồ sơ đăng ký (khuyến nghị gửi sớm trước ngày tổ chức).',
+    'Đặt bàn: chuẩn bị bản scan Thư ngỏ và Danh sách nhân sự. Đặt Booth: Thư ngỏ, Biên bản phối hợp cho đối tác vào trường, Mẫu cam kết an toàn thi công và Danh sách nhân sự.',
+    'Có phát sản phẩm dùng thử: Hóa mỹ phẩm cần Bản công bố & Kiểm định chất lượng; Đồ ăn/thức uống cần Bản công bố & Kiểm định an toàn thực phẩm.',
+    'Tất cả hồ sơ gửi bản scan qua link Google Drive công khai hoặc gửi trực tiếp qua Email Trung tâm TT-TT (dhcn@iuh.edu.vn).',
   ],
 };
 

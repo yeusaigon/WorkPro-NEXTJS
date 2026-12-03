@@ -832,26 +832,31 @@ function PublicEventsContent() {
             {activeTab === 'rules' && (
               <div className="ev-grid-2">
                 <div className="ev-section-card">
-                  <h2 className="ev-section-title">Quy định Tổ chức Sự kiện &amp; Hồ sơ mẫu</h2>
+                  <h2 className="ev-section-title">Quy trình Đăng ký &amp; Bộ hồ sơ bản scan ICC</h2>
                   <ul className="ev-rule-list">
                     <li>
-                      <strong>Thời hạn gửi hồ sơ sân trường:</strong> Tối thiểu{' '}
-                      <strong>10 ngày làm việc</strong> trước ngày dự kiến tổ chức (nếu nộp hôm nay{' '}
-                      {formatDisplayDate(todayIso)}, ngày tổ chức chuẩn sớm nhất là{' '}
-                      <strong>{formatDisplayDate(earliestStandardDate)}</strong>), gửi về Trung tâm Thông tin - Truyền thông (ICC).
+                      <strong>Bước 1 — Kiểm tra lịch trống:</strong> Tra cứu vị trí trống theo ngày trên Cổng Sự kiện trước khi gửi phiếu (khuyến nghị gửi sớm trước ngày tổ chức, lịch chuẩn từ{' '}
+                      <strong>{formatDisplayDate(earliestStandardDate)}</strong>).
                     </li>
                     <li>
-                      <strong>Hồ sơ có thi công / dùng điện:</strong> Cần lập{' '}
-                      <strong>Biên bản phối hợp 3 bên</strong> và nộp kèm danh sách nhân sự, CCCD, thiết bị.
+                      <strong>Bước 2 — Chuẩn bị hồ sơ bản scan theo loại hình:</strong>
+                      <div style={{ marginTop: 4, display: 'flex', flexDirection: 'column', gap: 3 }}>
+                        <div>
+                          • <strong>Đặt bàn:</strong> Thư ngỏ, Danh sách nhân sự.
+                        </div>
+                        <div>
+                          • <strong>Đặt Booth / Backdrop:</strong> Thư ngỏ, Biên bản phối hợp cho đối tác vào trường, Mẫu cam kết an toàn thi công, Danh sách nhân sự.
+                        </div>
+                        <div>
+                          • <strong>Phát sản phẩm dùng thử:</strong> Hóa mỹ phẩm cần <em>Bản công bố &amp; Kiểm định chất lượng</em>; Đồ ăn / Thức uống cần <em>Bản công bố &amp; Kiểm định an toàn thực phẩm</em>.
+                        </div>
+                      </div>
                     </li>
                     <li>
-                      <strong>Quy trình xét duyệt:</strong> Hoạt động quảng bá sản phẩm/dịch vụ được rà soát trong 03 ngày làm việc; sự kiện phức hợp cần lấy ý kiến phối hợp các đơn vị liên quan (03–05 ngày làm việc) trước khi phê duyệt.
+                      <strong>Bước 3 — Gửi bản scan &amp; Theo dõi duyệt:</strong> Toàn bộ hồ sơ nộp dưới dạng <strong>bản scan</strong> qua <strong>Link Google Drive công khai</strong> (dán ngay trên phiếu đăng ký) hoặc gửi qua <strong>Email dhcn@iuh.edu.vn</strong>. Hệ thống khóa giữ chỗ theo từng vị trí/khung giờ và cho phép tra cứu tiến độ bằng SĐT đã đăng ký.
                     </li>
                     <li>
-                      <strong>Nguyên tắc ưu tiên &amp; chống trùng lịch:</strong> Hệ thống khóa các ô đã giữ chỗ để tránh trùng lặp vị trí và khung giờ.
-                    </li>
-                    <li>
-                      <strong>Trách nhiệm an toàn &amp; hoàn trả:</strong> Không bán vé trái phép, không chuyển nhượng bên thứ ba, bồi thường nếu hư hỏng cơ sở vật chất và hoàn trả nguyên trạng mặt bằng.
+                      <strong>Nguyên tắc tuân thủ:</strong> Không bán vé trái phép, không chuyển nhượng bên thứ ba, đảm bảo an toàn trong thời gian thực hiện và hoàn trả nguyên trạng mặt bằng sau sự kiện.
                     </li>
                   </ul>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>

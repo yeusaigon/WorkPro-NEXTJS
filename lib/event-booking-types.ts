@@ -121,6 +121,10 @@ export interface EventRegistrationRecord extends EventPublicSlotRecord {
   hasCommunicationPlan: boolean;
   communicationDetails?: string;
   samplingDetails?: string;
+  samplingCosmetics?: boolean;
+  samplingFood?: boolean;
+  scanDeliveryMethod?: 'drive' | 'email';
+  scanDriveUrl?: string;
   equipmentDetailsSummary?: string;
   notes?: string;
   staffList: EventPersonnelItem[];

@@ -115,7 +115,18 @@ export async function sendEventRegistrationEmails(
     contact_email: record.contactEmail,
     program_content: record.programContent,
     construction_power: record.needsConstructionOrPower ? 'Có thi công / dùng điện (cần 3 bên ký)' : 'Không',
-    sampling_food: record.hasSamplingFood ? 'Có phát mẫu đồ ăn/thức uống (cần ATVSTP)' : 'Không',
+    sampling_food: [
+      record.samplingCosmetics ? 'Hóa mỹ phẩm (Công bố & Kiểm định chất lượng)' : '',
+      record.samplingFood || record.hasSamplingFood ? 'Đồ ăn/thức uống (Công bố & Kiểm định ATVSTP)' : '',
+    ]
+      .filter(Boolean)
+      .join('; ') || 'Không',
+    scan_delivery:
+      record.scanDeliveryMethod === 'email'
+        ? 'Gửi bản scan qua Email ICC (dhcn@iuh.edu.vn)'
+        : record.scanDriveUrl
+        ? `Link Drive công khai: ${record.scanDriveUrl}`
+        : 'Chưa gắn link Drive',
     rush_flag: record.isRushRequest ? 'Lưu ý: Nộp cận ngày (< 10 ngày làm việc)' : 'Đúng hạn quy định >= 10 ngày làm việc',
     admin_url:
       typeof window !== 'undefined' ? `${window.location.origin}/admin/business/` : '/admin/business/',
