@@ -268,11 +268,11 @@
   text-decoration: underline;
 }
 
-/* ── 2. Today's Photography Schedule Section (Google Sheet) ── */
+/* ── 3. Today's Activity & Event Schedule Section (Google Sheet) ── */
 .iuh-today-photo-section {
   background: #ffffff;
-  padding: 28px 0 32px;
-  border-bottom: 1px solid #e2e8f0;
+  padding: 34px 0 42px;
+  border-top: 1px solid #e2e8f0;
 }
 
 .iuh-today-date-chip {
@@ -368,10 +368,10 @@
   flex-shrink: 0;
 }
 
-/* ── 3. Editorial Photo & Recent Activity Section ── */
+/* ── 2. Editorial Photo & Recent Activity Section ── */
 .iuh-media-section {
   background: #f4f7fb;
-  padding: 36px 0 48px;
+  padding: 36px 0 40px;
 }
 
 .iuh-section-container {

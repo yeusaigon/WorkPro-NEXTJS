@@ -24,6 +24,11 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-03] - SẮP XẾP LẠI BỐ CỤC & MỞ RỘNG TIÊU ĐỀ LỊCH CÔNG TÁC TRÊN TRANG CHỦ
+- **Đảo thứ tự khối trên `/` (`app/page.tsx`, `app/page.css`)**: Đưa khối `Lịch Công tác & Sự kiện Hôm nay` (`section.iuh-today-photo-section`, nền trắng `#ffffff`, phân tách bằng `border-top: 1px solid #e2e8f0`) xuống **bên dưới** khối `Phóng sự Ảnh & Hoạt động Mới nhất` (`section.iuh-media-section`, nền `#f4f7fb`) và ngay phía trên footer.
+- **Mở rộng tiêu đề & trạng thái trống**: Đổi tiêu đề từ "Sự kiện nhiếp ảnh hôm nay" thành `Lịch Công tác & Sự kiện Hôm nay`, và cập nhật nội dung fallback khi trống theo hướng bao quát lịch công tác/sự kiện chung thay vì chỉ giới hạn cho hoạt động chụp hình.
+- **Kiểm chứng thực tế**: `npx eslint app/page.tsx`, `npm run build` (`27/27` route tĩnh), `npx tsc --noEmit` đều Exit 0; kiểm tra trực tiếp `http://localhost:3000/` qua trình duyệt thực tế xác nhận thứ tự DOM Desktop (`y`: `71` -> `476.25` -> `1129.5` -> `1429.75`) và Mobile `390x844` (`61` -> `745.67` -> `1784.92` -> `2336.16`), 0 tràn ngang, 0 lỗi console và 0 lỗi HTTP localhost (`33/33` HTTP 200).
+
 ### [2026-12-03] - TỐI ƯU ĐỒNG BỘ MÔI TRƯỜNG LIVE (`job.appsviet.com` -> `ketnoi.iuh.edu.vn`)
 1. **Service Worker an toàn cho tên miền Live ([public/sw.js](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/public/sw.js))**:
    - Nâng phiên bản cache lên `icc-portal-cache-v6` và cập nhật danh sách pre-cache (thay `/login/` bằng `/led-nha-h/`, `/su-kien/`, `/su-kien/dang-ky/`) để tự động dọn cache cũ trên trình duyệt người dùng.

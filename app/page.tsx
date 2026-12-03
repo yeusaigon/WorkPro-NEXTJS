@@ -303,63 +303,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ─── 2. Sự kiện nhiếp ảnh hôm nay (Đồng bộ Google Sheet) ─── */}
+      {/* ─── 2. Phóng sự Ảnh & Hoạt động Mới nhất (Đồng bộ icc.iuh.edu.vn/web/data/hinhanh/) ─── */}
       <RevealSection delayMs={40}>
-        <section className="iuh-today-photo-section" aria-labelledby="today-photo-heading">
-          <div className="iuh-section-container">
-            <div className="iuh-section-head">
-              <div className="iuh-section-heading-group">
-                <IuhRosetteIcon size={22} />
-                <h2 id="today-photo-heading" className="iuh-section-title">
-                  Sự kiện nhiếp ảnh hôm nay
-                </h2>
-                {todayHeadingDate && (
-                  <span className="iuh-today-date-chip">{todayHeadingDate}</span>
-                )}
-              </div>
-
-              <div className="iuh-section-actions">
-                {todayWeekName && <span className="iuh-sync-meta">{todayWeekName}</span>}
-                {lastSyncedAt && (
-                  <span className="iuh-sync-meta">Cập nhật lúc {lastSyncedAt}</span>
-                )}
-              </div>
-            </div>
-
-            <div className="iuh-today-card">
-              {todayPhotoLoading ? (
-                <div className="iuh-today-skeleton">
-                  <div className="wp-skeleton" style={{ height: 42 }} />
-                  <div className="wp-skeleton" style={{ height: 42 }} />
-                </div>
-              ) : todayPhotoEvents.length === 0 ? (
-                <div className="iuh-today-empty">
-                  Hôm nay chưa ghi nhận lịch sự kiện nhiếp ảnh trên bảng công tác trực tuyến.
-                </div>
-              ) : (
-                <div className="iuh-today-list">
-                  {todayPhotoEvents.map((ev) => (
-                    <div key={ev.id} className="iuh-today-row">
-                      <div className="iuh-today-time">{ev.timeLabel}</div>
-                      <div className="iuh-today-title">{ev.title}</div>
-                      <div className="iuh-today-location">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                          <circle cx="12" cy="10" r="3" />
-                        </svg>
-                        <span>{ev.location}</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </section>
-      </RevealSection>
-
-      {/* ─── 3. Phóng sự Ảnh & Hoạt động Mới nhất (Đồng bộ icc.iuh.edu.vn/web/data/hinhanh/) ─── */}
-      <RevealSection delayMs={70}>
         <section className="iuh-media-section">
           <div className="iuh-section-container">
             <div className="iuh-section-head">
@@ -503,6 +448,61 @@ export default function HomePage() {
                     )}
                   </div>
                 </aside>
+              )}
+            </div>
+          </div>
+        </section>
+      </RevealSection>
+
+      {/* ─── 3. Lịch Công tác & Sự kiện Hôm nay (Đồng bộ Google Sheet) ─── */}
+      <RevealSection delayMs={70}>
+        <section className="iuh-today-photo-section" aria-labelledby="today-photo-heading">
+          <div className="iuh-section-container">
+            <div className="iuh-section-head">
+              <div className="iuh-section-heading-group">
+                <IuhRosetteIcon size={22} />
+                <h2 id="today-photo-heading" className="iuh-section-title">
+                  Lịch Công tác &amp; Sự kiện Hôm nay
+                </h2>
+                {todayHeadingDate && (
+                  <span className="iuh-today-date-chip">{todayHeadingDate}</span>
+                )}
+              </div>
+
+              <div className="iuh-section-actions">
+                {todayWeekName && <span className="iuh-sync-meta">{todayWeekName}</span>}
+                {lastSyncedAt && (
+                  <span className="iuh-sync-meta">Cập nhật lúc {lastSyncedAt}</span>
+                )}
+              </div>
+            </div>
+
+            <div className="iuh-today-card">
+              {todayPhotoLoading ? (
+                <div className="iuh-today-skeleton">
+                  <div className="wp-skeleton" style={{ height: 42 }} />
+                  <div className="wp-skeleton" style={{ height: 42 }} />
+                </div>
+              ) : todayPhotoEvents.length === 0 ? (
+                <div className="iuh-today-empty">
+                  Hôm nay chưa ghi nhận sự kiện hoặc hoạt động trên bảng lịch công tác trực tuyến.
+                </div>
+              ) : (
+                <div className="iuh-today-list">
+                  {todayPhotoEvents.map((ev) => (
+                    <div key={ev.id} className="iuh-today-row">
+                      <div className="iuh-today-time">{ev.timeLabel}</div>
+                      <div className="iuh-today-title">{ev.title}</div>
+                      <div className="iuh-today-location">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                          <circle cx="12" cy="10" r="3" />
+                        </svg>
+                        <span>{ev.location}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               )}
             </div>
           </div>
