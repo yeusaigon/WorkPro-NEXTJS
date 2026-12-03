@@ -681,11 +681,13 @@
   gap: 6px;
 }
 
-/* Modal */
+/* Modal (Liquid Glass Overlay) */
 .ev-modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.52);
+  background: rgba(15, 23, 42, 0.42);
+  backdrop-filter: blur(10px) saturate(160%);
+  -webkit-backdrop-filter: blur(10px) saturate(160%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -698,15 +700,19 @@
   max-width: 620px;
   max-height: 90vh;
   overflow-y: auto;
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: var(--glass-blur-lg, blur(22px) saturate(180%));
+  -webkit-backdrop-filter: var(--glass-blur-lg, blur(22px) saturate(180%));
   border-radius: 12px;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow:
+    var(--glass-specular-top, inset 0 1px 0 rgba(255, 255, 255, 0.9)),
+    0 24px 56px rgba(15, 23, 42, 0.26);
 }
 
 .ev-modal-head {
   padding: 14px 18px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.85);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -726,8 +732,8 @@
 
 .ev-modal-foot {
   padding: 12px 18px;
-  border-top: 1px solid #e2e8f0;
-  background: #f8fafc;
+  border-top: 1px solid rgba(226, 232, 240, 0.85);
+  background: rgba(248, 250, 252, 0.72);
   display: flex;
   justify-content: flex-end;
   gap: 8px;

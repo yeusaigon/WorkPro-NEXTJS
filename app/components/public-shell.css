@@ -3,35 +3,40 @@
    Font chuẩn: SF Pro Display · Bo góc 12/8/6/4/0px
    ========================================================================== */
 
-/* ── Main Header Bar (Sticky White + Gold Bottom Border) ── */
+/* ── Main Header Bar (Sticky Liquid Glass Light + Gold Bottom Border) ── */
 .iuh-site-header {
   position: sticky;
   top: 0;
   z-index: 1000;
-  background: #ffffff;
+  background: var(--glass-surface-light, rgba(255, 255, 255, 0.8));
+  backdrop-filter: var(--glass-blur-lg, blur(22px) saturate(180%));
+  -webkit-backdrop-filter: var(--glass-blur-lg, blur(22px) saturate(180%));
   border-bottom: 3px solid #fdb924;
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  box-shadow:
+    var(--glass-specular-top, inset 0 1px 0 rgba(255, 255, 255, 0.9)),
+    0 6px 24px rgba(15, 33, 86, 0.08);
 }
 
 .iuh-site-header-inner {
   max-width: 1180px;
   margin: 0 auto;
-  padding: 12px 20px;
+  padding: 10px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 16px;
 }
 
 .iuh-logo-link {
   display: inline-flex;
   align-items: center;
-  flex-shrink: 0;
+  min-width: 0;
+  flex-shrink: 1;
   text-decoration: none;
 }
 
 .iuh-logo-img {
-  height: 44px;
+  height: 38px;
   width: auto;
   display: block;
   object-fit: contain;
@@ -40,7 +45,12 @@
 .iuh-nav {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 8px;
+  background: rgba(241, 245, 249, 0.72);
+  border: 1px solid rgba(203, 213, 225, 0.6);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
   margin-left: auto;
 }
 
@@ -49,37 +59,29 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 8px 13px;
+  padding: 6px 12px;
   border-radius: 6px;
   font-family: var(--font-display);
-  font-size: 14.5px;
+  font-size: 13.5px;
   font-weight: 600;
-  color: #1e293b;
+  color: #334155;
   letter-spacing: -0.005em;
   text-decoration: none;
   white-space: nowrap;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .iuh-nav-link:hover {
-  background: #f1f5f9;
+  background: rgba(255, 255, 255, 0.6);
   color: #21409a;
 }
 
 .iuh-nav-link.active {
   color: #21409a;
-  background: #eef2ff;
-}
-
-.iuh-nav-link.active::after {
-  content: '';
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 2px;
-  height: 2.5px;
-  background: #fdb924;
-  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 2px 8px rgba(15, 33, 86, 0.09);
 }
 
 .iuh-header-cta-group {
@@ -96,8 +98,9 @@
   height: 36px;
   padding: 0 10px;
   border-radius: 6px;
-  background: #f8fafc;
-  border: 1px solid #cbd5e1;
+  background: rgba(248, 250, 252, 0.76);
+  border: 1px solid rgba(203, 213, 225, 0.85);
+  box-shadow: var(--glass-specular-top, inset 0 1px 0 rgba(255, 255, 255, 0.9));
   font-size: 12.5px;
   font-weight: 600;
   color: #0f172a;
@@ -137,11 +140,13 @@
 
 .iuh-mobile-toggle {
   display: none;
+  flex-shrink: 0;
   width: 38px;
   height: 38px;
   border-radius: 6px;
-  border: 1px solid #cbd5e1;
-  background: #ffffff;
+  border: 1px solid rgba(203, 213, 225, 0.85);
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: var(--glass-specular-top, inset 0 1px 0 rgba(255, 255, 255, 0.9));
   color: #21409a;
   align-items: center;
   justify-content: center;
@@ -298,8 +303,11 @@
     flex-direction: column;
     gap: 6px;
     padding: 12px 20px 16px;
-    background: #ffffff;
-    border-top: 1px solid #e2e8f0;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: var(--glass-blur-lg, blur(22px) saturate(180%));
+    -webkit-backdrop-filter: var(--glass-blur-lg, blur(22px) saturate(180%));
+    border-top: 1px solid rgba(226, 232, 240, 0.85);
+    box-shadow: 0 14px 32px rgba(15, 33, 86, 0.12);
   }
 
   .iuh-mobile-nav-link {
@@ -312,12 +320,13 @@
     font-size: 14px;
     font-weight: 600;
     color: #1e293b;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
+    background: rgba(248, 250, 252, 0.78);
+    border: 1px solid rgba(203, 213, 225, 0.7);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
   }
 
   .iuh-mobile-nav-link.active {
-    background: #eef2ff;
+    background: rgba(238, 242, 255, 0.88);
     color: #21409a;
     border-color: #bfdbfe;
   }
@@ -331,10 +340,14 @@
 @media (max-width: 640px) {
   .iuh-site-header-inner {
     padding: 10px 14px;
+    gap: 10px;
   }
 
   .iuh-logo-img {
-    height: 36px;
+    height: auto;
+    max-height: 32px;
+    max-width: 100%;
+    width: auto;
   }
 
   .iuh-staff-pill {

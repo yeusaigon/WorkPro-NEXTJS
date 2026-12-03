@@ -271,19 +271,26 @@ export default function IccGateLoginPage() {
             align-items: center;
             justify-content: center;
             padding: 24px;
-            background: radial-gradient(circle at top left, #e0edff 0%, #f4f7fb 48%, #eef2f6 100%);
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+              radial-gradient(circle at 18% 15%, rgba(66, 114, 232, 0.45) 0%, transparent 45%),
+              radial-gradient(circle at 82% 85%, rgba(253, 185, 36, 0.18) 0%, transparent 42%),
+              linear-gradient(155deg, #21409a 0%, #162c6e 52%, #0f2156 100%);
+            font-family: var(--font-display, -apple-system, BlinkMacSystemFont, sans-serif);
           }
           .gate-loading-card {
             display: flex;
             flex-direction: column;
             align-items: center;
             gap: 14px;
-            background: rgba(255, 255, 255, 0.92);
-            border: 1px solid #e2e8f0;
-            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(22px) saturate(180%);
+            -webkit-backdrop-filter: blur(22px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.78);
+            border-radius: 12px;
             padding: 28px 36px;
-            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+            box-shadow:
+              inset 0 1px 0 rgba(255, 255, 255, 0.9),
+              0 20px 48px rgba(10, 22, 58, 0.36);
           }
           .gate-spinner {
             width: 30px;
@@ -314,7 +321,7 @@ export default function IccGateLoginPage() {
       <div className="gate-container">
         <Link
           href={PUBLIC_HOME_PATH}
-          className="inline-flex items-center gap-1.5 self-start rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-slate-600 transition-colors hover:bg-white/80 hover:text-[#0051b3]"
+          className="inline-flex items-center gap-1.5 self-start rounded-md border border-white/25 bg-white/10 px-3 py-1.5 text-[13px] font-semibold text-white/95 backdrop-blur-md transition hover:bg-white/20 hover:text-white"
         >
           <IconArrowLeft />
           <span>Về cổng tra cứu công khai</span>
@@ -452,8 +459,11 @@ export default function IccGateLoginPage() {
           align-items: center;
           justify-content: center;
           padding: 24px 16px;
-          background: radial-gradient(circle at 12% 14%, #dbeafe 0%, #f8fafc 46%, #eef2f7 100%);
-          font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+          background:
+            radial-gradient(circle at 18% 15%, rgba(66, 114, 232, 0.45) 0%, transparent 45%),
+            radial-gradient(circle at 82% 85%, rgba(253, 185, 36, 0.18) 0%, transparent 42%),
+            linear-gradient(155deg, #21409a 0%, #162c6e 52%, #0f2156 100%);
+          font-family: var(--font-display, -apple-system, BlinkMacSystemFont, sans-serif);
           color: #0f172a;
         }
         .gate-container {
@@ -464,12 +474,16 @@ export default function IccGateLoginPage() {
           gap: 14px;
         }
         .gate-card {
-          background: #ffffff;
-          border: 1px solid #e2e8f0;
-          border-top: 3px solid #fdb924;
+          background: rgba(255, 255, 255, 0.88);
+          backdrop-filter: var(--glass-blur-lg, blur(22px) saturate(180%));
+          -webkit-backdrop-filter: var(--glass-blur-lg, blur(22px) saturate(180%));
+          border: 1px solid rgba(255, 255, 255, 0.78);
+          border-top: 4px solid #fdb924;
           border-radius: 12px;
           padding: 28px 26px 24px;
-          box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+          box-shadow:
+            var(--glass-specular-top, inset 0 1px 0 rgba(255, 255, 255, 0.9)),
+            0 24px 56px rgba(10, 22, 58, 0.42);
         }
         .gate-brand {
           display: flex;
@@ -655,33 +669,31 @@ export default function IccGateLoginPage() {
           cursor: not-allowed;
         }
         .gate-divider {
-          position: relative;
-          text-align: center;
+          display: flex;
+          align-items: center;
+          gap: 10px;
           margin: 20px 0 14px;
         }
-        .gate-divider::before {
+        .gate-divider::before,
+        .gate-divider::after {
           content: '';
-          position: absolute;
-          left: 0;
-          right: 0;
-          top: 50%;
+          flex: 1;
           height: 1px;
-          background: #e2e8f0;
+          background: rgba(148, 163, 184, 0.4);
         }
         .gate-divider span {
-          position: relative;
-          background: #ffffff;
-          padding: 0 10px;
           font-size: 11.5px;
           font-weight: 500;
-          color: #94a3b8;
+          color: #64748b;
+          white-space: nowrap;
         }
         .gate-google-btn {
           width: 100%;
           height: 40px;
           border-radius: 6px;
-          border: 1px solid #cbd5e1;
-          background: #ffffff;
+          border: 1px solid rgba(203, 213, 225, 0.85);
+          background: rgba(255, 255, 255, 0.86);
+          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
           color: #334155;
           font-size: 13.5px;
           font-weight: 600;
@@ -693,7 +705,7 @@ export default function IccGateLoginPage() {
           transition: background-color 0.15s ease, border-color 0.15s ease;
         }
         .gate-google-btn:hover:not(:disabled) {
-          background: #f8fafc;
+          background: #ffffff;
           border-color: #94a3b8;
         }
         .gate-google-btn:disabled {
@@ -703,10 +715,10 @@ export default function IccGateLoginPage() {
         .gate-footnote {
           margin: 18px 0 0;
           padding-top: 14px;
-          border-top: 1px dashed #e2e8f0;
+          border-top: 1px dashed rgba(148, 163, 184, 0.45);
           font-size: 11.5px;
           line-height: 1.5;
-          color: #64748b;
+          color: #475569;
           text-align: center;
         }
         .gate-footer {
@@ -715,7 +727,7 @@ export default function IccGateLoginPage() {
           justify-content: center;
           gap: 8px;
           font-size: 12px;
-          color: #64748b;
+          color: #cbd5e1;
         }
         @media (max-width: 480px) {
           .gate-card {

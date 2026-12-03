@@ -16,11 +16,10 @@ type NavItem = {
 
 const PUBLIC_NAV_ITEMS: NavItem[] = [
   { label: 'Trang chủ', href: '/' },
-  { label: 'Lịch mặt bằng', href: '/su-kien/' },
-  { label: 'Đăng ký sự kiện', href: '/su-kien/dang-ky/' },
+  { label: 'Mặt bằng sự kiện', href: '/su-kien/' },
   { label: 'LED Nhà H', href: '/led-nha-h/' },
   {
-    label: 'Bộ nhận diện IUH',
+    label: 'Bộ nhận diện',
     href: 'https://icc.iuh.edu.vn/web/he-thong-nhan-dien-thuong-hieu/',
     external: true,
   },
@@ -42,6 +41,9 @@ export default function PublicHeader() {
   const isNavActive = (item: NavItem) => {
     if (item.external) return false;
     const target = item.href.replace(/\/+$/, '') || '/';
+    if (target === '/su-kien') {
+      return currentPath === '/su-kien' || currentPath.startsWith('/su-kien/');
+    }
     return currentPath === target;
   };
 

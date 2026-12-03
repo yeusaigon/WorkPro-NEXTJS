@@ -24,6 +24,13 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-03] - TINH GỌN HEADER & ÁP DỤNG APPLE LIQUID GLASS CHO CÁC LỚP NỔI
+- **Tinh gọn thanh điều hướng Header (`app/components/PublicHeader.tsx`, `app/components/public-shell.css`)**:
+  - Rút gọn 5 mục chen chúc thành **4 mục rõ ràng** (`Trang chủ`, `Mặt bằng sự kiện` [gộp active state cho cả `/su-kien/` và `/su-kien/dang-ky/`], `LED Nhà H`, `Bộ nhận diện`) nằm trong thanh phân đoạn kính mờ gọn gàng; loại bỏ gạch chân vàng thừa bên dưới nút active và tối ưu co giãn logo trên Mobile (`max-height: 32px`, `min-width: 0`) giúp nút hamburger luôn nằm gọn trong `375 px` với 0 tràn ngang.
+- **Hệ thống token & vật liệu Apple Liquid Glass (`app/globals.css`, `app/components/public-shell.css`, `app/page.css`, `app/components/shared.css`, `app/su-kien/su-kien.css`, `app/led-nha-h/led-nha-h.css`, `app/gate-icc/page.tsx`)**:
+  - Thêm bộ CSS tokens `--glass-surface-*`, `--glass-blur-*`, `--glass-border-*`, `--glass-specular-*` vào `app/globals.css` và áp dụng có tiết chế cho: Sticky Header (`.iuh-site-header`) + Mobile Drawer, Hero Widget `.iuh-hero-widget` & nút phụ `.iuh-btn-outline-light`, nhãn phủ ảnh `.iuh-featured-badges`, các hộp thoại modal/toast/tab nổi (`.dialog-card`, `.ev-modal`, `.toast`, `.led-tabs`), và thẻ đăng nhập `/gate-icc/` trên nền Navy IUH dùng chuẩn font `SF Pro Display`.
+- **Kiểm chứng thực tế**: `npx eslint app/components/PublicHeader.tsx app/gate-icc/page.tsx app/page.tsx`, `npm run build` (`27/27` route tĩnh), `npx tsc --noEmit` đều Exit 0; xác minh trực tiếp trên trình duyệt Desktop (`1440x900`) và Mobile (`390x844`) cho `/`, `/su-kien/dang-ky/` và `/gate-icc/` đạt 0 tràn ngang, 0 lỗi console và 0 lỗi HTTP localhost.
+
 ### [2026-12-03] - SẮP XẾP LẠI BỐ CỤC & MỞ RỘNG TIÊU ĐỀ LỊCH CÔNG TÁC TRÊN TRANG CHỦ
 - **Đảo thứ tự khối trên `/` (`app/page.tsx`, `app/page.css`)**: Đưa khối `Lịch Công tác & Sự kiện Hôm nay` (`section.iuh-today-photo-section`, nền trắng `#ffffff`, phân tách bằng `border-top: 1px solid #e2e8f0`) xuống **bên dưới** khối `Phóng sự Ảnh & Hoạt động Mới nhất` (`section.iuh-media-section`, nền `#f4f7fb`) và ngay phía trên footer.
 - **Mở rộng tiêu đề & trạng thái trống**: Đổi tiêu đề từ "Sự kiện nhiếp ảnh hôm nay" thành `Lịch Công tác & Sự kiện Hôm nay`, và cập nhật nội dung fallback khi trống theo hướng bao quát lịch công tác/sự kiện chung thay vì chỉ giới hạn cho hoạt động chụp hình.
