@@ -3,6 +3,7 @@ import { Inter } from 'next/font/google';
 import './globals.css';
 import './components/shared.css';
 import SwRegister from './sw-register';
+import AppNotificationProvider from './components/AppNotificationProvider';
 
 const inter = Inter({
   subsets: ['latin', 'vietnamese'],
@@ -34,7 +35,7 @@ export default function RootLayout({
     <html lang="vi" data-scroll-behavior="smooth" className={inter.variable} suppressHydrationWarning>
       <body suppressHydrationWarning>
         <SwRegister />
-        {children}
+        <AppNotificationProvider>{children}</AppNotificationProvider>
       </body>
     </html>
   );

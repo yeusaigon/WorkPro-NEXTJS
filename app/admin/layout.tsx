@@ -15,8 +15,10 @@ import {
 import {
   EVENT_REGISTRATIONS_COLLECTION,
   formatDisplayDate,
+  getTodayIso,
 } from '@/lib/event-booking-constants';
 import { LED_BOOKINGS_COLLECTION } from '@/lib/led-booking-constants';
+import { useAppNotify } from '@/app/components/AppNotificationProvider';
 import './sidebar.css';
 
 /* ─── Types ─── */
@@ -198,6 +200,150 @@ function BellIcon() {
   );
 }
 
+function HelpCircleIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="9.5" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M9.6 9.5a2.4 2.4 0 0 1 4.6.8c0 1.6-2.2 2-2.2 3.4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <circle cx="12" cy="17" r="0.9" fill="currentColor" />
+    </svg>
+  );
+}
+
+interface PendingBizNotice {
+  id: string;
+  refCode: string;
+  companyName: string;
+  eventTitle: string;
+  date: string;
+}
+
+interface PendingLedNotice {
+  id: string;
+  refCode: string;
+  unitName: string;
+  programTitle: string;
+  date: string;
+}
+
+interface DueTaskNotice {
+  id: string;
+  title: string;
+  dueDate: string;
+}
+
+/** Shared notification dropdown listing corporate events, LED requests, and due personal tasks. */
+function AdminBellDropdownContent({
+  pendingEvents,
+  pendingLeds,
+  dueTasks,
+  onClose,
+  onOpenHistory,
+}: {
+  pendingEvents: PendingBizNotice[];
+  pendingLeds: PendingLedNotice[];
+  dueTasks: DueTaskNotice[];
+  onClose: () => void;
+  onOpenHistory: () => void;
+}) {
+  const totalCount = pendingEvents.length + pendingLeds.length + dueTasks.length;
+  return (
+    <div className="admin-bell-dropdown">
+      <div className="admin-bell-drop-head">
+        <span>Trung tâm thông báo ({totalCount})</span>
+        <button
+          type="button"
+          onClick={() => {
+            onClose();
+            onOpenHistory();
+          }}
+          style={{
+            background: 'none',
+            border: 'none',
+            padding: 0,
+            color: '#21409a',
+            fontSize: 12,
+            fontWeight: 600,
+            cursor: 'pointer',
+          }}
+        >
+          Nhật ký &amp; Trợ giúp
+        </button>
+      </div>
+      <div className="admin-bell-drop-list">
+        {totalCount === 0 ? (
+          <div className="admin-bell-drop-empty">
+            Không có hồ sơ chờ duyệt hoặc đầu việc đến hạn cần xử lý ngay.
+          </div>
+        ) : (
+          <>
+            {pendingEvents.length > 0 && (
+              <div style={{ padding: '6px 12px', background: '#f8fafc', fontSize: 11, fontWeight: 700, color: '#21409a', borderBottom: '1px solid #e2e8f0' }}>
+                SỰ KIỆN DOANH NGHIỆP CHỜ XỬ LÝ ({pendingEvents.length})
+              </div>
+            )}
+            {pendingEvents.map((ev) => (
+              <Link
+                key={`biz_${ev.id}`}
+                href={`/admin/business/?ref=${encodeURIComponent(ev.refCode)}`}
+                className="admin-bell-drop-item"
+                onClick={onClose}
+              >
+                <div style={{ fontWeight: 700, color: '#0f172a' }}>{ev.companyName}</div>
+                <div style={{ color: '#475569', marginTop: 2 }}>{ev.eventTitle}</div>
+                <div style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>
+                  {ev.refCode} | {formatDisplayDate(ev.date)}
+                </div>
+              </Link>
+            ))}
+
+            {pendingLeds.length > 0 && (
+              <div style={{ padding: '6px 12px', background: '#f8fafc', fontSize: 11, fontWeight: 700, color: '#92400e', borderBottom: '1px solid #e2e8f0' }}>
+                MÀN HÌNH LED NHÀ H CHỜ DUYỆT ({pendingLeds.length})
+              </div>
+            )}
+            {pendingLeds.map((led) => (
+              <Link
+                key={`led_${led.id}`}
+                href="/admin/led/"
+                className="admin-bell-drop-item"
+                onClick={onClose}
+              >
+                <div style={{ fontWeight: 700, color: '#0f172a' }}>{led.unitName}</div>
+                <div style={{ color: '#475569', marginTop: 2 }}>{led.programTitle}</div>
+                <div style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>
+                  {led.refCode} | {formatDisplayDate(led.date)}
+                </div>
+              </Link>
+            ))}
+
+            {dueTasks.length > 0 && (
+              <div style={{ padding: '6px 12px', background: '#f8fafc', fontSize: 11, fontWeight: 700, color: '#0f766e', borderBottom: '1px solid #e2e8f0' }}>
+                CÔNG VIỆC ĐẾN HẠN / ƯU TIÊN ({dueTasks.length})
+              </div>
+            )}
+            {dueTasks.map((task) => (
+              <Link
+                key={`task_${task.id}`}
+                href="/admin/"
+                className="admin-bell-drop-item"
+                onClick={onClose}
+              >
+                <div style={{ fontWeight: 700, color: '#0f172a' }}>{task.title}</div>
+                {task.dueDate && (
+                  <div style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>
+                    Hạn hoàn thành: {formatDisplayDate(task.dueDate)}
+                  </div>
+                )}
+              </Link>
+            ))}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
 
 /* ─── Component ─── */
 
@@ -208,12 +354,17 @@ export default function AdminLayout({
 }>) {
   const pathname = usePathname();
   const router = useRouter();
+  const { toast, openHelpCenter } = useAppNotify();
   const currentPath = pathname.replace(/\/+$/, '') || '/';
   const [userLabel, setUserLabel] = useState('Đang tải...');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
   const desktopBellRef = useRef<HTMLDivElement>(null);
   const mobileBellRef = useRef<HTMLDivElement>(null);
+  const bizInitRef = useRef(false);
+  const ledInitRef = useRef(false);
+  const prevBizCountRef = useRef(0);
+  const prevLedCountRef = useRef(0);
 
   /* ─── Auth guard ─── */
 
@@ -245,9 +396,9 @@ export default function AdminLayout({
   /* ─── Badge counts & Event Bell from Firestore ─── */
 
   const [badgeCounts, setBadgeCounts] = useState<Record<string, number>>({});
-  const [pendingEvents, setPendingEvents] = useState<
-    Array<{ id: string; refCode: string; companyName: string; eventTitle: string; date: string }>
-  >([]);
+  const [pendingEvents, setPendingEvents] = useState<PendingBizNotice[]>([]);
+  const [pendingLeds, setPendingLeds] = useState<PendingLedNotice[]>([]);
+  const [dueTasks, setDueTasks] = useState<DueTaskNotice[]>([]);
 
   useEffect(() => {
     if (!bellOpen) return;
@@ -283,10 +434,25 @@ export default function AdminLayout({
       const db = getFirebaseDb();
       const tasksCol = collection(db, 'users', user.uid, 'tasks');
 
-      // Doing count
+      // Doing count + due/urgent tasks
+      const todayIso = getTodayIso();
       const qDoing = query(tasksCol, where('status', '==', 'doing'));
       unsubDoing = onSnapshot(qDoing, (snap) => {
         setBadgeCounts((prev) => ({ ...prev, doing: snap.size }));
+        const dueList: DueTaskNotice[] = [];
+        for (const docSnap of snap.docs) {
+          const data = docSnap.data() as Record<string, unknown>;
+          const dueDate = String(data.dueDate || data.endDate || '');
+          const priority = String(data.priority || '');
+          if ((dueDate && dueDate <= todayIso) || priority === 'high' || priority === 'urgent') {
+            dueList.push({
+              id: docSnap.id,
+              title: String(data.title || 'Công việc đang thực hiện'),
+              dueDate,
+            });
+          }
+        }
+        setDueTasks(dueList.slice(0, 12));
       });
 
       // Completed count (today + past)
@@ -322,6 +488,17 @@ export default function AdminLayout({
               date: String(data.date || ''),
             };
           });
+          if (bizInitRef.current && list.length > prevBizCountRef.current) {
+            toast.info(
+              `Có ${list.length - prevBizCountRef.current} hồ sơ Sự kiện doanh nghiệp mới chờ kiểm tra.`,
+              {
+                actionLabel: 'Mở duyệt',
+                onAction: () => router.push('/admin/business/'),
+              }
+            );
+          }
+          bizInitRef.current = true;
+          prevBizCountRef.current = list.length;
           setPendingEvents(list);
         },
         () => {
@@ -337,6 +514,28 @@ export default function AdminLayout({
         qLedPending,
         (snap) => {
           setBadgeCounts((prev) => ({ ...prev, ledPending: snap.size }));
+          const ledList: PendingLedNotice[] = snap.docs.map((d) => {
+            const data = d.data() as Record<string, unknown>;
+            return {
+              id: d.id,
+              refCode: String(data.refCode || d.id),
+              unitName: String(data.unitName || 'Đơn vị IUH'),
+              programTitle: String(data.programTitle || ''),
+              date: String(data.date || ''),
+            };
+          });
+          if (ledInitRef.current && ledList.length > prevLedCountRef.current) {
+            toast.info(
+              `Có ${ledList.length - prevLedCountRef.current} đăng ký Màn hình LED mới chờ duyệt.`,
+              {
+                actionLabel: 'Kiểm duyệt',
+                onAction: () => router.push('/admin/led/'),
+              }
+            );
+          }
+          ledInitRef.current = true;
+          prevLedCountRef.current = ledList.length;
+          setPendingLeds(ledList);
         },
         () => {
           // Bỏ qua nhẹ nhàng nếu collection LED chưa bật quyền
@@ -352,7 +551,7 @@ export default function AdminLayout({
       unsubLedPending?.();
       offAuth();
     };
-  }, [isAuthenticated]);
+  }, [isAuthenticated, router, toast]);
 
   /* ─── Active check ─── */
 
@@ -562,49 +761,41 @@ export default function AdminLayout({
             <Link href="/su-kien/" className="admin-topbar-link">
               Lịch mặt bằng
             </Link>
+            <button
+              type="button"
+              className="admin-topbar-link"
+              onClick={() => openHelpCenter('guide')}
+              title="Hướng dẫn thao tác nhanh và nhật ký thông báo"
+            >
+              <span style={{ display: 'inline-flex', width: 15, height: 15, marginRight: 5 }}>
+                <HelpCircleIcon />
+              </span>
+              Trợ giúp
+            </button>
             <div className="admin-bell-wrap" ref={desktopBellRef}>
               <button
                 type="button"
                 className="admin-bell-btn"
                 onClick={() => setBellOpen((v) => !v)}
                 aria-expanded={bellOpen}
-                aria-label="Thông báo đăng ký sự kiện"
+                aria-label="Trung tâm thông báo điều hành"
               >
                 <BellIcon />
-                <span>Hồ sơ sự kiện mới</span>
-                {pendingEvents.length > 0 && (
-                  <span className="admin-bell-count">{pendingEvents.length}</span>
+                <span>Thông báo</span>
+                {pendingEvents.length + pendingLeds.length + dueTasks.length > 0 && (
+                  <span className="admin-bell-count">
+                    {pendingEvents.length + pendingLeds.length + dueTasks.length}
+                  </span>
                 )}
               </button>
               {bellOpen && (
-                <div className="admin-bell-dropdown">
-                  <div className="admin-bell-drop-head">
-                    <span>Hồ sơ doanh nghiệp chờ xử lý ({pendingEvents.length})</span>
-                    <Link href="/admin/business/" onClick={() => setBellOpen(false)} style={{ color: '#21409a' }}>
-                      Mở quản lý
-                    </Link>
-                  </div>
-                  <div className="admin-bell-drop-list">
-                    {pendingEvents.length === 0 ? (
-                      <div className="admin-bell-drop-empty">Không có hồ sơ sự kiện nào đang chờ xử lý.</div>
-                    ) : (
-                      pendingEvents.map((ev) => (
-                        <Link
-                          key={ev.id}
-                          href={`/admin/business/?ref=${encodeURIComponent(ev.refCode)}`}
-                          className="admin-bell-drop-item"
-                          onClick={() => setBellOpen(false)}
-                        >
-                          <div style={{ fontWeight: 700, color: '#0f172a' }}>{ev.companyName}</div>
-                          <div style={{ color: '#475569', marginTop: 2 }}>{ev.eventTitle}</div>
-                          <div style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>
-                            {ev.refCode} | {formatDisplayDate(ev.date)}
-                          </div>
-                        </Link>
-                      ))
-                    )}
-                  </div>
-                </div>
+                <AdminBellDropdownContent
+                  pendingEvents={pendingEvents}
+                  pendingLeds={pendingLeds}
+                  dueTasks={dueTasks}
+                  onClose={() => setBellOpen(false)}
+                  onOpenHistory={() => openHelpCenter('history')}
+                />
               )}
             </div>
           </div>
@@ -636,48 +827,39 @@ export default function AdminLayout({
             {pageTitle && (
               <span className="admin-mobile-page-title">{pageTitle}</span>
             )}
+            <button
+              type="button"
+              className="admin-bell-btn"
+              style={{ minHeight: 30, padding: '0 7px' }}
+              onClick={() => openHelpCenter('guide')}
+              aria-label="Hướng dẫn thao tác"
+              title="Trợ giúp"
+            >
+              <HelpCircleIcon />
+            </button>
             <div className="admin-bell-wrap admin-mobile-bell-slot" ref={mobileBellRef}>
               <button
                 type="button"
                 className="admin-bell-btn"
                 style={{ minHeight: 30, padding: '0 8px' }}
                 onClick={() => setBellOpen((v) => !v)}
-                aria-label="Thông báo hồ sơ sự kiện"
+                aria-label="Trung tâm thông báo điều hành"
               >
                 <BellIcon />
-                {pendingEvents.length > 0 && (
-                  <span className="admin-bell-count">{pendingEvents.length}</span>
+                {pendingEvents.length + pendingLeds.length + dueTasks.length > 0 && (
+                  <span className="admin-bell-count">
+                    {pendingEvents.length + pendingLeds.length + dueTasks.length}
+                  </span>
                 )}
               </button>
               {bellOpen && (
-                <div className="admin-bell-dropdown">
-                  <div className="admin-bell-drop-head">
-                    <span>Chờ xử lý ({pendingEvents.length})</span>
-                    <Link href="/admin/business/" onClick={() => setBellOpen(false)} style={{ color: '#2563eb' }}>
-                      Xem tất cả
-                    </Link>
-                  </div>
-                  <div className="admin-bell-drop-list">
-                    {pendingEvents.length === 0 ? (
-                      <div className="admin-bell-drop-empty">Chưa có hồ sơ chờ xử lý.</div>
-                    ) : (
-                      pendingEvents.map((ev) => (
-                        <Link
-                          key={ev.id}
-                          href={`/admin/business/?ref=${encodeURIComponent(ev.refCode)}`}
-                          className="admin-bell-drop-item"
-                          onClick={() => setBellOpen(false)}
-                        >
-                          <div style={{ fontWeight: 700, color: '#0f172a' }}>{ev.companyName}</div>
-                          <div style={{ color: '#475569' }}>{ev.eventTitle}</div>
-                          <div style={{ fontSize: 11, color: '#64748b' }}>
-                            {ev.refCode} | {formatDisplayDate(ev.date)}
-                          </div>
-                        </Link>
-                      ))
-                    )}
-                  </div>
-                </div>
+                <AdminBellDropdownContent
+                  pendingEvents={pendingEvents}
+                  pendingLeds={pendingLeds}
+                  dueTasks={dueTasks}
+                  onClose={() => setBellOpen(false)}
+                  onOpenHistory={() => openHelpCenter('history')}
+                />
               )}
             </div>
           </div>

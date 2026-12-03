@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import PublicHeader from '@/app/components/PublicHeader';
 import PublicFooter from '@/app/components/PublicFooter';
 import MathCaptcha, { type MathCaptchaRef } from '@/app/components/MathCaptcha';
+import { useAppNotify } from '@/app/components/AppNotificationProvider';
 import {
   LED_NHA_H_SPECS,
   LED_STATUS_LABELS,
@@ -98,6 +99,7 @@ function LedPageContent() {
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
+  const appNotify = useAppNotify();
 
   useEffect(() => {
     const target: LedTab =
@@ -158,6 +160,13 @@ function LedPageContent() {
           verdict,
           message,
         });
+        if (verdict === 'ok') {
+          appNotify.toast.success(`Ảnh "${file.name}" đạt chuẩn ${img.naturalWidth} × ${img.naturalHeight} px.`);
+        } else if (verdict === 'partial') {
+          appNotify.toast.warn(message);
+        } else {
+          appNotify.toast.error(message);
+        }
         URL.revokeObjectURL(objectUrl);
       };
       img.onerror = () => {
@@ -189,6 +198,13 @@ function LedPageContent() {
           verdict,
           message,
         });
+        if (verdict === 'ok') {
+          appNotify.toast.success(`Video "${file.name}" đạt chuẩn ${video.videoWidth} × ${video.videoHeight} px.`);
+        } else if (verdict === 'partial') {
+          appNotify.toast.warn(message);
+        } else {
+          appNotify.toast.error(message);
+        }
         URL.revokeObjectURL(objectUrl);
       };
       video.onerror = () => {
@@ -270,13 +286,16 @@ function LedPageContent() {
         source: 'portal',
       });
       setSubmittedRef(res.refCode);
+      appNotify.toast.success(`Đã tiếp nhận hồ sơ Màn hình LED (${res.refCode}).`);
       setProgramTitle('');
       setDriveFileUrl('');
       setNotes('');
       setConfirmedSpecs(false);
       captchaRef.current?.refresh();
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Không thể gửi đăng ký lúc này.');
+      const msg = err instanceof Error ? err.message : 'Không thể gửi đăng ký lúc này.';
+      setErrorMsg(msg);
+      appNotify.toast.error(msg);
     } finally {
       setSubmitting(false);
     }
@@ -560,6 +579,31 @@ function LedPageContent() {
                   <div className="led-alert led-alert-success">
                     <strong>Đăng ký khai thác Màn hình LED khu vực Nhà H (Phòng Truyền thống) thành công.</strong> Mã hồ sơ:{' '}
                     <strong>{submittedRef}</strong>. Trung tâm Thông tin - Truyền thông (ICC) sẽ kiểm tra file tự thiết kế (3328 × 832 px) của Quý Khoa/Đơn vị, phê duyệt nội dung và xác nhận lịch phát sóng.
+                    <div style={{ marginTop: 10, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        className="led-btn"
+                        style={{ padding: '5px 11px', fontSize: 12 }}
+                        onClick={async () => {
+                          try {
+                            await navigator.clipboard.writeText(submittedRef);
+                            appNotify.toast.success(`Đã sao chép mã LED: ${submittedRef}`);
+                          } catch {
+                            appNotify.toast.info(`Mã hồ sơ LED: ${submittedRef}`);
+                          }
+                        }}
+                      >
+                        Sao chép mã hồ sơ
+                      </button>
+                      <button
+                        type="button"
+                        className="led-btn"
+                        style={{ padding: '5px 11px', fontSize: 12 }}
+                        onClick={() => setActiveTab('schedule')}
+                      >
+                        Xem lịch đã đăng ký
+                      </button>
+                    </div>
                   </div>
                 )}
 

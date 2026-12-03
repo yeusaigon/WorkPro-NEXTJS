@@ -12,6 +12,7 @@ import {
   buildUnionReportString,
   exportUnionReportDocx,
 } from '@/lib/union-report-exporter';
+import { useAppNotify } from '@/app/components/AppNotificationProvider';
 
 export default function UnionPage() {
   const [user, setUser] = useState<any>(null);
@@ -42,7 +43,6 @@ export default function UnionPage() {
   const [addedTaskKeys, setAddedTaskKeys] = useState<Set<string>>(new Set());
   const [addingId, setAddingId] = useState<string | null>(null);
   const [isBatchAdding, setIsBatchAdding] = useState(false);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Modals
   const [openPreviewModal, setOpenPreviewModal] = useState(false);
@@ -70,11 +70,14 @@ export default function UnionPage() {
 
   const auth = useMemo(() => getFirebaseAuth(), []);
   const db = useMemo(() => getFirebaseDb(), []);
+  const appNotify = useAppNotify();
 
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3200);
-  };
+  const showToast = useCallback(
+    (msg: string) => {
+      appNotify.toast.info(msg);
+    },
+    [appNotify]
+  );
 
   /* ── 1. Auth ── */
   useEffect(() => {
@@ -339,7 +342,13 @@ export default function UnionPage() {
 
   /* ── 12. Delete Activity ── */
   const handleDeleteActivity = async (activityId: string) => {
-    if (!window.confirm('Bạn có chắc chắn muốn xóa hoạt động công đoàn này?')) return;
+    const ok = await appNotify.confirm({
+      title: 'Xóa hoạt động công đoàn',
+      message: 'Bạn có chắc chắn muốn xóa hoạt động công đoàn này?',
+      confirmLabel: 'Xóa hoạt động',
+      tone: 'danger',
+    });
+    if (!ok) return;
     try {
       if (user) {
         await deleteDoc(doc(db, 'users', user.uid, 'union_activities', activityId));
@@ -399,7 +408,13 @@ export default function UnionPage() {
 
   /* ── 14. Delete Member ── */
   const handleDeleteMember = async (memberId: string) => {
-    if (!window.confirm('Xóa đoàn viên này khỏi danh sách tổ?')) return;
+    const ok = await appNotify.confirm({
+      title: 'Xóa đoàn viên',
+      message: 'Xóa đoàn viên này khỏi danh sách tổ?',
+      confirmLabel: 'Xóa đoàn viên',
+      tone: 'danger',
+    });
+    if (!ok) return;
     try {
       if (user) {
         await deleteDoc(doc(db, 'users', user.uid, 'union_members', memberId));
@@ -440,7 +455,14 @@ export default function UnionPage() {
 
   /* ── 14c. Dọn sạch dữ liệu đoàn viên mẫu (khi cần làm sạch) ── */
   const handleClearAllMembers = async () => {
-    if (!window.confirm('CẢNH BÁO: Bạn có chắc chắn muốn xóa toàn bộ danh sách đoàn viên hiện có để dọn sạch dữ liệu mẫu?')) return;
+    const ok = await appNotify.confirm({
+      title: 'Dọn sạch danh sách đoàn viên',
+      message:
+        'CẢNH BÁO: Bạn có chắc chắn muốn xóa toàn bộ danh sách đoàn viên hiện có để dọn sạch dữ liệu mẫu?',
+      confirmLabel: 'Xóa toàn bộ đoàn viên',
+      tone: 'danger',
+    });
+    if (!ok) return;
     if (!user) return;
     try {
       const colRef = collection(db, 'users', user.uid, 'union_members');
@@ -458,7 +480,13 @@ export default function UnionPage() {
 
   /* ── 14d. Xóa toàn bộ hoạt động trong tháng đang chọn ── */
   const handleClearMonthlyActivities = async () => {
-    if (!window.confirm(`Xóa tất cả ${activities.length} hoạt động của Tháng ${selectedMonth}/${selectedYear}?`)) return;
+    const ok = await appNotify.confirm({
+      title: 'Xóa hoạt động trong tháng',
+      message: `Xóa tất cả ${activities.length} hoạt động của Tháng ${selectedMonth}/${selectedYear}?`,
+      confirmLabel: 'Xóa tất cả',
+      tone: 'danger',
+    });
+    if (!ok) return;
     if (!user) return;
     try {
       for (const act of activities) {
@@ -476,7 +504,14 @@ export default function UnionPage() {
   /* ── 14e. Dọn sạch sẽ 100% toàn bộ dữ liệu mẫu Công đoàn (Đoàn viên & Hoạt động & Tasks) ── */
   const handleWipeAllUnionData = useCallback(async () => {
     if (!user) return;
-    if (!window.confirm('CẢNH BÁO: Thao tác này sẽ dọn sạch sẽ 100% toàn bộ dữ liệu mẫu trong Tổ Công đoàn (xóa tất cả đoàn viên, các hoạt động và các mục công đoàn đã nạp vào báo cáo). Bạn có chắc chắn muốn thực hiện?')) {
+    const ok = await appNotify.confirm({
+      title: 'Dọn sạch 100% dữ liệu Tổ Công đoàn',
+      message:
+        'CẢNH BÁO: Thao tác này sẽ dọn sạch sẽ 100% toàn bộ dữ liệu mẫu trong Tổ Công đoàn (xóa tất cả đoàn viên, các hoạt động và các mục công đoàn đã nạp vào báo cáo). Bạn có chắc chắn muốn thực hiện?',
+      confirmLabel: 'Dọn sạch tất cả',
+      tone: 'danger',
+    });
+    if (!ok) {
       return;
     }
     try {
@@ -508,7 +543,7 @@ export default function UnionPage() {
       console.error('Lỗi dọn sạch dữ liệu:', err);
       showToast('Không thể dọn sạch dữ liệu.');
     }
-  }, [user, db, showToast]);
+  }, [user, db, showToast, appNotify]);
 
   /* ── 14c. Áp dụng bộ Mẫu Hoạt động Công đoàn chuẩn tháng (5 hoạt động cốt lõi) ── */
   const handleApplyMonthlyTemplate = async () => {
@@ -654,24 +689,6 @@ export default function UnionPage() {
   if (!isLeaderAuth) {
     return (
       <div className="union-pin-gate-wrap">
-        {toastMessage && (
-          <div
-            style={{
-              position: 'fixed',
-              top: 20,
-              right: 20,
-              zIndex: 9999,
-              background: '#b91c1c',
-              color: '#fff',
-              padding: '10px 18px',
-              borderRadius: 10,
-              fontWeight: 700,
-              boxShadow: '0 4px 14px rgba(185, 28, 28, 0.4)',
-            }}
-          >
-            {toastMessage}
-          </div>
-        )}
         <div className="union-pin-gate-card">
           <div className="union-pin-gate-badge">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#b91c1c" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -721,26 +738,6 @@ export default function UnionPage() {
 
   return (
     <section className="union-container">
-      {/* Toast */}
-      {toastMessage && (
-        <div
-          style={{
-            position: 'fixed',
-            top: 20,
-            right: 20,
-            zIndex: 9999,
-            background: '#b91c1c',
-            color: '#fff',
-            padding: '10px 18px',
-            borderRadius: 10,
-            fontWeight: 700,
-            boxShadow: '0 4px 14px rgba(185, 28, 28, 0.4)',
-          }}
-        >
-          {toastMessage}
-        </div>
-      )}
-
       {/* ─── 1. Header ─── */}
       <header className="union-header">
         <div className="union-header-title">

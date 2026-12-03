@@ -8,6 +8,7 @@ import MathCaptcha, { type MathCaptchaRef } from '@/app/components/MathCaptcha';
 import RevealSection from '@/app/components/RevealSection';
 import PublicHeader from '@/app/components/PublicHeader';
 import PublicFooter from '@/app/components/PublicFooter';
+import { useAppNotify } from '@/app/components/AppNotificationProvider';
 import {
   DEFAULT_EVENT_NOTIFICATION_CONFIG,
   EVENT_LOCATIONS,
@@ -121,6 +122,7 @@ function RegistrationFormContent() {
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [emailStatusMsg, setEmailStatusMsg] = useState<string | null>(null);
+  const appNotify = useAppNotify();
 
   useEffect(() => {
     getEventNotificationConfig().then(setConfig).catch(() => undefined);
@@ -425,9 +427,12 @@ function RegistrationFormContent() {
       }
 
       setSubmittedRef(res.refCode);
+      appNotify.toast.success(`Đã tiếp nhận hồ sơ sự kiện (${res.refCode}).`);
       setShowConfirmModal(false);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Không thể gửi hồ sơ lúc này.');
+      const msg = err instanceof Error ? err.message : 'Không thể gửi hồ sơ lúc này.';
+      setErrorMsg(msg);
+      appNotify.toast.error(msg);
       setShowConfirmModal(false);
     } finally {
       setSubmitting(false);
@@ -458,6 +463,20 @@ function RegistrationFormContent() {
                 Vị trí mặt bằng đã được giữ chỗ tạm thời (trạng thái <strong>Chờ kiểm tra hồ sơ</strong>) để tránh các đơn vị khác đăng ký trùng. Chuyên viên Trung tâm Thông tin - Truyền thông (ICC) sẽ thẩm định và phản hồi qua Email/SĐT liên hệ.
               </p>
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 16 }}>
+                <button
+                  type="button"
+                  className="ev-btn"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(submittedRef);
+                      appNotify.toast.success(`Đã sao chép mã hồ sơ: ${submittedRef}`);
+                    } catch {
+                      appNotify.toast.info(`Mã hồ sơ: ${submittedRef}`);
+                    }
+                  }}
+                >
+                  Sao chép mã hồ sơ
+                </button>
                 <Link
                   href={`/su-kien/?ref=${encodeURIComponent(submittedRef)}`}
                   className="ev-btn ev-btn-primary"

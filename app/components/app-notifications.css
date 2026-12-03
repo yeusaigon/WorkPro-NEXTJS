@@ -1,0 +1,420 @@
+/* ==========================================================================
+   GLOBAL NOTIFICATION, CONFIRM, OFFLINE & CONTEXTUAL HELP SYSTEM
+   Dùng chung cho toàn bộ các trang Công khai và Khu vực Admin (/admin/*)
+   ========================================================================== */
+
+.icc-offline-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1350;
+  background: #b91c1c;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 4px 16px rgba(185, 28, 28, 0.28);
+}
+
+.icc-toast-viewport {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 1400;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(400px, calc(100vw - 24px));
+  pointer-events: none;
+}
+
+.icc-toast-card {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.96);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: #ffffff;
+  font-size: 13px;
+  line-height: 1.45;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.28);
+  animation: icc-toast-in 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes icc-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.icc-toast-lead {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  min-width: 0;
+  flex: 1;
+}
+
+.icc-toast-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+
+.icc-toast-card.tone-success .icc-toast-dot {
+  background: #22c55e;
+}
+
+.icc-toast-card.tone-info .icc-toast-dot {
+  background: #60a5fa;
+}
+
+.icc-toast-card.tone-warn .icc-toast-dot {
+  background: #fdb924;
+}
+
+.icc-toast-card.tone-error .icc-toast-dot {
+  background: #f87171;
+}
+
+.icc-toast-msg {
+  color: #f8fafc;
+  word-break: break-word;
+}
+
+.icc-toast-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.icc-toast-action-btn {
+  padding: 3px 9px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fdb924;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.icc-toast-action-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.icc-toast-close-btn {
+  background: none;
+  border: none;
+  padding: 2px;
+  color: #94a3b8;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icc-toast-close-btn:hover {
+  color: #ffffff;
+}
+
+/* Global Dialog Overlay (Confirm, Prompt & Contextual Help Modal) */
+.icc-sys-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1450;
+  background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(8px) saturate(150%);
+  -webkit-backdrop-filter: blur(8px) saturate(150%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.icc-sys-dialog {
+  width: 100%;
+  max-width: 460px;
+  background: #ffffff;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 24px 54px rgba(15, 23, 42, 0.28);
+  overflow: hidden;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.icc-sys-dialog.is-wide {
+  max-width: 680px;
+}
+
+.icc-sys-head {
+  padding: 15px 18px;
+  border-bottom: 1px solid #e2e8f0;
+  background: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.icc-sys-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.icc-sys-sub {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.icc-sys-icon-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #475569;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.icc-sys-icon-close:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.icc-sys-body {
+  padding: 16px 18px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #334155;
+  overflow-y: auto;
+}
+
+.icc-sys-input {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-size: 13.5px;
+  color: #0f172a;
+  outline: none;
+  margin-top: 8px;
+}
+
+.icc-sys-input:focus {
+  border-color: #21409a;
+  box-shadow: 0 0 0 2px rgba(33, 64, 154, 0.14);
+}
+
+.icc-sys-foot {
+  padding: 12px 18px;
+  border-top: 1px solid #e2e8f0;
+  background: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.icc-sys-btn {
+  padding: 8px 14px;
+  min-height: 36px;
+  border-radius: 7px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.icc-sys-btn:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.icc-sys-btn-primary {
+  background: #21409a;
+  border-color: #21409a;
+  color: #ffffff;
+}
+
+.icc-sys-btn-primary:hover {
+  background: #162c6e;
+  color: #ffffff;
+}
+
+.icc-sys-btn-danger {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+}
+
+.icc-sys-btn-danger:hover {
+  background: #b91c1c;
+  color: #ffffff;
+}
+
+/* Contextual Help Center Tabs & Cards */
+.icc-help-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 10px 18px 0;
+  border-bottom: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.icc-help-tab {
+  padding: 8px 12px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  color: #64748b;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.icc-help-tab.active {
+  color: #21409a;
+  border-bottom-color: #21409a;
+}
+
+.icc-help-count {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #334155;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.icc-help-tab.active .icc-help-count {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.icc-guide-badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 5px;
+  background: #eff6ff;
+  color: #21409a;
+  font-size: 11.5px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.icc-guide-steps {
+  margin: 10px 0 14px;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 13px;
+  color: #1e293b;
+}
+
+.icc-guide-tips {
+  padding: 11px 13px;
+  border-radius: 8px;
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  color: #92400e;
+  font-size: 12.5px;
+  margin-bottom: 14px;
+}
+
+.icc-contact-strip {
+  padding: 11px 13px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+}
+
+.icc-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.icc-history-item {
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+}
+
+.icc-history-time {
+  font-size: 11px;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+/* Public Footer Help Link Button */
+.iuh-footer-help-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #dbeafe;
+  font-size: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: color 0.15s ease;
+}
+
+.iuh-footer-help-btn:hover {
+  color: #fdb924;
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .icc-toast-viewport {
+    right: 12px;
+    bottom: 14px;
+    width: calc(100vw - 64px);
+  }
+}

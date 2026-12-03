@@ -24,6 +24,15 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-03] - XÂY DỰNG HỆ THỐNG THÔNG BÁO & TRỢ GIÚP TOÀN DỰ ÁN (PUBLIC + ADMIN)
+- **Global Notification, Confirm & Contextual Help Provider** ([AppNotificationProvider.tsx](app/components/AppNotificationProvider.tsx), [app-notifications.css](app/components/app-notifications.css), [layout.tsx](app/layout.tsx), [PublicFooter.tsx](app/components/PublicFooter.tsx)):
+  - Tích hợp `useAppNotify()` tại root `app/layout.tsx` phục vụ toàn bộ 29 route: hàng đợi Toast đa tầng (tối đa 4 toast xếp chồng, `actionLabel`, tự ghi nhật ký phiên), hộp thoại Confirm/Prompt thay thế `window.confirm` / `window.prompt`, giám sát trạng thái mạng `online`/`offline`, và **Trung tâm Trợ giúp & Nhật ký Thông báo** tự nhận diện hướng dẫn đúng từng trang (mở từ Footer Công khai hoặc nút `Trợ giúp` trên Admin Topbar).
+- **Trung tâm Chuông Thông báo 3 Luồng & Nâng cấp Khu vực Admin** ([admin/layout.tsx](app/admin/layout.tsx), [union/page.tsx](app/admin/union/page.tsx), [PersonalMonthlyReport.tsx](app/admin/report/_components/PersonalMonthlyReport.tsx)):
+  - Nâng cấp Chuông Thông báo Admin theo dõi đồng thời 3 luồng real-time: Hồ sơ Sự kiện Doanh nghiệp chờ xử lý, Hồ sơ Màn hình LED Nhà H chờ duyệt, và Công việc cá nhân đến hạn/ưu tiên hôm nay; tự phát Toast có nút mở xử lý ngay khi phát sinh đơn mới.
+  - Thay thế toàn bộ 7 lệnh `window.confirm` và 2 lệnh `window.prompt` chặn trình duyệt trong Tổ Công đoàn và Báo cáo Cá nhân bằng Modal xác nhận/nhập liệu chuẩn truy cập (`role="alertdialog"` / `role="dialog"`).
+- **Tích hợp Đồng bộ cho Các trang Công khai** ([page.tsx](app/page.tsx), [su-kien/page.tsx](app/su-kien/page.tsx), [su-kien/dang-ky/page.tsx](app/su-kien/dang-ky/page.tsx), [led-nha-h/page.tsx](app/led-nha-h/page.tsx)):
+  - Gắn thông báo Toast toàn cục và nút sao chép mã hồ sơ tức thì cho kiểm tra file 3328×832 px & gửi đăng ký Màn hình LED, đăng ký Sự kiện, chuyển tuần lịch mặt bằng và sao chép liên kết album Trang chủ.
+
 ### [2026-12-03] - TỐI ƯU TOÀN DIỆN `/su-kien/`, HỆ THỐNG THÔNG BÁO HỖ TRỢ & SƠ ĐỒ 22 VỊ TRÍ
 - **Khắc phục lỗi bố cục, hiển thị & z-index trên `/su-kien/`** ([page.tsx](app/su-kien/page.tsx), [su-kien.css](app/su-kien/su-kien.css), [EventScheduleMatrix.tsx](app/components/EventScheduleMatrix.tsx), [event-matrix.css](app/components/event-matrix.css), [public-shell.css](app/components/public-shell.css)):
   - Mở rộng `.ev-container` lên `1320px` và tối ưu chiều rộng cột bảng ma trận (`.evm-table { min-width: 1060px }`), giúp toàn bộ 12 cột **Đặt Bàn / Booth** (tới cột cuối `NHÀ E — Đầu thang cuốn`) hiển thị trọn vẹn trên Desktop `1440px` không bị cắt.

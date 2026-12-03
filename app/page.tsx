@@ -7,6 +7,7 @@ import PublicHeader from '@/app/components/PublicHeader';
 import PublicFooter from '@/app/components/PublicFooter';
 import RevealSection from '@/app/components/RevealSection';
 import { IuhRosetteIcon, IuhThreeArrowsSvg } from '@/app/components/IuhMotifs';
+import { useAppNotify } from '@/app/components/AppNotificationProvider';
 import {
   fetchLiveIccAlbums,
   fetchLiveJsonData,
@@ -204,11 +205,18 @@ export default function HomePage() {
       .slice(0, 5);
   }, [publicSlots]);
 
-  const handleCopyActiveAlbum = () => {
+  const appNotify = useAppNotify();
+
+  const handleCopyActiveAlbum = async () => {
     if (!activeAlbum.photo_link) return;
-    navigator.clipboard.writeText(activeAlbum.photo_link);
-    setCopiedLink(true);
-    setTimeout(() => setCopiedLink(false), 2000);
+    try {
+      await navigator.clipboard.writeText(activeAlbum.photo_link);
+      setCopiedLink(true);
+      appNotify.toast.success('Đã sao chép liên kết Album Google Photos.');
+      setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      appNotify.toast.info(`Liên kết Album: ${activeAlbum.photo_link}`);
+    }
   };
 
   const sessionLabel = activeAlbum.web_link?.includes('buoi-chieu')

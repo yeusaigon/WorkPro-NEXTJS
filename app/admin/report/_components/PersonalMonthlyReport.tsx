@@ -33,6 +33,7 @@ import {
   mergeMultiDayEvents,
 } from "@/lib/icc";
 import { sanitizeHtml } from "@/lib/security";
+import { useAppNotify } from "@/app/components/AppNotificationProvider";
 
 /* ─── Types ─── */
 
@@ -199,6 +200,7 @@ export interface PersonalMonthlyReportProps {
 
 export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps) {
   const dragIdxRef = useRef<number | null>(null);
+  const appNotify = useAppNotify();
 
   const [internalUser, setInternalUser] = useState<any>(null);
   const user = props.user !== undefined ? props.user : internalUser;
@@ -242,12 +244,9 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
       props.showToast(message, type);
       return;
     }
-    if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
-    setInternalToast({ message, type });
-    toastTimeoutRef.current = setTimeout(() => {
-      setInternalToast(null);
-    }, 3800);
-  }, [props]);
+    const mapped = type === "warning" ? "warn" : type;
+    appNotify.toast[mapped](message);
+  }, [props, appNotify]);
 
   const toast = props.showToast ? null : internalToast;
 
@@ -903,11 +902,13 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
         return;
       }
 
-      if (
-        !confirm(
-          `Bạn có chắc chắn muốn xóa vĩnh viễn ${foreignTasks.length} công việc đã nạp nhầm này khỏi Firestore?`
-        )
-      ) {
+      const confirmed = await appNotify.confirm({
+        title: "Xóa công việc phát sinh",
+        message: `Bạn có chắc chắn muốn xóa vĩnh viễn ${foreignTasks.length} công việc đã nạp nhầm này khỏi Firestore?`,
+        confirmLabel: "Xóa vĩnh viễn",
+        tone: "danger",
+      });
+      if (!confirmed) {
         return;
       }
 
@@ -1008,31 +1009,49 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
     [saveMonthDataToFirebase]
   );
 
-  const addGroup = useCallback(() => {
-    const title = prompt("Nhập tên nhóm mới (VD: Chụp hình sự kiện & đoàn công tác):");
+  const addGroup = useCallback(async () => {
+    const title = await appNotify.prompt({
+      title: "Thêm nhóm báo cáo mới",
+      label: "Nhập tên nhóm mới (VD: Chụp hình sự kiện & đoàn công tác):",
+      placeholder: "Nhập tên nhóm...",
+      confirmLabel: "Thêm nhóm",
+    });
     if (!title) return;
     setReportItems((prev) => {
       const next = [...prev, { id: "grp_" + Date.now(), title, isGroup: true, reportInclude: true }];
       saveMonthDataToFirebase(next);
       return next;
     });
-  }, [saveMonthDataToFirebase]);
+    showToast(`Đã thêm nhóm "${title}".`, "success");
+  }, [appNotify, saveMonthDataToFirebase, showToast]);
 
   const deleteGroup = useCallback(
-    (idx: number) => {
-      if (!confirm("Bạn có chắc chắn muốn xóa nhóm này?")) return;
+    async (idx: number) => {
+      const ok = await appNotify.confirm({
+        title: "Xóa nhóm báo cáo",
+        message: "Bạn có chắc chắn muốn xóa nhóm này khỏi báo cáo?",
+        confirmLabel: "Xóa nhóm",
+        tone: "danger",
+      });
+      if (!ok) return;
       setReportItems((prev) => {
         const next = prev.filter((_, i) => i !== idx);
         saveMonthDataToFirebase(next);
         return next;
       });
+      showToast("Đã xóa nhóm khỏi báo cáo.", "info");
     },
-    [saveMonthDataToFirebase]
+    [appNotify, saveMonthDataToFirebase, showToast]
   );
 
   const renameGroup = useCallback(
-    (idx: number, oldTitle: string) => {
-      const newTitle = prompt("Sửa tên nhóm:", oldTitle);
+    async (idx: number, oldTitle: string) => {
+      const newTitle = await appNotify.prompt({
+        title: "Đổi tên nhóm báo cáo",
+        label: "Tên nhóm mới:",
+        initialValue: oldTitle,
+        confirmLabel: "Lưu tên nhóm",
+      });
       if (!newTitle) return;
       setReportItems((prev) => {
         const next = [...prev];
@@ -1040,8 +1059,9 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
         saveMonthDataToFirebase(next);
         return next;
       });
+      showToast("Đã cập nhật tên nhóm báo cáo.", "success");
     },
-    [saveMonthDataToFirebase]
+    [appNotify, saveMonthDataToFirebase, showToast]
   );
 
   // Mẫu khung chuẩn ICC nhanh 1-Click: Tự động gom các sự kiện dài ngày & gom nhóm chuẩn 5 phần ICC

@@ -1,9 +1,13 @@
+'use client';
+
 import Link from 'next/link';
 import { IuhThreeArrowsSvg } from './IuhMotifs';
+import { useAppNotify } from './AppNotificationProvider';
 import { ICC_EVENT_DRIVE_FOLDER_URL } from '@/lib/event-booking-constants';
 
 export default function PublicFooter() {
   const year = new Date().getFullYear();
+  const { openHelpCenter } = useAppNotify();
 
   return (
     <footer className="iuh-site-footer">
@@ -60,6 +64,15 @@ export default function PublicFooter() {
                 <a href={ICC_EVENT_DRIVE_FOLDER_URL} target="_blank" rel="noopener noreferrer">
                   Kho Biểu mẫu sự kiện
                 </a>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  className="iuh-footer-help-btn"
+                  onClick={() => openHelpCenter('guide')}
+                >
+                  Trung tâm Trợ giúp &amp; Thông báo
+                </button>
               </li>
             </ul>
           </div>

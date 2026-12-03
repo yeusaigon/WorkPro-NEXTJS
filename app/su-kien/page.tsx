@@ -17,6 +17,7 @@ import {
 } from '@/app/components/EventSupportSystem';
 import PublicHeader from '@/app/components/PublicHeader';
 import PublicFooter from '@/app/components/PublicFooter';
+import { useAppNotify } from '@/app/components/AppNotificationProvider';
 import {
   DEFAULT_EVENT_NOTIFICATION_CONFIG,
   EVENT_LOCATIONS,
@@ -99,9 +100,14 @@ function PublicEventsContent() {
   const [lookupResult, setLookupResult] = useState<EventPublicSlotRecord | null>(null);
   const [lookupError, setLookupError] = useState<string | null>(null);
 
-  const pushToast = useCallback((message: string, tone: ToastNotice['tone'] = 'info') => {
-    setToast({ id: Date.now(), tone, message });
-  }, []);
+  const appNotify = useAppNotify();
+
+  const pushToast = useCallback(
+    (message: string, tone: ToastNotice['tone'] = 'info') => {
+      appNotify.toast[tone](message);
+    },
+    [appNotify]
+  );
 
   const handleCopyText = useCallback(
     async (value: string, label: string) => {
