@@ -137,7 +137,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   margin-left: auto;
 }
 
@@ -146,7 +146,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 10px;
+  padding: 8px 12px;
   border: none;
   background: transparent;
   font-family: var(--font-display);
@@ -168,8 +168,8 @@
 .iuh-nav-trigger.active::after {
   content: '';
   position: absolute;
-  left: 10px;
-  right: 10px;
+  left: 12px;
+  right: 12px;
   bottom: 0;
   height: 2px;
   border-radius: 2px;
@@ -204,10 +204,11 @@
   transform: rotate(180deg);
 }
 
-/* Cố định 1 vị trí xuất hiện duy nhất cho toàn bộ Mega Menu bên mép phải thanh nav */
+/* Cố định 1 khung Mega Menu bao quát đều toàn bộ chiều dài nhóm nav và đồng nhất kích thước */
 .iuh-mega-bridge {
   position: absolute;
   top: 100%;
+  left: 0;
   right: 0;
   padding-top: 10px;
   z-index: 1050;
@@ -215,7 +216,7 @@
   visibility: hidden;
   pointer-events: none;
   transform: translateY(-8px) scale(0.985);
-  transform-origin: top right;
+  transform-origin: top center;
   transition:
     opacity 190ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)),
     transform 240ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)),
@@ -234,8 +235,9 @@
 }
 
 .iuh-mega-menu {
-  width: min(490px, 88vw);
-  padding: 14px 16px;
+  width: 100%;
+  min-height: 222px;
+  padding: 16px 18px;
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.98);
   backdrop-filter: blur(22px) saturate(180%);
@@ -246,18 +248,19 @@
     0 20px 48px rgba(15, 33, 86, 0.16);
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px;
+  align-items: stretch;
+  gap: 18px;
 }
 
 .iuh-mega-col {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
 }
 
 .iuh-mega-col-secondary {
-  padding-left: 16px;
+  padding-left: 18px;
   border-left: 1px solid #e2e8f0;
 }
 
@@ -267,20 +270,20 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: #94a3b8;
-  padding: 0 6px 2px;
+  padding: 0 8px 2px;
 }
 
 .iuh-mega-list {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
 }
 
 .iuh-nav-sublink {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  padding: 7px 6px;
+  padding: 7px 8px;
   border-radius: 6px;
   text-decoration: none;
   transition: background-color 0.14s ease, color 0.14s ease;

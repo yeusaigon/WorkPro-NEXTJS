@@ -24,6 +24,14 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-03] - TỐI ƯU KIẾN TRÚC LIÊN KẾT TRANG CHỦ & ĐỒNG NHẤT KHUNG MEGA MENU BAO QUÁT TOÀN NHÓM NAV
+- **Loại bỏ triệt để liên kết trùng lặp trên Trang chủ (`/`)** ([PublicHeader.tsx](app/components/PublicHeader.tsx), [page.tsx](app/page.tsx), [PublicFooter.tsx](app/components/PublicFooter.tsx)):
+  - **Mega Menu (`Mặt bằng sự kiện`, `Màn hình LED`, `Nghiệp vụ ICC`)**: Gỡ bỏ các anchor trùng trên Trang chủ (`/#lich-mat-bang`, `/#su-kien-hom-nay`) và liên kết `Kho Biểu mẫu` Drive; ở trạng thái chưa đăng nhập tại nhóm `Nghiệp vụ ICC`, hiển thị 3 lối vào tách biệt (`Đăng nhập cán bộ` `/gate-icc/`, `Quản trị viên` `/gate-icc-admin/`, `Tổng quan nghiệp vụ` `/nghiep-vu/`) và chỉ mở rộng cột `Phân hệ` (`/admin/business/`, `/admin/led/`, `/admin/schedule/`) sau khi cán bộ đã đăng nhập.
+  - **Thân Trang chủ ([page.tsx](app/page.tsx))**: Đưa 2 CTA dịch vụ cốt lõi lên Hero Banner (`Đăng ký sự kiện` `/su-kien/dang-ky/` + `Đăng ký Màn hình LED` `/led-nha-h/?tab=register`), đồng thời gỡ bỏ nút đăng ký bị lặp ở cuối mục `#lich-mat-bang` (chỉ giữ `Xem toàn bộ lịch mặt bằng` `/su-kien/`).
+  - **Footer ([PublicFooter.tsx](app/components/PublicFooter.tsx))**: Thu gọn cột thứ 2 thành **Tài liệu & Hỗ trợ** (`Kho Biểu mẫu sự kiện` Google Drive + `Trung tâm Trợ giúp & Thông báo`), không lặp lại các mục điều hướng đã nằm trong Mega Menu.
+- **Mở rộng Mega Menu theo chiều dài toàn nhóm nav & đồng nhất kích thước** ([public-shell.css](app/components/public-shell.css)):
+  - Neo `.iuh-mega-bridge` (`left: 0; right: 0;`) phủ đều `100%` chiều ngang cụm `<nav className="iuh-nav">` và cố định `min-height: 222px`, đảm bảo cả 3 bảng Mega Menu bật ra cùng kích thước (`470.06px × 222px`) và cùng vị trí chính xác (`left: 796.44px`, `right: 1266.50px`, `top: 98.34px` trên Desktop `1440px`), không còn cao thấp lệch nhau.
+
 ### [2026-12-03] - CỐ ĐỊNH VỊ TRÍ MEGA MENU, GỠ KHUNG BAO CHỮ & BỎ NHÓM `Tin tức & Hình ảnh`
 - **Thống nhất vị trí Mega Menu & tối giản giao diện Header** ([PublicHeader.tsx](app/components/PublicHeader.tsx), [public-shell.css](app/components/public-shell.css)):
   - Cố định `.iuh-mega-bridge` tại duy nhất 1 vị trí bên phải thanh `<nav className="iuh-nav">` (`top: 100%; right: 0; width: min(490px, 88vw)`) để cả 3 bảng Mega Menu bật ra cùng 1 tọa độ chuẩn xác (`left: 776.5px`, `right: 1266.5px`, `top: 98.34px` trên Desktop `1440px`).

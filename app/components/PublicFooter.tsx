@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { IuhThreeArrowsSvg } from './IuhMotifs';
 import { useAppNotify } from './AppNotificationProvider';
 import { ICC_EVENT_DRIVE_FOLDER_URL } from '@/lib/event-booking-constants';
@@ -52,14 +51,8 @@ export default function PublicFooter() {
           </div>
 
           <div>
-            <h4 className="iuh-footer-col-title">Dịch vụ trực tuyến</h4>
+            <h4 className="iuh-footer-col-title">Tài liệu &amp; Hỗ trợ</h4>
             <ul className="iuh-footer-links">
-              <li>
-                <Link href="/su-kien/?tab=lookup">Tra cứu tiến độ hồ sơ</Link>
-              </li>
-              <li>
-                <Link href="/led-nha-h/">Màn hình LED</Link>
-              </li>
               <li>
                 <a href={ICC_EVENT_DRIVE_FOLDER_URL} target="_blank" rel="noopener noreferrer">
                   Kho Biểu mẫu sự kiện

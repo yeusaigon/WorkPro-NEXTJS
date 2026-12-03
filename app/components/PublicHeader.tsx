@@ -7,7 +7,6 @@ import { useEffect, useRef, useState } from 'react';
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import { getFirebaseAuth } from '@/lib/firebase';
 import { isAuthorizedIccUser } from '@/lib/admin-auth-guard';
-import { ICC_EVENT_DRIVE_FOLDER_URL } from '@/lib/event-booking-constants';
 import TopBarFlashNews from './TopBarFlashNews';
 
 type IconKey =
@@ -18,7 +17,6 @@ type IconKey =
   | 'search'
   | 'file'
   | 'plus'
-  | 'folder'
   | 'clock'
   | 'list'
   | 'shield'
@@ -108,12 +106,6 @@ function NavIcon({ name, size = 16 }: { name: IconKey; size?: number }) {
           <circle cx="12" cy="12" r="9" />
           <line x1="12" y1="8" x2="12" y2="16" />
           <line x1="8" y1="12" x2="16" y2="12" />
-        </svg>
-      );
-    case 'folder':
-      return (
-        <svg {...common}>
-          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
         </svg>
       );
     case 'clock':
@@ -243,8 +235,6 @@ export default function PublicHeader() {
     }
   };
 
-  const staffEntryHref = user ? '/admin/' : '/gate-icc/';
-
   const megaGroups: MegaGroup[] = [
     {
       id: 'su-kien',
@@ -270,14 +260,8 @@ export default function PublicHeader() {
           href: '/su-kien/?tab=lookup',
           icon: 'search',
         },
-        {
-          label: 'Quy định & Biểu mẫu',
-          desc: 'Hướng dẫn và tài liệu',
-          href: '/su-kien/?tab=rules',
-          icon: 'file',
-        },
       ],
-      secondaryColTitle: 'Thao tác',
+      secondaryColTitle: 'Thực hiện',
       secondaryItems: [
         {
           label: 'Đăng ký mặt bằng',
@@ -287,17 +271,10 @@ export default function PublicHeader() {
           accent: true,
         },
         {
-          label: 'Kho Biểu mẫu',
-          desc: 'Mở Google Drive',
-          href: ICC_EVENT_DRIVE_FOLDER_URL,
-          icon: 'folder',
-          external: true,
-        },
-        {
-          label: 'Lịch sắp diễn ra',
-          desc: 'Xem tại Trang chủ',
-          href: '/#lich-mat-bang',
-          icon: 'list',
+          label: 'Quy định & Biểu mẫu',
+          desc: 'Hướng dẫn và tài liệu',
+          href: '/su-kien/?tab=rules',
+          icon: 'file',
         },
       ],
     },
@@ -320,7 +297,7 @@ export default function PublicHeader() {
           icon: 'clock',
         },
       ],
-      secondaryColTitle: 'Thao tác',
+      secondaryColTitle: 'Thực hiện',
       secondaryItems: [
         {
           label: 'Đăng ký Màn hình LED',
@@ -329,12 +306,6 @@ export default function PublicHeader() {
           icon: 'plus',
           accent: true,
         },
-        {
-          label: 'Sự kiện hôm nay',
-          desc: 'Xem tại Trang chủ',
-          href: '/#su-kien-hom-nay',
-          icon: 'calendar',
-        },
       ],
     },
     {
@@ -342,48 +313,73 @@ export default function PublicHeader() {
       label: 'Nghiệp vụ ICC',
       icon: 'briefcase',
       primaryColTitle: 'Điều hành',
-      primaryItems: [
-        {
-          label: user ? 'Mở bảng điều khiển' : 'Đăng nhập cán bộ',
-          desc: 'Cổng làm việc ICC',
-          href: staffEntryHref,
-          icon: 'briefcase',
-          accent: true,
-        },
-        {
-          label: 'Tổng quan nghiệp vụ',
-          desc: 'Các phân hệ nội bộ',
-          href: '/nghiep-vu/',
-          icon: 'list',
-        },
-        {
-          label: 'Quản trị viên',
-          desc: 'Đăng nhập Google',
-          href: '/gate-icc-admin/',
-          icon: 'shield',
-        },
-      ],
-      secondaryColTitle: 'Phân hệ',
-      secondaryItems: [
-        {
-          label: 'Sự kiện doanh nghiệp',
-          desc: 'Quản lý hồ sơ',
-          href: user ? '/admin/business/' : staffEntryHref,
-          icon: 'calendar',
-        },
-        {
-          label: 'Màn hình LED',
-          desc: 'Duyệt lịch chiếu',
-          href: user ? '/admin/led/' : staffEntryHref,
-          icon: 'tv',
-        },
-        {
-          label: 'Nhiếp ảnh & Báo cáo',
-          desc: 'Lịch tác nghiệp',
-          href: user ? '/admin/schedule/' : staffEntryHref,
-          icon: 'camera',
-        },
-      ],
+      primaryItems: user
+        ? [
+            {
+              label: 'Mở bảng điều khiển',
+              desc: 'Cổng làm việc ICC',
+              href: '/admin/',
+              icon: 'briefcase',
+              accent: true,
+            },
+            {
+              label: 'Tổng quan nghiệp vụ',
+              desc: 'Các phân hệ nội bộ',
+              href: '/nghiep-vu/',
+              icon: 'list',
+            },
+            {
+              label: 'Quản trị viên',
+              desc: 'Cấu hình hệ thống',
+              href: '/gate-icc-admin/',
+              icon: 'shield',
+            },
+          ]
+        : [
+            {
+              label: 'Đăng nhập cán bộ',
+              desc: 'Cổng làm việc ICC',
+              href: '/gate-icc/',
+              icon: 'briefcase',
+              accent: true,
+            },
+            {
+              label: 'Quản trị viên',
+              desc: 'Đăng nhập Google',
+              href: '/gate-icc-admin/',
+              icon: 'shield',
+            },
+          ],
+      secondaryColTitle: user ? 'Phân hệ' : 'Giới thiệu',
+      secondaryItems: user
+        ? [
+            {
+              label: 'Sự kiện doanh nghiệp',
+              desc: 'Quản lý hồ sơ',
+              href: '/admin/business/',
+              icon: 'calendar',
+            },
+            {
+              label: 'Màn hình LED',
+              desc: 'Duyệt lịch chiếu',
+              href: '/admin/led/',
+              icon: 'tv',
+            },
+            {
+              label: 'Nhiếp ảnh & Báo cáo',
+              desc: 'Lịch tác nghiệp',
+              href: '/admin/schedule/',
+              icon: 'camera',
+            },
+          ]
+        : [
+            {
+              label: 'Tổng quan nghiệp vụ',
+              desc: 'Các phân hệ nội bộ ICC',
+              href: '/nghiep-vu/',
+              icon: 'list',
+            },
+          ],
     },
   ];
 

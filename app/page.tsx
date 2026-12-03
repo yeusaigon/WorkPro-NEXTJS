@@ -261,8 +261,8 @@ export default function HomePage() {
                 <span>Đăng ký sự kiện</span>
               </Link>
 
-              <Link href="/su-kien/" className="iuh-btn-outline-light">
-                <span>Xem lịch mặt bằng</span>
+              <Link href="/led-nha-h/?tab=register" className="iuh-btn-outline-light">
+                <span>Đăng ký Màn hình LED</span>
               </Link>
             </div>
           </div>
@@ -611,10 +611,7 @@ export default function HomePage() {
 
             <div className="iuh-section-footer">
               <div className="iuh-section-actions">
-                <Link href="/su-kien/dang-ky/" className="iuh-section-pill-link">
-                  <span>Đăng ký sử dụng mặt bằng</span>
-                </Link>
-                <Link href="/su-kien/" className="iuh-section-link">
+                <Link href="/su-kien/" className="iuh-section-pill-link">
                   <span>Xem toàn bộ lịch mặt bằng</span>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
                     <path d="M5 12h14" />
