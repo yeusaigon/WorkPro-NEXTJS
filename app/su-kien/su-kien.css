@@ -109,19 +109,20 @@
   flex: 1;
 }
 
-/* Khung bao ngoài chính: 12px */
+/* Khung bao ngoài chính: 12px (overflow visible để dropdown đầu trang không bị cắt) */
 .ev-shell {
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 12px;
-  overflow: hidden;
+  overflow: visible;
   box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
 }
 
-/* Header bên trong shell: cạnh trên tiếp xúc mép 0px */
+/* Header bên trong shell: cạnh tiếp xúc mép 0px ở đáy, bo góc trên khớp wrapper */
 .ev-shell-header {
   padding: 18px 20px;
   border-bottom: 1px solid #e2e8f0;
+  border-radius: 11px 11px 0 0;
   background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
   display: flex;
   align-items: center;
@@ -153,84 +154,158 @@
 }
 
 .ev-shell-header-clean {
-  padding: 16px 20px 14px;
+  padding: 16px 20px;
   border-bottom: 1px solid #e2e8f0;
   border-top: 3px solid #fdb924;
-  background: linear-gradient(135deg, #ffffff 0%, #f5f8ff 100%);
-}
-
-/* Hàng điều hướng + hành động thống nhất 1 hàng duy nhất, xếp theo thứ tự ưu tiên */
-.ev-command-strip {
+  border-radius: 11px 11px 0 0;
+  background: linear-gradient(135deg, #ffffff 0%, #f6f9ff 100%);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 16px;
   flex-wrap: wrap;
-  padding: 10px 20px;
-  background: linear-gradient(90deg, #f8fafc 0%, #eff5ff 100%);
-  border-bottom: 1px solid #e2e8f0;
 }
 
-.ev-command-tabs,
-.ev-command-actions {
+/* Cụm nút đầu shell: Các chức năng (dropdown) + Đăng ký mặt bằng */
+.ev-shell-header-actions {
   display: flex;
   align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
+  flex-shrink: 0;
 }
 
-.ev-cmd-btn {
+.ev-func-wrap {
+  position: relative;
+  z-index: 95;
+}
+
+.ev-func-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 12px;
-  min-height: 36px;
-  border-radius: 7px;
+  gap: 7px;
+  padding: 8px 13px;
+  min-height: 38px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #1e293b;
   font-size: 13px;
   font-weight: 600;
-  color: #334155;
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
   cursor: pointer;
   white-space: nowrap;
-  transition: all 0.15s ease;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
 }
 
-.ev-cmd-btn:hover {
-  transform: translateY(-0.5px);
+.ev-func-btn:hover,
+.ev-func-btn.is-open {
+  border-color: #21409a;
+  background: #eff6ff;
+  color: #21409a;
 }
 
-.ev-cmd-btn.tone-navy svg { color: #21409a; }
-.ev-cmd-btn.tone-navy:hover { border-color: #21409a; background: #eff6ff; color: #21409a; }
-.ev-cmd-btn.tone-navy.active { background: #21409a; border-color: #21409a; color: #ffffff; box-shadow: 0 2px 8px rgba(33, 64, 154, 0.22); }
-.ev-cmd-btn.tone-navy.active svg { color: #ffffff; }
-
-.ev-cmd-btn.tone-sky svg { color: #0284c7; }
-.ev-cmd-btn.tone-sky:hover { border-color: #0284c7; background: #f0f9ff; color: #0369a1; }
-.ev-cmd-btn.tone-sky.active { background: #0284c7; border-color: #0284c7; color: #ffffff; box-shadow: 0 2px 8px rgba(2, 132, 199, 0.22); }
-.ev-cmd-btn.tone-sky.active svg { color: #ffffff; }
-
-.ev-cmd-btn.tone-amber svg { color: #b45309; }
-.ev-cmd-btn.tone-amber:hover { border-color: #d97706; background: #fffbeb; color: #92400e; }
-.ev-cmd-btn.tone-amber.active { background: #d97706; border-color: #d97706; color: #ffffff; box-shadow: 0 2px 8px rgba(217, 119, 6, 0.22); }
-.ev-cmd-btn.tone-amber.active svg { color: #ffffff; }
-
-.ev-cmd-btn.tone-teal {
-  background: #f0fdfa;
-  border-color: #99f6e4;
-  color: #0f766e;
+.ev-func-chevron {
+  transition: transform 0.16s ease;
 }
-.ev-cmd-btn.tone-teal svg { color: #0d9488; }
-.ev-cmd-btn.tone-teal:hover { background: #ccfbf1; border-color: #14b8a6; color: #115e59; }
+
+.ev-func-btn.is-open .ev-func-chevron {
+  transform: rotate(180deg);
+}
+
+.ev-func-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 298px;
+  padding: 6px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.15);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 120;
+}
+
+.ev-func-item {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.ev-func-item:hover {
+  background: #f1f5f9;
+}
+
+.ev-func-item.is-active {
+  background: #eff6ff;
+}
+
+.ev-func-item-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #21409a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.ev-func-item.is-active .ev-func-item-icon {
+  background: #21409a;
+  border-color: #21409a;
+  color: #ffffff;
+}
+
+.ev-func-item-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ev-func-item-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.ev-func-item.is-active .ev-func-item-title {
+  color: #21409a;
+}
+
+.ev-func-item-desc {
+  font-size: 11.5px;
+  color: #64748b;
+  line-height: 1.35;
+}
+
+.ev-func-divider {
+  height: 1px;
+  background: #e2e8f0;
+  margin: 4px 6px;
+}
 
 .ev-cmd-cta-gold {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 7px 15px;
-  min-height: 36px;
-  border-radius: 7px;
+  padding: 8px 15px;
+  min-height: 38px;
+  border-radius: 6px;
   font-size: 13px;
   font-weight: 700;
   color: #0f2156;
@@ -238,7 +313,7 @@
   border: 1px solid #d97706;
   text-decoration: none;
   white-space: nowrap;
-  box-shadow: 0 2px 10px rgba(245, 158, 11, 0.28);
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.24);
   transition: filter 0.15s ease, transform 0.15s ease;
 }
 
@@ -251,21 +326,359 @@
   padding: 18px 20px;
 }
 
-/* Thanh bộ lọc */
-.ev-toolbar {
+/* Thanh quay lại khi đang ở trang con Tra cứu / Quy định */
+.ev-subview-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.ev-subview-crumb {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #475569;
+}
+
+/* Hệ thống thanh công cụ 2 hàng nhẹ nhàng, phân cấp thị giác rõ ràng */
+.ev-toolbar-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.ev-toolbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ev-toolbar-calbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 6px 0 8px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.ev-search-lookup-group {
+  display: flex;
+  align-items: center;
+  flex: 1 1 360px;
+  max-width: 580px;
+  min-width: 0;
+}
+
+.ev-search-field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.ev-search-icon {
+  position: absolute;
+  left: 12px;
+  color: #64748b;
+  pointer-events: none;
+  display: inline-flex;
+}
+
+.ev-search-input-merged {
+  width: 100%;
+  min-height: 38px;
+  padding: 7px 96px 7px 36px;
+  font-size: 13px;
+  color: #0f172a;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  outline: none;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ev-search-input-merged:hover {
+  border-color: #94a3b8;
+}
+
+.ev-search-input-merged:focus {
+  background: #ffffff;
+  border-color: #21409a;
+  box-shadow: 0 0 0 2px rgba(33, 64, 154, 0.12);
+}
+
+.ev-search-inline-end {
+  position: absolute;
+  right: 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ev-search-hint-tag {
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: #f1f5f9;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 600;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.ev-search-trigger-btn {
+  padding: 4px 10px;
+  min-height: 26px;
+  border-radius: 4px;
+  border: none;
+  background: #21409a;
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease;
+}
+
+.ev-search-trigger-btn:hover:not(:disabled) {
+  background: #162c6e;
+}
+
+.ev-search-trigger-btn:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.ev-search-clear-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  border: none;
+  background: #e2e8f0;
+  color: #475569;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.ev-search-clear-btn:hover {
+  background: #cbd5e1;
+  color: #0f172a;
+}
+
+.ev-view-cluster,
+.ev-time-cluster {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Segmented track mềm thay cho hộp viền cứng để giảm nhiễu thị giác */
+.ev-seg-soft {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  gap: 2px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+}
+
+.ev-seg-soft-btn {
+  padding: 5px 11px;
+  min-height: 28px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #475569;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.ev-seg-soft-btn:hover:not(.active) {
+  color: #0f172a;
+}
+
+.ev-seg-soft-btn.active {
+  background: #ffffff;
+  color: #21409a;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+/* Tab gạch chân thanh lịch cho Bàn / Booth & Backdrop */
+.ev-cat-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.ev-cat-tab {
+  position: relative;
+  padding: 6px 2px 9px;
+  margin-bottom: -9px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #64748b;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.ev-cat-tab:hover {
+  color: #1e293b;
+}
+
+.ev-cat-tab.active {
+  color: #21409a;
+  border-bottom-color: #21409a;
+}
+
+.ev-cat-count {
+  margin-left: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+.ev-cat-tab.active .ev-cat-count {
+  color: #3b82f6;
+}
+
+/* Điều hướng ngày kiểu lịch hiện đại */
+.ev-date-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.ev-date-step-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #334155;
+  font-size: 17px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.ev-date-step-btn:hover {
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+  color: #0f172a;
+}
+
+.ev-date-nav-label {
+  padding: 4px 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0f172a;
+  white-space: nowrap;
+  min-width: 110px;
+  text-align: center;
+}
+
+.ev-toggle-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  min-height: 34px;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.ev-toggle-chip:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.ev-toggle-chip.is-active {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #21409a;
+}
+
+.ev-toggle-chip input {
+  margin: 0;
+  accent-color: #21409a;
+  cursor: pointer;
+}
+
+/* Phản hồi tìm kiếm + Kết quả tra cứu ngay tại trang lịch */
+.ev-inline-lookup-hint {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
-  margin-bottom: 14px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-size: 12.5px;
+  color: #334155;
 }
 
-.ev-filter-group {
+.ev-inline-lookup-panel {
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: #f8fbff;
+  border: 1px solid #bfdbfe;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ev-inline-lookup-head {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 10px;
   flex-wrap: wrap;
+  font-size: 13px;
+  color: #0f172a;
+}
+
+.ev-inline-lookup-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ev-inline-lookup-list .ev-lookup-result-card {
+  margin-top: 0;
+  background: #ffffff;
 }
 
 .ev-seg {
@@ -278,6 +691,7 @@
 
 .ev-seg-btn {
   padding: 6px 11px;
+  min-height: 34px;
   font-size: 12.5px;
   font-weight: 600;
   color: #475569;
@@ -285,6 +699,12 @@
   border: none;
   border-right: 1px solid #e2e8f0;
   cursor: pointer;
+  white-space: nowrap;
+}
+
+.ev-seg-btn:hover:not(.active) {
+  background: #f8fafc;
+  color: #0f172a;
 }
 
 .ev-seg-btn:last-child {
@@ -296,25 +716,8 @@
   color: #ffffff;
 }
 
-/* Thanh công cụ thống nhất 1 dòng (Phương án A) */
-.ev-unified-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 10px;
-}
-
-.ev-tool-cluster {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
 .ev-seg-icon {
-  padding: 6px 9px;
+  padding: 6px 10px;
   font-size: 15px;
   line-height: 1;
 }
@@ -332,88 +735,15 @@
 }
 
 .ev-btn-compact {
-  padding: 6px 11px;
+  padding: 6px 12px;
   min-height: 34px;
   font-size: 12.5px;
 }
 
 .ev-btn-compact.is-today-active {
-  border-color: #cbd5e1;
-  background: #f8fafc;
-  color: #21409a;
-}
-
-.ev-btn-compact.is-active-filter {
-  border-color: #21409a;
+  border-color: #93c5fd;
   background: #eff6ff;
-  color: #162c6e;
-}
-
-.ev-filter-pop-wrap {
-  position: relative;
-}
-
-.ev-filter-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: #21409a;
-  display: inline-block;
-  flex-shrink: 0;
-}
-
-.ev-filter-popover {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  width: 296px;
-  max-width: calc(100vw - 32px);
-  padding: 14px;
-  border-radius: 10px;
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.16);
-  z-index: 80;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.ev-pop-section {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.ev-pop-label {
-  font-size: 12px;
-  font-weight: 700;
-  color: #334155;
-}
-
-.ev-seg-full {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  width: 100%;
-}
-
-.ev-pop-check {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #334155;
-  cursor: pointer;
-}
-
-.ev-pop-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 10px;
-  border-top: 1px solid #f1f5f9;
-  font-size: 12.5px;
+  color: #21409a;
 }
 
 /* 1 dòng nhắc hỗ trợ gọn bên dưới thanh công cụ */
@@ -1471,70 +1801,85 @@
   }
 
   .ev-shell-header,
+  .ev-shell-header-clean,
   .ev-body {
     padding: 12px;
   }
 
-  .ev-command-strip {
+  .ev-shell-header-clean {
     flex-direction: column;
     align-items: stretch;
-    gap: 8px;
-    padding: 10px 12px;
+    gap: 10px;
   }
 
-  .ev-command-tabs {
+  .ev-shell-header-actions {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
-  }
-
-  .ev-command-actions {
-    display: grid;
-    grid-template-columns: 1fr 1.35fr;
+    grid-template-columns: 1fr 1.25fr;
     gap: 8px;
+    width: 100%;
   }
 
-  .ev-cmd-btn,
+  .ev-func-btn,
   .ev-cmd-cta-gold {
+    width: 100%;
     justify-content: center;
-    text-align: center;
-    padding: 8px 6px;
+    padding: 8px 10px;
     min-height: 40px;
-    font-size: 12px;
-    white-space: normal;
-    line-height: 1.2;
+    font-size: 12.5px;
   }
 
-  .ev-cmd-btn svg {
-    display: none;
+  .ev-func-menu {
+    left: 0;
+    right: auto;
+    width: min(320px, calc(100vw - 34px));
   }
 
   .ev-btn,
-  .ev-seg-btn {
+  .ev-seg-btn,
+  .ev-toggle-chip {
     min-height: 38px;
   }
 
-  .ev-unified-toolbar {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
+  .ev-search-lookup-group {
+    flex: 1 1 100%;
+    max-width: none;
   }
 
-  .ev-tool-cluster {
+  .ev-search-hint-tag {
+    display: none;
+  }
+
+  .ev-search-input-merged {
+    padding-right: 92px;
+  }
+
+  .ev-toolbar-calbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding-bottom: 10px;
+  }
+
+  .ev-cat-tabs {
+    width: 100%;
+    gap: 16px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .ev-cat-tab {
+    margin-bottom: -1px;
+  }
+
+  .ev-view-cluster,
+  .ev-time-cluster {
     width: 100%;
     justify-content: space-between;
   }
 
-  .ev-tool-right-cluster {
+  .ev-view-cluster .ev-seg-soft {
+    flex: 1;
     display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 8px;
-  }
-
-  .ev-filter-popover {
-    right: 0;
-    left: auto;
-    width: min(320px, calc(100vw - 36px));
+    grid-template-columns: 1fr 1fr;
   }
 
   .ev-grid-2,

@@ -84,7 +84,7 @@ const ROUTE_GUIDES: Array<{ match: (path: string) => boolean; guide: RouteGuideS
       steps: [
         'Điền thông tin Đơn vị, Người phụ trách và Chọn vị trí / ngày dự kiến (những vị trí đã có người đặt sẽ tự động khóa chống trùng).',
         'Khai báo đầy đủ Danh sách nhân sự (CCCD) và Thiết bị nếu có thi công, dùng điện hoặc đưa xe vào trường.',
-        'Hoàn tất xác thực Captcha, bấm Kiểm tra & Nộp hồ sơ và lưu lại Mã hồ sơ (ICC-SK-...) để tra cứu tiến độ.',
+        'Hoàn tất xác thực Captcha, bấm Kiểm tra & Nộp hồ sơ; sau đó dùng SĐT người đăng ký (hoặc mã SK-...) để tra cứu tiến độ.',
       ],
       tip: 'Hồ sơ sân trường chuẩn cần gửi tối thiểu 10 ngày làm việc trước ngày tổ chức; hệ thống tự lưu nháp trên trình duyệt phòng trường hợp mất kết nối.',
     },
@@ -95,11 +95,11 @@ const ROUTE_GUIDES: Array<{ match: (path: string) => boolean; guide: RouteGuideS
       scopeLabel: 'Tra cứu Lịch mặt bằng',
       title: 'Hướng dẫn khai thác Lịch Mặt bằng & Sơ đồ 22 vị trí',
       steps: [
-        'Dùng ô Tìm kiếm, Bộ lọc trạng thái và nút Bàn/Booth (12) hoặc Backdrop (10) để lọc nhanh vị trí còn trống.',
-        'Bấm nút Sơ đồ 22 vị trí ở đầu trang để xem bản đồ trực quan các tòa nhà Nhà H, E, D, F, VHSV, B, Nhà xe, Sân A7/E4.',
-        'Bấm vào ô trống (+) hoặc nút Đăng ký mặt bằng để mở phiếu điền sẵn đúng ngày & vị trí vừa chọn.',
+        'Mặc định hiển thị Theo tháng; dùng nút Theo tháng / Theo tuần ngay trên thanh công cụ và chọn Bàn/Booth hoặc Backdrop.',
+        'Nhập SĐT người đăng ký vào thanh Tìm kiếm để tra nhanh tiến trình xử lý hồ sơ, hoặc lọc theo tên đơn vị, vị trí.',
+        'Mở menu Các chức năng ở góc phải để truy cập Tra cứu hồ sơ, Quy định & Biểu mẫu hoặc Sơ đồ vị trí.',
       ],
-      tip: 'Chuyển sang tab Tra cứu hồ sơ bằng Mã hồ sơ (ICC-SK-... hoặc GS-...) hoặc tên đơn vị để xem tiến trình 4 bước.',
+      tip: 'Bấm trực tiếp vào ô trống (+) trên bảng lịch để mở phiếu đăng ký điền sẵn đúng ngày & vị trí vừa chọn.',
     },
   },
   {

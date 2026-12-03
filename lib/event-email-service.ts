@@ -191,7 +191,7 @@ export async function sendTestEmailViaConfig(
       {
         to_email: target,
         to_emails: target,
-        ref_code: 'ICC-SK-TEST',
+        ref_code: 'SK-48219',
         company_name: 'Công ty Thử nghiệm Truyền thông IUH',
         event_title: 'Kiểm thử kết nối EmailJS từ ICC WorkFlow',
         setup_format: 'Booth tiêu chuẩn (3 x 3m)',

@@ -11,10 +11,10 @@ import {
   expandDatesBetween,
   formatDisplayDate,
   formatWeekdayVi,
-  getLocationShortName,
   getMondayIso,
   getTodayIso,
 } from '@/lib/event-booking-constants';
+import { matchesEventQuery } from '@/lib/event-booking-service';
 import type {
   EventPublicSlotRecord,
   EventSpaceCategory,
@@ -129,7 +129,6 @@ export default function EventScheduleMatrix({
   const cellMap = useMemo(() => {
     const map = new Map<string, EventPublicSlotRecord[]>();
     const dateSet = new Set(allDates);
-    const q = searchQuery.trim().toLowerCase();
 
     for (const rec of records) {
       if (rec.status === 'rejected' || rec.status === 'cancelled') continue;
@@ -149,13 +148,8 @@ export default function EventScheduleMatrix({
         continue;
       }
 
-      if (q) {
-        const match =
-          rec.companyName.toLowerCase().includes(q) ||
-          rec.eventTitle.toLowerCase().includes(q) ||
-          rec.refCode.toLowerCase().includes(q) ||
-          rec.locationIds.some((id) => getLocationShortName(id).toLowerCase().includes(q));
-        if (!match) continue;
+      if (searchQuery.trim() && !matchesEventQuery(rec, searchQuery)) {
+        continue;
       }
 
       const sessions =

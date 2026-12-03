@@ -92,6 +92,8 @@ export interface EventPublicSlotRecord {
   source: 'portal' | 'sheet_import' | 'admin';
   hasMergedConflictHint?: boolean;
   rawCellValue?: string;
+  /** Token SHA-256 băm một chiều từ SĐT người đăng ký để tra cứu công khai không lộ PII. */
+  lookupPhoneHashes?: string[];
   createdAt: string;
   updatedAt: string;
 }

@@ -26,6 +26,7 @@ import {
 } from '@/lib/event-booking-constants';
 import {
   type LegacySheetParsedItem,
+  backfillMissingPhoneHashes,
   createEventRegistration,
   deleteEventBooking,
   detectConflictsAgainstList,
@@ -68,6 +69,7 @@ function BusinessAdminContent() {
   const searchParams = useSearchParams();
   const refFromUrl = searchParams.get('ref') || '';
   const autoOpenedRef = useRef(false);
+  const phoneBackfillDoneRef = useRef(false);
   const todayIso = getTodayIso();
 
   const [actorName, setActorName] = useState('Chuyên viên ICC');
@@ -184,6 +186,12 @@ function BusinessAdminContent() {
       unsub();
     };
   }, [refFromUrl]);
+
+  useEffect(() => {
+    if (!userUid || registrations.length === 0 || phoneBackfillDoneRef.current) return;
+    phoneBackfillDoneRef.current = true;
+    backfillMissingPhoneHashes(registrations).catch(() => undefined);
+  }, [userUid, registrations]);
 
   const counts = useMemo(() => {
     const pending = registrations.filter((r) => r.status === 'pending').length;

@@ -8,7 +8,6 @@ import EventScheduleMatrix, {
   formatMatrixPeriodLabel,
   stepMatrixAnchorDate,
   type MatrixPeriodMode,
-  type MatrixStatusFilter,
 } from '@/app/components/EventScheduleMatrix';
 import {
   CampusVenueMapModal,
@@ -26,15 +25,19 @@ import {
   STATUS_LABELS,
   STATUS_STYLES,
   addDaysIso,
+  buildPhoneLookupToken,
   expandDatesBetween,
   formatDisplayDate,
   formatWeekdayVi,
   getLocationName,
   getMondayIso,
   getTodayIso,
+  isPhoneLookupQuery,
 } from '@/lib/event-booking-constants';
 import {
   lookupSlotByRefCode,
+  lookupSlotsByPhone,
+  matchesEventQuery,
   subscribePublicEventSlotsWithFallback,
 } from '@/lib/event-booking-service';
 import type {
@@ -57,6 +60,17 @@ function getPeriodDateSet(anchorDate: string, periodMode: MatrixPeriodMode): Set
   return new Set(Array.from({ length: 7 }, (_, i) => addDaysIso(mon, i)));
 }
 
+/** Gộp kết quả không trùng ID, ưu tiên hồ sơ mới/sắp tới lên trước. */
+function dedupeSortRecords(items: EventPublicSlotRecord[]): EventPublicSlotRecord[] {
+  const map = new Map<string, EventPublicSlotRecord>();
+  for (const item of items) {
+    if (!item.isHolidayBlock) {
+      map.set(item.id, item);
+    }
+  }
+  return Array.from(map.values()).sort((a, b) => b.date.localeCompare(a.date));
+}
+
 function PublicEventsContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -72,28 +86,34 @@ function PublicEventsContent() {
       : 'calendar'
   );
   const [spaceCategory, setSpaceCategory] = useState<EventSpaceCategory>('ban_booth');
-  const [periodMode, setPeriodMode] = useState<MatrixPeriodMode>('week');
+  // Mặc định hiển thị lịch theo tháng, có nút chuyển nhanh sang tuần ngay bên ngoài
+  const [periodMode, setPeriodMode] = useState<MatrixPeriodMode>('month');
   const [anchorDate, setAnchorDate] = useState<string>(todayIso);
   const [onlyBookedDays, setOnlyBookedDays] = useState(false);
   const [viewType, setViewType] = useState<ViewType>('matrix');
   const [searchText, setSearchText] = useState('');
-  const [statusFilter, setStatusFilter] = useState<MatrixStatusFilter>('all');
 
   const [slots, setSlots] = useState<EventPublicSlotRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [dataNotice, setDataNotice] = useState<string | null>(null);
 
-  // Modals & Popover
+  // Menu dropdown "Các chức năng" & Modals
+  const [funcMenuOpen, setFuncMenuOpen] = useState(false);
+  const funcMenuRef = useRef<HTMLDivElement>(null);
   const [selectedSlot, setSelectedSlot] = useState<EventPublicSlotRecord | null>(null);
   const [mapOpen, setMapOpen] = useState(() => initialTab === 'map');
   const [quickPickDay, setQuickPickDay] = useState<string | null>(null);
-  const [filterOpen, setFilterOpen] = useState(false);
-  const filterPopoverRef = useRef<HTMLDivElement>(null);
 
-  // Lookup tab state
+  // Kết quả tra cứu kết hợp ngay trên thanh tìm kiếm
+  const [inlineLookupOpen, setInlineLookupOpen] = useState(false);
+  const [inlineLookupLoading, setInlineLookupLoading] = useState(false);
+  const [inlineLookupResults, setInlineLookupResults] = useState<EventPublicSlotRecord[]>([]);
+  const [inlineLookupError, setInlineLookupError] = useState<string | null>(null);
+
+  // State cho mục Tra cứu hồ sơ chuyên sâu (trong menu Các chức năng hoặc URL ?tab=lookup / ?ref=)
   const [refInput, setRefInput] = useState(initialRef);
   const [lookupLoading, setLookupLoading] = useState(false);
-  const [lookupResult, setLookupResult] = useState<EventPublicSlotRecord | null>(null);
+  const [lookupResults, setLookupResults] = useState<EventPublicSlotRecord[]>([]);
   const [lookupError, setLookupError] = useState<string | null>(null);
 
   const appNotify = useAppNotify();
@@ -114,7 +134,7 @@ function PublicEventsContent() {
           return;
         }
       } catch {
-        // Fallback notice below
+        // Fallback bên dưới
       }
       pushToast(`${label}: ${value}`, 'info');
     },
@@ -130,14 +150,14 @@ function PublicEventsContent() {
   }, []);
 
   useEffect(() => {
-    if (!filterOpen) return;
+    if (!funcMenuOpen) return;
     const onPointerDown = (e: MouseEvent) => {
-      if (filterPopoverRef.current && !filterPopoverRef.current.contains(e.target as Node)) {
-        setFilterOpen(false);
+      if (funcMenuRef.current && !funcMenuRef.current.contains(e.target as Node)) {
+        setFuncMenuOpen(false);
       }
     };
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setFilterOpen(false);
+      if (e.key === 'Escape') setFuncMenuOpen(false);
     };
     document.addEventListener('mousedown', onPointerDown);
     window.addEventListener('keydown', onKeyDown);
@@ -145,7 +165,7 @@ function PublicEventsContent() {
       document.removeEventListener('mousedown', onPointerDown);
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [filterOpen]);
+  }, [funcMenuOpen]);
 
   useEffect(() => {
     if (!selectedSlot && !quickPickDay) return;
@@ -159,61 +179,57 @@ function PublicEventsContent() {
     return () => window.removeEventListener('keydown', onKey);
   }, [selectedSlot, quickPickDay]);
 
-  const handleLookup = useCallback(
-    async (codeOverride?: string) => {
-      const raw = (codeOverride ?? refInput).trim();
+  /** Thực thi tra cứu hồ sơ hợp nhất theo Mã hồ sơ (SK-..., ICC-SK-..., GS-...), SĐT hoặc Tên đơn vị. */
+  const executeLookupQuery = useCallback(
+    async (rawInput: string): Promise<EventPublicSlotRecord[]> => {
+      const raw = rawInput.trim();
+      if (!raw) return [];
       const upper = raw.toUpperCase();
-      if (!raw) {
-        setLookupError('Vui lòng nhập Mã hồ sơ (ví dụ: ICC-SK-... hoặc GS-...) hoặc tên đơn vị.');
-        setLookupResult(null);
-        return;
+      const compactUpper = upper.replace(/[^A-Z0-9]/g, '');
+
+      // 1. Tra cứu theo Số điện thoại người đăng ký (token băm SHA-256 + truy vấn live)
+      if (isPhoneLookupQuery(raw)) {
+        const token = buildPhoneLookupToken(raw);
+        const localPhoneMatches = token
+          ? slots.filter((s) => !s.isHolidayBlock && s.lookupPhoneHashes?.includes(token))
+          : [];
+        let remotePhoneMatches: EventPublicSlotRecord[] = [];
+        try {
+          remotePhoneMatches = await lookupSlotsByPhone(raw);
+        } catch {
+          // Tiếp tục dùng dữ liệu cục bộ nếu ngoại tuyến
+        }
+        return dedupeSortRecords([...localPhoneMatches, ...remotePhoneMatches]);
       }
 
-      setLookupLoading(true);
-      setLookupError(null);
-
-      // 1. Ưu tiên khớp tức thì trong dữ liệu đã tải (bao gồm cả mã GS-... từ Google Sheet)
-      const exactLocal = slots.find((s) => s.refCode.toUpperCase() === upper);
-      if (exactLocal) {
-        setLookupResult(exactLocal);
-        setLookupLoading(false);
-        return;
+      // 2. Ưu tiên khớp chính xác Mã hồ sơ (cả mã gọn SK-... lẫn mã cũ ICC-SK-... / GS-...)
+      const exactLocal = slots.filter(
+        (s) =>
+          !s.isHolidayBlock &&
+          (s.refCode.toUpperCase() === upper ||
+            (compactUpper.length >= 4 &&
+              s.refCode.toUpperCase().replace(/[^A-Z0-9]/g, '') === compactUpper))
+      );
+      if (exactLocal.length > 0) {
+        return dedupeSortRecords(exactLocal);
       }
 
-      // 2. Thử truy vấn trực tiếp Firestore theo mã chính xác
+      // 3. Thử truy vấn trực tiếp Firestore theo Mã hồ sơ
       try {
         const found = await lookupSlotByRefCode(upper);
-        if (found) {
-          setLookupResult(found);
-          setLookupLoading(false);
-          return;
-        }
+        if (found) return [found];
       } catch {
-        // Bỏ qua lỗi mạng tạm thời, tiếp tục tìm mờ cục bộ
+        // Bỏ qua lỗi mạng tạm thời, chuyển sang tìm mờ
       }
 
-      // 3. Hỗ trợ tìm theo tên đơn vị / tên sự kiện nếu người dùng quên mã hồ sơ
-      const qLower = raw.toLowerCase();
-      const fuzzyLocal = slots.find(
-        (s) =>
-          s.refCode.toUpperCase().includes(upper) ||
-          s.companyName.toLowerCase().includes(qLower) ||
-          s.eventTitle.toLowerCase().includes(qLower)
-      );
-      if (fuzzyLocal) {
-        setLookupResult(fuzzyLocal);
-        pushToast(`Đã tìm thấy hồ sơ khớp với "${raw}": ${fuzzyLocal.refCode}`, 'info');
-      } else {
-        setLookupResult(null);
-        setLookupError(
-          `Không tìm thấy hồ sơ mang mã hoặc tên "${raw}". Vui lòng kiểm tra lại hoặc chọn gợi ý gần đây bên dưới.`
-        );
-      }
-      setLookupLoading(false);
+      // 4. Tìm khớp mờ theo phần số mã, tên đơn vị, tên sự kiện hoặc vị trí
+      const fuzzy = slots.filter((s) => !s.isHolidayBlock && matchesEventQuery(s, raw));
+      return dedupeSortRecords(fuzzy).slice(0, 8);
     },
-    [refInput, slots, pushToast]
+    [slots]
   );
 
+  // Khi mở trang từ ?ref=... hoặc ?tab=lookup trong URL, chạy tra cứu và đồng bộ tab
   useEffect(() => {
     const target: PublicTab =
       initialRef || initialTab === 'lookup'
@@ -228,33 +244,112 @@ function PublicEventsContent() {
     return () => cancelAnimationFrame(rafId);
   }, [initialRef, initialTab]);
 
+  const handleLookup = useCallback(
+    async (codeOverride?: string) => {
+      const raw = (codeOverride ?? refInput).trim();
+      if (!raw) {
+        setLookupError('Vui lòng nhập Mã hồ sơ (ví dụ: SK-48219), SĐT đã đăng ký hoặc Tên đơn vị.');
+        setLookupResults([]);
+        return;
+      }
+      setLookupLoading(true);
+      setLookupError(null);
+      const found = await executeLookupQuery(raw);
+      if (found.length > 0) {
+        setLookupResults(found);
+        if (found.length === 1 && found[0].refCode.toUpperCase() !== raw.toUpperCase()) {
+          pushToast(`Đã tìm thấy hồ sơ khớp với "${raw}": ${found[0].refCode}`, 'info');
+        }
+      } else {
+        setLookupResults([]);
+        setLookupError(
+          isPhoneLookupQuery(raw)
+            ? `Chưa tìm thấy hồ sơ đăng ký trực tuyến khớp với SĐT "${raw}". Nếu hồ sơ được đặt trước đây qua chuyên viên ICC, vui lòng thử tìm theo Tên đơn vị.`
+            : `Không tìm thấy hồ sơ khớp với "${raw}". Vui lòng kiểm tra lại SĐT người đăng ký, Tên đơn vị hoặc Mã hồ sơ.`
+        );
+      }
+      setLookupLoading(false);
+    },
+    [refInput, executeLookupQuery, pushToast]
+  );
+
   useEffect(() => {
     if (!initialRef) return;
     const t = setTimeout(() => {
+      setRefInput(initialRef);
       handleLookup(initialRef);
     }, 0);
     return () => clearTimeout(t);
   }, [initialRef, handleLookup]);
 
+  const runInlineLookup = useCallback(
+    async (queryOverride?: string) => {
+      const raw = (queryOverride ?? searchText).trim();
+      if (!raw) {
+        setInlineLookupOpen(false);
+        setInlineLookupResults([]);
+        setInlineLookupError(null);
+        return;
+      }
+      setInlineLookupOpen(true);
+      setInlineLookupLoading(true);
+      setInlineLookupError(null);
+      const found = await executeLookupQuery(raw);
+      setInlineLookupResults(found);
+      if (found.length === 0) {
+        setInlineLookupError(
+          isPhoneLookupQuery(raw)
+            ? `Chưa tìm thấy hồ sơ khớp với SĐT "${raw}". Quý đơn vị có thể thử tìm theo Tên đơn vị hoặc liên hệ ICC (028) 38940 390.`
+            : `Không tìm thấy hồ sơ khớp với "${raw}". Hãy kiểm tra lại SĐT người đăng ký, Tên đơn vị hoặc Mã hồ sơ.`
+        );
+      }
+      setInlineLookupLoading(false);
+    },
+    [searchText, executeLookupQuery]
+  );
+
+  // Tự động tra cứu mượt mà khi người dùng nhập SĐT (>= 9 số) hoặc gõ đúng mẫu mã hồ sơ ngay tại thanh tìm kiếm
+  useEffect(() => {
+    const trimmed = searchText.trim();
+    if (!trimmed) {
+      const rafId = requestAnimationFrame(() => {
+        setInlineLookupOpen(false);
+        setInlineLookupResults([]);
+        setInlineLookupError(null);
+      });
+      return () => cancelAnimationFrame(rafId);
+    }
+
+    const upper = trimmed.toUpperCase();
+    const looksLikeRefCode =
+      /^SK-?\d{4,}$/i.test(upper) ||
+      /^ICC-SK-/i.test(upper) ||
+      /^GS-\d+/i.test(upper);
+    const digitsCount = trimmed.replace(/\D/g, '').length;
+    const looksLikeFullPhone = isPhoneLookupQuery(trimmed) && digitsCount >= 9;
+
+    if (!looksLikeRefCode && !looksLikeFullPhone) return;
+
+    const timer = window.setTimeout(() => {
+      runInlineLookup(trimmed);
+    }, 220);
+    return () => window.clearTimeout(timer);
+  }, [searchText, runInlineLookup]);
+
+  // Các hồ sơ khớp nhanh cục bộ cho dòng gợi ý gọn dưới thanh tìm kiếm
+  const localMatchedRecords = useMemo(() => {
+    const trimmed = searchText.trim();
+    if (trimmed.length < 2) return [];
+    return dedupeSortRecords(slots.filter((rec) => !rec.isHolidayBlock && matchesEventQuery(rec, trimmed)));
+  }, [slots, searchText]);
+
   const upcomingList = useMemo(() => {
-    const q = searchText.trim().toLowerCase();
+    const q = searchText.trim();
     const minDate = addDaysIso(todayIso, -7);
     return slots
       .filter((rec) => {
         if (rec.status === 'rejected' || rec.status === 'cancelled') return false;
         if (rec.spaceCategory !== spaceCategory && viewType === 'list' && !q) {
-          return false;
-        }
-        if (statusFilter === 'approved' && (rec.isHolidayBlock || rec.status !== 'approved')) {
-          return false;
-        }
-        if (
-          statusFilter === 'pending_group' &&
-          (rec.isHolidayBlock || !['pending', 'coordinating', 'submitted_bgh'].includes(rec.status))
-        ) {
-          return false;
-        }
-        if (statusFilter === 'holiday' && !rec.isHolidayBlock) {
           return false;
         }
         const lastDate =
@@ -263,15 +358,10 @@ function PublicEventsContent() {
             : rec.date;
         if (lastDate < minDate) return false;
         if (!q) return true;
-        return (
-          rec.companyName.toLowerCase().includes(q) ||
-          rec.eventTitle.toLowerCase().includes(q) ||
-          rec.refCode.toLowerCase().includes(q) ||
-          rec.locationIds.some((id) => getLocationName(id).toLowerCase().includes(q))
-        );
+        return matchesEventQuery(rec, q);
       })
       .sort((a, b) => a.date.localeCompare(b.date));
-  }, [slots, spaceCategory, viewType, searchText, statusFilter, todayIso]);
+  }, [slots, spaceCategory, viewType, searchText, todayIso]);
 
   // Phát hiện kỳ đang xem trống trong khi tương lai đã có lịch để gợi ý 1 chạm
   const { periodEmptyButFutureHasSlots, nextUpcomingSlot, futureCount } = useMemo(() => {
@@ -301,17 +391,16 @@ function PublicEventsContent() {
         !loading &&
         !hasEventInViewedPeriod &&
         fallbackFuture.length > 0 &&
-        !searchText.trim() &&
-        statusFilter === 'all',
+        !searchText.trim(),
       nextUpcomingSlot: fallbackFuture[0] || null,
       futureCount: activeFuture.length,
     };
-  }, [slots, todayIso, anchorDate, periodMode, spaceCategory, loading, searchText, statusFilter]);
+  }, [slots, todayIso, anchorDate, periodMode, spaceCategory, loading, searchText]);
 
-  // Gợi ý mã hồ sơ gần đây cho Tab 2 để tra cứu nhanh 1 chạm
+  // Gợi ý mã hồ sơ gần đây cho trang Tra cứu
   const recentSampleRefs = useMemo(() => {
     return slots
-      .filter((s) => s.status !== 'cancelled' && s.status !== 'rejected' && s.date >= todayIso)
+      .filter((s) => !s.isHolidayBlock && s.status !== 'cancelled' && s.status !== 'rejected' && s.date >= todayIso)
       .sort((a, b) => a.date.localeCompare(b.date))
       .slice(0, 4);
   }, [slots, todayIso]);
@@ -321,19 +410,25 @@ function PublicEventsContent() {
     [anchorDate, periodMode]
   );
 
-  const hasActiveFilters = Boolean(searchText.trim() || statusFilter !== 'all' || onlyBookedDays);
-  const hasSecondaryOverrides = Boolean(
-    statusFilter !== 'all' || onlyBookedDays || viewType !== 'matrix' || periodMode !== 'week'
-  );
+  const hasActiveFilters = Boolean(searchText.trim() || onlyBookedDays);
 
   const resetFilters = () => {
     setSearchText('');
-    setStatusFilter('all');
     setOnlyBookedDays(false);
     setViewType('matrix');
-    setPeriodMode('week');
-    setFilterOpen(false);
-    pushToast('Đã đặt lại toàn bộ bộ lọc hiển thị.', 'info');
+    setPeriodMode('month');
+    setInlineLookupOpen(false);
+    setInlineLookupResults([]);
+    setInlineLookupError(null);
+    pushToast('Đã đặt lại tìm kiếm và trở về Lịch tháng mặc định.', 'info');
+  };
+
+  const openCalendarView = () => {
+    setFuncMenuOpen(false);
+    setActiveTab('calendar');
+    if (initialRef || initialTab) {
+      router.replace('/su-kien/', { scroll: false });
+    }
   };
 
   // Danh sách vị trí cho modal chọn nhanh theo ngày (Mobile)
@@ -362,75 +457,128 @@ function PublicEventsContent() {
 
       <main className="ev-container">
         <div className="ev-shell">
-          <div className="ev-shell-header ev-shell-header-clean">
+          <div className="ev-shell-header-clean">
             <div>
               <h1 className="ev-page-title">Lịch Mặt bằng Sự kiện</h1>
               <p className="ev-page-sub">
-                22 vị trí đặt Bàn, Booth &amp; Backdrop trong hệ thống cơ sở IUH (bao gồm Cơ sở chính &amp; Cơ sở Nguyễn Văn Dung)
+                22 vị trí đặt Bàn, Booth &amp; Backdrop tại cơ sở chính &amp; Cơ sở Nguyễn Văn Dung IUH
               </p>
             </div>
-          </div>
 
-          <div className="ev-command-strip" role="navigation" aria-label="Điều hướng và thao tác chính">
-            <div className="ev-command-tabs" role="tablist">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'calendar'}
-                className={`ev-cmd-btn tone-navy ${activeTab === 'calendar' ? 'active' : ''}`}
-                onClick={() => setActiveTab('calendar')}
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
-                  <rect x="3" y="4" width="18" height="18" rx="2" />
-                  <line x1="16" y1="2" x2="16" y2="6" />
-                  <line x1="8" y1="2" x2="8" y2="6" />
-                  <line x1="3" y1="10" x2="21" y2="10" />
-                </svg>
-                <span>Lịch mặt bằng</span>
-              </button>
+            <div className="ev-shell-header-actions">
+              <div className="ev-func-wrap" ref={funcMenuRef}>
+                <button
+                  type="button"
+                  className={`ev-func-btn ${funcMenuOpen ? 'is-open' : ''}`}
+                  aria-haspopup="menu"
+                  aria-expanded={funcMenuOpen}
+                  onClick={() => setFuncMenuOpen((v) => !v)}
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
+                    <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                    <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                    <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                    <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                  </svg>
+                  <span>Các chức năng</span>
+                  <svg className="ev-func-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
+                </button>
 
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'lookup'}
-                className={`ev-cmd-btn tone-sky ${activeTab === 'lookup' ? 'active' : ''}`}
-                onClick={() => setActiveTab('lookup')}
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
-                  <circle cx="11" cy="11" r="7" />
-                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                </svg>
-                <span>Tra cứu hồ sơ</span>
-              </button>
+                {funcMenuOpen && (
+                  <div className="ev-func-menu" role="menu" aria-label="Danh mục chức năng mặt bằng sự kiện">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className={`ev-func-item ${activeTab === 'lookup' ? 'is-active' : ''}`}
+                      onClick={() => {
+                        setFuncMenuOpen(false);
+                        setActiveTab('lookup');
+                      }}
+                    >
+                      <span className="ev-func-item-icon" aria-hidden="true">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
+                          <circle cx="11" cy="11" r="7" />
+                          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                        </svg>
+                      </span>
+                      <span className="ev-func-item-text">
+                        <span className="ev-func-item-title">Tra cứu hồ sơ</span>
+                        <span className="ev-func-item-desc">Kiểm tra tiến độ bằng mã HS hoặc SĐT</span>
+                      </span>
+                    </button>
 
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'rules'}
-                className={`ev-cmd-btn tone-amber ${activeTab === 'rules' ? 'active' : ''}`}
-                onClick={() => setActiveTab('rules')}
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                  <polyline points="14 2 14 8 20 8" />
-                </svg>
-                <span>Quy định &amp; Biểu mẫu</span>
-              </button>
-            </div>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className={`ev-func-item ${activeTab === 'rules' ? 'is-active' : ''}`}
+                      onClick={() => {
+                        setFuncMenuOpen(false);
+                        setActiveTab('rules');
+                      }}
+                    >
+                      <span className="ev-func-item-icon" aria-hidden="true">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
+                          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                          <polyline points="14 2 14 8 20 8" />
+                        </svg>
+                      </span>
+                      <span className="ev-func-item-text">
+                        <span className="ev-func-item-title">Quy định &amp; Biểu mẫu</span>
+                        <span className="ev-func-item-desc">QĐ 919, Drive mẫu và quy cách 22 vị trí</span>
+                      </span>
+                    </button>
 
-            <div className="ev-command-actions">
-              <button
-                type="button"
-                className="ev-cmd-btn tone-teal"
-                onClick={() => setMapOpen(true)}
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
-                  <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
-                  <line x1="8" y1="2" x2="8" y2="18" />
-                  <line x1="16" y1="6" x2="16" y2="22" />
-                </svg>
-                <span>Sơ đồ vị trí</span>
-              </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className={`ev-func-item ${mapOpen ? 'is-active' : ''}`}
+                      onClick={() => {
+                        setFuncMenuOpen(false);
+                        setMapOpen(true);
+                      }}
+                    >
+                      <span className="ev-func-item-icon" aria-hidden="true">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
+                          <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
+                          <line x1="8" y1="2" x2="8" y2="18" />
+                          <line x1="16" y1="6" x2="16" y2="22" />
+                        </svg>
+                      </span>
+                      <span className="ev-func-item-text">
+                        <span className="ev-func-item-title">Sơ đồ vị trí</span>
+                        <span className="ev-func-item-desc">Bản đồ trực quan 22 điểm đặt tại IUH</span>
+                      </span>
+                    </button>
+
+                    {activeTab !== 'calendar' && (
+                      <>
+                        <div className="ev-func-divider" />
+                        <button
+                          type="button"
+                          role="menuitem"
+                          className="ev-func-item"
+                          onClick={openCalendarView}
+                        >
+                          <span className="ev-func-item-icon" aria-hidden="true">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
+                              <rect x="3" y="4" width="18" height="18" rx="2" />
+                              <line x1="16" y1="2" x2="16" y2="6" />
+                              <line x1="8" y1="2" x2="8" y2="6" />
+                              <line x1="3" y1="10" x2="21" y2="10" />
+                            </svg>
+                          </span>
+                          <span className="ev-func-item-text">
+                            <span className="ev-func-item-title">Lịch mặt bằng</span>
+                            <span className="ev-func-item-desc">Quay về bảng lịch trống theo tháng / tuần</span>
+                          </span>
+                        </button>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
 
               <Link href="/su-kien/dang-ky/" className="ev-cmd-cta-gold">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
@@ -443,178 +591,254 @@ function PublicEventsContent() {
           </div>
 
           <div className="ev-body">
+            {activeTab !== 'calendar' && (
+              <div className="ev-subview-bar">
+                <button
+                  type="button"
+                  className="ev-btn ev-btn-compact"
+                  onClick={openCalendarView}
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                    <path d="M19 12H5" />
+                    <path d="m12 19-7-7 7-7" />
+                  </svg>
+                  <span>Quay lại Lịch mặt bằng</span>
+                </button>
+                <span className="ev-subview-crumb">
+                  {activeTab === 'lookup' ? 'Tra cứu hồ sơ sự kiện' : 'Quy định & Biểu mẫu'}
+                </span>
+              </div>
+            )}
+
             {activeTab === 'calendar' && (
               <>
-                <div className="ev-unified-toolbar">
-                  <div className="ev-tool-cluster">
-                    <div className="ev-seg" role="tablist" aria-label="Loại mặt bằng">
+                <div className="ev-toolbar-stack">
+                  {/* Hàng 1: Thanh Tìm kiếm hợp nhất Tra cứu theo SĐT / Tên đơn vị + Chế độ xem */}
+                  <div className="ev-toolbar-row">
+                    <div className="ev-search-lookup-group">
+                      <div className="ev-search-field">
+                        <span className="ev-search-icon" aria-hidden="true">
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
+                            <circle cx="11" cy="11" r="7" />
+                            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                          </svg>
+                        </span>
+                        <input
+                          type="search"
+                          className="ev-search-input-merged"
+                          aria-label="Nhập SĐT người đăng ký để tra cứu hồ sơ, hoặc tìm đơn vị, vị trí"
+                          placeholder="Nhập SĐT người đăng ký để tra cứu, hoặc tìm đơn vị, vị trí..."
+                          value={searchText}
+                          onChange={(e) => setSearchText(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              runInlineLookup();
+                            }
+                          }}
+                        />
+                        <div className="ev-search-inline-end">
+                          {searchText.trim() ? (
+                            <>
+                              <button
+                                type="button"
+                                className="ev-search-trigger-btn"
+                                disabled={inlineLookupLoading}
+                                onClick={() => runInlineLookup()}
+                              >
+                                {inlineLookupLoading ? 'Đang tra...' : 'Tra hồ sơ'}
+                              </button>
+                              <button
+                                type="button"
+                                className="ev-search-clear-btn"
+                                aria-label="Xóa từ khóa tìm kiếm"
+                                onClick={() => {
+                                  setSearchText('');
+                                  setInlineLookupOpen(false);
+                                  setInlineLookupResults([]);
+                                  setInlineLookupError(null);
+                                }}
+                              >
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+                                  <line x1="18" y1="6" x2="6" y2="18" />
+                                  <line x1="6" y1="6" x2="18" y2="18" />
+                                </svg>
+                              </button>
+                            </>
+                          ) : (
+                            <span className="ev-search-hint-tag">SĐT · Tên ĐV</span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="ev-view-cluster">
+                      <div className="ev-seg-soft" role="tablist" aria-label="Kiểu hiển thị">
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected={viewType === 'matrix'}
+                          className={`ev-seg-soft-btn ${viewType === 'matrix' ? 'active' : ''}`}
+                          onClick={() => setViewType('matrix')}
+                        >
+                          Bảng lịch
+                        </button>
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected={viewType === 'list'}
+                          className={`ev-seg-soft-btn ${viewType === 'list' ? 'active' : ''}`}
+                          onClick={() => setViewType('list')}
+                        >
+                          Danh sách ({upcomingList.length})
+                        </button>
+                      </div>
+
+                      <label
+                        className={`ev-toggle-chip ${onlyBookedDays ? 'is-active' : ''}`}
+                        title="Ẩn các ngày chưa có lịch để xem nhanh hơn"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={onlyBookedDays}
+                          onChange={(e) => setOnlyBookedDays(e.target.checked)}
+                        />
+                        <span>Chỉ hiện ngày có lịch</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  {/* Phản hồi thông minh kết hợp Tra cứu hồ sơ ngay dưới thanh tìm kiếm */}
+                  {inlineLookupOpen ? (
+                    <div className="ev-inline-lookup-panel" role="region" aria-label="Kết quả tra cứu hồ sơ">
+                      <div className="ev-inline-lookup-head">
+                        <div>
+                          <strong>Kết quả tra cứu hồ sơ</strong> cho &ldquo;{searchText.trim()}&rdquo;
+                          {inlineLookupResults.length > 0 ? ` (${inlineLookupResults.length} hồ sơ)` : ''}
+                        </div>
+                        <button
+                          type="button"
+                          className="ev-banner-dismiss"
+                          onClick={() => setInlineLookupOpen(false)}
+                        >
+                          Đóng kết quả
+                        </button>
+                      </div>
+
+                      {inlineLookupLoading ? (
+                        <div style={{ fontSize: 12.5, color: '#475569' }}>Đang kiểm tra dữ liệu hồ sơ...</div>
+                      ) : inlineLookupError ? (
+                        <div className="ev-alert ev-alert-warn" style={{ marginBottom: 0 }}>
+                          {inlineLookupError}
+                        </div>
+                      ) : (
+                        <div className="ev-inline-lookup-list">
+                          {inlineLookupResults.map((rec) => (
+                            <LookupProgressCard
+                              key={rec.id}
+                              record={rec}
+                              onCopyRef={(code) => handleCopyText(code, 'Mã hồ sơ')}
+                            />
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ) : searchText.trim().length >= 2 && localMatchedRecords.length > 0 ? (
+                    <div className="ev-inline-lookup-hint">
+                      <span>
+                        Khớp <strong>{localMatchedRecords.length} hồ sơ</strong> theo từ khóa &ldquo;{searchText.trim()}&rdquo;.
+                      </span>
+                      <button
+                        type="button"
+                        className="ev-inline-link-btn"
+                        onClick={() => runInlineLookup()}
+                      >
+                        Xem chi tiết &amp; tiến độ hồ sơ
+                      </button>
+                    </div>
+                  ) : null}
+
+                  {/* Hàng 2: Tab phân khu thanh lịch + Điều hướng Tháng / Tuần kiểu lịch hiện đại */}
+                  <div className="ev-toolbar-calbar">
+                    <div className="ev-cat-tabs" role="tablist" aria-label="Loại mặt bằng">
                       <button
                         type="button"
                         role="tab"
                         aria-selected={spaceCategory === 'ban_booth'}
-                        className={`ev-seg-btn ${spaceCategory === 'ban_booth' ? 'active' : ''}`}
+                        className={`ev-cat-tab ${spaceCategory === 'ban_booth' ? 'active' : ''}`}
                         onClick={() => setSpaceCategory('ban_booth')}
                       >
-                        Bàn / Booth
+                        <span>Bàn / Booth</span>
+                        <span className="ev-cat-count">(12)</span>
                       </button>
                       <button
                         type="button"
                         role="tab"
                         aria-selected={spaceCategory === 'backdrop'}
-                        className={`ev-seg-btn ${spaceCategory === 'backdrop' ? 'active' : ''}`}
+                        className={`ev-cat-tab ${spaceCategory === 'backdrop' ? 'active' : ''}`}
                         onClick={() => setSpaceCategory('backdrop')}
                       >
-                        Backdrop
+                        <span>Backdrop</span>
+                        <span className="ev-cat-count">(10)</span>
                       </button>
                     </div>
 
-                    <div className="ev-seg" aria-label="Điều hướng khoảng thời gian">
+                    <div className="ev-time-cluster">
                       <button
                         type="button"
-                        className="ev-seg-btn ev-seg-icon"
-                        onClick={() =>
-                          setAnchorDate(stepMatrixAnchorDate(anchorDate, periodMode, -1))
-                        }
-                        aria-label="Kỳ trước"
-                        title="Kỳ trước"
+                        className={`ev-btn ev-btn-compact ${anchorDate === todayIso ? 'is-today-active' : ''}`}
+                        onClick={() => setAnchorDate(todayIso)}
+                        title="Quay về hôm nay"
                       >
-                        &lsaquo;
-                      </button>
-                      <span className="ev-seg-label">{periodLabel}</span>
-                      <button
-                        type="button"
-                        className="ev-seg-btn ev-seg-icon"
-                        onClick={() =>
-                          setAnchorDate(stepMatrixAnchorDate(anchorDate, periodMode, 1))
-                        }
-                        aria-label="Kỳ sau"
-                        title="Kỳ sau"
-                      >
-                        &rsaquo;
-                      </button>
-                    </div>
-
-                    <button
-                      type="button"
-                      className={`ev-btn ev-btn-compact ${anchorDate === todayIso ? 'is-today-active' : ''}`}
-                      onClick={() => setAnchorDate(todayIso)}
-                      title="Quay về hôm nay"
-                    >
-                      Hôm nay
-                    </button>
-                  </div>
-
-                  <div className="ev-tool-cluster ev-tool-right-cluster">
-                    <input
-                      type="search"
-                      className="ev-input ev-search-input"
-                      aria-label="Tìm đơn vị, vị trí hoặc mã hồ sơ"
-                      placeholder="Tìm đơn vị, vị trí, mã hồ sơ"
-                      value={searchText}
-                      onChange={(e) => setSearchText(e.target.value)}
-                    />
-
-                    <div className="ev-filter-pop-wrap" ref={filterPopoverRef}>
-                      <button
-                        type="button"
-                        className={`ev-btn ev-btn-compact ${filterOpen || hasSecondaryOverrides ? 'is-active-filter' : ''}`}
-                        aria-expanded={filterOpen}
-                        aria-haspopup="dialog"
-                        onClick={() => setFilterOpen((v) => !v)}
-                      >
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                          <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
-                        </svg>
-                        <span>Bộ lọc &amp; hiển thị</span>
-                        {hasSecondaryOverrides && <span className="ev-filter-dot" aria-hidden="true" />}
+                        Hôm nay
                       </button>
 
-                      {filterOpen && (
-                        <div className="ev-filter-popover" role="dialog" aria-label="Bộ lọc và tùy chọn hiển thị">
-                          <div className="ev-pop-section">
-                            <div className="ev-pop-label">Kiểu hiển thị</div>
-                            <div className="ev-seg ev-seg-full">
-                              <button
-                                type="button"
-                                className={`ev-seg-btn ${viewType === 'matrix' ? 'active' : ''}`}
-                                onClick={() => setViewType('matrix')}
-                              >
-                                Bảng lịch
-                              </button>
-                              <button
-                                type="button"
-                                className={`ev-seg-btn ${viewType === 'list' ? 'active' : ''}`}
-                                onClick={() => setViewType('list')}
-                              >
-                                Danh sách ({upcomingList.length})
-                              </button>
-                            </div>
-                          </div>
+                      <div className="ev-date-nav" aria-label="Điều hướng khoảng thời gian">
+                        <button
+                          type="button"
+                          className="ev-date-step-btn"
+                          onClick={() =>
+                            setAnchorDate(stepMatrixAnchorDate(anchorDate, periodMode, -1))
+                          }
+                          aria-label="Kỳ trước"
+                          title="Kỳ trước"
+                        >
+                          &lsaquo;
+                        </button>
+                        <span className="ev-date-nav-label">{periodLabel}</span>
+                        <button
+                          type="button"
+                          className="ev-date-step-btn"
+                          onClick={() =>
+                            setAnchorDate(stepMatrixAnchorDate(anchorDate, periodMode, 1))
+                          }
+                          aria-label="Kỳ sau"
+                          title="Kỳ sau"
+                        >
+                          &rsaquo;
+                        </button>
+                      </div>
 
-                          <div className="ev-pop-section">
-                            <div className="ev-pop-label">Khoảng thời gian</div>
-                            <div className="ev-seg ev-seg-full">
-                              <button
-                                type="button"
-                                className={`ev-seg-btn ${periodMode === 'week' ? 'active' : ''}`}
-                                onClick={() => setPeriodMode('week')}
-                              >
-                                Theo tuần
-                              </button>
-                              <button
-                                type="button"
-                                className={`ev-seg-btn ${periodMode === 'month' ? 'active' : ''}`}
-                                onClick={() => setPeriodMode('month')}
-                              >
-                                Theo tháng
-                              </button>
-                            </div>
-                          </div>
-
-                          <div className="ev-pop-section">
-                            <label htmlFor="ev-status-filter" className="ev-pop-label">
-                              Trạng thái hồ sơ
-                            </label>
-                            <select
-                              id="ev-status-filter"
-                              className="ev-select"
-                              value={statusFilter}
-                              onChange={(e) => setStatusFilter(e.target.value as MatrixStatusFilter)}
-                            >
-                              <option value="all">Tất cả trạng thái</option>
-                              <option value="approved">Đã duyệt tổ chức</option>
-                              <option value="pending_group">Chờ duyệt / Trình BGH</option>
-                              <option value="holiday">Ngày nghỉ lễ / Khóa</option>
-                            </select>
-                          </div>
-
-                          <label className="ev-pop-check">
-                            <input
-                              type="checkbox"
-                              checked={onlyBookedDays}
-                              onChange={(e) => setOnlyBookedDays(e.target.checked)}
-                            />
-                            <span>Chỉ hiện ngày có lịch</span>
-                          </label>
-
-                          <div className="ev-pop-foot">
-                            <button
-                              type="button"
-                              className="ev-inline-link-btn"
-                              onClick={resetFilters}
-                            >
-                              Đặt lại
-                            </button>
-                            <button
-                              type="button"
-                              className="ev-btn ev-btn-sm ev-btn-primary"
-                              onClick={() => setFilterOpen(false)}
-                            >
-                              Áp dụng
-                            </button>
-                          </div>
-                        </div>
-                      )}
+                      <div className="ev-seg-soft" role="tablist" aria-label="Chế độ xem theo tháng hoặc tuần">
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected={periodMode === 'month'}
+                          className={`ev-seg-soft-btn ${periodMode === 'month' ? 'active' : ''}`}
+                          onClick={() => setPeriodMode('month')}
+                        >
+                          Theo tháng
+                        </button>
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected={periodMode === 'week'}
+                          className={`ev-seg-soft-btn ${periodMode === 'week' ? 'active' : ''}`}
+                          onClick={() => setPeriodMode('week')}
+                        >
+                          Theo tuần
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -656,7 +880,6 @@ function PublicEventsContent() {
                       onlyBookedDays={onlyBookedDays}
                       onOnlyBookedDaysChange={setOnlyBookedDays}
                       searchQuery={searchText}
-                      statusFilter={statusFilter}
                       hideToolbar
                       onSelectRecord={(rec) => setSelectedSlot(rec)}
                       onSelectEmptyCell={(iso, locId) =>
@@ -667,14 +890,14 @@ function PublicEventsContent() {
                   </div>
                 ) : upcomingList.length === 0 ? (
                   <div className="ev-alert ev-alert-info">
-                    Không có sự kiện nào phù hợp điều kiện lọc hiện tại.{' '}
+                    Không có sự kiện nào phù hợp từ khóa tìm kiếm.{' '}
                     {hasActiveFilters && (
                       <button
                         type="button"
                         className="ev-inline-link-btn"
                         onClick={resetFilters}
                       >
-                        Đặt lại bộ lọc
+                        Đặt lại tìm kiếm
                       </button>
                     )}
                   </div>
@@ -733,14 +956,14 @@ function PublicEventsContent() {
                 <div className="ev-section-card">
                   <h2 className="ev-section-title">Tra cứu tiến độ xử lý hồ sơ sự kiện</h2>
                   <p style={{ fontSize: 13, color: '#475569', marginTop: 0 }}>
-                    Nhập <strong>Mã hồ sơ</strong> (dạng <code>ICC-SK-...</code> hoặc <code>GS-...</code>) hoặc <strong>Tên đơn vị</strong> để theo dõi tiến trình thẩm định và trình Ban Giám hiệu.
+                    Nhập <strong>Số điện thoại đã đăng ký</strong> (ví dụ: <code>0901234567</code>) để theo dõi nhanh tiến trình xử lý hồ sơ. Ngoài ra vẫn hỗ trợ tìm theo <strong>Tên đơn vị</strong> hoặc <strong>Mã hồ sơ</strong>.
                   </p>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                     <input
                       type="text"
                       className="ev-input"
                       style={{ flex: 1, minWidth: 220 }}
-                      placeholder="Nhập mã hồ sơ (ICC-SK-..., GS-...) hoặc tên đơn vị"
+                      placeholder="Nhập SĐT người đăng ký (vd: 0901234567), tên đơn vị hoặc mã HS"
                       value={refInput}
                       onChange={(e) => setRefInput(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && handleLookup()}
@@ -780,11 +1003,16 @@ function PublicEventsContent() {
                     </div>
                   )}
 
-                  {lookupResult && (
-                    <LookupProgressCard
-                      record={lookupResult}
-                      onCopyRef={(code) => handleCopyText(code, 'Mã hồ sơ')}
-                    />
+                  {lookupResults.length > 0 && (
+                    <div className="ev-inline-lookup-list" style={{ marginTop: 14 }}>
+                      {lookupResults.map((rec) => (
+                        <LookupProgressCard
+                          key={rec.id}
+                          record={rec}
+                          onCopyRef={(code) => handleCopyText(code, 'Mã hồ sơ')}
+                        />
+                      ))}
+                    </div>
                   )}
                 </div>
               </div>
@@ -925,7 +1153,7 @@ function PublicEventsContent() {
                   const target = selectedSlot;
                   setSelectedSlot(null);
                   setRefInput(target.refCode);
-                  setLookupResult(target);
+                  setLookupResults([target]);
                   setLookupError(null);
                   setActiveTab('lookup');
                 }}

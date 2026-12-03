@@ -121,6 +121,7 @@ function RegistrationFormContent() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
+  const [submittedPhone, setSubmittedPhone] = useState('');
   const [emailStatusMsg, setEmailStatusMsg] = useState<string | null>(null);
   const appNotify = useAppNotify();
 
@@ -266,7 +267,7 @@ function RegistrationFormContent() {
     setErrorMsg(null);
 
     if (honeypot) {
-      setSubmittedRef('ICC-SK-OK');
+      setSubmittedRef('SK-00000');
       return;
     }
 
@@ -426,8 +427,12 @@ function RegistrationFormContent() {
         // ignore
       }
 
+      const trimmedPhone = contactPhone.trim();
+      setSubmittedPhone(trimmedPhone);
       setSubmittedRef(res.refCode);
-      appNotify.toast.success(`Đã tiếp nhận hồ sơ sự kiện (${res.refCode}).`);
+      appNotify.toast.success(
+        `Nộp hồ sơ thành công! Dùng SĐT ${trimmedPhone} hoặc mã ${res.refCode} để tra cứu tiến trình xử lý.`
+      );
       setShowConfirmModal(false);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Không thể gửi hồ sơ lúc này.';
@@ -454,35 +459,52 @@ function RegistrationFormContent() {
             <div className="ev-body">
               <div className="ev-alert ev-alert-success">
                 <strong>Đăng ký giữ chỗ &amp; nộp hồ sơ thành công.</strong>
-                <div style={{ marginTop: 6 }}>
-                  Mã hồ sơ của Quý đơn vị là: <strong style={{ fontSize: 16 }}>{submittedRef}</strong>
+                <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                  {submittedPhone && (
+                    <div>
+                      Số điện thoại tra cứu tiến độ:{' '}
+                      <strong style={{ fontSize: 15, color: '#0f172a' }}>{submittedPhone}</strong>
+                    </div>
+                  )}
+                  <div>
+                    Mã hồ sơ lưu trữ: <strong style={{ fontSize: 15 }}>{submittedRef}</strong>
+                  </div>
                 </div>
               </div>
+
+              <div className="ev-alert ev-alert-info" style={{ marginTop: 10 }}>
+                <strong>Hướng dẫn tra cứu tiến trình xử lý hồ sơ:</strong>
+                <div style={{ marginTop: 4 }}>
+                  Vị trí mặt bằng đã được giữ chỗ tạm thời. Quý đơn vị chỉ cần nhập{' '}
+                  <strong>Số điện thoại đã đăng ký{submittedPhone ? ` (${submittedPhone})` : ''}</strong> vào
+                  ô tìm kiếm tại Cổng Lịch mặt bằng hoặc mục <strong>Các chức năng &rarr; Tra cứu hồ sơ</strong> để
+                  theo dõi 4 bước xử lý (Tiếp nhận &rarr; Phối hợp đơn vị &rarr; Trình BGH &rarr; Đã duyệt).
+                </div>
+              </div>
+
               {emailStatusMsg && <p style={{ fontSize: 13, color: '#334155' }}>{emailStatusMsg}</p>}
-              <p style={{ fontSize: 13, color: '#475569', lineHeight: 1.6 }}>
-                Vị trí mặt bằng đã được giữ chỗ tạm thời (trạng thái <strong>Chờ kiểm tra hồ sơ</strong>) để tránh các đơn vị khác đăng ký trùng. Chuyên viên Trung tâm Thông tin - Truyền thông (ICC) sẽ thẩm định và phản hồi qua Email/SĐT liên hệ.
-              </p>
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 16 }}>
-                <button
-                  type="button"
-                  className="ev-btn"
-                  onClick={async () => {
-                    try {
-                      await navigator.clipboard.writeText(submittedRef);
-                      appNotify.toast.success(`Đã sao chép mã hồ sơ: ${submittedRef}`);
-                    } catch {
-                      appNotify.toast.info(`Mã hồ sơ: ${submittedRef}`);
-                    }
-                  }}
-                >
-                  Sao chép mã hồ sơ
-                </button>
                 <Link
                   href={`/su-kien/?ref=${encodeURIComponent(submittedRef)}`}
                   className="ev-btn ev-btn-primary"
                 >
-                  Theo dõi tiến độ hồ sơ
+                  Theo dõi tiến độ hồ sơ ngay
                 </Link>
+                <button
+                  type="button"
+                  className="ev-btn"
+                  onClick={async () => {
+                    const copyVal = submittedPhone || submittedRef;
+                    try {
+                      await navigator.clipboard.writeText(copyVal);
+                      appNotify.toast.success(`Đã sao chép thông tin tra cứu: ${copyVal}`);
+                    } catch {
+                      appNotify.toast.info(`Thông tin tra cứu: ${copyVal}`);
+                    }
+                  }}
+                >
+                  Sao chép SĐT tra cứu
+                </button>
                 <Link href="/su-kien/" className="ev-btn">
                   Xem Bảng lịch mặt bằng
                 </Link>
@@ -643,9 +665,13 @@ function RegistrationFormContent() {
                       type="tel"
                       className="ev-input"
                       required
+                      placeholder="VD: 0901234567"
                       value={contactPhone}
                       onChange={(e) => setContactPhone(e.target.value)}
                     />
+                    <span style={{ fontSize: 11.5, color: '#64748b' }}>
+                      Dùng SĐT này để tra cứu trực tiếp tiến trình xử lý hồ sơ.
+                    </span>
                   </div>
                   <div className="ev-field">
                     <label className="ev-label">

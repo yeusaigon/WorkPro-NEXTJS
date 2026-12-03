@@ -24,6 +24,18 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-03] - TỐI ƯU CÔNG CỤ /su-kien/, ĐƠN GIẢN MÃ HỒ SƠ & CHỐT TRA CỨU THEO SĐT
+- **Gom nhóm nút `Các chức năng` & bỏ thanh nút rườm rà** ([app/su-kien/page.tsx](app/su-kien/page.tsx), [app/su-kien/su-kien.css](app/su-kien/su-kien.css)):
+  - Loại bỏ dải `.ev-command-strip`, đưa dropdown `Các chức năng` (gồm `Tra cứu hồ sơ`, `Quy định & Biểu mẫu`, `Sơ đồ vị trí`) lên cạnh `+ Đăng ký mặt bằng` ở đầu trang; thêm thanh `Quay lại Lịch mặt bằng` khi mở trang con.
+- **Mặc định Theo tháng, chuyển nhanh Theo tuần ngay ngoài & bỏ lọc Trạng thái** ([app/su-kien/page.tsx](app/su-kien/page.tsx), [app/components/event-matrix.css](app/components/event-matrix.css)):
+  - Đặt mặc định `periodMode = 'month'` (khớp hệ thống quản trị), đưa cụm `Theo tháng | Theo tuần` và điều hướng kỳ ra giao diện lịch kiểu tối giản ngay bên ngoài; bỏ bộ lọc `Trạng thái hồ sơ` (vì file Excel gốc `Doanhnghiep/Theo dõi đặt bàn IUH - năm 2025.xlsx` không sử dụng cột trạng thái) và bỏ popover `Bộ lọc & hiển thị` lồng sâu.
+  - Chuẩn hóa chiều cao hàng tiêu đề dính (`44px`) trong bảng ma trận tháng để không chồng chữ khi cuộn dọc.
+- **Đơn giản mã hồ sơ (`SK-XXXXX`) & Chốt tra cứu theo SĐT người đăng ký không lộ PII** ([lib/event-booking-constants.ts](lib/event-booking-constants.ts), [lib/event-booking-types.ts](lib/event-booking-types.ts), [lib/event-booking-service.ts](lib/event-booking-service.ts), [app/su-kien/dang-ky/page.tsx](app/su-kien/dang-ky/page.tsx), [app/admin/business/page.tsx](app/admin/business/page.tsx)):
+  - Rút gọn `buildEventRefCode()` từ `ICC-SK-YYMMDD-XXXX` còn `SK-XXXXX` (5 chữ số), kiểm tra chống trùng và giữ tương thích ngược với mã cũ (`ICC-SK-...`, `GS-...`).
+  - Chuẩn hóa SĐT (`+84`/`0...`) và băm SHA-256 thành `lookupPhoneHashes` lưu trên `icc_event_slots` (không lưu SĐT thô trên collection công khai), bổ sung backfill tự động trong `/admin/business/` và hợp nhất thanh tìm kiếm `/su-kien/` để gõ SĐT / tên đơn vị là lọc lịch và tra tiến độ 4 bước ngay tại chỗ.
+  - Bổ sung chú thích dưới ô SĐT và thông báo rõ trên màn hình hoàn tất `/su-kien/dang-ky/` hướng dẫn doanh nghiệp tra cứu tiến độ xử lý bằng SĐT đã đăng ký.
+- **Kiểm chứng**: `eslint`, `npm run build` (29/29 routes), `npx tsc --noEmit` đều Exit Code `0`; kiểm thử trình duyệt Desktop (`1440x900`) và Mobile (`390x844`) đạt `0` console error, `0` lỗi HTTP >= 400, không tràn ngang.
+
 ### [2026-12-03] - TỰ ẨN TOPBAR KHI CUỘN MÀN HÌNH & TINH GỌN FOOTER 2 CỘT
 - **TopBar tự ẩn khi cuộn trang** ([PublicHeader.tsx](app/components/PublicHeader.tsx), [public-shell.css](app/components/public-shell.css)):
   - Tách `<TopBarFlashNews />` đặt ngay phía trên `<header className="iuh-site-header">` (`position: sticky; top: 0`) giúp thanh TopBar (`30px`) tự cuộn ẩn mượt mà ra khỏi khung nhìn khi người dùng lướt xuống, giữ Header điều hướng dính gọn sát mép trên màn hình và hiện lại tự nhiên khi về đầu trang (`0ms` giật khung).

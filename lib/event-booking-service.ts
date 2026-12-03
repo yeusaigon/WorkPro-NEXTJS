@@ -13,7 +13,7 @@ import {
   writeBatch,
   type DocumentData,
 } from 'firebase/firestore';
-import { getFirebaseDb } from './firebase';
+import { getFirebaseAuth, getFirebaseDb } from './firebase';
 import {
   ACTIVE_LOCKING_STATUSES,
   DEFAULT_CHECKLIST,
@@ -23,9 +23,14 @@ import {
   EVENT_REGISTRATIONS_COLLECTION,
   EVENT_SLOTS_COLLECTION,
   buildEventRefCode,
+  buildPhoneLookupHashes,
+  buildPhoneLookupToken,
   countWorkingDaysBetween,
   getLocationName,
+  getLocationShortName,
   getTodayIso,
+  isPhoneLookupQuery,
+  normalizePhoneDigits,
   timeToMinutes,
 } from './event-booking-constants';
 import type {
@@ -111,6 +116,9 @@ function normalizeSlotDoc(id: string, data: DocumentData): EventPublicSlotRecord
     source: (data.source as EventPublicSlotRecord['source']) || 'portal',
     hasMergedConflictHint: Boolean(data.hasMergedConflictHint),
     rawCellValue: data.rawCellValue ? cleanStr(data.rawCellValue, 250) : undefined,
+    lookupPhoneHashes: Array.isArray(data.lookupPhoneHashes)
+      ? data.lookupPhoneHashes.map((h: unknown) => cleanStr(h, 40)).filter(Boolean)
+      : undefined,
     createdAt: cleanStr(data.createdAt, 40),
     updatedAt: cleanStr(data.updatedAt, 40),
   };
@@ -478,6 +486,59 @@ export interface CreatePublicRegistrationInput {
   actorName?: string;
 }
 
+/** Kiểm tra một hồ sơ có khớp từ khóa tìm kiếm (tên đơn vị, sự kiện, vị trí, mã HS hoặc SĐT) không. */
+export function matchesEventQuery(
+  rec: EventPublicSlotRecord,
+  rawQuery: string
+): boolean {
+  const trimmed = rawQuery.trim();
+  if (!trimmed) return true;
+
+  if (isPhoneLookupQuery(trimmed)) {
+    const token = buildPhoneLookupToken(trimmed);
+    if (token && rec.lookupPhoneHashes?.includes(token)) {
+      return true;
+    }
+    const digits = normalizePhoneDigits(trimmed);
+    const maybeReg = rec as Partial<EventRegistrationRecord>;
+    if (
+      (maybeReg.contactPhone && normalizePhoneDigits(maybeReg.contactPhone) === digits) ||
+      (maybeReg.supervisorPhone && normalizePhoneDigits(maybeReg.supervisorPhone) === digits)
+    ) {
+      return true;
+    }
+  }
+
+  const qLower = trimmed.toLowerCase();
+  const compactQ = trimmed.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const compactRef = rec.refCode.toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+  return (
+    rec.companyName.toLowerCase().includes(qLower) ||
+    rec.eventTitle.toLowerCase().includes(qLower) ||
+    rec.refCode.toLowerCase().includes(qLower) ||
+    (compactQ.length >= 4 && compactRef.includes(compactQ)) ||
+    rec.locationIds.some(
+      (id) =>
+        getLocationName(id).toLowerCase().includes(qLower) ||
+        getLocationShortName(id).toLowerCase().includes(qLower)
+    )
+  );
+}
+
+async function generateUniqueEventRefCode(): Promise<string> {
+  for (let i = 0; i < 4; i += 1) {
+    const candidate = buildEventRefCode();
+    try {
+      const existing = await lookupSlotByRefCode(candidate);
+      if (!existing) return candidate;
+    } catch {
+      return candidate;
+    }
+  }
+  return buildEventRefCode();
+}
+
 export async function createEventRegistration(
   input: CreatePublicRegistrationInput
 ): Promise<{ id: string; refCode: string; record: EventRegistrationRecord }> {
@@ -503,9 +564,10 @@ export async function createEventRegistration(
 
   const newRegRef = doc(collection(db, EVENT_REGISTRATIONS_COLLECTION));
   const id = newRegRef.id;
-  const refCode = buildEventRefCode();
+  const refCode = await generateUniqueEventRefCode();
   const status: EventBookingStatus = input.initialStatus || 'pending';
   const needsThreePartySign = Boolean(input.needsConstructionOrPower);
+  const lookupPhoneHashes = buildPhoneLookupHashes([input.contactPhone, input.supervisorPhone]);
 
   const publicSlotPayload: Record<string, unknown> = {
     refCode,
@@ -528,6 +590,7 @@ export async function createEventRegistration(
     needsConstructionOrPower: Boolean(input.needsConstructionOrPower),
     hasSamplingFood: Boolean(input.hasSamplingFood),
     needsThreePartySign,
+    lookupPhoneHashes,
     source: input.source || 'portal',
     createdAt: nowIso,
     updatedAt: nowIso,
@@ -612,6 +675,84 @@ export async function lookupSlotByRefCode(refCode: string): Promise<EventPublicS
   return normalizeSlotDoc(first.id, first.data());
 }
 
+/**
+ * Tra cứu tất cả hồ sơ khớp Số điện thoại đã đăng ký qua token băm an toàn.
+ * Nếu người đang thao tác là cán bộ ICC đã đăng nhập, kiểm tra bổ sung hồ sơ cũ chưa backfill hash.
+ */
+export async function lookupSlotsByPhone(rawPhone: string): Promise<EventPublicSlotRecord[]> {
+  const token = buildPhoneLookupToken(rawPhone);
+  const digits = normalizePhoneDigits(rawPhone);
+  if (!token || !digits) return [];
+
+  const db = getFirebaseDb();
+  const map = new Map<string, EventPublicSlotRecord>();
+
+  const q = query(
+    collection(db, EVENT_SLOTS_COLLECTION),
+    where('lookupPhoneHashes', 'array-contains', token),
+    limit(20)
+  );
+  const snap = await getDocs(q);
+  for (const d of snap.docs) {
+    map.set(d.id, normalizeSlotDoc(d.id, d.data()));
+  }
+
+  // Fallback nội bộ cho chuyên viên ICC khi cần tra hồ sơ cũ trước thời điểm gắn lookupPhoneHashes
+  const currentUser = getFirebaseAuth().currentUser;
+  if (currentUser && !currentUser.isAnonymous && map.size === 0) {
+    const regSnap = await getDocs(
+      query(collection(db, EVENT_REGISTRATIONS_COLLECTION), limit(400))
+    );
+    for (const d of regSnap.docs) {
+      const reg = normalizeRegistrationDoc(d.id, d.data());
+      if (
+        normalizePhoneDigits(reg.contactPhone) === digits ||
+        normalizePhoneDigits(reg.supervisorPhone) === digits
+      ) {
+        map.set(reg.id, reg);
+      }
+    }
+  }
+
+  return Array.from(map.values()).sort((a, b) => b.date.localeCompare(a.date));
+}
+
+/**
+ * Đồng bộ ngầm lookupPhoneHashes cho các hồ sơ cũ khi chuyên viên ICC mở trang quản trị.
+ */
+export async function backfillMissingPhoneHashes(
+  records: EventRegistrationRecord[]
+): Promise<number> {
+  const targets = records.filter((rec) => {
+    if (rec.isHolidayBlock) return false;
+    const expected = buildPhoneLookupHashes([rec.contactPhone, rec.supervisorPhone]);
+    if (expected.length === 0) return false;
+    const current = rec.lookupPhoneHashes || [];
+    return expected.some((h) => !current.includes(h));
+  });
+  if (targets.length === 0) return 0;
+
+  const db = getFirebaseDb();
+  const chunk = targets.slice(0, 180);
+  const batch = writeBatch(db);
+  const nowIso = new Date().toISOString();
+  for (const rec of chunk) {
+    const hashes = buildPhoneLookupHashes([rec.contactPhone, rec.supervisorPhone]);
+    batch.set(
+      doc(db, EVENT_SLOTS_COLLECTION, rec.id),
+      { lookupPhoneHashes: hashes, updatedAt: nowIso },
+      { merge: true }
+    );
+    batch.set(
+      doc(db, EVENT_REGISTRATIONS_COLLECTION, rec.id),
+      { lookupPhoneHashes: hashes, updatedAt: nowIso },
+      { merge: true }
+    );
+  }
+  await batch.commit();
+  return chunk.length;
+}
+
 export async function updateEventBooking(
   id: string,
   updates: Partial<EventRegistrationRecord>,
@@ -625,6 +766,16 @@ export async function updateEventBooking(
     updatedAt: nowIso,
   };
   delete payload.id;
+
+  if (
+    ('contactPhone' in updates || 'supervisorPhone' in updates) &&
+    !('lookupPhoneHashes' in updates)
+  ) {
+    payload.lookupPhoneHashes = buildPhoneLookupHashes([
+      updates.contactPhone,
+      updates.supervisorPhone,
+    ]);
+  }
 
   const slotKeys: Array<keyof EventPublicSlotRecord> = [
     'refCode',
@@ -647,6 +798,7 @@ export async function updateEventBooking(
     'needsConstructionOrPower',
     'hasSamplingFood',
     'needsThreePartySign',
+    'lookupPhoneHashes',
     'source',
   ];
 
