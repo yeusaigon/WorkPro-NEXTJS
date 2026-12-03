@@ -25,7 +25,7 @@ export interface MatrixColumnGroup {
 export const BAN_BOOTH_MATRIX_GROUPS: MatrixColumnGroup[] = [
   {
     cluster: 'NHÀ H',
-    capacityHint: 'Tối đa 02 bàn 1,2x2m',
+    capacityHint: 'tối đa 02 bàn 1,2 x 2m',
     columns: [
       { id: 'nha_h_a', label: 'Phía nhà A' },
       { id: 'nha_h_b', label: 'Phía nhà B' },
@@ -33,23 +33,23 @@ export const BAN_BOOTH_MATRIX_GROUPS: MatrixColumnGroup[] = [
   },
   {
     cluster: 'NHÀ D',
-    capacityHint: 'Tối đa 02 bàn 1,2x2m',
+    capacityHint: 'tối đa 02 bàn 1,2 x 2m',
     columns: [
       { id: 'nha_d_x', label: 'Phía nhà X' },
-      { id: 'nha_d_vhsv', label: 'Phía VHSV' },
+      { id: 'nha_d_vhsv', label: 'Phía nhà VHSV' },
     ],
   },
   {
     cluster: 'NHÀ F',
-    capacityHint: 'Tối đa 02 bàn 1,2x2m',
+    capacityHint: 'tối đa 02 bàn 1,2 x 2m',
     columns: [
-      { id: 'nha_f_vhsv', label: 'Phía VHSV' },
+      { id: 'nha_f_vhsv', label: 'Phía nhà VHSV' },
       { id: 'nha_f_c', label: 'Phía nhà C' },
     ],
   },
   {
     cluster: 'NHÀ VHSV',
-    capacityHint: '02 bàn hoặc 01 booth',
+    capacityHint: 'Tối đa 02 bàn 1,2 x 2m hoặc 01 booth',
     columns: [
       { id: 'vhsv_d', label: 'Phía nhà D' },
       { id: 'vhsv_f', label: 'Phía nhà F' },
@@ -57,21 +57,19 @@ export const BAN_BOOTH_MATRIX_GROUPS: MatrixColumnGroup[] = [
   },
   {
     cluster: 'SỰ KIỆN',
-    capacityHint: 'Khu tập trung',
     columns: [
-      { id: 'sk_a7', label: 'Sân A7' },
-      { id: 'sk_e4', label: 'Sân E4' },
+      { id: 'sk_a7', label: 'A7' },
+      { id: 'sk_e4', label: 'E4' },
     ],
   },
   {
-    cluster: 'CƠ SỞ 2',
-    capacityHint: 'Đ. Nguyễn Văn Dung',
-    columns: [{ id: 'nvd', label: 'CS NV.Dung' }],
+    cluster: 'NVD',
+    columns: [{ id: 'nvd', label: '' }],
   },
   {
-    cluster: 'NHÀ E',
+    cluster: 'TRƯỚC/SAU NHÀ E',
     capacityHint: 'Booth 3x3m',
-    columns: [{ id: 'nha_e_thang_cuon', label: 'Đầu thang cuốn' }],
+    columns: [{ id: 'nha_e_thang_cuon', label: 'Cạnh đầu thang cuốn' }],
   },
 ];
 
@@ -80,26 +78,26 @@ export const BACKDROP_MATRIX_GROUPS: MatrixColumnGroup[] = [
     cluster: 'NHÀ H',
     columns: [
       { id: 'bd_h_sanh', label: 'Sảnh chính' },
-      { id: 'bd_h_alu', label: 'Tường Alu (B)' },
+      { id: 'bd_h_alu', label: 'Tường Alu (Hướng nhà B)' },
     ],
   },
   {
     cluster: 'NHÀ E',
     columns: [
-      { id: 'bd_e_xeo_b', label: 'Xéo (Nhà B)' },
+      { id: 'bd_e_xeo_b', label: 'Xéo (Hướng nhà B)' },
       { id: 'bd_e_giua', label: 'Giữa' },
-      { id: 'bd_e_xeo_f', label: 'Xéo (Nhà F)' },
+      { id: 'bd_e_xeo_f', label: 'Xéo (Hướng nhà F)' },
     ],
   },
   {
     cluster: 'NHÀ D',
     columns: [
-      { id: 'bd_d_alu', label: 'Tường Alu (E)' },
-      { id: 'bd_d_cauthang', label: 'Cầu thang (VHSV)' },
+      { id: 'bd_d_alu', label: 'Tường Alu (Hướng nhà E)' },
+      { id: 'bd_d_cauthang', label: 'Cầu thang (Hướng Nhà VHSV)' },
     ],
   },
   {
-    cluster: 'NHÀ XE TT',
+    cluster: 'NHÀ XE TRUNG TÂM',
     columns: [
       { id: 'bd_xe_f', label: 'Phía nhà F' },
       { id: 'bd_xe_h', label: 'Phía nhà H' },
@@ -107,7 +105,7 @@ export const BACKDROP_MATRIX_GROUPS: MatrixColumnGroup[] = [
   },
   {
     cluster: 'NHÀ B',
-    columns: [{ id: 'bd_b_nc3', label: 'Vách NC3' }],
+    columns: [{ id: 'bd_b_nc3', label: 'Vách Phòng NC3' }],
   },
 ];
 
@@ -209,37 +207,35 @@ export const EVENT_LOCATIONS: EventLocationSpec[] = [
   },
   {
     id: 'sk_a7',
-    name: 'Khu vực Sự kiện — Sân A7',
+    name: 'Sự kiện — A7',
     shortName: 'Sự kiện A7',
     cluster: 'Sự kiện',
     spaceCategory: 'ban_booth',
-    capacityRule: 'Khu vực sự kiện / Gian hàng tập trung',
-    dimensions: 'Theo phương án được duyệt',
+    capacityRule: 'Khu vực Sự kiện (A7)',
     legacyColumnLabel: 'A7',
   },
   {
     id: 'sk_e4',
-    name: 'Khu vực Sự kiện — E4',
+    name: 'Sự kiện — E4',
     shortName: 'Sự kiện E4',
     cluster: 'Sự kiện',
     spaceCategory: 'ban_booth',
-    capacityRule: 'Khu vực sự kiện / Gian hàng tập trung',
-    dimensions: 'Theo phương án được duyệt',
+    capacityRule: 'Khu vực Sự kiện (E4)',
     legacyColumnLabel: 'E4',
   },
   {
     id: 'nvd',
-    name: 'Cơ sở Nguyễn Văn Dung (NVD)',
-    shortName: 'CS NV.Dung (NVD)',
+    name: 'NVD',
+    shortName: 'NVD',
     cluster: 'NVD',
     spaceCategory: 'ban_booth',
-    capacityRule: 'Cơ sở Nguyễn Văn Dung · Theo phương án được duyệt',
+    capacityRule: 'Theo bảng theo dõi vị trí đặt bàn',
     legacyColumnLabel: 'NVD',
   },
   {
     id: 'nha_e_thang_cuon',
     name: 'Trước/Sau Nhà E — Cạnh đầu thang cuốn',
-    shortName: 'Nhà E (Thang cuốn)',
+    shortName: 'Trước/Sau Nhà E (Thang cuốn)',
     cluster: 'Nhà E',
     spaceCategory: 'ban_booth',
     capacityRule: 'Booth 3x3m',

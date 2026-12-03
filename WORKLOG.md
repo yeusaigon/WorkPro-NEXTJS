@@ -24,6 +24,16 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-03] - ĐỒNG BỘ CHÚ THÍCH THEO EXCEL GỐC, HOVER CỤM CỘT & TINH GIẢN SƠ ĐỒ (/su-kien/)
+- **Chuẩn hóa 100% nhãn cột & danh mục 22 vị trí theo Excel gốc** ([lib/event-booking-constants.ts](lib/event-booking-constants.ts), [app/su-kien/page.tsx](app/su-kien/page.tsx)):
+  - Sửa tiêu đề & cột bảng bám sát `Theo dõi đặt bàn IUH - năm 2025.xlsx`: giữ nguyên `SỰ KIỆN` -> `A7 | E4`, giữ `NVD` đúng nguyên bản (loại bỏ toàn bộ chữ tự suy diễn như `Đường Nguyễn Văn Dung`, `CS NV.Dung`, `Cơ sở 2`, `Sân A7/E4`, `Khu tập trung`), sửa `TRƯỚC/SAU NHÀ E (Booth 3x3m)` -> `Cạnh đầu thang cuốn`, `Nhà D / F` -> `Phía nhà VHSV`, và sửa tiêu đề trang thành `22 vị trí đặt Bàn, Booth & Backdrop tại IUH`.
+- **Hiệu ứng màu theo cụm cột khu vực khi rê chuột** ([app/components/EventScheduleMatrix.tsx](app/components/EventScheduleMatrix.tsx), [app/components/event-matrix.css](app/components/event-matrix.css)):
+  - Trạng thái bình thường giữ bảng trắng sạch; chỉ khi rê chuột vào tiêu đề cụm, cột hoặc ô thuộc một khu vực thì tô sáng nhẹ đồng bộ cả cụm cột khu vực đó (`data-cluster-hover="0..6"`), kèm xử lý che mép sticky `thead` khi cuộn dọc.
+- **Bỏ các ghi chú thừa trên màn hình lịch & tinh gọn Quy định / Sơ đồ** ([app/su-kien/page.tsx](app/su-kien/page.tsx), [app/components/EventSupportSystem.tsx](app/components/EventSupportSystem.tsx)):
+  - Gỡ khỏi màn hình Lịch chính: dải `Đã duyệt / Chờ duyệt / Nghỉ lễ / Khóa`, dòng lưu ý `10 ngày làm việc` và banner `Kỳ đang xem hiện trống lịch`; đưa thông tin 10 ngày làm việc và Biên bản phối hợp 3 bên vào tab `Quy định Tổ chức Sự kiện & Hồ sơ mẫu`, bỏ nút tải PDF rời vì đã có trong Google Drive.
+  - Gỡ các mô tả tự thêm khỏi `CampusVenueMapModal` (`TRỤC GIAO THÔNG CHÍNH — ĐƯỜNG NGUYỄN VĂN BẢO...`, `Hệ thống cơ sở IUH — CS chính Nguyễn Văn Bảo & CS Nguyễn Văn Dung...`, `CS NV DUNG`, `SÂN A7 / E4`), bám sát đúng tên cụm Excel gốc.
+- **Kiểm chứng**: `CLEAN_AUDIT` (không còn chuỗi vị trí suy diễn), `eslint`, `npm run build` (29/29 routes), `npx tsc --noEmit` đều Exit Code `0`; kiểm tra trực quan Desktop (`1440×900`, `final_step_51.png`) xác nhận bảng hiển thị sát Excel gốc, hover cụm cột (`65` ô `NHÀ D`) hoạt động mượt, `0` lỗi HTTP `>= 400`, `0` console error.
+
 ### [2026-12-03] - TINH CHỈNH THỊ GIÁC CHỐNG LỖI TEMPLATE & TỰ CUỘN HÔM NAY (/su-kien/)
 - **Phẳng hóa đầu trang & CTA** ([app/su-kien/su-kien.css](app/su-kien/su-kien.css)): Bỏ `border-top` vàng + nền gradient chéo ở `.ev-shell-header-clean` (chuyển sang `#ffffff` phẳng), bỏ gradient/shadow ở nút `+ Đăng ký mặt bằng`.
 - **Làm sạch lưới bảng lịch & tự cuộn Hôm nay** ([app/components/event-matrix.css](app/components/event-matrix.css), [app/components/EventScheduleMatrix.tsx](app/components/EventScheduleMatrix.tsx), [lib/event-booking-constants.ts](lib/event-booking-constants.ts)): Ẩn dấu `+` ở trạng thái tĩnh (chỉ hiện khi hover/focus ô trống), bỏ dấu `—` ở ô quá khứ, sửa nhãn lặp cột `NVD` thành `CƠ SỞ 2 / Đ. Nguyễn Văn Dung` -> `CS NV.Dung`, và tự động cuộn mượt tới dòng `Hôm nay` (giữ đệm 1–2 ngày phía trên) khi mở lịch tháng hoặc bấm nút `Hôm nay`.

@@ -309,15 +309,15 @@ export function CampusVenueMapModal({
     w: number;
     h: number;
   }> = [
-    { cluster: 'Nhà H', shortTitle: 'NHÀ H', subtitle: 'Cổng chính · Sảnh H & Phía A/B', x: 24, y: 26, w: 168, h: 86 },
-    { cluster: 'Nhà E', shortTitle: 'NHÀ E', subtitle: 'Trung tâm · Thang cuốn & Backdrop', x: 224, y: 26, w: 184, h: 86 },
-    { cluster: 'Nhà B', shortTitle: 'NHÀ B', subtitle: 'Vách Phòng NC3', x: 438, y: 26, w: 138, h: 86 },
-    { cluster: 'Nhà D', shortTitle: 'NHÀ D', subtitle: 'Phía X, Alu E & VHSV', x: 24, y: 136, w: 168, h: 84 },
-    { cluster: 'Sự kiện', shortTitle: 'SÂN A7 / E4', subtitle: 'Khu gian hàng tập trung', x: 224, y: 136, w: 184, h: 84 },
-    { cluster: 'Nhà xe Trung tâm', shortTitle: 'NHÀ XE TT', subtitle: 'Backdrop phía F & H', x: 438, y: 136, w: 138, h: 84 },
-    { cluster: 'Nhà VHSV', shortTitle: 'NHÀ VHSV', subtitle: 'Phía nhà D & F', x: 24, y: 242, w: 168, h: 72 },
-    { cluster: 'Nhà F', shortTitle: 'NHÀ F', subtitle: 'Phía VHSV & nhà C', x: 224, y: 242, w: 184, h: 72 },
-    { cluster: 'NVD', shortTitle: 'CS NV DUNG', subtitle: 'Cơ sở Nguyễn Văn Dung', x: 438, y: 242, w: 138, h: 72 },
+    { cluster: 'Nhà H', shortTitle: 'NHÀ H', subtitle: 'Phía nhà A, B · Sảnh, Alu', x: 24, y: 18, w: 168, h: 86 },
+    { cluster: 'Nhà E', shortTitle: 'NHÀ E', subtitle: 'Đầu thang cuốn · Backdrop E', x: 224, y: 18, w: 184, h: 86 },
+    { cluster: 'Nhà B', shortTitle: 'NHÀ B', subtitle: 'Vách Phòng NC3', x: 438, y: 18, w: 138, h: 86 },
+    { cluster: 'Nhà D', shortTitle: 'NHÀ D', subtitle: 'Phía X, VHSV · Alu, Cầu thang', x: 24, y: 120, w: 168, h: 84 },
+    { cluster: 'Sự kiện', shortTitle: 'SỰ KIỆN', subtitle: 'A7 · E4', x: 224, y: 120, w: 184, h: 84 },
+    { cluster: 'Nhà xe Trung tâm', shortTitle: 'NHÀ XE TRUNG TÂM', subtitle: 'Phía nhà F · Phía nhà H', x: 438, y: 120, w: 138, h: 84 },
+    { cluster: 'Nhà VHSV', shortTitle: 'NHÀ VHSV', subtitle: 'Phía nhà D · Phía nhà F', x: 24, y: 220, w: 168, h: 74 },
+    { cluster: 'Nhà F', shortTitle: 'NHÀ F', subtitle: 'Phía VHSV · Phía nhà C', x: 224, y: 220, w: 184, h: 74 },
+    { cluster: 'NVD', shortTitle: 'NVD', subtitle: 'Vị trí NVD', x: 438, y: 220, w: 138, h: 74 },
   ];
 
   const matchingLocations: EventLocationSpec[] = EVENT_LOCATIONS.filter(
@@ -364,19 +364,6 @@ export function CampusVenueMapModal({
         </div>
 
         <div className="ev-modal-body">
-          <div className="ev-map-hero-banner">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/brand/iuh-campus-pano.webp"
-              alt="Toàn cảnh khuôn viên Đại học Công nghiệp TP.HCM (12 Nguyễn Văn Bảo)"
-              className="ev-map-hero-img"
-            />
-            <div className="ev-map-hero-caption">
-              <strong>Hệ thống cơ sở IUH — CS chính Nguyễn Văn Bảo &amp; CS Nguyễn Văn Dung</strong>
-              <span>12 vị trí Bàn/Booth &amp; 10 vị trí Backdrop · Liên hệ khảo sát thực địa: (028) 38940 390 (829)</span>
-            </div>
-          </div>
-
           <div className="ev-map-controls">
             <div className="ev-seg" role="tablist" aria-label="Loại mặt bằng trên sơ đồ">
               <button
@@ -410,15 +397,12 @@ export function CampusVenueMapModal({
           <div className="ev-map-grid">
             <div className="ev-svg-map-wrap">
               <svg
-                viewBox="0 0 600 338"
+                viewBox="0 0 600 314"
                 className="ev-svg-map"
                 role="img"
-                aria-label="Sơ đồ phân khu 22 vị trí mặt bằng sự kiện tại các cơ sở IUH"
+                aria-label="Sơ đồ phân khu 22 vị trí mặt bằng sự kiện IUH"
               >
-                <rect x="0" y="0" width="600" height="338" rx="10" fill="#f8fafc" />
-                <text x="24" y="16" fontSize="10" fontWeight="700" fill="#64748b">
-                  TRỤC GIAO THÔNG CHÍNH — ĐƯỜNG NGUYỄN VĂN BẢO (HƯỚNG TỪ CỔNG CHÍNH)
-                </text>
+                <rect x="0" y="0" width="600" height="314" rx="10" fill="#f8fafc" />
                 {clusterZones.map((zone) => {
                   const hasPositionsInCat = EVENT_LOCATIONS.some(
                     (l) => l.spaceCategory === catTab && l.cluster === zone.cluster

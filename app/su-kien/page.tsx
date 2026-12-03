@@ -12,7 +12,7 @@ import EventScheduleMatrix, {
 import {
   CampusVenueMapModal,
   LookupProgressCard,
-  SupportBannerStack,
+  getEarliestStandardDateIso,
   type ToastNotice,
 } from '@/app/components/EventSupportSystem';
 import PublicHeader from '@/app/components/PublicHeader';
@@ -21,16 +21,13 @@ import { useAppNotify } from '@/app/components/AppNotificationProvider';
 import {
   EVENT_LOCATIONS,
   ICC_EVENT_DRIVE_FOLDER_URL,
-  ICC_REGULATION_PDF_URL,
   STATUS_LABELS,
   STATUS_STYLES,
   addDaysIso,
   buildPhoneLookupToken,
-  expandDatesBetween,
   formatDisplayDate,
   formatWeekdayVi,
   getLocationName,
-  getMondayIso,
   getTodayIso,
   isPhoneLookupQuery,
 } from '@/lib/event-booking-constants';
@@ -48,19 +45,6 @@ import type {
 type PublicTab = 'calendar' | 'lookup' | 'rules';
 type ViewType = 'matrix' | 'list';
 
-function getPeriodDateSet(anchorDate: string, periodMode: MatrixPeriodMode): Set<string> {
-  if (periodMode === 'month') {
-    const [y, m] = anchorDate.slice(0, 7).split('-').map(Number);
-    const start = `${y}-${String(m).padStart(2, '0')}-01`;
-    const lastDay = new Date(y, m, 0).getDate();
-    const end = `${y}-${String(m).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
-    return new Set(expandDatesBetween(start, end, 'all', 35));
-  }
-  const mon = getMondayIso(anchorDate);
-  return new Set(Array.from({ length: 7 }, (_, i) => addDaysIso(mon, i)));
-}
-
-/** Gộp kết quả không trùng ID, ưu tiên hồ sơ mới/sắp tới lên trước. */
 function dedupeSortRecords(items: EventPublicSlotRecord[]): EventPublicSlotRecord[] {
   const map = new Map<string, EventPublicSlotRecord>();
   for (const item of items) {
@@ -364,47 +348,17 @@ function PublicEventsContent() {
       .sort((a, b) => a.date.localeCompare(b.date));
   }, [slots, spaceCategory, viewType, searchText, todayIso]);
 
-  // Phát hiện kỳ đang xem trống trong khi tương lai đã có lịch để gợi ý 1 chạm
-  const { periodEmptyButFutureHasSlots, nextUpcomingSlot, futureCount } = useMemo(() => {
-    const activeFuture = slots
-      .filter((rec) => {
-        if (rec.status === 'rejected' || rec.status === 'cancelled') return false;
-        return rec.date >= todayIso;
-      })
-      .sort((a, b) => a.date.localeCompare(b.date));
-
-    const periodDates = getPeriodDateSet(anchorDate, periodMode);
-    const hasEventInViewedPeriod = slots.some((rec) => {
-      if (rec.status === 'rejected' || rec.status === 'cancelled') return false;
-      if (!rec.isHolidayBlock && rec.spaceCategory !== spaceCategory) return false;
-      const datesToCheck =
-        rec.timeSlots?.length > 0 ? rec.timeSlots.map((s) => s.date) : [rec.date];
-      return datesToCheck.some((d) => periodDates.has(d));
-    });
-
-    const futureInCategory = activeFuture.filter(
-      (rec) => rec.isHolidayBlock || rec.spaceCategory === spaceCategory
-    );
-    const fallbackFuture = futureInCategory.length > 0 ? futureInCategory : activeFuture;
-
-    return {
-      periodEmptyButFutureHasSlots:
-        !loading &&
-        !hasEventInViewedPeriod &&
-        fallbackFuture.length > 0 &&
-        !searchText.trim(),
-      nextUpcomingSlot: fallbackFuture[0] || null,
-      futureCount: activeFuture.length,
-    };
-  }, [slots, todayIso, anchorDate, periodMode, spaceCategory, loading, searchText]);
-
-  // Gợi ý mã hồ sơ gần đây cho trang Tra cứu
   const recentSampleRefs = useMemo(() => {
     return slots
       .filter((s) => !s.isHolidayBlock && s.status !== 'cancelled' && s.status !== 'rejected' && s.date >= todayIso)
       .sort((a, b) => a.date.localeCompare(b.date))
       .slice(0, 4);
   }, [slots, todayIso]);
+
+  const earliestStandardDate = useMemo(
+    () => getEarliestStandardDateIso(todayIso, 10),
+    [todayIso]
+  );
 
   const periodLabel = useMemo(
     () => formatMatrixPeriodLabel(anchorDate, periodMode),
@@ -462,7 +416,7 @@ function PublicEventsContent() {
             <div>
               <h1 className="ev-page-title">Lịch Mặt bằng Sự kiện</h1>
               <p className="ev-page-sub">
-                22 vị trí đặt Bàn, Booth &amp; Backdrop tại cơ sở chính &amp; Cơ sở Nguyễn Văn Dung IUH
+                22 vị trí đặt Bàn, Booth &amp; Backdrop tại IUH
               </p>
             </div>
 
@@ -527,7 +481,7 @@ function PublicEventsContent() {
                       </span>
                       <span className="ev-func-item-text">
                         <span className="ev-func-item-title">Quy định &amp; Biểu mẫu</span>
-                        <span className="ev-func-item-desc">QĐ 919, Drive mẫu và quy cách 22 vị trí</span>
+                        <span className="ev-func-item-desc">Quy định, biểu mẫu Drive và danh mục 22 vị trí</span>
                       </span>
                     </button>
 
@@ -843,23 +797,11 @@ function PublicEventsContent() {
                   </div>
                 </div>
 
-                <SupportBannerStack
-                  todayIso={todayIso}
-                  dataNotice={dataNotice}
-                  periodEmptyButFutureHasSlots={periodEmptyButFutureHasSlots}
-                  nextUpcomingSlot={nextUpcomingSlot}
-                  futureCount={futureCount}
-                  showLegend
-                  onJumpToNextUpcoming={(iso, cat) => {
-                    setSpaceCategory(cat);
-                    setAnchorDate(iso);
-                    pushToast(
-                      `Đã chuyển đến lịch có sự kiện ngày ${formatDisplayDate(iso)}.`,
-                      'success'
-                    );
-                  }}
-                  onOpenRules={() => setActiveTab('rules')}
-                />
+                {dataNotice && (
+                  <div className="ev-alert ev-alert-info" role="status">
+                    <strong>Đồng bộ dữ liệu:</strong> {dataNotice}
+                  </div>
+                )}
 
                 {loading ? (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: 8 }}>
@@ -1028,7 +970,13 @@ function PublicEventsContent() {
                   <ul className="ev-rule-list">
                     <li>
                       <strong>Thời hạn gửi hồ sơ sân trường:</strong> Tối thiểu{' '}
-                      <strong>10 ngày làm việc</strong> trước ngày dự kiến tổ chức, gửi về Trung tâm Thông tin - Truyền thông (ICC).
+                      <strong>10 ngày làm việc</strong> trước ngày dự kiến tổ chức (nếu nộp hôm nay{' '}
+                      {formatDisplayDate(todayIso)}, ngày tổ chức chuẩn sớm nhất là{' '}
+                      <strong>{formatDisplayDate(earliestStandardDate)}</strong>), gửi về Trung tâm Thông tin - Truyền thông (ICC).
+                    </li>
+                    <li>
+                      <strong>Hồ sơ có thi công / dùng điện:</strong> Cần lập{' '}
+                      <strong>Biên bản phối hợp 3 bên</strong> và nộp kèm danh sách nhân sự, CCCD, thiết bị.
                     </li>
                     <li>
                       <strong>Quy trình xét duyệt:</strong> Hoạt động quảng bá sản phẩm/dịch vụ được rà soát trong 03 ngày làm việc; sự kiện phức hợp cần lấy ý kiến phối hợp các đơn vị liên quan (03–05 ngày làm việc) trước khi phê duyệt.
@@ -1047,15 +995,7 @@ function PublicEventsContent() {
                       rel="noopener noreferrer"
                       className="ev-btn ev-btn-primary"
                     >
-                      Mở Kho Hồ sơ &amp; Biểu mẫu (Google Drive)
-                    </a>
-                    <a
-                      href={ICC_REGULATION_PDF_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="ev-btn"
-                    >
-                      Tải văn bản quy định (PDF)
+                      Mở Kho Hồ sơ, Quy định &amp; Biểu mẫu (Google Drive)
                     </a>
                     <button
                       type="button"
@@ -1078,7 +1018,7 @@ function PublicEventsContent() {
                       <li>Nhà D (Phía nhà X, Phía nhà VHSV): tối đa 02 bàn (1,2 x 2m).</li>
                       <li>Nhà F (Phía nhà VHSV, Phía nhà C): tối đa 02 bàn (1,2 x 2m).</li>
                       <li>Nhà VHSV (Phía nhà D, Phía nhà F): tối đa 02 bàn (1,2 x 2m) hoặc 01 booth.</li>
-                      <li>Khu vực Sự kiện A7, E4, Cơ sở Nguyễn Văn Dung (NVD) và Trước/Sau Nhà E (Booth 3x3m cạnh đầu thang cuốn).</li>
+                      <li>Sự kiện (A7, E4), NVD và Trước/Sau Nhà E (Booth 3x3m — Cạnh đầu thang cuốn).</li>
                     </ul>
                     <p style={{ marginBottom: 4 }}>
                       <strong>2. Khu vực Đặt Backdrop (10 vị trí):</strong>

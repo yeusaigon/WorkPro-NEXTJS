@@ -1,7 +1,7 @@
 'use client';
 
 import './event-matrix.css';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BACKDROP_MATRIX_GROUPS,
   BAN_BOOTH_MATRIX_GROUPS,
@@ -105,6 +105,7 @@ export default function EventScheduleMatrix({
   const tableWrapRef = useRef<HTMLDivElement>(null);
   const todayRowRef = useRef<HTMLTableRowElement>(null);
   const lastSignalRef = useRef(0);
+  const [hoveredClusterIdx, setHoveredClusterIdx] = useState<number | null>(null);
 
   const columnGroups = useMemo(
     () => (spaceCategory === 'backdrop' ? BACKDROP_MATRIX_GROUPS : BAN_BOOTH_MATRIX_GROUPS),
@@ -112,7 +113,10 @@ export default function EventScheduleMatrix({
   );
 
   const flatColumns = useMemo(
-    () => columnGroups.flatMap((g) => g.columns.map((c) => ({ ...c, cluster: g.cluster }))),
+    () =>
+      columnGroups.flatMap((g, clusterIdx) =>
+        g.columns.map((c) => ({ ...c, cluster: g.cluster, clusterIdx }))
+      ),
     [columnGroups]
   );
 
@@ -215,8 +219,9 @@ export default function EventScheduleMatrix({
     const rafId = window.requestAnimationFrame(() => {
       const wrapRect = wrap.getBoundingClientRect();
       const rowRect = todayRow.getBoundingClientRect();
-      // Sticky thead (~72px) + ~92px đệm (khoảng 2 dòng ngày phía trên Hôm nay)
-      const targetTop = rowRect.top - wrapRect.top + wrap.scrollTop - 164;
+      const theadHeight = wrap.querySelector('thead')?.getBoundingClientRect().height ?? 88;
+      // Giữ ~2 dòng đệm phía trên ngày Hôm nay dưới phần thead dính
+      const targetTop = rowRect.top - wrapRect.top + wrap.scrollTop - theadHeight - 94;
       const triggeredByClick = scrollToTodaySignal !== lastSignalRef.current;
       lastSignalRef.current = scrollToTodaySignal;
       wrap.scrollTo({
@@ -317,18 +322,26 @@ export default function EventScheduleMatrix({
       ) : (
         <>
           <div className="evm-table-wrap" ref={tableWrapRef}>
-            <table className="evm-table">
+            <table className="evm-table" onMouseLeave={() => setHoveredClusterIdx(null)}>
               <thead>
                 <tr>
-                  <th rowSpan={2} className="evm-date-th">
+                  <th
+                    rowSpan={2}
+                    className="evm-date-th"
+                    onMouseEnter={() => setHoveredClusterIdx(null)}
+                  >
                     <div>THỜI GIAN</div>
                     <div className="evm-th-sub">Ngày &amp; Thứ</div>
                   </th>
-                  {columnGroups.map((group) => (
+                  {columnGroups.map((group, clusterIdx) => (
                     <th
                       key={group.cluster}
                       colSpan={group.columns.length}
                       className="evm-cluster-th"
+                      data-cluster-hover={
+                        hoveredClusterIdx === clusterIdx ? String(clusterIdx) : undefined
+                      }
+                      onMouseEnter={() => setHoveredClusterIdx(clusterIdx)}
                     >
                       <div>{group.cluster}</div>
                       {group.capacityHint && (
@@ -338,15 +351,24 @@ export default function EventScheduleMatrix({
                   ))}
                 </tr>
                 <tr>
-                  {flatColumns.map((col) => (
-                    <th
-                      key={col.id}
-                      className="evm-loc-th"
-                      title={`${col.cluster} — ${col.label}. Bấm ô trống (+) để đặt lịch vị trí này`}
-                    >
-                      {col.label}
-                    </th>
-                  ))}
+                  {flatColumns.map((col) => {
+                    const colText = col.label ? `${col.cluster} — ${col.label}` : col.cluster;
+                    return (
+                      <th
+                        key={col.id}
+                        className="evm-loc-th"
+                        data-cluster-hover={
+                          hoveredClusterIdx === col.clusterIdx
+                            ? String(col.clusterIdx)
+                            : undefined
+                        }
+                        onMouseEnter={() => setHoveredClusterIdx(col.clusterIdx)}
+                        title={`${colText}. Bấm ô trống (+) để đặt lịch vị trí này`}
+                      >
+                        {col.label || '\u00A0'}
+                      </th>
+                    );
+                  })}
                 </tr>
               </thead>
               <tbody>
@@ -364,7 +386,10 @@ export default function EventScheduleMatrix({
                         isWeekend ? 'evm-row-weekend' : ''
                       } ${isPast ? 'evm-row-past' : ''}`}
                     >
-                      <td className="evm-date-td">
+                      <td
+                        className="evm-date-td"
+                        onMouseEnter={() => setHoveredClusterIdx(null)}
+                      >
                         <div className="evm-date-main">
                           <span>{formatDisplayDate(iso)}</span>
                           {isToday && <span className="evm-today-pill">Hôm nay</span>}
@@ -374,8 +399,20 @@ export default function EventScheduleMatrix({
 
                       {flatColumns.map((col) => {
                         const cellItems = cellMap.get(`${iso}__${col.id}`) || [];
+                        const slotDisplayName = col.label
+                          ? `${col.cluster} (${col.label})`
+                          : col.cluster;
                         return (
-                          <td key={col.id} className="evm-cell-td">
+                          <td
+                            key={col.id}
+                            className="evm-cell-td"
+                            data-cluster-hover={
+                              hoveredClusterIdx === col.clusterIdx
+                                ? String(col.clusterIdx)
+                                : undefined
+                            }
+                            onMouseEnter={() => setHoveredClusterIdx(col.clusterIdx)}
+                          >
                             {cellItems.length > 0 ? (
                               <div className="evm-cell-stack">
                                 {cellItems.map((rec) => {
@@ -411,8 +448,8 @@ export default function EventScheduleMatrix({
                               <button
                                 type="button"
                                 className="evm-empty-slot-btn"
-                                aria-label={`Đặt ${col.cluster} (${col.label}) ngày ${formatDisplayDate(iso)}`}
-                                title={`Đặt ${col.cluster} (${col.label}) ngày ${formatDisplayDate(iso)}`}
+                                aria-label={`Đặt ${slotDisplayName} ngày ${formatDisplayDate(iso)}`}
+                                title={`Đặt ${slotDisplayName} ngày ${formatDisplayDate(iso)}`}
                                 onClick={() => onSelectEmptyCell?.(iso, col.id)}
                               >
                                 +
