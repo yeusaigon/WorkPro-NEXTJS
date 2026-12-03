@@ -10,35 +10,152 @@ import { isAuthorizedIccUser } from '@/lib/admin-auth-guard';
 import { ICC_EVENT_DRIVE_FOLDER_URL } from '@/lib/event-booking-constants';
 import TopBarFlashNews from './TopBarFlashNews';
 
+type IconKey =
+  | 'calendar'
+  | 'tv'
+  | 'briefcase'
+  | 'map'
+  | 'search'
+  | 'file'
+  | 'plus'
+  | 'folder'
+  | 'clock'
+  | 'list'
+  | 'shield'
+  | 'camera';
+
 type MegaItem = {
   label: string;
   desc: string;
   href: string;
+  icon: IconKey;
   external?: boolean;
-  tone?: 'gold' | 'blue' | 'teal' | 'amber' | 'navy';
+  accent?: boolean;
 };
 
 type MegaGroup = {
   id: string;
   label: string;
-  href: string;
-  align: 'left' | 'right';
+  icon: IconKey;
   primaryColTitle: string;
   primaryItems: MegaItem[];
   secondaryColTitle: string;
   secondaryItems: MegaItem[];
-  featuredCta?: {
-    label: string;
-    desc: string;
-    href: string;
-  };
 };
+
+function NavIcon({ name, size = 16 }: { name: IconKey; size?: number }) {
+  const common = {
+    width: size,
+    height: size,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.9,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+    'aria-hidden': true as const,
+  };
+
+  switch (name) {
+    case 'calendar':
+      return (
+        <svg {...common}>
+          <rect x="3" y="4" width="18" height="18" rx="2" />
+          <line x1="16" y1="2" x2="16" y2="6" />
+          <line x1="8" y1="2" x2="8" y2="6" />
+          <line x1="3" y1="10" x2="21" y2="10" />
+        </svg>
+      );
+    case 'tv':
+      return (
+        <svg {...common}>
+          <rect x="2" y="4" width="20" height="13" rx="2" />
+          <path d="M8 21h8M12 17v4" />
+        </svg>
+      );
+    case 'briefcase':
+      return (
+        <svg {...common}>
+          <rect x="2" y="7" width="20" height="14" rx="2" />
+          <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+        </svg>
+      );
+    case 'map':
+      return (
+        <svg {...common}>
+          <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
+          <line x1="8" y1="2" x2="8" y2="18" />
+          <line x1="16" y1="6" x2="16" y2="22" />
+        </svg>
+      );
+    case 'search':
+      return (
+        <svg {...common}>
+          <circle cx="11" cy="11" r="7" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+      );
+    case 'file':
+      return (
+        <svg {...common}>
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+        </svg>
+      );
+    case 'plus':
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="9" />
+          <line x1="12" y1="8" x2="12" y2="16" />
+          <line x1="8" y1="12" x2="16" y2="12" />
+        </svg>
+      );
+    case 'folder':
+      return (
+        <svg {...common}>
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+        </svg>
+      );
+    case 'clock':
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="9" />
+          <polyline points="12 7 12 12 15.5 14" />
+        </svg>
+      );
+    case 'list':
+      return (
+        <svg {...common}>
+          <line x1="8" y1="6" x2="21" y2="6" />
+          <line x1="8" y1="12" x2="21" y2="12" />
+          <line x1="8" y1="18" x2="21" y2="18" />
+          <line x1="3" y1="6" x2="3.01" y2="6" />
+          <line x1="3" y1="12" x2="3.01" y2="12" />
+          <line x1="3" y1="18" x2="3.01" y2="18" />
+        </svg>
+      );
+    case 'shield':
+      return (
+        <svg {...common}>
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        </svg>
+      );
+    case 'camera':
+      return (
+        <svg {...common}>
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+          <circle cx="12" cy="13" r="4" />
+        </svg>
+      );
+  }
+}
 
 export default function PublicHeader() {
   const pathname = usePathname() || '/';
   const currentPath = pathname.replace(/\/+$/, '') || '/';
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openDesktopGroup, setOpenDesktopGroup] = useState<string | null>(null);
+  const [renderedGroupId, setRenderedGroupId] = useState<string>('su-kien');
   const [expandedMobileGroup, setExpandedMobileGroup] = useState<string | null>(() => {
     if (currentPath.startsWith('/led-nha-h')) return 'led';
     if (currentPath.startsWith('/nghiep-vu')) return 'nghiep-vu';
@@ -61,43 +178,17 @@ export default function PublicHeader() {
   };
 
   useEffect(() => {
-    return () => {
-      if (openTimerRef.current !== null) window.clearTimeout(openTimerRef.current);
-      if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
-    };
-  }, []);
-
-  const handleGroupMouseEnter = (groupId: string) => {
-    clearHoverTimers();
-    // Nếu đang có menu mở sẵn thì chuyển mượt sang nhóm mới, chưa mở thì trễ nhẹ 160ms tránh bật bất ngờ khi lướt chuột ngang
-    if (openDesktopGroup !== null) {
-      setOpenDesktopGroup(groupId);
-      return;
-    }
-    openTimerRef.current = window.setTimeout(() => {
-      setOpenDesktopGroup(groupId);
-      openTimerRef.current = null;
-    }, 160);
-  };
-
-  const handleGroupMouseLeave = () => {
-    clearHoverTimers();
-    closeTimerRef.current = window.setTimeout(() => {
-      setOpenDesktopGroup(null);
-      closeTimerRef.current = null;
-    }, 160);
-  };
-
-  const handleGroupClickToggle = (groupId: string) => {
-    clearHoverTimers();
-    setOpenDesktopGroup((prev) => (prev === groupId ? null : groupId));
-  };
-
-  useEffect(() => {
     const auth = getFirebaseAuth();
     return onAuthStateChanged(auth, (u) => {
       setUser(isAuthorizedIccUser(u) ? u : null);
     });
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (openTimerRef.current !== null) window.clearTimeout(openTimerRef.current);
+      if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
+    };
   }, []);
 
   useEffect(() => {
@@ -118,208 +209,192 @@ export default function PublicHeader() {
     };
   }, [openDesktopGroup]);
 
+  const showGroup = (groupId: string) => {
+    setRenderedGroupId(groupId);
+    setOpenDesktopGroup(groupId);
+  };
+
+  const handleGroupMouseEnter = (groupId: string) => {
+    clearHoverTimers();
+    if (openDesktopGroup !== null) {
+      showGroup(groupId);
+      return;
+    }
+    openTimerRef.current = window.setTimeout(() => {
+      showGroup(groupId);
+      openTimerRef.current = null;
+    }, 160);
+  };
+
+  const handleGroupMouseLeave = () => {
+    clearHoverTimers();
+    closeTimerRef.current = window.setTimeout(() => {
+      setOpenDesktopGroup(null);
+      closeTimerRef.current = null;
+    }, 170);
+  };
+
+  const handleGroupClickToggle = (groupId: string) => {
+    clearHoverTimers();
+    if (openDesktopGroup === groupId) {
+      setOpenDesktopGroup(null);
+    } else {
+      showGroup(groupId);
+    }
+  };
+
   const staffEntryHref = user ? '/admin/' : '/gate-icc/';
 
   const megaGroups: MegaGroup[] = [
     {
       id: 'su-kien',
       label: 'Mặt bằng sự kiện',
-      href: '/su-kien/',
-      align: 'left',
-      primaryColTitle: 'Tra cứu & Quy chuẩn (22 vị trí)',
+      icon: 'calendar',
+      primaryColTitle: 'Tra cứu',
       primaryItems: [
         {
-          label: 'Lịch mặt bằng tổng hợp',
-          desc: 'Bảng 12 vị trí Bàn/Booth & 10 vị trí Backdrop',
+          label: 'Lịch mặt bằng',
+          desc: 'Xem lịch 22 vị trí',
           href: '/su-kien/',
-          tone: 'navy',
+          icon: 'calendar',
         },
         {
-          label: 'Sơ đồ phân khu IUH & NV.Dung',
-          desc: 'Bản đồ tương tác toàn hệ thống cơ sở',
+          label: 'Sơ đồ vị trí',
+          desc: 'Bản đồ các khu vực',
           href: '/su-kien/?tab=map',
-          tone: 'teal',
+          icon: 'map',
         },
         {
-          label: 'Tra cứu tiến độ hồ sơ',
-          desc: 'Theo dõi 4 bước xử lý theo mã hoặc tên đơn vị',
+          label: 'Tra cứu hồ sơ',
+          desc: 'Kiểm tra theo mã',
           href: '/su-kien/?tab=lookup',
-          tone: 'blue',
+          icon: 'search',
         },
         {
           label: 'Quy định & Biểu mẫu',
-          desc: 'Mốc nộp 10 ngày làm việc & phối hợp 3 bên',
+          desc: 'Hướng dẫn và tài liệu',
           href: '/su-kien/?tab=rules',
-          tone: 'amber',
+          icon: 'file',
         },
       ],
-      secondaryColTitle: 'Thao tác nhanh',
-      featuredCta: {
-        label: '+ Đăng ký mặt bằng sự kiện',
-        desc: 'Chọn vị trí, kiểm tra trùng lịch & nộp hồ sơ trực tuyến',
-        href: '/su-kien/dang-ky/',
-      },
+      secondaryColTitle: 'Thao tác',
       secondaryItems: [
         {
-          label: 'Kho Hồ sơ mẫu (Google Drive)',
-          desc: 'Tải mẫu thư ngỏ, cam kết an toàn & biên bản',
-          href: ICC_EVENT_DRIVE_FOLDER_URL,
-          external: true,
-          tone: 'amber',
+          label: 'Đăng ký mặt bằng',
+          desc: 'Gửi hồ sơ trực tuyến',
+          href: '/su-kien/dang-ky/',
+          icon: 'plus',
+          accent: true,
         },
         {
-          label: 'Lịch sắp diễn ra trên Trang chủ',
-          desc: 'Xem nhanh danh sách sự kiện mặt bằng mới nhất',
+          label: 'Kho Biểu mẫu',
+          desc: 'Mở Google Drive',
+          href: ICC_EVENT_DRIVE_FOLDER_URL,
+          icon: 'folder',
+          external: true,
+        },
+        {
+          label: 'Lịch sắp diễn ra',
+          desc: 'Xem tại Trang chủ',
           href: '/#lich-mat-bang',
-          tone: 'navy',
+          icon: 'list',
         },
       ],
     },
     {
       id: 'led',
       label: 'Màn hình LED',
-      href: '/led-nha-h/',
-      align: 'left',
-      primaryColTitle: 'Khai thác Màn hình LED Nhà H',
+      icon: 'tv',
+      primaryColTitle: 'Thông tin',
       primaryItems: [
         {
-          label: 'Quy chuẩn file 3328 × 832 px',
-          desc: 'Hướng dẫn tách 2 vùng & kiểm tra ảnh/video trực tiếp',
+          label: 'Quy chuẩn kỹ thuật',
+          desc: 'File 3328 × 832 px',
           href: '/led-nha-h/?tab=specs',
-          tone: 'navy',
+          icon: 'file',
         },
         {
-          label: 'Lịch trình chiếu Phòng Truyền thống',
-          desc: 'Tra cứu khung giờ đã duyệt để tránh trùng lịch',
+          label: 'Lịch trình chiếu',
+          desc: 'Khung giờ Nhà H',
           href: '/led-nha-h/?tab=schedule',
-          tone: 'blue',
+          icon: 'clock',
         },
       ],
-      secondaryColTitle: 'Đăng ký phát sóng',
-      featuredCta: {
-        label: '+ Đăng ký Màn hình LED',
-        desc: 'Gửi link Drive nội dung 3328 × 832 px cho Phòng Truyền thống',
-        href: '/led-nha-h/?tab=register',
-      },
+      secondaryColTitle: 'Thao tác',
       secondaryItems: [
         {
-          label: 'Lịch Sự kiện hôm nay',
-          desc: 'Xem hoạt động đang diễn ra trong ngày tại IUH',
-          href: '/#su-kien-hom-nay',
-          tone: 'teal',
-        },
-      ],
-    },
-    {
-      id: 'media',
-      label: 'Tin tức & Hình ảnh',
-      href: '/#khai-thac-hinh-anh',
-      align: 'right',
-      primaryColTitle: 'Truy cập nhanh khu vực Trang chủ',
-      primaryItems: [
-        {
-          label: 'Khai thác hình ảnh mới nhất',
-          desc: 'Trình chiếu phóng sự ảnh & sao chép liên kết nhanh',
-          href: '/#khai-thac-hinh-anh',
-          tone: 'navy',
+          label: 'Đăng ký Màn hình LED',
+          desc: 'Gửi file & chọn giờ',
+          href: '/led-nha-h/?tab=register',
+          icon: 'plus',
+          accent: true,
         },
         {
           label: 'Sự kiện hôm nay',
-          desc: 'Bảng lịch công tác & hoạt động trong ngày tại Trường',
+          desc: 'Xem tại Trang chủ',
           href: '/#su-kien-hom-nay',
-          tone: 'teal',
-        },
-        {
-          label: 'Lịch mặt bằng sắp diễn ra',
-          desc: 'Danh sách đăng ký mặt bằng nổi bật gần nhất',
-          href: '/#lich-mat-bang',
-          tone: 'blue',
-        },
-      ],
-      secondaryColTitle: 'Cổng Thông tin & Tư liệu ICC',
-      secondaryItems: [
-        {
-          label: 'Kho Ảnh sự kiện ICC',
-          desc: 'Truy cập toàn bộ hơn 900 album sự kiện IUH',
-          href: 'https://icc.iuh.edu.vn/web/data/hinhanh/',
-          external: true,
-          tone: 'blue',
-        },
-        {
-          label: 'Trang Tin tức ICC',
-          desc: 'Cổng bài viết & phóng sự chính thức của Trung tâm',
-          href: 'https://icc.iuh.edu.vn/web/',
-          external: true,
-          tone: 'navy',
-        },
-        {
-          label: 'Hệ thống Nhận diện Thương hiệu',
-          desc: 'Logo chuẩn IUH, bảng màu và quy chuẩn thiết kế',
-          href: 'https://icc.iuh.edu.vn/web/he-thong-nhan-dien-thuong-hieu/',
-          external: true,
-          tone: 'gold',
+          icon: 'calendar',
         },
       ],
     },
     {
       id: 'nghiep-vu',
       label: 'Nghiệp vụ ICC',
-      href: '/nghiep-vu/',
-      align: 'right',
-      primaryColTitle: 'Cổng Điều hành Nội bộ',
-      featuredCta: {
-        label: user ? 'Mở Bảng điều khiển (/admin/)' : 'Đăng nhập Cổng Nghiệp vụ',
-        desc: user
-          ? 'Truy cập ngay không gian làm việc nội bộ ICC WorkFlow'
-          : 'Dành cho cán bộ, chuyên viên ICC xác thực hovaten@iuh.edu.vn',
-        href: staffEntryHref,
-      },
+      icon: 'briefcase',
+      primaryColTitle: 'Điều hành',
       primaryItems: [
         {
-          label: 'Giới thiệu 10 phân hệ ICC',
-          desc: 'Tổng quan quy trình số hóa công tác Trung tâm',
-          href: '/nghiep-vu/',
-          tone: 'navy',
+          label: user ? 'Mở bảng điều khiển' : 'Đăng nhập cán bộ',
+          desc: 'Cổng làm việc ICC',
+          href: staffEntryHref,
+          icon: 'briefcase',
+          accent: true,
         },
         {
-          label: 'Cổng Quản trị viên (Allowlist)',
-          desc: 'Đăng nhập Google Allowlist dành riêng quản trị hệ thống',
+          label: 'Tổng quan nghiệp vụ',
+          desc: 'Các phân hệ nội bộ',
+          href: '/nghiep-vu/',
+          icon: 'list',
+        },
+        {
+          label: 'Quản trị viên',
+          desc: 'Đăng nhập Google',
           href: '/gate-icc-admin/',
-          tone: 'amber',
+          icon: 'shield',
         },
       ],
-      secondaryColTitle: user ? 'Phân hệ làm việc nhanh' : 'Các phân hệ điều hành',
+      secondaryColTitle: 'Phân hệ',
       secondaryItems: [
         {
-          label: 'Điều phối Sự kiện Doanh nghiệp',
-          desc: 'Thẩm định hồ sơ, check 3 bên & hậu kiểm',
+          label: 'Sự kiện doanh nghiệp',
+          desc: 'Quản lý hồ sơ',
           href: user ? '/admin/business/' : staffEntryHref,
-          tone: 'blue',
+          icon: 'calendar',
         },
         {
-          label: 'Kiểm duyệt Màn hình LED Nhà H',
-          desc: 'Duyệt file 3328 × 832 px & khóa khung giờ',
+          label: 'Màn hình LED',
+          desc: 'Duyệt lịch chiếu',
           href: user ? '/admin/led/' : staffEntryHref,
-          tone: 'teal',
+          icon: 'tv',
         },
         {
-          label: 'Nhiếp ảnh & Báo cáo tháng',
-          desc: 'Đồng bộ lịch tác nghiệp, tin bài & xuất Word',
+          label: 'Nhiếp ảnh & Báo cáo',
+          desc: 'Lịch tác nghiệp',
           href: user ? '/admin/schedule/' : staffEntryHref,
-          tone: 'navy',
+          icon: 'camera',
         },
       ],
     },
   ];
 
-  const isGroupActive = (group: MegaGroup) => {
-    if (group.id === 'su-kien') {
+  const isGroupActive = (groupId: string) => {
+    if (groupId === 'su-kien') {
       return currentPath === '/su-kien' || currentPath.startsWith('/su-kien/');
     }
-    if (group.id === 'led') {
+    if (groupId === 'led') {
       return currentPath === '/led-nha-h' || currentPath.startsWith('/led-nha-h/');
     }
-    if (group.id === 'nghiep-vu') {
+    if (groupId === 'nghiep-vu') {
       return (
         currentPath === '/nghiep-vu' ||
         currentPath.startsWith('/gate-icc') ||
@@ -334,15 +409,21 @@ export default function PublicHeader() {
     setMobileOpen(false);
   };
 
-  const renderLinkItem = (item: MegaItem, onDone?: () => void) => {
-    const content = (
+  const activeMegaGroup =
+    megaGroups.find((g) => g.id === renderedGroupId) || megaGroups[0];
+  const isAnyMegaOpen = openDesktopGroup !== null;
+
+  const renderMegaItem = (item: MegaItem) => {
+    const inner = (
       <>
-        <span className="iuh-sublink-dot" aria-hidden="true" />
+        <span className={`iuh-sublink-icon ${item.accent ? 'is-accent' : ''}`}>
+          <NavIcon name={item.icon} size={16} />
+        </span>
         <span className="iuh-sublink-copy">
           <span className="iuh-sublink-title">
             <span>{item.label}</span>
             {item.external && (
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
                 <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
                 <polyline points="15 3 21 3 21 9" />
                 <line x1="10" y1="14" x2="21" y2="3" />
@@ -354,6 +435,9 @@ export default function PublicHeader() {
       </>
     );
 
+    const cls = `iuh-nav-sublink ${item.accent ? 'is-accent' : ''}`;
+    const closeMenu = () => setOpenDesktopGroup(null);
+
     if (item.external) {
       return (
         <a
@@ -362,10 +446,10 @@ export default function PublicHeader() {
           target="_blank"
           rel="noopener noreferrer"
           role="menuitem"
-          className={`iuh-nav-sublink tone-${item.tone || 'navy'}`}
-          onClick={onDone}
+          className={cls}
+          onClick={closeMenu}
         >
-          {content}
+          {inner}
         </a>
       );
     }
@@ -375,10 +459,10 @@ export default function PublicHeader() {
         key={`${item.href}_${item.label}`}
         href={item.href}
         role="menuitem"
-        className={`iuh-nav-sublink tone-${item.tone || 'navy'}`}
-        onClick={onDone}
+        className={cls}
+        onClick={closeMenu}
       >
-        {content}
+        {inner}
       </Link>
     );
   };
@@ -396,94 +480,73 @@ export default function PublicHeader() {
           />
         </Link>
 
-        <nav ref={navRef} className="iuh-nav" aria-label="Điều hướng chính">
+        {/* Thanh nav + Khung Mega Menu cố định 1 vị trí duy nhất bên phải */}
+        <nav
+          ref={navRef}
+          className="iuh-nav"
+          aria-label="Điều hướng chính"
+          onMouseLeave={handleGroupMouseLeave}
+        >
           {megaGroups.map((group) => {
-            const active = isGroupActive(group);
+            const active = isGroupActive(group.id);
             const isOpen = openDesktopGroup === group.id;
             return (
-              <div
+              <button
                 key={group.id}
-                className={`iuh-nav-group ${isOpen ? 'is-open' : ''}`}
+                type="button"
+                className={`iuh-nav-trigger ${active ? 'active' : ''} ${isOpen ? 'is-open' : ''}`}
+                aria-expanded={isOpen}
+                aria-haspopup="menu"
                 onMouseEnter={() => handleGroupMouseEnter(group.id)}
-                onMouseLeave={handleGroupMouseLeave}
+                onClick={() => handleGroupClickToggle(group.id)}
               >
-                <button
-                  type="button"
-                  className={`iuh-nav-link iuh-nav-trigger ${active ? 'active' : ''} ${isOpen ? 'is-open' : ''}`}
-                  aria-expanded={isOpen}
-                  aria-haspopup="menu"
-                  onClick={() => handleGroupClickToggle(group.id)}
+                <span className="iuh-nav-trigger-icon">
+                  <NavIcon name={group.icon} size={15} />
+                </span>
+                <span>{group.label}</span>
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="iuh-nav-chevron-icon"
+                  aria-hidden="true"
                 >
-                  <span>{group.label}</span>
-                  <svg
-                    width="13"
-                    height="13"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.3"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="iuh-nav-chevron-icon"
-                    aria-hidden="true"
-                  >
-                    <polyline points="6 9 12 15 18 9" />
-                  </svg>
-                </button>
-
-                <div
-                  className={`iuh-mega-bridge align-${group.align} ${isOpen ? 'is-open' : ''}`}
-                  aria-hidden={!isOpen}
-                >
-                  <div
-                    className="iuh-mega-menu"
-                    role="menu"
-                    aria-label={`Mega menu ${group.label}`}
-                  >
-                    <div className="iuh-mega-col">
-                      <div className="iuh-mega-col-title">{group.primaryColTitle}</div>
-                      {group.featuredCta && group.id === 'nghiep-vu' && (
-                        <Link
-                          href={group.featuredCta.href}
-                          role="menuitem"
-                          className="iuh-mega-featured"
-                          onClick={() => setOpenDesktopGroup(null)}
-                        >
-                          <span className="iuh-mega-featured-title">{group.featuredCta.label}</span>
-                          <span className="iuh-mega-featured-desc">{group.featuredCta.desc}</span>
-                        </Link>
-                      )}
-                      <div className="iuh-mega-list">
-                        {group.primaryItems.map((item) =>
-                          renderLinkItem(item, () => setOpenDesktopGroup(null))
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="iuh-mega-col iuh-mega-col-secondary">
-                      <div className="iuh-mega-col-title">{group.secondaryColTitle}</div>
-                      {group.featuredCta && group.id !== 'nghiep-vu' && (
-                        <Link
-                          href={group.featuredCta.href}
-                          role="menuitem"
-                          className="iuh-mega-featured"
-                          onClick={() => setOpenDesktopGroup(null)}
-                        >
-                          <span className="iuh-mega-featured-title">{group.featuredCta.label}</span>
-                          <span className="iuh-mega-featured-desc">{group.featuredCta.desc}</span>
-                        </Link>
-                      )}
-                      <div className="iuh-mega-list">
-                        {group.secondaryItems.map((item) =>
-                          renderLinkItem(item, () => setOpenDesktopGroup(null))
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </button>
             );
           })}
+
+          <div
+            className={`iuh-mega-bridge ${isAnyMegaOpen ? 'is-open' : ''}`}
+            aria-hidden={!isAnyMegaOpen}
+            onMouseEnter={clearHoverTimers}
+          >
+            <div
+              className="iuh-mega-menu"
+              role="menu"
+              aria-label={`Mega menu ${activeMegaGroup.label}`}
+            >
+              <div className="iuh-mega-col">
+                <div className="iuh-mega-col-title">{activeMegaGroup.primaryColTitle}</div>
+                <div className="iuh-mega-list">
+                  {activeMegaGroup.primaryItems.map(renderMegaItem)}
+                </div>
+              </div>
+
+              <div className="iuh-mega-col iuh-mega-col-secondary">
+                <div className="iuh-mega-col-title">{activeMegaGroup.secondaryColTitle}</div>
+                <div className="iuh-mega-list">
+                  {activeMegaGroup.secondaryItems.map(renderMegaItem)}
+                </div>
+              </div>
+            </div>
+          </div>
         </nav>
 
         <div className="iuh-header-cta-group">
@@ -530,25 +593,22 @@ export default function PublicHeader() {
           <div className="iuh-mobile-drawer">
             {megaGroups.map((group) => {
               const isExpanded = expandedMobileGroup === group.id;
-              const active = isGroupActive(group);
-              const allItems: MegaItem[] = [
-                ...(group.featuredCta
-                  ? [{ label: group.featuredCta.label, desc: group.featuredCta.desc, href: group.featuredCta.href, tone: 'gold' as const }]
-                  : []),
-                ...group.primaryItems,
-                ...group.secondaryItems,
-              ];
+              const active = isGroupActive(group.id);
+              const allItems = [...group.primaryItems, ...group.secondaryItems];
               return (
                 <div key={group.id} className="iuh-mobile-group">
                   <button
                     type="button"
-                    className={`iuh-mobile-nav-link iuh-mobile-acc-btn ${active ? 'active' : ''}`}
+                    className={`iuh-mobile-acc-btn ${active ? 'active' : ''}`}
                     aria-expanded={isExpanded}
                     onClick={() =>
                       setExpandedMobileGroup((prev) => (prev === group.id ? null : group.id))
                     }
                   >
-                    <span>{group.label}</span>
+                    <span className="iuh-mobile-acc-lead">
+                      <NavIcon name={group.icon} size={16} />
+                      <span>{group.label}</span>
+                    </span>
                     <svg
                       width="15"
                       height="15"
@@ -565,31 +625,37 @@ export default function PublicHeader() {
                   <div className={`iuh-mobile-acc-panel ${isExpanded ? 'is-open' : ''}`} aria-hidden={!isExpanded}>
                     <div className="iuh-mobile-acc-inner">
                       <div className="iuh-mobile-sublist">
-                        {allItems.map((sub) =>
-                          sub.external ? (
+                        {allItems.map((sub) => {
+                          const subContent = (
+                            <>
+                              <span className={`iuh-sublink-icon ${sub.accent ? 'is-accent' : ''}`}>
+                                <NavIcon name={sub.icon} size={15} />
+                              </span>
+                              <span>{sub.label}</span>
+                            </>
+                          );
+                          return sub.external ? (
                             <a
                               key={`${sub.href}_${sub.label}`}
                               href={sub.href}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className={`iuh-mobile-sublink tone-${sub.tone || 'navy'}`}
+                              className={`iuh-mobile-sublink ${sub.accent ? 'is-accent' : ''}`}
                               onClick={() => setMobileOpen(false)}
                             >
-                              <span className="iuh-sublink-dot" aria-hidden="true" />
-                              <span>{sub.label}</span>
+                              {subContent}
                             </a>
                           ) : (
                             <Link
                               key={`${sub.href}_${sub.label}`}
                               href={sub.href}
-                              className={`iuh-mobile-sublink tone-${sub.tone || 'navy'}`}
+                              className={`iuh-mobile-sublink ${sub.accent ? 'is-accent' : ''}`}
                               onClick={() => setMobileOpen(false)}
                             >
-                              <span className="iuh-sublink-dot" aria-hidden="true" />
-                              <span>{sub.label}</span>
+                              {subContent}
                             </Link>
-                          )
-                        )}
+                          );
+                        })}
                       </div>
                     </div>
                   </div>

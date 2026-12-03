@@ -24,6 +24,13 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-03] - CỐ ĐỊNH VỊ TRÍ MEGA MENU, GỠ KHUNG BAO CHỮ & BỎ NHÓM `Tin tức & Hình ảnh`
+- **Thống nhất vị trí Mega Menu & tối giản giao diện Header** ([PublicHeader.tsx](app/components/PublicHeader.tsx), [public-shell.css](app/components/public-shell.css)):
+  - Cố định `.iuh-mega-bridge` tại duy nhất 1 vị trí bên phải thanh `<nav className="iuh-nav">` (`top: 100%; right: 0; width: min(490px, 88vw)`) để cả 3 bảng Mega Menu bật ra cùng 1 tọa độ chuẩn xác (`left: 776.5px`, `right: 1266.5px`, `top: 98.34px` trên Desktop `1440px`).
+  - Loại bỏ toàn bộ khung hộp/pill bao bọc chữ trên thanh Header Desktop, thẻ Featured Mega Menu và Mobile Drawer; thay bằng chữ tự nhiên, gạch chân kích hoạt mảnh dưới đáy và hệ thống SVG icon `NavIcon` đồng bộ từng nhóm/mục con; rút gọn toàn bộ mô tả trong menu ngắn gọn, súc tích.
+- **Gỡ bỏ nhóm menu `Tin tức & Hình ảnh` để giảm trùng lặp trên Trang chủ** ([PublicHeader.tsx](app/components/PublicHeader.tsx)):
+  - Rút gọn Header xuống còn 3 nhóm nghiệp vụ trọng tâm (**`Mặt bằng sự kiện`**, **`Màn hình LED`**, **`Nghiệp vụ ICC`**), loại bỏ trùng lặp các liên kết neo Trang chủ (`#khai-thac-hinh-anh`, `#su-kien-hom-nay`, `#lich-mat-bang`) và kênh ngoài đã hiển thị sẵn ở Thân trang & Footer.
+
 ### [2026-12-03] - ĐỒNG BỘ CHUYỂN ĐỘNG MƯỢT LIQUID GLASS & HOVER INTENT CHO MEGA MENU
 - **Mở/đóng êm theo chuẩn `--ease-out-expo` & Hover Intent `160ms`** ([PublicHeader.tsx](app/components/PublicHeader.tsx), [public-shell.css](app/components/public-shell.css)):
   - Chuyển 4 nút nhóm trên Desktop (`.iuh-nav-trigger`) sang `<button>` thống nhất hỗ trợ Click Toggle tức thì và Hover Intent (`160ms` mở, `160ms` đóng khi rời chuột; chuyển giữa các nhóm khi đang mở có độ trễ `0ms`), loại bỏ hoàn toàn tình trạng bật bất ngờ khi lướt chuột ngang qua Header.
