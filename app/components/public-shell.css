@@ -3,12 +3,12 @@
    Font chuẩn: SF Pro Display · Bo góc 12/8/6/4/0px
    ========================================================================== */
 
-/* ── TopBar FlashNews IUH (Auto-synced from iuh.edu.vn) ── */
+/* ── TopBar FlashNews IUH (Tối giản, tự đồng bộ từ iuh.edu.vn) ── */
 .iuh-topbar {
   background: linear-gradient(90deg, #0f2156 0%, #162c6e 58%, #21409a 100%);
-  border-bottom: 1px solid rgba(253, 185, 36, 0.3);
+  border-bottom: 1px solid rgba(253, 185, 36, 0.25);
   color: #e2e8f0;
-  height: 32px;
+  height: 30px;
 }
 
 .iuh-topbar-inner {
@@ -28,41 +28,6 @@
   gap: 8px;
   min-width: 0;
   flex: 1;
-}
-
-.iuh-topbar-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 7px;
-  border-radius: 4px;
-  background: rgba(253, 185, 36, 0.16);
-  border: 1px solid rgba(253, 185, 36, 0.45);
-  color: #fdb924;
-  font-family: var(--font-display);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.iuh-topbar-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #fdb924;
-  animation: iuh-topbar-pulse 2.2s ease-in-out infinite;
-}
-
-@keyframes iuh-topbar-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.35;
-  }
 }
 
 .iuh-topbar-headline {
@@ -106,7 +71,6 @@
   align-items: center;
   gap: 4px;
   flex-shrink: 0;
-  margin-left: 4px;
 }
 
 .iuh-topbar-dot-btn {
@@ -127,30 +91,6 @@
 .iuh-topbar-dot-btn.is-active {
   width: 16px;
   background: #fdb924;
-}
-
-.iuh-topbar-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-  font-size: 11.5px;
-  color: #cbd5e1;
-  white-space: nowrap;
-}
-
-.iuh-topbar-source {
-  font-weight: 600;
-  color: #ffe293;
-  text-decoration: none;
-}
-
-.iuh-topbar-source:hover {
-  text-decoration: underline;
-}
-
-.iuh-topbar-sep {
-  color: rgba(255, 255, 255, 0.3);
 }
 
 /* ── Main Header Bar (Sticky Liquid Glass Light + Gold Bottom Border) ── */
@@ -508,7 +448,6 @@
 }
 
 @media (max-width: 768px) {
-  .iuh-topbar-meta,
   .iuh-topbar-dots {
     display: none;
   }
@@ -516,7 +455,7 @@
 
 @media (max-width: 640px) {
   .iuh-topbar {
-    height: 30px;
+    height: 28px;
   }
 
   .iuh-topbar-inner {
@@ -543,7 +482,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .iuh-topbar-dot,
   .iuh-topbar-headline {
     animation: none;
   }
