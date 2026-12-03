@@ -24,6 +24,12 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-03] - TINH CHỈNH THỊ GIÁC CHỐNG LỖI TEMPLATE & TỰ CUỘN HÔM NAY (/su-kien/)
+- **Phẳng hóa đầu trang & CTA** ([app/su-kien/su-kien.css](app/su-kien/su-kien.css)): Bỏ `border-top` vàng + nền gradient chéo ở `.ev-shell-header-clean` (chuyển sang `#ffffff` phẳng), bỏ gradient/shadow ở nút `+ Đăng ký mặt bằng`.
+- **Làm sạch lưới bảng lịch & tự cuộn Hôm nay** ([app/components/event-matrix.css](app/components/event-matrix.css), [app/components/EventScheduleMatrix.tsx](app/components/EventScheduleMatrix.tsx), [lib/event-booking-constants.ts](lib/event-booking-constants.ts)): Ẩn dấu `+` ở trạng thái tĩnh (chỉ hiện khi hover/focus ô trống), bỏ dấu `—` ở ô quá khứ, sửa nhãn lặp cột `NVD` thành `CƠ SỞ 2 / Đ. Nguyễn Văn Dung` -> `CS NV.Dung`, và tự động cuộn mượt tới dòng `Hôm nay` (giữ đệm 1–2 ngày phía trên) khi mở lịch tháng hoặc bấm nút `Hôm nay`.
+- **Tinh giản thanh công cụ & đưa chú thích lên sát bảng** ([app/su-kien/page.tsx](app/su-kien/page.tsx), [app/components/EventSupportSystem.tsx](app/components/EventSupportSystem.tsx)): Bỏ badge tĩnh `SĐT · Tên ĐV` trong ô tìm kiếm, giữ nút `Hôm nay` trung tính, đưa cụm chú thích 3 chấm màu (`Đã duyệt`, `Chờ duyệt`, `Nghỉ lễ / Khóa`) lên ngay sát trên bảng để nằm gọn trong màn hình đầu tiên.
+- **Kiểm chứng**: `eslint`, `npm run build` (29/29 routes), `npx tsc --noEmit` đạt Exit Code `0`; kiểm tra trực quan và đo đạc DOM trên Desktop (`1440x900`) & Mobile (`390x844`) xác nhận `0` console error, `0` lỗi HTTP >= 400, không tràn ngang (`final_step_32.png`).
+
 ### [2026-12-03] - TỐI ƯU CÔNG CỤ /su-kien/, ĐƠN GIẢN MÃ HỒ SƠ & CHỐT TRA CỨU THEO SĐT
 - **Gom nhóm nút `Các chức năng` & bỏ thanh nút rườm rà** ([app/su-kien/page.tsx](app/su-kien/page.tsx), [app/su-kien/su-kien.css](app/su-kien/su-kien.css)):
   - Loại bỏ dải `.ev-command-strip`, đưa dropdown `Các chức năng` (gồm `Tra cứu hồ sơ`, `Quy định & Biểu mẫu`, `Sơ đồ vị trí`) lên cạnh `+ Đăng ký mặt bằng` ở đầu trang; thêm thanh `Quay lại Lịch mặt bằng` khi mở trang con.

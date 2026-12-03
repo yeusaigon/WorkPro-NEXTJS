@@ -522,6 +522,7 @@ export function SupportBannerStack({
   periodEmptyButFutureHasSlots,
   nextUpcomingSlot,
   futureCount,
+  showLegend = false,
   onJumpToNextUpcoming,
   onOpenRules,
 }: {
@@ -530,6 +531,7 @@ export function SupportBannerStack({
   periodEmptyButFutureHasSlots: boolean;
   nextUpcomingSlot: EventPublicSlotRecord | null;
   futureCount: number;
+  showLegend?: boolean;
   notificationConfig?: EventNotificationConfig;
   onJumpToNextUpcoming: (isoDate: string, spaceCategory: EventSpaceCategory) => void;
   onOpenMap?: () => void;
@@ -585,18 +587,36 @@ export function SupportBannerStack({
       )}
 
       <div className="ev-assist-line">
-        <span className="ev-assist-dot" aria-hidden="true" />
-        <span className="ev-assist-line-text">
-          Gửi hồ sơ trước tối thiểu <strong>10 ngày làm việc</strong>, sớm nhất{' '}
-          <strong>{formatDisplayDate(earliestStandardDate)}</strong>. Có thi công, dùng điện cần Biên bản 3 bên.{' '}
-          <button
-            type="button"
-            className="ev-inline-link-btn"
-            onClick={onOpenRules}
-          >
-            Chi tiết
-          </button>
+        <span className="ev-assist-main-copy">
+          <span className="ev-assist-dot" aria-hidden="true" />
+          <span className="ev-assist-line-text">
+            Gửi hồ sơ trước tối thiểu <strong>10 ngày làm việc</strong>, sớm nhất{' '}
+            <strong>{formatDisplayDate(earliestStandardDate)}</strong>. Có thi công, dùng điện cần Biên bản 3 bên.{' '}
+            <button
+              type="button"
+              className="ev-inline-link-btn"
+              onClick={onOpenRules}
+            >
+              Chi tiết
+            </button>
+          </span>
         </span>
+        {showLegend && (
+          <div className="ev-assist-legend" aria-label="Chú thích trạng thái ô lịch">
+            <span className="ev-assist-legend-item">
+              <span className="ev-assist-legend-dot" style={{ background: '#16a34a' }} />
+              Đã duyệt
+            </span>
+            <span className="ev-assist-legend-item">
+              <span className="ev-assist-legend-dot" style={{ background: '#d97706' }} />
+              Chờ duyệt
+            </span>
+            <span className="ev-assist-legend-item">
+              <span className="ev-assist-legend-dot" style={{ background: '#dc2626' }} />
+              Nghỉ lễ / Khóa
+            </span>
+          </div>
+        )}
       </div>
     </div>
   );

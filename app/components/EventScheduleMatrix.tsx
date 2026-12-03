@@ -1,7 +1,7 @@
 'use client';
 
 import './event-matrix.css';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import {
   BACKDROP_MATRIX_GROUPS,
   BAN_BOOTH_MATRIX_GROUPS,
@@ -39,6 +39,8 @@ export interface EventScheduleMatrixProps {
   onSelectEmptyCell?: (isoDate: string, locationId: string) => void;
   onSelectEmptyDay?: (isoDate: string) => void;
   hideToolbar?: boolean;
+  hideBottomLegend?: boolean;
+  scrollToTodaySignal?: number;
   isAdmin?: boolean;
 }
 
@@ -95,9 +97,14 @@ export default function EventScheduleMatrix({
   onSelectEmptyCell,
   onSelectEmptyDay,
   hideToolbar = false,
+  hideBottomLegend = false,
+  scrollToTodaySignal = 0,
   isAdmin = false,
 }: EventScheduleMatrixProps) {
   const todayIso = getTodayIso();
+  const tableWrapRef = useRef<HTMLDivElement>(null);
+  const todayRowRef = useRef<HTMLTableRowElement>(null);
+  const lastSignalRef = useRef(0);
 
   const columnGroups = useMemo(
     () => (spaceCategory === 'backdrop' ? BACKDROP_MATRIX_GROUPS : BAN_BOOTH_MATRIX_GROUPS),
@@ -198,6 +205,28 @@ export default function EventScheduleMatrix({
     onAnchorDateChange(stepMatrixAnchorDate(anchorDate, periodMode, dir));
   };
 
+  // Khi mở lịch theo tháng có chứa ngày Hôm nay, tự cuộn tới sát Hôm nay (giữ 1-2 ngày đệm phía trên)
+  useEffect(() => {
+    if (periodMode !== 'month') return;
+    const wrap = tableWrapRef.current;
+    const todayRow = todayRowRef.current;
+    if (!wrap || !todayRow) return;
+
+    const rafId = window.requestAnimationFrame(() => {
+      const wrapRect = wrap.getBoundingClientRect();
+      const rowRect = todayRow.getBoundingClientRect();
+      // Sticky thead (~72px) + ~92px đệm (khoảng 2 dòng ngày phía trên Hôm nay)
+      const targetTop = rowRect.top - wrapRect.top + wrap.scrollTop - 164;
+      const triggeredByClick = scrollToTodaySignal !== lastSignalRef.current;
+      lastSignalRef.current = scrollToTodaySignal;
+      wrap.scrollTo({
+        top: Math.max(0, targetTop),
+        behavior: triggeredByClick ? 'smooth' : 'auto',
+      });
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [periodMode, anchorDate, spaceCategory, onlyBookedDays, scrollToTodaySignal, displayedDates.length]);
+
   return (
     <div className="evm-root">
       {!hideToolbar && (
@@ -287,7 +316,7 @@ export default function EventScheduleMatrix({
         </div>
       ) : (
         <>
-          <div className="evm-table-wrap">
+          <div className="evm-table-wrap" ref={tableWrapRef}>
             <table className="evm-table">
               <thead>
                 <tr>
@@ -330,6 +359,7 @@ export default function EventScheduleMatrix({
                   return (
                     <tr
                       key={iso}
+                      ref={isToday ? todayRowRef : undefined}
                       className={`${isToday ? 'evm-row-today' : ''} ${
                         isWeekend ? 'evm-row-weekend' : ''
                       } ${isPast ? 'evm-row-past' : ''}`}
@@ -381,13 +411,14 @@ export default function EventScheduleMatrix({
                               <button
                                 type="button"
                                 className="evm-empty-slot-btn"
+                                aria-label={`Đặt ${col.cluster} (${col.label}) ngày ${formatDisplayDate(iso)}`}
                                 title={`Đặt ${col.cluster} (${col.label}) ngày ${formatDisplayDate(iso)}`}
                                 onClick={() => onSelectEmptyCell?.(iso, col.id)}
                               >
                                 +
                               </button>
                             ) : (
-                              <span className="evm-empty-past">—</span>
+                              <span className="evm-empty-past" aria-hidden="true" />
                             )}
                           </td>
                         );
@@ -478,24 +509,26 @@ export default function EventScheduleMatrix({
         </>
       )}
 
-      {/* Chú thích màu trạng thái đặt bên dưới bảng giúp phần đầu gọn thoáng */}
-      <div className="evm-legend">
-        <span className="evm-legend-item">
-          <span className="evm-dot" style={{ background: '#16a34a' }} />
-          Đã duyệt
-        </span>
-        <span className="evm-legend-item">
-          <span className="evm-dot" style={{ background: '#d97706' }} />
-          Chờ duyệt / Trình BGH
-        </span>
-        <span className="evm-legend-item">
-          <span className="evm-dot" style={{ background: '#dc2626' }} />
-          Nghỉ lễ / Khóa
-        </span>
-        <span className="evm-legend-hint">
-          Bấm ô trống (+) để đặt đúng ngày và vị trí
-        </span>
-      </div>
+      {/* Chú thích màu trạng thái đặt bên dưới bảng (ẩn nếu đã hiển thị ở dải trên bảng) */}
+      {!hideBottomLegend && (
+        <div className="evm-legend">
+          <span className="evm-legend-item">
+            <span className="evm-dot" style={{ background: '#16a34a' }} />
+            Đã duyệt
+          </span>
+          <span className="evm-legend-item">
+            <span className="evm-dot" style={{ background: '#d97706' }} />
+            Chờ duyệt / Trình BGH
+          </span>
+          <span className="evm-legend-item">
+            <span className="evm-dot" style={{ background: '#dc2626' }} />
+            Nghỉ lễ / Khóa
+          </span>
+          <span className="evm-legend-hint">
+            Bấm ô trống (+) để đặt đúng ngày và vị trí
+          </span>
+        </div>
+      )}
     </div>
   );
 }

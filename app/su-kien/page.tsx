@@ -92,6 +92,7 @@ function PublicEventsContent() {
   const [onlyBookedDays, setOnlyBookedDays] = useState(false);
   const [viewType, setViewType] = useState<ViewType>('matrix');
   const [searchText, setSearchText] = useState('');
+  const [scrollToTodaySignal, setScrollToTodaySignal] = useState(0);
 
   const [slots, setSlots] = useState<EventPublicSlotRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -625,7 +626,7 @@ function PublicEventsContent() {
                         </span>
                         <input
                           type="search"
-                          className="ev-search-input-merged"
+                          className={`ev-search-input-merged ${searchText.trim() ? 'has-value' : ''}`}
                           aria-label="Nhập SĐT người đăng ký để tra cứu hồ sơ, hoặc tìm đơn vị, vị trí"
                           placeholder="Nhập SĐT người đăng ký để tra cứu, hoặc tìm đơn vị, vị trí..."
                           value={searchText}
@@ -637,38 +638,34 @@ function PublicEventsContent() {
                             }
                           }}
                         />
-                        <div className="ev-search-inline-end">
-                          {searchText.trim() ? (
-                            <>
-                              <button
-                                type="button"
-                                className="ev-search-trigger-btn"
-                                disabled={inlineLookupLoading}
-                                onClick={() => runInlineLookup()}
-                              >
-                                {inlineLookupLoading ? 'Đang tra...' : 'Tra hồ sơ'}
-                              </button>
-                              <button
-                                type="button"
-                                className="ev-search-clear-btn"
-                                aria-label="Xóa từ khóa tìm kiếm"
-                                onClick={() => {
-                                  setSearchText('');
-                                  setInlineLookupOpen(false);
-                                  setInlineLookupResults([]);
-                                  setInlineLookupError(null);
-                                }}
-                              >
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
-                                  <line x1="18" y1="6" x2="6" y2="18" />
-                                  <line x1="6" y1="6" x2="18" y2="18" />
-                                </svg>
-                              </button>
-                            </>
-                          ) : (
-                            <span className="ev-search-hint-tag">SĐT · Tên ĐV</span>
-                          )}
-                        </div>
+                        {searchText.trim() && (
+                          <div className="ev-search-inline-end">
+                            <button
+                              type="button"
+                              className="ev-search-trigger-btn"
+                              disabled={inlineLookupLoading}
+                              onClick={() => runInlineLookup()}
+                            >
+                              {inlineLookupLoading ? 'Đang tra...' : 'Tra hồ sơ'}
+                            </button>
+                            <button
+                              type="button"
+                              className="ev-search-clear-btn"
+                              aria-label="Xóa từ khóa tìm kiếm"
+                              onClick={() => {
+                                setSearchText('');
+                                setInlineLookupOpen(false);
+                                setInlineLookupResults([]);
+                                setInlineLookupError(null);
+                              }}
+                            >
+                              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+                                <line x1="18" y1="6" x2="6" y2="18" />
+                                <line x1="6" y1="6" x2="18" y2="18" />
+                              </svg>
+                            </button>
+                          </div>
+                        )}
                       </div>
                     </div>
 
@@ -786,8 +783,11 @@ function PublicEventsContent() {
                     <div className="ev-time-cluster">
                       <button
                         type="button"
-                        className={`ev-btn ev-btn-compact ${anchorDate === todayIso ? 'is-today-active' : ''}`}
-                        onClick={() => setAnchorDate(todayIso)}
+                        className="ev-btn ev-btn-compact"
+                        onClick={() => {
+                          setAnchorDate(todayIso);
+                          setScrollToTodaySignal((n) => n + 1);
+                        }}
                         title="Quay về hôm nay"
                       >
                         Hôm nay
@@ -849,6 +849,7 @@ function PublicEventsContent() {
                   periodEmptyButFutureHasSlots={periodEmptyButFutureHasSlots}
                   nextUpcomingSlot={nextUpcomingSlot}
                   futureCount={futureCount}
+                  showLegend
                   onJumpToNextUpcoming={(iso, cat) => {
                     setSpaceCategory(cat);
                     setAnchorDate(iso);
@@ -881,6 +882,8 @@ function PublicEventsContent() {
                       onOnlyBookedDaysChange={setOnlyBookedDays}
                       searchQuery={searchText}
                       hideToolbar
+                      hideBottomLegend
+                      scrollToTodaySignal={scrollToTodaySignal}
                       onSelectRecord={(rec) => setSelectedSlot(rec)}
                       onSelectEmptyCell={(iso, locId) =>
                         router.push(`/su-kien/dang-ky/?date=${iso}&loc=${encodeURIComponent(locId)}`)

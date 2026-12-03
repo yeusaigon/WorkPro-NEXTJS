@@ -64,8 +64,8 @@ export const BAN_BOOTH_MATRIX_GROUPS: MatrixColumnGroup[] = [
     ],
   },
   {
-    cluster: 'NVD',
-    capacityHint: 'CS NV.Dung',
+    cluster: 'CƠ SỞ 2',
+    capacityHint: 'Đ. Nguyễn Văn Dung',
     columns: [{ id: 'nvd', label: 'CS NV.Dung' }],
   },
   {
