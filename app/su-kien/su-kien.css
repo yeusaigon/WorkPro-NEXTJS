@@ -1559,32 +1559,6 @@
 }
 
 /* Lookup Progress Card & Stepper */
-.ev-lookup-chips {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-  margin-top: 10px;
-  font-size: 12px;
-  color: #64748b;
-}
-
-.ev-lookup-chip {
-  border: 1px solid #cbd5e1;
-  background: #f8fafc;
-  color: #21409a;
-  border-radius: 5px;
-  padding: 3px 9px;
-  font-size: 11.5px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.ev-lookup-chip:hover {
-  border-color: #21409a;
-  background: #eff6ff;
-}
-
 .ev-lookup-result-card {
   margin-top: 16px;
   padding: 16px;

@@ -256,7 +256,7 @@ export default function PublicHeader() {
         },
         {
           label: 'Tra cứu hồ sơ',
-          desc: 'Theo SĐT hoặc mã hồ sơ',
+          desc: 'Theo SĐT người đăng ký',
           href: '/su-kien/?tab=lookup',
           icon: 'search',
         },

@@ -211,37 +211,38 @@ function PublicEventsContent() {
 
   const handleLookup = useCallback(
     async (codeOverride?: string) => {
+      const isSystemOverride = typeof codeOverride === 'string' && codeOverride.trim().length > 0;
       const raw = (codeOverride ?? refInput).trim();
       if (!raw) {
-        setLookupError('Vui lòng nhập Mã hồ sơ (ví dụ: SK-48219), SĐT đã đăng ký hoặc Tên đơn vị.');
+        setLookupError('Vui lòng nhập Số điện thoại người đăng ký (ví dụ: 0901234567).');
         setLookupResults([]);
         return;
       }
+      if (!isSystemOverride && !isPhoneLookupQuery(raw)) {
+        setLookupError('Vui lòng nhập đúng Số điện thoại người đăng ký (tối thiểu 8 chữ số).');
+        setLookupResults([]);
+        return;
+      }
+
       setLookupLoading(true);
       setLookupError(null);
       const found = await executeLookupQuery(raw);
       if (found.length > 0) {
         setLookupResults(found);
-        if (found.length === 1 && found[0].refCode.toUpperCase() !== raw.toUpperCase()) {
-          pushToast(`Đã tìm thấy hồ sơ khớp với "${raw}": ${found[0].refCode}`, 'info');
-        }
       } else {
         setLookupResults([]);
         setLookupError(
-          isPhoneLookupQuery(raw)
-            ? `Chưa tìm thấy hồ sơ đăng ký trực tuyến khớp với SĐT "${raw}". Nếu hồ sơ được đặt trước đây qua chuyên viên ICC, vui lòng thử tìm theo Tên đơn vị.`
-            : `Không tìm thấy hồ sơ khớp với "${raw}". Vui lòng kiểm tra lại SĐT người đăng ký, Tên đơn vị hoặc Mã hồ sơ.`
+          `Chưa tìm thấy hồ sơ khớp với SĐT "${raw}". Vui lòng kiểm tra lại số điện thoại đã dùng khi đăng ký.`
         );
       }
       setLookupLoading(false);
     },
-    [refInput, executeLookupQuery, pushToast]
+    [refInput, executeLookupQuery]
   );
 
   useEffect(() => {
     if (!initialRef) return;
     const t = setTimeout(() => {
-      setRefInput(initialRef);
       handleLookup(initialRef);
     }, 0);
     return () => clearTimeout(t);
@@ -327,13 +328,6 @@ function PublicEventsContent() {
       })
       .sort((a, b) => a.date.localeCompare(b.date));
   }, [slots, spaceCategory, viewType, searchText, todayIso]);
-
-  const recentSampleRefs = useMemo(() => {
-    return slots
-      .filter((s) => !s.isHolidayBlock && s.status !== 'cancelled' && s.status !== 'rejected' && s.date >= todayIso)
-      .sort((a, b) => a.date.localeCompare(b.date))
-      .slice(0, 4);
-  }, [slots, todayIso]);
 
   const earliestStandardDate = useMemo(
     () => getEarliestStandardDateIso(todayIso, 10),
@@ -791,14 +785,15 @@ function PublicEventsContent() {
                 <div className="ev-section-card">
                   <h2 className="ev-section-title">Tra cứu tiến độ xử lý hồ sơ sự kiện</h2>
                   <p style={{ fontSize: 13, color: '#475569', marginTop: 0 }}>
-                    Nhập <strong>Số điện thoại đã đăng ký</strong> (ví dụ: <code>0901234567</code>) để theo dõi nhanh tiến trình xử lý hồ sơ. Ngoài ra vẫn hỗ trợ tìm theo <strong>Tên đơn vị</strong> hoặc <strong>Mã hồ sơ</strong>.
+                    Nhập <strong>Số điện thoại người đăng ký</strong> (ví dụ: <code>0901234567</code>) đã sử dụng khi gửi hồ sơ để theo dõi tiến trình xử lý.
                   </p>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                     <input
-                      type="text"
+                      type="tel"
+                      inputMode="tel"
                       className="ev-input"
                       style={{ flex: 1, minWidth: 220 }}
-                      placeholder="Nhập SĐT người đăng ký (vd: 0901234567), tên đơn vị hoặc mã HS"
+                      placeholder="Nhập số điện thoại người đăng ký (vd: 0901234567)"
                       value={refInput}
                       onChange={(e) => setRefInput(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && handleLookup()}
@@ -812,25 +807,6 @@ function PublicEventsContent() {
                       {lookupLoading ? 'Đang tra cứu...' : 'Tra cứu hồ sơ'}
                     </button>
                   </div>
-
-                  {recentSampleRefs.length > 0 && (
-                    <div className="ev-lookup-chips">
-                      <span>Tra cứu nhanh:</span>
-                      {recentSampleRefs.map((sample) => (
-                        <button
-                          key={sample.id}
-                          type="button"
-                          className="ev-lookup-chip"
-                          onClick={() => {
-                            setRefInput(sample.refCode);
-                            handleLookup(sample.refCode);
-                          }}
-                        >
-                          {sample.refCode} · {sample.companyName}
-                        </button>
-                      ))}
-                    </div>
-                  )}
 
                   {lookupError && (
                     <div className="ev-alert ev-alert-danger" style={{ marginTop: 12, marginBottom: 0 }}>

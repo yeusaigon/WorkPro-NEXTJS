@@ -24,6 +24,12 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-03] - TINH GỌN TRANG TRA CỨU (?tab=lookup) CHỈ DÙNG SỐ ĐIỆN THOẠI & BỎ GỢI Ý GS-
+- **Chuyển tab `/su-kien/?tab=lookup` sang tra cứu theo SĐT người đăng ký** ([app/su-kien/page.tsx](app/su-kien/page.tsx), [su-kien.css](app/su-kien/su-kien.css), [PublicHeader.tsx](app/components/PublicHeader.tsx)):
+  - Loại bỏ hoàn toàn cụm `Tra cứu nhanh: GS-...` (`recentSampleRefs`, `.ev-lookup-chips`, `.ev-lookup-chip`) và toàn bộ hướng dẫn nhập `Mã hồ sơ` ở giao diện `?tab=lookup`; đổi ô nhập thành `type="tel"` chỉ yêu cầu SĐT người đăng ký (vẫn giữ tương thích ngược nếu mở từ link `?ref=...`).
+  - Cập nhật mô tả `Tra cứu hồ sơ` trên header Mega Menu thành `Theo SĐT người đăng ký`.
+- **Kiểm chứng**: `eslint`, `npm run build` (29/29 routes), `npx tsc --noEmit` đạt Exit Code `0`; kiểm tra trực quan `/su-kien/?tab=lookup` (`1440×900`, `final_step_106.png`) xác nhận `0` cụm chip `GS-`, kiểm tra SĐT hợp lệ/không hợp lệ hoạt động đúng, `0` console error, `0` lỗi HTTP `>= 400`.
+
 ### [2026-12-03] - BỎ DROPDOWN CÁC CHỨC NĂNG, ĐẶT 2 NÚT 1-CHẠM TRỰC TIẾP (PHƯƠNG ÁN B)
 - **Thay thế dropdown `Các chức năng` bằng 2 nút ghost mở nhanh 1 chạm** ([app/su-kien/page.tsx](app/su-kien/page.tsx), [app/su-kien/su-kien.css](app/su-kien/su-kien.css)):
   - Gỡ bỏ menu dropdown `Các chức năng`, đặt trực tiếp `Quy định & Biểu mẫu` và `Sơ đồ vị trí` (`.ev-header-ghost-btn`) ngay trước nút vàng `+ Đăng ký mặt bằng` ở góc phải đầu trang; trên Mobile (`<= 640px`) 2 nút phụ xếp hàng ngang `1fr 1fr`, nút `+ Đăng ký mặt bằng` full-width bên dưới.
