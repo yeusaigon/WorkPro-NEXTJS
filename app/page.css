@@ -11,13 +11,13 @@
   color: #0f172a;
 }
 
-/* ── 1. Institutional Hero Banner ── */
+/* ── 1. Institutional Hero Banner (IUH Brand Luxury Polish) ── */
 .iuh-hero {
   position: relative;
   overflow: hidden;
-  background: #162c6e;
+  background: #0f2156;
   color: #ffffff;
-  border-bottom: 1px solid #1e3a8a;
+  border-bottom: 1px solid rgba(253, 185, 36, 0.35);
 }
 
 .iuh-hero-bg {
@@ -25,18 +25,50 @@
   inset: 0;
   background-size: cover;
   background-position: center 55%;
-  opacity: 0.34;
+  opacity: 0.38;
+  transform: scale(1.03);
+  filter: saturate(1.1);
 }
 
 .iuh-hero-scrim {
   position: absolute;
   inset: 0;
+  background:
+    radial-gradient(circle at 86% 68%, rgba(253, 185, 36, 0.16) 0%, transparent 46%),
+    radial-gradient(circle at 22% 28%, rgba(45, 85, 196, 0.42) 0%, transparent 56%),
+    linear-gradient(
+      95deg,
+      rgba(12, 26, 70, 0.96) 0%,
+      rgba(33, 64, 154, 0.86) 54%,
+      rgba(15, 33, 86, 0.8) 100%
+    );
+}
+
+.iuh-hero-sheen {
+  position: absolute;
+  inset: 0;
   background: linear-gradient(
-    95deg,
-    rgba(15, 33, 86, 0.95) 0%,
-    rgba(33, 64, 154, 0.88) 54%,
-    rgba(22, 44, 110, 0.78) 100%
+    118deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.05) 45%,
+    rgba(253, 185, 36, 0.06) 50%,
+    rgba(255, 255, 255, 0.03) 55%,
+    transparent 78%
   );
+  background-size: 220% 220%;
+  animation: iuh-hero-shimmer 11s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@keyframes iuh-hero-shimmer {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
 }
 
 .iuh-hero-arrows {
@@ -46,6 +78,18 @@
   width: 340px;
   pointer-events: none;
   z-index: 1;
+  filter: drop-shadow(0 0 22px rgba(253, 185, 36, 0.22));
+  animation: iuh-hero-arrows-float 8s ease-in-out infinite;
+}
+
+@keyframes iuh-hero-arrows-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
 }
 
 .iuh-hero-inner {
@@ -53,11 +97,20 @@
   z-index: 2;
   max-width: 1180px;
   margin: 0 auto;
-  padding: 40px 20px 44px;
+  padding: 42px 20px 46px;
 }
 
 .iuh-hero-copy {
   max-width: 660px;
+}
+
+.iuh-hero-brand-bar {
+  width: 48px;
+  height: 3.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #fdb924 0%, #ffe293 100%);
+  box-shadow: 0 0 14px rgba(253, 185, 36, 0.5);
+  margin-bottom: 14px;
 }
 
 .iuh-hero-title {
@@ -68,6 +121,7 @@
   line-height: 1.18;
   letter-spacing: -0.02em;
   color: #ffffff;
+  text-shadow: 0 2px 18px rgba(10, 22, 58, 0.4);
 }
 
 .iuh-hero-desc {
@@ -91,17 +145,23 @@
   height: 42px;
   padding: 0 18px;
   border-radius: 6px;
-  background: #fdb924;
+  background: linear-gradient(180deg, #ffc93c 0%, #fdb924 100%);
   color: #0f2156;
   font-family: var(--font-display);
   font-size: 14px;
   font-weight: 700;
   text-decoration: none;
-  transition: background-color 0.15s ease, transform 0.15s ease;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 8px 22px rgba(253, 185, 36, 0.28);
+  transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .iuh-btn-gold:hover {
-  background: #f5aa0a;
+  background: linear-gradient(180deg, #ffd158 0%, #f5aa0a 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.78),
+    0 12px 28px rgba(253, 185, 36, 0.36);
   transform: translateY(-1px);
 }
 
@@ -544,10 +604,13 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow: hidden;
+  min-height: 24px;
   font-size: 12.5px;
   color: #64748b;
   font-weight: 500;
+  white-space: nowrap;
 }
 
 .iuh-cat-chip {
@@ -570,11 +633,17 @@
   font-weight: 700;
   line-height: 1.38;
   color: #0f172a;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  height: calc(19px * 1.38 * 2);
 }
 
 .iuh-featured-actions {
   margin-top: auto;
   padding-top: 6px;
+  min-height: 42px;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -806,6 +875,16 @@
     padding: 16px;
   }
 
+  .iuh-featured-title {
+    font-size: 17px;
+    height: calc(17px * 1.38 * 2);
+  }
+
+  .iuh-featured-actions {
+    min-height: 80px;
+    align-content: flex-start;
+  }
+
   .iuh-recent-select-btn {
     grid-template-columns: 76px minmax(0, 1fr);
     gap: 10px;
@@ -840,6 +919,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .iuh-hero-sheen,
+  .iuh-hero-arrows,
   .iuh-featured-thumb.is-entering,
   .iuh-featured-body.is-entering {
     animation: none;

@@ -231,10 +231,12 @@ export default function HomePage() {
           aria-hidden="true"
         />
         <div className="iuh-hero-scrim" aria-hidden="true" />
-        <IuhThreeArrowsSvg className="iuh-hero-arrows" opacity={0.14} />
+        <div className="iuh-hero-sheen" aria-hidden="true" />
+        <IuhThreeArrowsSvg className="iuh-hero-arrows" opacity={0.18} />
 
         <div className="iuh-hero-inner">
           <div className="iuh-hero-copy">
+            <div className="iuh-hero-brand-bar" aria-hidden="true" />
             <h1 className="iuh-hero-title">Trạm Truyền thông ICC</h1>
 
             <p className="iuh-hero-desc">
@@ -269,7 +271,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ─── 2. Hoạt động Mới (Đồng bộ icc.iuh.edu.vn/web/data/hinhanh/) ─── */}
+      {/* ─── 2. Khai thác hình ảnh (Đồng bộ icc.iuh.edu.vn/web/data/hinhanh/) ─── */}
       <RevealSection delayMs={40}>
         <section className="iuh-media-section" aria-labelledby="recent-activities-heading">
           <div className="iuh-section-container">
@@ -277,7 +279,7 @@ export default function HomePage() {
               <div className="iuh-section-heading-group">
                 <IuhRosetteIcon size={22} />
                 <h2 id="recent-activities-heading" className="iuh-section-title">
-                  Hoạt động Mới
+                  Khai thác hình ảnh
                 </h2>
               </div>
 
@@ -431,10 +433,11 @@ export default function HomePage() {
                   <div className="iuh-recent-list">
                     {albumsLoading ? (
                       <>
-                        <div className="wp-skeleton" style={{ height: 68 }} />
-                        <div className="wp-skeleton" style={{ height: 68 }} />
-                        <div className="wp-skeleton" style={{ height: 68 }} />
-                        <div className="wp-skeleton" style={{ height: 68 }} />
+                        <div className="wp-skeleton" style={{ height: 70 }} />
+                        <div className="wp-skeleton" style={{ height: 70 }} />
+                        <div className="wp-skeleton" style={{ height: 70 }} />
+                        <div className="wp-skeleton" style={{ height: 70 }} />
+                        <div className="wp-skeleton" style={{ height: 70 }} />
                       </>
                     ) : (
                       slideAlbums.map((item, idx) => (
@@ -539,7 +542,7 @@ export default function HomePage() {
         </section>
       </RevealSection>
 
-      {/* ─── 4. Lịch mặt bằng sắp diễn ra (Đưa vào khu vực Body công khai) ─── */}
+      {/* ─── 4. Lịch mặt bằng (Đưa vào khu vực Body công khai) ─── */}
       <RevealSection delayMs={90}>
         <section
           className="iuh-upcoming-spaces-section"
@@ -550,7 +553,7 @@ export default function HomePage() {
               <div className="iuh-section-heading-group">
                 <IuhRosetteIcon size={22} />
                 <h2 id="upcoming-spaces-heading" className="iuh-section-title">
-                  Lịch mặt bằng sắp diễn ra
+                  Lịch mặt bằng
                 </h2>
               </div>
 

@@ -24,6 +24,12 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-03] - ĐỔI NHÃN KHAI THÁC HÌNH ẢNH / LỊCH MẶT BẰNG, CỐ ĐỊNH CHIỀU CAO SLIDE & NÂNG TẦM HERO THƯƠNG HIỆU
+- **Cập nhật nhãn các khối (`app/page.tsx`)**: Đổi `Hoạt động Mới` -> **`Khai thác hình ảnh`** và `Lịch mặt bằng sắp diễn ra` -> **`Lịch mặt bằng`**.
+- **Cố định chiều cao khối `Khai thác hình ảnh` (`app/page.css`, `app/page.tsx`)**: Khóa cứng `.iuh-featured-meta` (`min-height: 24px`, 1 dòng), `.iuh-featured-title` (`-webkit-line-clamp: 2`, `height: calc(19px * 1.38 * 2)` trên Desktop / `calc(17px * 1.38 * 2)` trên Mobile), `.iuh-featured-actions` (`min-height: 42px` Desktop / `80px` Mobile) và 5 thanh skeleton nạp đầu giúp giao diện hoàn toàn đứng yên qua mọi slide (`0 px` giật khung).
+- **Tăng hiệu ứng sang trọng chuẩn thương hiệu IUH cho Hero (`app/page.tsx`, `app/page.css`)**: Thêm vạch nhấn vàng `.iuh-hero-brand-bar`, lớp quét sáng kim loại `.iuh-hero-sheen`, vầng sáng vàng nhẹ tôn cụm 3 mũi tên IUH (`.iuh-hero-arrows`) và độ bóng/nổi specular cho nút `.iuh-btn-gold` (tự động tắt chuyển động khi bật `prefers-reduced-motion: reduce`).
+- **Kiểm chứng thực tế**: `npx eslint app/page.tsx`, `npm run build` (`27/27` route) và `npx tsc --noEmit` đều Exit 0; đo trực tiếp trên trình duyệt Desktop `1440x900` xác nhận `section.iuh-media-section` giữ nguyên chính xác `682.21875 px` xuyên suốt cả 5 slide (Slides 1–5) và trên Mobile `390x844` giữ nguyên `1093.59375 px` qua Slides 1–3, `0` tràn ngang, `0` lỗi console và `0` lỗi HTTP localhost.
+
 ### [2026-12-03] - TINH GỌN HERO, ĐƯA LỊCH MẶT BẰNG XUỐNG BODY & ĐỔI NHÃN CÁC KHỐI TRANG CHỦ
 - **Tinh gọn khu vực Hero (`app/page.tsx`, `app/page.css`)**: Bỏ `.iuh-hero-widget` khỏi cột phải Hero, giữ bố cục Hero 1 khối gọn nhẹ (`height ~ 257 px` trên Desktop) giúp nhìn thấy ngay phần trên của khối **Hoạt động Mới** ngay từ đầu trang.
 - **Đưa `Lịch mặt bằng sắp diễn ra` xuống phần Body công khai & chuẩn hóa nhãn**:
