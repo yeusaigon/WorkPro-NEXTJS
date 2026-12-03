@@ -327,11 +327,11 @@ export function CampusVenueMapModal({
     w: number;
     h: number;
   }> = [
-    { cluster: 'Nhà H', shortTitle: 'NHÀ H', subtitle: 'Sảnh chính · Tường Alu', x: 20, y: 18, w: 176, h: 84 },
-    { cluster: 'Nhà E', shortTitle: 'NHÀ E', subtitle: 'Xéo (Nhà B) · Giữa · Xéo (Nhà F)', x: 212, y: 18, w: 176, h: 84 },
-    { cluster: 'Nhà D', shortTitle: 'NHÀ D', subtitle: 'Tường Alu · Cầu thang', x: 404, y: 18, w: 176, h: 84 },
-    { cluster: 'Nhà xe Trung tâm', shortTitle: 'NHÀ XE TRUNG TÂM', subtitle: 'Phía nhà F · Phía nhà H', x: 20, y: 116, w: 272, h: 84 },
-    { cluster: 'Nhà B', shortTitle: 'NHÀ B', subtitle: 'Vách Phòng NC3', x: 308, y: 116, w: 272, h: 84 },
+    { cluster: 'Nhà H', shortTitle: 'NHÀ H', subtitle: 'Sảnh chính · Tường Alu', x: 20, y: 18, w: 176, h: 122 },
+    { cluster: 'Nhà E', shortTitle: 'NHÀ E', subtitle: 'Xéo (Nhà B) · Giữa · Xéo (Nhà F)', x: 212, y: 18, w: 176, h: 122 },
+    { cluster: 'Nhà D', shortTitle: 'NHÀ D', subtitle: 'Tường Alu · Cầu thang', x: 404, y: 18, w: 176, h: 122 },
+    { cluster: 'Nhà xe Trung tâm', shortTitle: 'NHÀ XE TRUNG TÂM', subtitle: 'Phía nhà F · Phía nhà H', x: 20, y: 154, w: 272, h: 124 },
+    { cluster: 'Nhà B', shortTitle: 'NHÀ B', subtitle: 'Vách Phòng NC3', x: 308, y: 154, w: 272, h: 124 },
   ];
 
   const activeZones = catTab === 'backdrop' ? backdropZones : banBoothZones;
@@ -347,7 +347,7 @@ export function CampusVenueMapModal({
 
   const fallbackAllInCategory = EVENT_LOCATIONS.filter((loc) => loc.spaceCategory === catTab);
   const shownLocations = matchingLocations.length > 0 ? matchingLocations : fallbackAllInCategory;
-  const svgHeight = catTab === 'backdrop' ? 218 : 296;
+  const svgHeight = 296;
 
   return (
     <div
@@ -355,7 +355,7 @@ export function CampusVenueMapModal({
       onClick={(e) => e.target === e.currentTarget && handleClose()}
     >
       <div
-        className="ev-modal ev-modal-wide"
+        className="ev-modal ev-modal-wide ev-modal-map"
         role="dialog"
         aria-modal="true"
         aria-labelledby="campus-map-title"

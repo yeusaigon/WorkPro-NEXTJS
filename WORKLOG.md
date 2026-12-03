@@ -24,6 +24,13 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-03] - CỐ ĐỊNH CHIỀU CAO MODAL SƠ ĐỒ 22 VỊ TRÍ & GỌN MENU CÁC CHỨC NĂNG
+- **Cố định chiều cao modal Sơ đồ vị trí** ([EventSupportSystem.tsx](app/components/EventSupportSystem.tsx), [su-kien.css](app/su-kien/su-kien.css)):
+  - Chuẩn hóa `viewBox` cố định `600×296` cho cả 2 tab `Bàn / Booth` và `Backdrop`, khóa chiều cao `.ev-modal-map .ev-map-grid` (`266px` trên Desktop, cuộn nội bộ `.ev-map-loc-list` ở bảng chi tiết bên phải; `210px` bảng chi tiết trên Mobile) giúp chuyển đổi qua lại không nhảy chiều cao (`0px` chênh lệch).
+- **Bỏ `Tra cứu hồ sơ` khỏi dropdown `Các chức năng`** ([app/su-kien/page.tsx](app/su-kien/page.tsx)):
+  - Vì thanh tìm kiếm trên giao diện chính đã tích hợp tra cứu theo SĐT/tên đơn vị/mã hồ sơ, menu `Các chức năng` chỉ còn 2 mục: `Quy định & Biểu mẫu` và `Sơ đồ vị trí` (vẫn giữ hỗ trợ link URL `?tab=lookup` và `?ref=...`).
+- **Kiểm chứng**: `eslint`, `npm run build` (29/29 routes), `npx tsc --noEmit` đạt Exit Code `0`; trình duyệt Desktop (`1440×900`, `.ev-modal-map` cố định `423.14px`) & Mobile (`390×844`, cố định `624.61px`) xác nhận chênh lệch `0px` khi chuyển tab/khu vực, `0` console error, `0` lỗi HTTP `>= 400`.
+
 ### [2026-12-03] - BỔ SUNG CHÚ THÍCH NVD (CS NGUYỄN VĂN DUNG) & LỌC SƠ ĐỒ THEO TỪNG SHEET EXCEL
 - **Chú thích nhỏ dưới `NVD`** ([lib/event-booking-constants.ts](lib/event-booking-constants.ts), [app/su-kien/page.tsx](app/su-kien/page.tsx)): Thêm `CS Nguyễn Văn Dung` vào hàng chú thích nhỏ dưới nhóm cột `NVD` trên bảng lịch, danh mục vị trí `EVENT_LOCATIONS` và tab `Quy định & Biểu mẫu`, giữ nguyên ô con hàng 2 trống đúng theo file Excel gốc.
 - **Lọc khu vực Sơ đồ 22 vị trí đúng theo từng sheet Excel** ([app/components/EventSupportSystem.tsx](app/components/EventSupportSystem.tsx)): Khi xem `Bàn / Booth (12 vị trí)` chỉ hiển thị đúng 7 khu vực có trong sheet Đặt bàn (`NHÀ H`, `NHÀ D`, `NHÀ F`, `NHÀ VHSV`, `SỰ KIỆN`, `NVD`, `TRƯỚC/SAU NHÀ E`), loại bỏ `NHÀ B`, `NHÀ XE TRUNG TÂM` và toàn bộ nhãn `"Không bố trí loại này"`; khi chuyển sang `Backdrop (10 vị trí)` chỉ hiển thị 5 khu vực của sheet Đặt Backdrop.

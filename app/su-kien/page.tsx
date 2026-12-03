@@ -446,27 +446,6 @@ function PublicEventsContent() {
                     <button
                       type="button"
                       role="menuitem"
-                      className={`ev-func-item ${activeTab === 'lookup' ? 'is-active' : ''}`}
-                      onClick={() => {
-                        setFuncMenuOpen(false);
-                        setActiveTab('lookup');
-                      }}
-                    >
-                      <span className="ev-func-item-icon" aria-hidden="true">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
-                          <circle cx="11" cy="11" r="7" />
-                          <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                        </svg>
-                      </span>
-                      <span className="ev-func-item-text">
-                        <span className="ev-func-item-title">Tra cứu hồ sơ</span>
-                        <span className="ev-func-item-desc">Kiểm tra tiến độ bằng mã HS hoặc SĐT</span>
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      role="menuitem"
                       className={`ev-func-item ${activeTab === 'rules' ? 'is-active' : ''}`}
                       onClick={() => {
                         setFuncMenuOpen(false);

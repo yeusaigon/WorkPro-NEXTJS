@@ -1584,6 +1584,37 @@
   overflow-y: auto;
 }
 
+/* Cố định chiều cao modal Sơ đồ vị trí để không giật khung khi chuyển Bàn/Booth <-> Backdrop */
+@media (min-width: 641px) {
+  .ev-modal-map .ev-map-grid {
+    height: 266px;
+    align-items: stretch;
+  }
+
+  .ev-modal-map .ev-svg-map-wrap {
+    height: 100%;
+    display: flex;
+    align-items: center;
+  }
+
+  .ev-modal-map .ev-svg-map {
+    width: 100%;
+    height: 100%;
+  }
+
+  .ev-modal-map .ev-map-detail-panel {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ev-modal-map .ev-map-loc-list {
+    flex: 1;
+    max-height: none;
+    overflow-y: auto;
+  }
+}
+
 .ev-map-loc-card {
   padding: 10px 12px;
   border-bottom: 1px solid #f1f5f9;
@@ -1902,6 +1933,18 @@
   .ev-map-grid,
   .ev-stepper {
     grid-template-columns: 1fr;
+  }
+
+  .ev-modal-map .ev-map-detail-panel {
+    height: 210px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ev-modal-map .ev-map-loc-list {
+    flex: 1;
+    max-height: none;
+    overflow-y: auto;
   }
 
   .ev-search-input,
