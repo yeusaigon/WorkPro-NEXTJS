@@ -198,12 +198,14 @@
   background: #ffffff;
   padding: 34px 0 40px;
   border-top: 1px solid #e2e8f0;
+  scroll-margin-top: 108px;
 }
 
 .iuh-upcoming-spaces-section {
   background: #f4f7fb;
   padding: 34px 0 44px;
   border-top: 1px solid #e2e8f0;
+  scroll-margin-top: 108px;
 }
 
 .iuh-today-date-chip {
@@ -343,6 +345,7 @@
 .iuh-media-section {
   background: #f4f7fb;
   padding: 36px 0 40px;
+  scroll-margin-top: 108px;
 }
 
 .iuh-section-container {

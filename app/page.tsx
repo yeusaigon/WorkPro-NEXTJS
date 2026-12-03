@@ -16,7 +16,6 @@ import {
 } from '@/lib/live-data-fetcher';
 import { subscribePublicEventSlotsWithFallback } from '@/lib/event-booking-service';
 import {
-  ICC_EVENT_DRIVE_FOLDER_URL,
   STATUS_LABELS,
   formatDisplayDate,
   getLocationName,
@@ -262,18 +261,9 @@ export default function HomePage() {
                 <span>Đăng ký sự kiện</span>
               </Link>
 
-              <Link href="/led-nha-h/" className="iuh-btn-outline-light">
-                <span>Màn hình LED</span>
+              <Link href="/su-kien/" className="iuh-btn-outline-light">
+                <span>Xem lịch mặt bằng</span>
               </Link>
-
-              <a
-                href={ICC_EVENT_DRIVE_FOLDER_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="iuh-btn-outline-light"
-              >
-                <span>Kho Biểu mẫu (Drive)</span>
-              </a>
             </div>
           </div>
         </div>
@@ -281,7 +271,7 @@ export default function HomePage() {
 
       {/* ─── 2. Khai thác hình ảnh (Đồng bộ icc.iuh.edu.vn/web/data/hinhanh/) ─── */}
       <RevealSection delayMs={40}>
-        <section className="iuh-media-section" aria-labelledby="recent-activities-heading">
+        <section id="khai-thac-hinh-anh" className="iuh-media-section" aria-labelledby="recent-activities-heading">
           <div className="iuh-section-container">
             <div className="iuh-section-head">
               <div className="iuh-section-heading-group">
@@ -491,7 +481,7 @@ export default function HomePage() {
 
       {/* ─── 3. Sự kiện hôm nay (Đồng bộ Google Sheet) ─── */}
       <RevealSection delayMs={70}>
-        <section className="iuh-today-photo-section" aria-labelledby="today-photo-heading">
+        <section id="su-kien-hom-nay" className="iuh-today-photo-section" aria-labelledby="today-photo-heading">
           <div className="iuh-section-container">
             <div className="iuh-section-head">
               <div className="iuh-section-heading-group">
@@ -551,6 +541,7 @@ export default function HomePage() {
       {/* ─── 4. Lịch mặt bằng (Đưa vào khu vực Body công khai) ─── */}
       <RevealSection delayMs={90}>
         <section
+          id="lich-mat-bang"
           className="iuh-upcoming-spaces-section"
           aria-labelledby="upcoming-spaces-heading"
         >

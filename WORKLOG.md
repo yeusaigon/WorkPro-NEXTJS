@@ -24,6 +24,15 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-03] - TÁI CẤU TRÚC ĐIỀU HƯỚNG THÀNH MEGA MENU 4 NHÓM & TINH GỌN TRANG CHỦ
+- **Bỏ nút `Trang chủ` thừa & nâng cấp thành Mega Menu thông minh** ([PublicHeader.tsx](app/components/PublicHeader.tsx), [public-shell.css](app/components/public-shell.css)):
+  - Loại bỏ mục `Trang chủ` khỏi thanh điều hướng chính vì nhấn vào Logo IUH–ICC ở Header đã điều hướng về `/`.
+  - Chuyển toàn bộ thanh Header thành 4 Mega Menu 2 cột chuẩn Liquid Glass (căn trái cho 2 nhóm đầu, căn phải `.align-right` cho 2 nhóm cuối tránh tràn mép, có nút CTA Vàng–Navy nổi bật): **`Mặt bằng sự kiện`**, **`Màn hình LED`**, **`Tin tức & Hình ảnh`** (link thẳng tới các vùng chức năng trên body Trang chủ + Kho ảnh/Tin tức/Bộ nhận diện), và **`Nghiệp vụ ICC`** (tự động nhận diện trạng thái đăng nhập để trỏ thẳng `/admin/` hoặc `/gate-icc/` cùng các phân hệ xử lý).
+  - Trên Mobile (`<= 960px`), chuyển thành 4 nhóm Accordion gọn nhẹ tự mở sẵn nhóm tương ứng trang đang xem.
+- **Gắn neo nhảy thẳng vào Body & làm thoáng khu vực Hero Trang chủ** ([page.tsx](app/page.tsx), [page.css](app/page.css)):
+  - Thêm các neo `#khai-thac-hinh-anh`, `#su-kien-hom-nay`, `#lich-mat-bang` kèm `scroll-margin-top: 108px` để nhảy mượt từ Mega Menu xuống ngay dưới Sticky Header không bị che tiêu đề.
+  - Tinh gọn khu vực Hero Trang chủ xuống còn 2 nút trọng tâm (`Đăng ký sự kiện` và `Xem lịch mặt bằng`) do các lối vào Màn hình LED & Kho Biểu mẫu Drive đã được tích hợp thông minh vào Mega Menu Header.
+
 ### [2026-12-03] - NHÓM MENU HEADER, DỒN THANH THAO TÁC 1 HÀNG `/su-kien/` & CHUẨN HÓA `Cơ sở Nguyễn Văn Dung (NVD)`
 - **Nhóm Menu Dropdown ở Header Toàn cục** ([PublicHeader.tsx](app/components/PublicHeader.tsx), [public-shell.css](app/components/public-shell.css)):
   - Nâng cấp mục **Mặt bằng sự kiện** (5 mục con: `Lịch mặt bằng`, `Đăng ký mặt bằng`, `Tra cứu hồ sơ`, `Sơ đồ 22 vị trí` qua `?tab=map`, `Quy định & Biểu mẫu`) và **Màn hình LED** (3 mục con: `Quy chuẩn kỹ thuật LED`, `Lịch trình chiếu Nhà H`, `Đăng ký Màn hình LED`) theo phong cách Liquid Glass có chấm màu nhận diện và mục con rõ ràng trên cả Mobile Drawer.
