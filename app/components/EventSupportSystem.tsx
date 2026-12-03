@@ -317,7 +317,7 @@ export function CampusVenueMapModal({
     { cluster: 'Nhà xe Trung tâm', shortTitle: 'NHÀ XE TT', subtitle: 'Backdrop phía F & H', x: 438, y: 136, w: 138, h: 84 },
     { cluster: 'Nhà VHSV', shortTitle: 'NHÀ VHSV', subtitle: 'Phía nhà D & F', x: 24, y: 242, w: 168, h: 72 },
     { cluster: 'Nhà F', shortTitle: 'NHÀ F', subtitle: 'Phía VHSV & nhà C', x: 224, y: 242, w: 184, h: 72 },
-    { cluster: 'NVD', shortTitle: 'KHU NVD', subtitle: 'Khu vực NVD', x: 438, y: 242, w: 138, h: 72 },
+    { cluster: 'NVD', shortTitle: 'CS NV DUNG', subtitle: 'Cơ sở Nguyễn Văn Dung', x: 438, y: 242, w: 138, h: 72 },
   ];
 
   const matchingLocations: EventLocationSpec[] = EVENT_LOCATIONS.filter(
@@ -372,7 +372,7 @@ export function CampusVenueMapModal({
               className="ev-map-hero-img"
             />
             <div className="ev-map-hero-caption">
-              <strong>Cơ sở chính IUH — 12 Nguyễn Văn Bảo, P. Hạnh Thông, TP.HCM</strong>
+              <strong>Hệ thống cơ sở IUH — CS chính Nguyễn Văn Bảo &amp; CS Nguyễn Văn Dung</strong>
               <span>12 vị trí Bàn/Booth &amp; 10 vị trí Backdrop · Liên hệ khảo sát thực địa: (028) 38940 390 (829)</span>
             </div>
           </div>
@@ -413,7 +413,7 @@ export function CampusVenueMapModal({
                 viewBox="0 0 600 338"
                 className="ev-svg-map"
                 role="img"
-                aria-label="Sơ đồ phân khu mặt bằng sự kiện tại cơ sở chính IUH"
+                aria-label="Sơ đồ phân khu 22 vị trí mặt bằng sự kiện tại các cơ sở IUH"
               >
                 <rect x="0" y="0" width="600" height="338" rx="10" fill="#f8fafc" />
                 <text x="24" y="16" fontSize="10" fontWeight="700" fill="#64748b">

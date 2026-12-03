@@ -152,40 +152,99 @@
   line-height: 1.5;
 }
 
-.ev-tabs {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  padding: 0 20px;
-  background: #ffffff;
+.ev-shell-header-clean {
+  padding: 16px 20px 14px;
   border-bottom: 1px solid #e2e8f0;
-  overflow-x: auto;
+  border-top: 3px solid #fdb924;
+  background: linear-gradient(135deg, #ffffff 0%, #f5f8ff 100%);
 }
 
-.ev-tab {
+/* Hàng điều hướng + hành động thống nhất 1 hàng duy nhất, xếp theo thứ tự ưu tiên */
+.ev-command-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 20px;
+  background: linear-gradient(90deg, #f8fafc 0%, #eff5ff 100%);
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.ev-command-tabs,
+.ev-command-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ev-cmd-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 11px 2px;
-  border-radius: 0;
-  font-size: 13.5px;
+  padding: 7px 12px;
+  min-height: 36px;
+  border-radius: 7px;
+  font-size: 13px;
   font-weight: 600;
-  color: #64748b;
-  background: transparent;
-  border: none;
-  border-bottom: 2px solid transparent;
+  color: #334155;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
   cursor: pointer;
   white-space: nowrap;
-  transition: color 0.15s ease, border-color 0.15s ease;
+  transition: all 0.15s ease;
 }
 
-.ev-tab:hover {
-  color: #0f172a;
+.ev-cmd-btn:hover {
+  transform: translateY(-0.5px);
 }
 
-.ev-tab.active {
-  color: #21409a;
-  border-bottom-color: #21409a;
+.ev-cmd-btn.tone-navy svg { color: #21409a; }
+.ev-cmd-btn.tone-navy:hover { border-color: #21409a; background: #eff6ff; color: #21409a; }
+.ev-cmd-btn.tone-navy.active { background: #21409a; border-color: #21409a; color: #ffffff; box-shadow: 0 2px 8px rgba(33, 64, 154, 0.22); }
+.ev-cmd-btn.tone-navy.active svg { color: #ffffff; }
+
+.ev-cmd-btn.tone-sky svg { color: #0284c7; }
+.ev-cmd-btn.tone-sky:hover { border-color: #0284c7; background: #f0f9ff; color: #0369a1; }
+.ev-cmd-btn.tone-sky.active { background: #0284c7; border-color: #0284c7; color: #ffffff; box-shadow: 0 2px 8px rgba(2, 132, 199, 0.22); }
+.ev-cmd-btn.tone-sky.active svg { color: #ffffff; }
+
+.ev-cmd-btn.tone-amber svg { color: #b45309; }
+.ev-cmd-btn.tone-amber:hover { border-color: #d97706; background: #fffbeb; color: #92400e; }
+.ev-cmd-btn.tone-amber.active { background: #d97706; border-color: #d97706; color: #ffffff; box-shadow: 0 2px 8px rgba(217, 119, 6, 0.22); }
+.ev-cmd-btn.tone-amber.active svg { color: #ffffff; }
+
+.ev-cmd-btn.tone-teal {
+  background: #f0fdfa;
+  border-color: #99f6e4;
+  color: #0f766e;
+}
+.ev-cmd-btn.tone-teal svg { color: #0d9488; }
+.ev-cmd-btn.tone-teal:hover { background: #ccfbf1; border-color: #14b8a6; color: #115e59; }
+
+.ev-cmd-cta-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 15px;
+  min-height: 36px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f2156;
+  background: linear-gradient(135deg, #fdb924 0%, #f59e0b 100%);
+  border: 1px solid #d97706;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 2px 10px rgba(245, 158, 11, 0.28);
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.ev-cmd-cta-gold:hover {
+  filter: brightness(0.97);
+  transform: translateY(-0.5px);
 }
 
 .ev-body {
@@ -1416,22 +1475,38 @@
     padding: 12px;
   }
 
-  .ev-tabs {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 4px;
-    padding: 0 10px;
-    overflow-x: visible;
+  .ev-command-strip {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 10px 12px;
   }
 
-  .ev-tab {
+  .ev-command-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .ev-command-actions {
+    display: grid;
+    grid-template-columns: 1fr 1.35fr;
+    gap: 8px;
+  }
+
+  .ev-cmd-btn,
+  .ev-cmd-cta-gold {
     justify-content: center;
     text-align: center;
-    padding: 10px 4px;
+    padding: 8px 6px;
     min-height: 40px;
     font-size: 12px;
     white-space: normal;
-    line-height: 1.25;
+    line-height: 1.2;
+  }
+
+  .ev-cmd-btn svg {
+    display: none;
   }
 
   .ev-btn,

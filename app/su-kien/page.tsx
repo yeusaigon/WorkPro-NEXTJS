@@ -85,7 +85,7 @@ function PublicEventsContent() {
 
   // Modals & Popover
   const [selectedSlot, setSelectedSlot] = useState<EventPublicSlotRecord | null>(null);
-  const [mapOpen, setMapOpen] = useState(false);
+  const [mapOpen, setMapOpen] = useState(() => initialTab === 'map');
   const [quickPickDay, setQuickPickDay] = useState<string | null>(null);
   const [filterOpen, setFilterOpen] = useState(false);
   const filterPopoverRef = useRef<HTMLDivElement>(null);
@@ -223,6 +223,7 @@ function PublicEventsContent() {
         : 'calendar';
     const rafId = requestAnimationFrame(() => {
       setActiveTab(target);
+      setMapOpen(initialTab === 'map');
     });
     return () => cancelAnimationFrame(rafId);
   }, [initialRef, initialTab]);
@@ -361,17 +362,66 @@ function PublicEventsContent() {
 
       <main className="ev-container">
         <div className="ev-shell">
-          <div className="ev-shell-header">
+          <div className="ev-shell-header ev-shell-header-clean">
             <div>
               <h1 className="ev-page-title">Lịch Mặt bằng Sự kiện</h1>
               <p className="ev-page-sub">
-                22 vị trí đặt Bàn, Booth &amp; Backdrop tại cơ sở chính IUH
+                22 vị trí đặt Bàn, Booth &amp; Backdrop trong hệ thống cơ sở IUH (bao gồm Cơ sở chính &amp; Cơ sở Nguyễn Văn Dung)
               </p>
             </div>
-            <div className="ev-header-actions">
+          </div>
+
+          <div className="ev-command-strip" role="navigation" aria-label="Điều hướng và thao tác chính">
+            <div className="ev-command-tabs" role="tablist">
               <button
                 type="button"
-                className="ev-btn"
+                role="tab"
+                aria-selected={activeTab === 'calendar'}
+                className={`ev-cmd-btn tone-navy ${activeTab === 'calendar' ? 'active' : ''}`}
+                onClick={() => setActiveTab('calendar')}
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="2" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
+                <span>Lịch mặt bằng</span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'lookup'}
+                className={`ev-cmd-btn tone-sky ${activeTab === 'lookup' ? 'active' : ''}`}
+                onClick={() => setActiveTab('lookup')}
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <span>Tra cứu hồ sơ</span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'rules'}
+                className={`ev-cmd-btn tone-amber ${activeTab === 'rules' ? 'active' : ''}`}
+                onClick={() => setActiveTab('rules')}
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                </svg>
+                <span>Quy định &amp; Biểu mẫu</span>
+              </button>
+            </div>
+
+            <div className="ev-command-actions">
+              <button
+                type="button"
+                className="ev-cmd-btn tone-teal"
                 onClick={() => setMapOpen(true)}
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
@@ -381,44 +431,15 @@ function PublicEventsContent() {
                 </svg>
                 <span>Sơ đồ vị trí</span>
               </button>
-              <Link href="/su-kien/dang-ky/" className="ev-btn ev-btn-primary">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+
+              <Link href="/su-kien/dang-ky/" className="ev-cmd-cta-gold">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
                   <line x1="12" y1="5" x2="12" y2="19" />
                   <line x1="5" y1="12" x2="19" y2="12" />
                 </svg>
                 <span>Đăng ký mặt bằng</span>
               </Link>
             </div>
-          </div>
-
-          <div className="ev-tabs" role="tablist">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'calendar'}
-              className={`ev-tab ${activeTab === 'calendar' ? 'active' : ''}`}
-              onClick={() => setActiveTab('calendar')}
-            >
-              Lịch mặt bằng
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'lookup'}
-              className={`ev-tab ${activeTab === 'lookup' ? 'active' : ''}`}
-              onClick={() => setActiveTab('lookup')}
-            >
-              Tra cứu hồ sơ
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'rules'}
-              className={`ev-tab ${activeTab === 'rules' ? 'active' : ''}`}
-              onClick={() => setActiveTab('rules')}
-            >
-              Quy định &amp; Biểu mẫu
-            </button>
           </div>
 
           <div className="ev-body">
@@ -826,7 +847,7 @@ function PublicEventsContent() {
                       <li>Nhà D (Phía nhà X, Phía nhà VHSV): tối đa 02 bàn (1,2 x 2m).</li>
                       <li>Nhà F (Phía nhà VHSV, Phía nhà C): tối đa 02 bàn (1,2 x 2m).</li>
                       <li>Nhà VHSV (Phía nhà D, Phía nhà F): tối đa 02 bàn (1,2 x 2m) hoặc 01 booth.</li>
-                      <li>Khu vực Sự kiện A7, E4, Khu vực NVD và Trước/Sau Nhà E (Booth 3x3m cạnh đầu thang cuốn).</li>
+                      <li>Khu vực Sự kiện A7, E4, Cơ sở Nguyễn Văn Dung (NVD) và Trước/Sau Nhà E (Booth 3x3m cạnh đầu thang cuốn).</li>
                     </ul>
                     <p style={{ marginBottom: 4 }}>
                       <strong>2. Khu vực Đặt Backdrop (10 vị trí):</strong>

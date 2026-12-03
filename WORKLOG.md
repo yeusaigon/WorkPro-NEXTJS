@@ -24,6 +24,14 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-03] - NHÓM MENU HEADER, DỒN THANH THAO TÁC 1 HÀNG `/su-kien/` & CHUẨN HÓA `Cơ sở Nguyễn Văn Dung (NVD)`
+- **Nhóm Menu Dropdown ở Header Toàn cục** ([PublicHeader.tsx](app/components/PublicHeader.tsx), [public-shell.css](app/components/public-shell.css)):
+  - Nâng cấp mục **Mặt bằng sự kiện** (5 mục con: `Lịch mặt bằng`, `Đăng ký mặt bằng`, `Tra cứu hồ sơ`, `Sơ đồ 22 vị trí` qua `?tab=map`, `Quy định & Biểu mẫu`) và **Màn hình LED** (3 mục con: `Quy chuẩn kỹ thuật LED`, `Lịch trình chiếu Nhà H`, `Đăng ký Màn hình LED`) theo phong cách Liquid Glass có chấm màu nhận diện và mục con rõ ràng trên cả Mobile Drawer.
+- **Dồn các cụm nút `/su-kien/` về 1 hàng duy nhất ưu tiên & có màu sắc** ([page.tsx](app/su-kien/page.tsx), [su-kien.css](app/su-kien/su-kien.css)):
+  - Gỡ nút thừa khỏi đầu trang `.ev-shell-header`, dồn cả 5 cụm (`Lịch mặt bằng`, `Tra cứu hồ sơ`, `Quy định & Biểu mẫu` | `Sơ đồ vị trí`, `Đăng ký mặt bằng`) vào 1 hàng `.ev-command-strip` theo thứ tự ưu tiên với sắc màu phân tầng (Navy `#21409a`, Sky `#0284c7`, Amber `#d97706`, Teal `#0f766e` và CTA nổi bật Vàng Gold `#fdb924`); tự mở Sơ đồ khi vào qua `?tab=map`.
+- **Chuẩn hóa `NVD` = Cơ sở Nguyễn Văn Dung** ([event-booking-constants.ts](lib/event-booking-constants.ts), [EventSupportSystem.tsx](app/components/EventSupportSystem.tsx), [page.tsx](app/su-kien/page.tsx)):
+  - Bỏ cụm `"tại cơ sở chính IUH"` ở mô tả `/su-kien/` để phản ánh đúng phạm vi nhiều cơ sở (Cơ sở chính Nguyễn Văn Bảo & Cơ sở Nguyễn Văn Dung) và cập nhật tên cột/sơ đồ `CS NV.Dung` / `Cơ sở Nguyễn Văn Dung (NVD)`.
+
 ### [2026-12-03] - TINH GỌN THANH CÔNG CỤ `/su-kien/` THEO PHƯƠNG ÁN A
 - **Giảm tải đầu trang & thống nhất còn 1 thanh công cụ** ([page.tsx](app/su-kien/page.tsx), [su-kien.css](app/su-kien/su-kien.css), [EventScheduleMatrix.tsx](app/components/EventScheduleMatrix.tsx), [event-matrix.css](app/components/event-matrix.css), [EventSupportSystem.tsx](app/components/EventSupportSystem.tsx)):
   - Rút gọn phần đầu `/su-kien/` còn đúng 2 nút hành động (`Sơ đồ vị trí` và `Đăng ký mặt bằng`), bỏ mô tả lặp số lượng và chuyển 3 tab chính sang kiểu gạch chân nhẹ màu `#21409a`.

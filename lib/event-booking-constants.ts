@@ -65,8 +65,8 @@ export const BAN_BOOTH_MATRIX_GROUPS: MatrixColumnGroup[] = [
   },
   {
     cluster: 'NVD',
-    capacityHint: 'Khu NVD',
-    columns: [{ id: 'nvd', label: 'NVD' }],
+    capacityHint: 'CS NV.Dung',
+    columns: [{ id: 'nvd', label: 'CS NV.Dung' }],
   },
   {
     cluster: 'NHÀ E',
@@ -229,11 +229,11 @@ export const EVENT_LOCATIONS: EventLocationSpec[] = [
   },
   {
     id: 'nvd',
-    name: 'Khu vực NVD',
-    shortName: 'NVD',
+    name: 'Cơ sở Nguyễn Văn Dung (NVD)',
+    shortName: 'CS NV.Dung (NVD)',
     cluster: 'NVD',
     spaceCategory: 'ban_booth',
-    capacityRule: 'Theo phương án được duyệt',
+    capacityRule: 'Cơ sở Nguyễn Văn Dung · Theo phương án được duyệt',
     legacyColumnLabel: 'NVD',
   },
   {
