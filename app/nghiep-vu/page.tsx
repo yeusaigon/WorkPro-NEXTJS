@@ -187,7 +187,7 @@ export default function NghiepVuIccPage() {
           <div className="nv-access-copy">
             <h3>Xác thực &amp; Phân quyền truy cập nội bộ</h3>
             <p>
-              Cán bộ và chuyên viên ICC sử dụng tài khoản Email/Mật khẩu được cấp phát hoặc đăng nhập Quản trị Google Allowlist tại cổng xác thực nội bộ. Mọi dữ liệu chi tiết hồ sơ và tác nghiệp đều tách biệt an toàn với giao diện tra cứu công khai.
+              Cán bộ và chuyên viên ICC sử dụng tài khoản Email/Mật khẩu được cấp phát tại cổng xác thực nội bộ. Mọi dữ liệu chi tiết hồ sơ và tác nghiệp đều tách biệt an toàn với giao diện tra cứu công khai.
             </p>
           </div>
           <Link href={targetEntryPath} className="nv-btn-navy">

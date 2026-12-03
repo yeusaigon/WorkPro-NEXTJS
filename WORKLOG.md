@@ -24,6 +24,12 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-03] - TÁCH CỔNG ĐĂNG NHẬP QUẢN TRỊ SANG `/gate-icc-admin/` & TINH GỌN `/gate-icc/`
+- **Tách dùng chung shell (`app/components/IccGateShell.tsx`)**: Hợp nhất giao diện Liquid Glass trên nền Navy IUH, spinner kiểm tra phiên, bộ biểu tượng SVG và hàm xử lý lỗi Firebase (`extractFirebaseErrorCode`, `mapFirebaseAuthError`) cho cả hai cổng đăng nhập; đồng thời đổi nhãn nút quay lại thành **`Về trang chủ`** (`/`).
+- **Tinh gọn cổng đăng nhập nhân sự `/gate-icc/` (`app/gate-icc/page.tsx`)**: Gỡ bỏ nút Google Allowlist và khối "Quên mật khẩu?", chỉ giữ form đăng nhập Email/Mật khẩu nội bộ với gợi ý email chuẩn **`hovaten@iuh.edu.vn`**; lược bỏ cụm Google Allowlist khỏi văn bản mô tả trên `/nghiep-vu/` (`app/nghiep-vu/page.tsx`).
+- **Tạo cổng đăng nhập Quản trị viên riêng biệt `/gate-icc-admin/` (`app/gate-icc-admin/page.tsx`)**: Tách riêng luồng `GoogleAuthProvider` (`signInWithPopup` + kiểm tra `isAuthorizedIccUser`) sang tuyến độc lập không gắn liên kết công khai.
+- **Kiểm chứng thực tế**: `npx eslint`, `npm run build` (`29/29` route tĩnh, gồm `/gate-icc` và `/gate-icc-admin`) và `npx tsc --noEmit` đều Exit 0; xác minh trực tiếp `/gate-icc/` và `/gate-icc-admin/` trên Desktop `1440x900` và Mobile `390x844` đạt HTTP `200`, đúng placeholder/nhãn mới, không lộ chức năng thừa, `0` tràn ngang, `0` lỗi console và `0` lỗi HTTP localhost.
+
 ### [2026-12-03] - THAY MENU `Bộ nhận diện` BẰNG `Nghiệp vụ ICC` & TẠO TRANG GIỚI THIỆU HỆ THỐNG `/nghiep-vu/`
 - **Cập nhật thanh điều hướng Header (`app/components/PublicHeader.tsx`)**: Thay mục `Bộ nhận diện` (vốn đã có liên kết tại Footer) thành **`Nghiệp vụ ICC`** trỏ tới `/nghiep-vu/`, hoàn thiện 4 mục điều hướng nội bộ cân đối (`Trang chủ`, `Mặt bằng sự kiện`, `LED Nhà H`, `Nghiệp vụ ICC`).
 - **Tạo trang giới thiệu chức năng nội bộ (`/nghiep-vu/`: `app/nghiep-vu/page.tsx`, `app/nghiep-vu/nghiep-vu.css`)**:
