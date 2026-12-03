@@ -300,7 +300,7 @@ export function CampusVenueMapModal({
 
   if (!open) return null;
 
-  const clusterZones: Array<{
+  const banBoothZones: Array<{
     cluster: string;
     shortTitle: string;
     subtitle: string;
@@ -309,26 +309,45 @@ export function CampusVenueMapModal({
     w: number;
     h: number;
   }> = [
-    { cluster: 'Nhà H', shortTitle: 'NHÀ H', subtitle: 'Phía nhà A, B · Sảnh, Alu', x: 24, y: 18, w: 168, h: 86 },
-    { cluster: 'Nhà E', shortTitle: 'NHÀ E', subtitle: 'Đầu thang cuốn · Backdrop E', x: 224, y: 18, w: 184, h: 86 },
-    { cluster: 'Nhà B', shortTitle: 'NHÀ B', subtitle: 'Vách Phòng NC3', x: 438, y: 18, w: 138, h: 86 },
-    { cluster: 'Nhà D', shortTitle: 'NHÀ D', subtitle: 'Phía X, VHSV · Alu, Cầu thang', x: 24, y: 120, w: 168, h: 84 },
-    { cluster: 'Sự kiện', shortTitle: 'SỰ KIỆN', subtitle: 'A7 · E4', x: 224, y: 120, w: 184, h: 84 },
-    { cluster: 'Nhà xe Trung tâm', shortTitle: 'NHÀ XE TRUNG TÂM', subtitle: 'Phía nhà F · Phía nhà H', x: 438, y: 120, w: 138, h: 84 },
-    { cluster: 'Nhà VHSV', shortTitle: 'NHÀ VHSV', subtitle: 'Phía nhà D · Phía nhà F', x: 24, y: 220, w: 168, h: 74 },
-    { cluster: 'Nhà F', shortTitle: 'NHÀ F', subtitle: 'Phía VHSV · Phía nhà C', x: 224, y: 220, w: 184, h: 74 },
-    { cluster: 'NVD', shortTitle: 'NVD', subtitle: 'Vị trí NVD', x: 438, y: 220, w: 138, h: 74 },
+    { cluster: 'Nhà H', shortTitle: 'NHÀ H', subtitle: 'Phía nhà A · Phía nhà B', x: 20, y: 18, w: 176, h: 80 },
+    { cluster: 'Nhà D', shortTitle: 'NHÀ D', subtitle: 'Phía nhà X · Phía nhà VHSV', x: 212, y: 18, w: 176, h: 80 },
+    { cluster: 'Nhà F', shortTitle: 'NHÀ F', subtitle: 'Phía nhà VHSV · Phía nhà C', x: 404, y: 18, w: 176, h: 80 },
+    { cluster: 'Nhà VHSV', shortTitle: 'NHÀ VHSV', subtitle: 'Phía nhà D · Phía nhà F', x: 20, y: 112, w: 176, h: 80 },
+    { cluster: 'Sự kiện', shortTitle: 'SỰ KIỆN', subtitle: 'A7 · E4', x: 212, y: 112, w: 176, h: 80 },
+    { cluster: 'NVD', shortTitle: 'NVD', subtitle: 'CS Nguyễn Văn Dung', x: 404, y: 112, w: 176, h: 80 },
+    { cluster: 'Nhà E', shortTitle: 'TRƯỚC/SAU NHÀ E', subtitle: 'Cạnh đầu thang cuốn (Booth 3x3m)', x: 20, y: 206, w: 560, h: 72 },
   ];
+
+  const backdropZones: Array<{
+    cluster: string;
+    shortTitle: string;
+    subtitle: string;
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+  }> = [
+    { cluster: 'Nhà H', shortTitle: 'NHÀ H', subtitle: 'Sảnh chính · Tường Alu', x: 20, y: 18, w: 176, h: 84 },
+    { cluster: 'Nhà E', shortTitle: 'NHÀ E', subtitle: 'Xéo (Nhà B) · Giữa · Xéo (Nhà F)', x: 212, y: 18, w: 176, h: 84 },
+    { cluster: 'Nhà D', shortTitle: 'NHÀ D', subtitle: 'Tường Alu · Cầu thang', x: 404, y: 18, w: 176, h: 84 },
+    { cluster: 'Nhà xe Trung tâm', shortTitle: 'NHÀ XE TRUNG TÂM', subtitle: 'Phía nhà F · Phía nhà H', x: 20, y: 116, w: 272, h: 84 },
+    { cluster: 'Nhà B', shortTitle: 'NHÀ B', subtitle: 'Vách Phòng NC3', x: 308, y: 116, w: 272, h: 84 },
+  ];
+
+  const activeZones = catTab === 'backdrop' ? backdropZones : banBoothZones;
+  const effectiveCluster = activeZones.some((z) => z.cluster === selectedCluster)
+    ? selectedCluster
+    : activeZones[0].cluster;
 
   const matchingLocations: EventLocationSpec[] = EVENT_LOCATIONS.filter(
     (loc) =>
       loc.spaceCategory === catTab &&
-      (loc.cluster.toLowerCase() === selectedCluster.toLowerCase() ||
-        (selectedCluster === 'Nhà xe Trung tâm' && loc.cluster === 'Nhà xe Trung tâm'))
+      loc.cluster.toLowerCase() === effectiveCluster.toLowerCase()
   );
 
   const fallbackAllInCategory = EVENT_LOCATIONS.filter((loc) => loc.spaceCategory === catTab);
   const shownLocations = matchingLocations.length > 0 ? matchingLocations : fallbackAllInCategory;
+  const svgHeight = catTab === 'backdrop' ? 218 : 296;
 
   return (
     <div
@@ -347,7 +366,7 @@ export function CampusVenueMapModal({
               Sơ đồ trực quan 22 vị trí Mặt bằng Sự kiện IUH
             </h3>
             <p style={{ margin: '2px 0 0', fontSize: 12, color: '#64748b' }}>
-              Bấm vào một tòa nhà hoặc khu vực trên sơ đồ để xem quy cách, lọc lịch hoặc đặt chỗ ngay
+              Bấm vào khu vực để xem quy cách chi tiết, lọc lịch hoặc đặt chỗ ngay
             </p>
           </div>
           <button
@@ -386,34 +405,34 @@ export function CampusVenueMapModal({
               type="button"
               className="ev-btn ev-btn-primary"
               onClick={() => {
-                onFilterByBuilding(selectedCluster, catTab);
+                onFilterByBuilding(effectiveCluster, catTab);
                 handleClose();
               }}
             >
-              Lọc lịch khu {selectedCluster}
+              Lọc lịch khu {effectiveCluster}
             </button>
           </div>
 
           <div className="ev-map-grid">
             <div className="ev-svg-map-wrap">
               <svg
-                viewBox="0 0 600 314"
+                viewBox={`0 0 600 ${svgHeight}`}
                 className="ev-svg-map"
                 role="img"
-                aria-label="Sơ đồ phân khu 22 vị trí mặt bằng sự kiện IUH"
+                aria-label="Sơ đồ phân khu vị trí mặt bằng sự kiện theo dữ liệu bảng Excel"
               >
-                <rect x="0" y="0" width="600" height="314" rx="10" fill="#f8fafc" />
-                {clusterZones.map((zone) => {
-                  const hasPositionsInCat = EVENT_LOCATIONS.some(
+                <rect x="0" y="0" width="600" height={svgHeight} rx="10" fill="#f8fafc" />
+                {activeZones.map((zone) => {
+                  const posCount = EVENT_LOCATIONS.filter(
                     (l) => l.spaceCategory === catTab && l.cluster === zone.cluster
-                  );
-                  const active = selectedCluster === zone.cluster;
+                  ).length;
+                  const active = effectiveCluster === zone.cluster;
                   return (
                     <g
                       key={zone.cluster}
                       className="ev-svg-zone"
                       onClick={() => setSelectedCluster(zone.cluster)}
-                      style={{ cursor: 'pointer', opacity: hasPositionsInCat ? 1 : 0.48 }}
+                      style={{ cursor: 'pointer' }}
                     >
                       <rect
                         x={zone.x}
@@ -421,14 +440,14 @@ export function CampusVenueMapModal({
                         width={zone.w}
                         height={zone.h}
                         rx="8"
-                        fill={active ? '#21409a' : hasPositionsInCat ? '#ffffff' : '#f1f5f9'}
+                        fill={active ? '#21409a' : '#ffffff'}
                         stroke={active ? '#fdb924' : '#cbd5e1'}
                         strokeWidth={active ? '2.5' : '1.2'}
                       />
                       <text
                         x={zone.x + 12}
-                        y={zone.y + 28}
-                        fontSize="13"
+                        y={zone.y + 26}
+                        fontSize="12.5"
                         fontWeight="800"
                         fill={active ? '#ffffff' : '#1e3a8a'}
                       >
@@ -436,7 +455,7 @@ export function CampusVenueMapModal({
                       </text>
                       <text
                         x={zone.x + 12}
-                        y={zone.y + 46}
+                        y={zone.y + 44}
                         fontSize="10.5"
                         fill={active ? '#e2e8f0' : '#475569'}
                       >
@@ -444,18 +463,12 @@ export function CampusVenueMapModal({
                       </text>
                       <text
                         x={zone.x + 12}
-                        y={zone.y + zone.h - 14}
+                        y={zone.y + zone.h - 13}
                         fontSize="10"
                         fontWeight="700"
                         fill={active ? '#fdb924' : '#2563eb'}
                       >
-                        {hasPositionsInCat
-                          ? `${
-                              EVENT_LOCATIONS.filter(
-                                (l) => l.spaceCategory === catTab && l.cluster === zone.cluster
-                              ).length
-                            } điểm đặt`
-                          : 'Không bố trí loại này'}
+                        {`${posCount} điểm đặt`}
                       </text>
                     </g>
                   );
@@ -465,11 +478,7 @@ export function CampusVenueMapModal({
 
             <div className="ev-map-detail-panel">
               <div className="ev-map-detail-head">
-                <strong>
-                  {matchingLocations.length > 0
-                    ? `Vị trí tại ${selectedCluster}`
-                    : `Chưa có điểm ${catTab === 'backdrop' ? 'Backdrop' : 'Bàn/Booth'} tại ${selectedCluster} — Hiển thị toàn bộ nhóm:`}
-                </strong>
+                <strong>Vị trí tại {effectiveCluster}</strong>
               </div>
               <div className="ev-map-loc-list">
                 {shownLocations.map((loc) => (

@@ -24,6 +24,12 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-03] - BỔ SUNG CHÚ THÍCH NVD (CS NGUYỄN VĂN DUNG) & LỌC SƠ ĐỒ THEO TỪNG SHEET EXCEL
+- **Chú thích nhỏ dưới `NVD`** ([lib/event-booking-constants.ts](lib/event-booking-constants.ts), [app/su-kien/page.tsx](app/su-kien/page.tsx)): Thêm `CS Nguyễn Văn Dung` vào hàng chú thích nhỏ dưới nhóm cột `NVD` trên bảng lịch, danh mục vị trí `EVENT_LOCATIONS` và tab `Quy định & Biểu mẫu`, giữ nguyên ô con hàng 2 trống đúng theo file Excel gốc.
+- **Lọc khu vực Sơ đồ 22 vị trí đúng theo từng sheet Excel** ([app/components/EventSupportSystem.tsx](app/components/EventSupportSystem.tsx)): Khi xem `Bàn / Booth (12 vị trí)` chỉ hiển thị đúng 7 khu vực có trong sheet Đặt bàn (`NHÀ H`, `NHÀ D`, `NHÀ F`, `NHÀ VHSV`, `SỰ KIỆN`, `NVD`, `TRƯỚC/SAU NHÀ E`), loại bỏ `NHÀ B`, `NHÀ XE TRUNG TÂM` và toàn bộ nhãn `"Không bố trí loại này"`; khi chuyển sang `Backdrop (10 vị trí)` chỉ hiển thị 5 khu vực của sheet Đặt Backdrop.
+- **Khử mép 1px góc `THỜI GIAN` khi cuộn dọc** ([app/components/event-matrix.css](app/components/event-matrix.css)): Bổ sung `box-shadow: 0 -2px 0 #e2e8f0` trên `.evm-date-th`.
+- **Kiểm chứng**: `eslint`, `npm run build` (29/29 routes), `npx tsc --noEmit` đạt Exit Code `0`; kiểm tra trình duyệt (`1440×900`, `final_step_71.png`) xác nhận bảng `NVD / CS Nguyễn Văn Dung`, sơ đồ 7 khu vực Bàn/Booth & 5 khu vực Backdrop sạch hoàn toàn nhãn thừa, `0` console error, `0` lỗi HTTP `>= 400`.
+
 ### [2026-12-03] - ĐỒNG BỘ CHÚ THÍCH THEO EXCEL GỐC, HOVER CỤM CỘT & TINH GIẢN SƠ ĐỒ (/su-kien/)
 - **Chuẩn hóa 100% nhãn cột & danh mục 22 vị trí theo Excel gốc** ([lib/event-booking-constants.ts](lib/event-booking-constants.ts), [app/su-kien/page.tsx](app/su-kien/page.tsx)):
   - Sửa tiêu đề & cột bảng bám sát `Theo dõi đặt bàn IUH - năm 2025.xlsx`: giữ nguyên `SỰ KIỆN` -> `A7 | E4`, giữ `NVD` đúng nguyên bản (loại bỏ toàn bộ chữ tự suy diễn như `Đường Nguyễn Văn Dung`, `CS NV.Dung`, `Cơ sở 2`, `Sân A7/E4`, `Khu tập trung`), sửa `TRƯỚC/SAU NHÀ E (Booth 3x3m)` -> `Cạnh đầu thang cuốn`, `Nhà D / F` -> `Phía nhà VHSV`, và sửa tiêu đề trang thành `22 vị trí đặt Bàn, Booth & Backdrop tại IUH`.

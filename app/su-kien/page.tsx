@@ -1018,7 +1018,7 @@ function PublicEventsContent() {
                       <li>Nhà D (Phía nhà X, Phía nhà VHSV): tối đa 02 bàn (1,2 x 2m).</li>
                       <li>Nhà F (Phía nhà VHSV, Phía nhà C): tối đa 02 bàn (1,2 x 2m).</li>
                       <li>Nhà VHSV (Phía nhà D, Phía nhà F): tối đa 02 bàn (1,2 x 2m) hoặc 01 booth.</li>
-                      <li>Sự kiện (A7, E4), NVD và Trước/Sau Nhà E (Booth 3x3m — Cạnh đầu thang cuốn).</li>
+                      <li>Sự kiện (A7, E4), NVD (CS Nguyễn Văn Dung) và Trước/Sau Nhà E (Booth 3x3m — Cạnh đầu thang cuốn).</li>
                     </ul>
                     <p style={{ marginBottom: 4 }}>
                       <strong>2. Khu vực Đặt Backdrop (10 vị trí):</strong>
