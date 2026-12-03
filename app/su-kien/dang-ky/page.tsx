@@ -477,8 +477,7 @@ function RegistrationFormContent() {
                 <div style={{ marginTop: 4 }}>
                   Vị trí mặt bằng đã được giữ chỗ tạm thời. Quý đơn vị chỉ cần nhập{' '}
                   <strong>Số điện thoại đã đăng ký{submittedPhone ? ` (${submittedPhone})` : ''}</strong> vào
-                  ô tìm kiếm tại Cổng Lịch mặt bằng hoặc mục <strong>Các chức năng &rarr; Tra cứu hồ sơ</strong> để
-                  theo dõi 4 bước xử lý (Tiếp nhận &rarr; Phối hợp đơn vị &rarr; Trình BGH &rarr; Đã duyệt).
+                  ô tìm kiếm tại Cổng Lịch mặt bằng để theo dõi 4 bước xử lý (Tiếp nhận &rarr; Phối hợp đơn vị &rarr; Trình BGH &rarr; Đã duyệt).
                 </div>
               </div>
 

@@ -97,7 +97,7 @@ const ROUTE_GUIDES: Array<{ match: (path: string) => boolean; guide: RouteGuideS
       steps: [
         'Mặc định hiển thị Theo tháng; dùng nút Theo tháng / Theo tuần ngay trên thanh công cụ và chọn Bàn/Booth hoặc Backdrop.',
         'Nhập SĐT người đăng ký vào thanh Tìm kiếm để tra nhanh tiến trình xử lý hồ sơ, hoặc lọc theo tên đơn vị, vị trí.',
-        'Mở menu Các chức năng ở góc phải để truy cập Tra cứu hồ sơ, Quy định & Biểu mẫu hoặc Sơ đồ vị trí.',
+        'Bấm Quy định & Biểu mẫu hoặc Sơ đồ vị trí ở góc phải đầu trang để xem điều kiện và bản đồ vị trí.',
       ],
       tip: 'Bấm trực tiếp vào ô trống (+) trên bảng lịch để mở phiếu đăng ký điền sẵn đúng ngày & vị trí vừa chọn.',
     },

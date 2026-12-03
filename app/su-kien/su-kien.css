@@ -165,7 +165,7 @@
   flex-wrap: wrap;
 }
 
-/* Cụm nút đầu shell: Các chức năng (dropdown) + Đăng ký mặt bằng */
+/* Cụm nút đầu shell: 2 nút thao tác nhanh 1 chạm + CTA chính Đăng ký mặt bằng */
 .ev-shell-header-actions {
   display: flex;
   align-items: center;
@@ -173,128 +173,46 @@
   flex-shrink: 0;
 }
 
-.ev-func-wrap {
-  position: relative;
-  z-index: 95;
-}
-
-.ev-func-btn {
+.ev-header-ghost-btn {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 8px 13px;
-  min-height: 38px;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 11px;
+  min-height: 36px;
   border-radius: 6px;
-  border: 1px solid #cbd5e1;
-  background: #ffffff;
-  color: #1e293b;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #334155;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
 }
 
-.ev-func-btn:hover,
-.ev-func-btn.is-open {
-  border-color: #21409a;
-  background: #eff6ff;
-  color: #21409a;
-}
-
-.ev-func-chevron {
-  transition: transform 0.16s ease;
-}
-
-.ev-func-btn.is-open .ev-func-chevron {
-  transform: rotate(180deg);
-}
-
-.ev-func-menu {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  width: 298px;
-  padding: 6px;
-  border-radius: 8px;
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.15);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  z-index: 120;
-}
-
-.ev-func-item {
-  width: 100%;
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 9px 10px;
-  border: none;
-  border-radius: 6px;
-  background: transparent;
-  text-align: left;
-  cursor: pointer;
-  transition: background 0.12s ease;
-}
-
-.ev-func-item:hover {
-  background: #f1f5f9;
-}
-
-.ev-func-item.is-active {
-  background: #eff6ff;
-}
-
-.ev-func-item-icon {
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  color: #21409a;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.ev-header-ghost-btn svg {
+  color: #475569;
   flex-shrink: 0;
-  margin-top: 1px;
 }
 
-.ev-func-item.is-active .ev-func-item-icon {
-  background: #21409a;
-  border-color: #21409a;
-  color: #ffffff;
-}
-
-.ev-func-item-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.ev-func-item-title {
-  font-size: 13px;
-  font-weight: 700;
+.ev-header-ghost-btn:hover {
+  background: #f1f5f9;
   color: #0f172a;
 }
 
-.ev-func-item.is-active .ev-func-item-title {
+.ev-header-ghost-btn:hover svg {
   color: #21409a;
 }
 
-.ev-func-item-desc {
-  font-size: 11.5px;
-  color: #64748b;
-  line-height: 1.35;
+.ev-header-ghost-btn.is-active {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #21409a;
 }
 
-.ev-func-divider {
-  height: 1px;
-  background: #e2e8f0;
-  margin: 4px 6px;
+.ev-header-ghost-btn.is-active svg {
+  color: #21409a;
 }
 
 .ev-cmd-cta-gold {
@@ -1863,24 +1781,27 @@
 
   .ev-shell-header-actions {
     display: grid;
-    grid-template-columns: 1fr 1.25fr;
+    grid-template-columns: 1fr 1fr;
     gap: 8px;
     width: 100%;
   }
 
-  .ev-func-btn,
-  .ev-cmd-cta-gold {
+  .ev-header-ghost-btn {
     width: 100%;
-    justify-content: center;
-    padding: 8px 10px;
-    min-height: 40px;
-    font-size: 12.5px;
+    padding: 8px 6px;
+    min-height: 38px;
+    font-size: 12px;
+    border-color: #e2e8f0;
+    background: #f8fafc;
   }
 
-  .ev-func-menu {
-    left: 0;
-    right: auto;
-    width: min(320px, calc(100vw - 34px));
+  .ev-cmd-cta-gold {
+    grid-column: 1 / -1;
+    width: 100%;
+    justify-content: center;
+    padding: 8px 12px;
+    min-height: 40px;
+    font-size: 13px;
   }
 
   .ev-btn,

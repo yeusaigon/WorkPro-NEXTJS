@@ -24,6 +24,12 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-03] - BỎ DROPDOWN CÁC CHỨC NĂNG, ĐẶT 2 NÚT 1-CHẠM TRỰC TIẾP (PHƯƠNG ÁN B)
+- **Thay thế dropdown `Các chức năng` bằng 2 nút ghost mở nhanh 1 chạm** ([app/su-kien/page.tsx](app/su-kien/page.tsx), [app/su-kien/su-kien.css](app/su-kien/su-kien.css)):
+  - Gỡ bỏ menu dropdown `Các chức năng`, đặt trực tiếp `Quy định & Biểu mẫu` và `Sơ đồ vị trí` (`.ev-header-ghost-btn`) ngay trước nút vàng `+ Đăng ký mặt bằng` ở góc phải đầu trang; trên Mobile (`<= 640px`) 2 nút phụ xếp hàng ngang `1fr 1fr`, nút `+ Đăng ký mặt bằng` full-width bên dưới.
+  - Đồng bộ hướng dẫn tại [app/components/AppNotificationProvider.tsx](app/components/AppNotificationProvider.tsx) và màn hình hoàn tất [app/su-kien/dang-ky/page.tsx](app/su-kien/dang-ky/page.tsx).
+- **Kiểm chứng**: `eslint`, `npm run build` (29/29 routes), `npx tsc --noEmit` đạt Exit Code `0`; trình duyệt Desktop (`1440×900`, `final_step_92.png`) và Mobile (`390×844`) xác nhận bố cục không tràn ngang, `0` console error, `0` lỗi HTTP `>= 400`.
+
 ### [2026-12-03] - CỐ ĐỊNH CHIỀU CAO MODAL SƠ ĐỒ 22 VỊ TRÍ & GỌN MENU CÁC CHỨC NĂNG
 - **Cố định chiều cao modal Sơ đồ vị trí** ([EventSupportSystem.tsx](app/components/EventSupportSystem.tsx), [su-kien.css](app/su-kien/su-kien.css)):
   - Chuẩn hóa `viewBox` cố định `600×296` cho cả 2 tab `Bàn / Booth` và `Backdrop`, khóa chiều cao `.ev-modal-map .ev-map-grid` (`266px` trên Desktop, cuộn nội bộ `.ev-map-loc-list` ở bảng chi tiết bên phải; `210px` bảng chi tiết trên Mobile) giúp chuyển đổi qua lại không nhảy chiều cao (`0px` chênh lệch).
