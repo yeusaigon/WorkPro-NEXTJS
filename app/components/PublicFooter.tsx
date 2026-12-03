@@ -79,11 +79,11 @@ export default function PublicFooter() {
               </li>
               <li>
                 <a
-                  href="https://anhtotnghiep.iuh.link/tracuuanh"
+                  href="https://icc.iuh.edu.vn/web/he-thong-nhan-dien-thuong-hieu/"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Tra cứu Ảnh Tốt nghiệp
+                  Bộ nhận diện
                 </a>
               </li>
             </ul>
