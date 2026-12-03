@@ -1,13 +1,12 @@
 /* ══════════════════════════════════════════════════════════════════════
-   ADMIN SIDEBAR & SHELL - MODERN COBALT STUDIO (ICC WORKFLOW)
-   Mô phỏng màu sắc và ánh sáng 3D Studio từ ảnh nền pic.jpeg
+   ADMIN SIDEBAR & SHELL - IUH EXECUTIVE WORKSPACE (QĐ 3186 Navy + Gold)
    ══════════════════════════════════════════════════════════════════════ */
 
 .admin-shell {
   min-height: 100vh;
   display: grid;
-  grid-template-columns: 290px minmax(0, 1fr);
-  background: #f8fafc;
+  grid-template-columns: 272px minmax(0, 1fr);
+  background: #f4f7fb;
 }
 
 .admin-mobile-menu-button,
@@ -23,15 +22,8 @@
   top: 0;
   z-index: 50;
   height: 100vh;
-  background-color: #0256c7;
-  background-image:
-    linear-gradient(180deg, rgba(3, 70, 175, 0.4) 0%, rgba(2, 86, 199, 0.15) 50%, rgba(1, 55, 145, 0.55) 100%),
-    url('/sidebar-bg.jpg');
-  background-size: cover;
-  background-position: center top;
-  background-repeat: no-repeat;
-  border-right: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 4px 0 28px rgba(2, 35, 105, 0.16);
+  background: linear-gradient(180deg, #21409a 0%, #162c6e 100%);
+  border-right: 3px solid #fdb924;
   color: #ffffff;
 }
 
@@ -57,7 +49,7 @@
   align-items: center;
   gap: 10px;
   text-decoration: none;
-  border-radius: 12px;
+  border-radius: 6px;
   padding: 4px 6px;
   transition: background 140ms ease;
 }
@@ -67,14 +59,13 @@
 }
 
 .admin-sidebar-brand-mark {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
   display: grid;
   place-items: center;
   background: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.4);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
   flex-shrink: 0;
 }
 
@@ -83,11 +74,11 @@
 }
 
 .admin-sidebar-brand-title {
-  font-size: 16.5px;
-  font-weight: 800;
+  font-family: var(--font-display, var(--font-sans, sans-serif));
+  font-size: 15.5px;
+  font-weight: 700;
   color: #ffffff;
-  letter-spacing: -0.01em;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  letter-spacing: 0.01em;
 }
 
 .admin-mobile-close-button {
@@ -195,20 +186,20 @@
 .admin-nav-item {
   display: inline-flex;
   align-items: center;
-  gap: 14px;
-  min-height: 48px;
-  padding: 0 14px;
-  border-radius: 12px;
-  color: rgba(255, 255, 255, 0.92);
+  gap: 12px;
+  min-height: 42px;
+  padding: 0 12px;
+  border-radius: 6px;
+  color: rgba(255, 255, 255, 0.9);
   font-weight: 600;
-  font-size: 14.5px;
+  font-size: 13.5px;
   position: relative;
-  transition: all 160ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 150ms ease, color 150ms ease;
 }
 
 .admin-nav-item svg {
-  width: 22px;
-  height: 22px;
+  width: 19px;
+  height: 19px;
   flex-shrink: 0;
   stroke: currentColor;
 }
@@ -262,9 +253,9 @@
 }
 
 .admin-nav-item.active .admin-nav-pill-dev {
-  background: rgba(2, 86, 199, 0.08);
-  border-color: rgba(2, 86, 199, 0.2);
-  color: #0256c7;
+  background: #eef2ff;
+  border-color: #c7d2fe;
+  color: #21409a;
 }
 
 @keyframes badge-pop-in {
@@ -273,24 +264,23 @@
 }
 
 .admin-nav-item:hover {
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.11);
   color: #ffffff;
-  backdrop-filter: blur(8px);
 }
 
 .admin-nav-item.active {
-  color: #0256c7;
+  color: #21409a;
   background: #ffffff;
   font-weight: 700;
-  box-shadow: 0 6px 20px rgba(0, 20, 70, 0.25);
+  box-shadow: inset 4px 0 0 #fdb924, 0 4px 12px rgba(10, 22, 58, 0.16);
 }
 
 .admin-nav-item.active svg {
-  color: #0256c7;
+  color: #21409a;
 }
 
 .admin-nav-item.active .admin-nav-badge {
-  background: #ef4444;
+  background: #dc2626;
   color: #ffffff;
 }
 
@@ -298,14 +288,11 @@
 
 .admin-sidebar-bottom {
   display: grid;
-  gap: 10px;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.12);
+  gap: 8px;
+  padding: 11px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
   border: 1px solid rgba(255, 255, 255, 0.18);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 4px 16px rgba(0, 20, 60, 0.12);
   flex-shrink: 0;
 }
 
@@ -429,13 +416,13 @@
   .admin-sidebar {
     position: fixed;
     inset: 0 auto 0 0;
-    width: min(290px, 86vw);
+    width: min(280px, 86vw);
     height: 100dvh;
     z-index: 55;
     transform: translateX(-102%);
     transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
     box-shadow: 0 24px 60px rgba(2, 35, 105, 0.35);
-    border-radius: 0 22px 22px 0;
+    border-radius: 0 12px 12px 0;
     overflow: hidden;
   }
   .admin-sidebar.open { transform: translateX(0); }
@@ -552,11 +539,73 @@
   }
 }
 
-/* ─── Notification Bell Bar (/admin/) ─── */
+/* ─── Top Executive Bar & Notification Bell (/admin/) ─── */
 .admin-bell-bar {
   display: flex;
-  justify-content: flex-end;
-  padding: 12px 24px 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 24px;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.admin-topbar-context {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.admin-topbar-badge {
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: #eef2ff;
+  color: #21409a;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.admin-topbar-title {
+  margin: 0;
+  font-family: var(--font-display, var(--font-sans, sans-serif));
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.admin-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-topbar-link {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.admin-topbar-link:hover {
+  background: #f8fafc;
+  border-color: #21409a;
+  color: #21409a;
 }
 
 .admin-bell-wrap {

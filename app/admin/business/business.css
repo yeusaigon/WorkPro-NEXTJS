@@ -26,9 +26,10 @@
 
 .biz-title-group h1 {
   margin: 0;
+  font-family: var(--font-display, var(--font-sans, sans-serif));
   font-size: 19px;
   font-weight: 700;
-  color: #0f172a;
+  color: #21409a;
 }
 
 .biz-subtitle-pill {
@@ -79,14 +80,14 @@
 }
 
 .biz-btn-primary {
-  background: #2563eb;
-  border-color: #2563eb;
+  background: #21409a;
+  border-color: #21409a;
   color: #ffffff;
 }
 
 .biz-btn-primary:hover:not(:disabled) {
-  background: #1d4ed8;
-  border-color: #1d4ed8;
+  background: #162c6e;
+  border-color: #162c6e;
   color: #ffffff;
 }
 

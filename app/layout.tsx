@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter } from 'next/font/google';
+import { Bai_Jamjuree, Inter } from 'next/font/google';
 import './globals.css';
 import './components/shared.css';
 import SwRegister from './sw-register';
@@ -10,9 +10,17 @@ const inter = Inter({
   variable: '--font-sans',
 });
 
+const baiJamjuree = Bai_Jamjuree({
+  subsets: ['latin', 'vietnamese'],
+  weight: ['500', '600', '700'],
+  display: 'swap',
+  variable: '--font-display',
+});
+
 export const metadata: Metadata = {
-  title: 'ICC WorkFlow - Quản trị Tác nghiệp & Báo cáo số ICC IUH',
-  description: 'Hệ thống quản trị tác nghiệp, lịch công tác và xuất báo cáo tự động chuẩn hành chính - Trung tâm Thông tin - Truyền thông (ICC), Trường ĐH Công nghiệp TP.HCM.',
+  title: 'ICC IUH Portal 2027 - Cổng Điều phối Sự kiện & Truyền thông Số',
+  description:
+    'Cổng dịch vụ tra cứu mặt bằng sự kiện, tiếp nhận hồ sơ doanh nghiệp và tài nguyên truyền thông số - Trung tâm Thông tin - Truyền thông (ICC), Trường Đại học Công nghiệp Thành phố Hồ Chí Minh (IUH).',
   manifest: '/manifest.json',
   icons: {
     icon: '/logo.svg',
@@ -21,7 +29,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#1B365D',
+  themeColor: '#21409A',
 };
 
 export default function RootLayout({
@@ -30,7 +38,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="vi" data-scroll-behavior="smooth" className={inter.variable} suppressHydrationWarning>
+    <html
+      lang="vi"
+      data-scroll-behavior="smooth"
+      className={`${inter.variable} ${baiJamjuree.variable}`}
+      suppressHydrationWarning
+    >
       <body className={inter.className} suppressHydrationWarning>
         <SwRegister />
         {children}

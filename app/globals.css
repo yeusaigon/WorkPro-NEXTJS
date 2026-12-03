@@ -3,23 +3,37 @@
 @tailwind utilities;
 
 /* ══════════════════════════════════════════════════════════════════════
-   DESIGN TOKENS – CSS custom properties for consistent theming
+   DESIGN TOKENS – IUH Brand Guidelines 2025 (QD 3186) & ICC Portal 2027
+   Radius Hierarchy: 12px (frame) / 8px (card) / 6px (control) / 4px (badge) / 0px (flush)
    ══════════════════════════════════════════════════════════════════════ */
 
 :root {
-  --bg: #f1f5f9;
-  --card: rgba(255, 255, 255, 0.86);
+  --iuh-navy: #21409a;
+  --iuh-navy-deep: #162c6e;
+  --iuh-navy-ink: #0f2156;
+  --iuh-gold: #fdb924;
+  --iuh-gold-soft: #ffe293;
+  --iuh-sky: #8ed8f8;
+  --iuh-green: #75c7a3;
+
+  --wp-radius-frame: 12px;
+  --wp-radius-card: 8px;
+  --wp-radius-control: 6px;
+  --wp-radius-badge: 4px;
+
+  --bg: #f4f7fb;
+  --card: #ffffff;
   --card-solid: #ffffff;
   --text: #0f172a;
   --muted: #475569;
-  --primary: #2563eb;
-  --primary-light: #3b82f6;
-  --primary-dark: #1d4ed8;
-  --primary-bg: #eff6ff;
-  --border: rgba(148, 163, 184, 0.2);
-  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
-  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
-  --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.12);
+  --primary: #21409a;
+  --primary-light: #2d55c4;
+  --primary-dark: #162c6e;
+  --primary-bg: #eef2ff;
+  --border: #e2e8f0;
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.07);
+  --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.09);
 
   /* Animation curves */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -27,7 +41,7 @@
   --ease-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
   --duration-fast: 140ms;
   --duration-normal: 200ms;
-  --duration-slow: 300ms;
+  --duration-slow: 280ms;
 }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -50,13 +64,17 @@ html,
 body {
   margin: 0;
   min-height: 100%;
-  background: linear-gradient(180deg, #f8fafc 0%, #eef6fb 100%);
+  background: #f8fafc;
   color: var(--text);
   font-family: var(--font-sans, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
   /* Font rendering optimizations */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+}
+
+.font-display {
+  font-family: var(--font-display, var(--font-sans, 'Bai Jamjuree', 'Inter', sans-serif));
 }
 
 a {
@@ -310,10 +328,10 @@ svg {
 .stat-card,
 .login-card,
 .admin-card {
-  border-radius: 24px;
+  border-radius: 8px;
   background: var(--card-solid);
-  border: 1px solid rgba(148, 163, 184, 0.16);
-  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
 }
 
 .feature-card {

@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import EventScheduleMatrix, { type MatrixPeriodMode } from '@/app/components/EventScheduleMatrix';
+import PublicHeader from '@/app/components/PublicHeader';
+import PublicFooter from '@/app/components/PublicFooter';
 import {
   ICC_EVENT_DRIVE_FOLDER_URL,
   ICC_REGULATION_PDF_URL,
@@ -128,41 +130,7 @@ function PublicEventsContent() {
 
   return (
     <div className="ev-page">
-      <header className="ev-topbar">
-        <div className="ev-topbar-inner">
-          <div className="ev-brand">
-            <div className="ev-brand-badge" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <rect x="3" y="4" width="18" height="18" rx="2" />
-                <line x1="16" y1="2" x2="16" y2="6" />
-                <line x1="8" y1="2" x2="8" y2="6" />
-                <line x1="3" y1="10" x2="21" y2="10" />
-              </svg>
-            </div>
-            <div>
-              <p className="ev-brand-title">CỔNG LỊCH &amp; ĐĂNG KÝ SỰ KIỆN DOANH NGHIỆP — IUH</p>
-              <p className="ev-brand-sub">Trung tâm Thông tin - Truyền thông (ICC) | Quy chế 919/QĐ-ĐHCN</p>
-            </div>
-          </div>
-
-          <div className="ev-topbar-actions">
-            <a
-              href={ICC_EVENT_DRIVE_FOLDER_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ev-top-link"
-            >
-              Kho Hồ sơ mẫu (Drive)
-            </a>
-            <Link href="/" className="ev-top-link">
-              Về ICC WorkFlow
-            </Link>
-            <Link href="/su-kien/dang-ky/" className="ev-top-cta">
-              Đăng ký đặt mặt bằng
-            </Link>
-          </div>
-        </div>
-      </header>
+      <PublicHeader />
 
       <main className="ev-container">
         <div className="ev-shell">
@@ -170,12 +138,22 @@ function PublicEventsContent() {
             <div>
               <h1 className="ev-page-title">Theo dõi Lịch Mặt bằng Bàn / Booth &amp; Backdrop</h1>
               <p className="ev-page-sub">
-                Tra cứu trực tuyến tình trạng trống theo từng cột địa điểm tại Trường ĐH Công nghiệp TP.HCM trước khi nộp hồ sơ.
+                Trung tâm Thông tin - Truyền thông (ICC) · Tra cứu trực tuyến tình trạng trống theo cột địa điểm (Quy chế 919/QĐ-ĐHCN) trước khi nộp hồ sơ.
               </p>
             </div>
-            <Link href="/su-kien/dang-ky/" className="ev-btn ev-btn-primary">
-              Tạo phiếu đăng ký mới
-            </Link>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <a
+                href={ICC_EVENT_DRIVE_FOLDER_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ev-btn"
+              >
+                Kho Hồ sơ mẫu (Drive)
+              </a>
+              <Link href="/su-kien/dang-ky/" className="ev-btn ev-btn-primary">
+                Tạo phiếu đăng ký mới
+              </Link>
+            </div>
           </div>
 
           <div className="ev-tabs" role="tablist">
@@ -485,6 +463,8 @@ function PublicEventsContent() {
           </div>
         </div>
       )}
+
+      <PublicFooter />
     </div>
   );
 }

@@ -6,6 +6,8 @@ import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import MathCaptcha, { type MathCaptchaRef } from '@/app/components/MathCaptcha';
 import RevealSection from '@/app/components/RevealSection';
+import PublicHeader from '@/app/components/PublicHeader';
+import PublicFooter from '@/app/components/PublicFooter';
 import {
   DEFAULT_EVENT_NOTIFICATION_CONFIG,
   EVENT_LOCATIONS,
@@ -435,18 +437,18 @@ function RegistrationFormContent() {
   if (submittedRef) {
     return (
       <div className="ev-page">
-        <header className="ev-topbar">
-          <div className="ev-topbar-inner">
-            <div className="ev-brand">
-              <p className="ev-brand-title">TIẾP NHẬN HỒ SƠ SỰ KIỆN THÀNH CÔNG</p>
-            </div>
-            <Link href="/su-kien/" className="ev-top-link">
-              Về Bảng lịch mặt bằng
-            </Link>
-          </div>
-        </header>
+        <PublicHeader />
         <main className="ev-container">
           <div className="ev-shell" style={{ maxWidth: 680, margin: '20px auto' }}>
+            <div className="ev-shell-header">
+              <div>
+                <h1 className="ev-page-title">Tiếp nhận Hồ sơ Sự kiện Thành công</h1>
+                <p className="ev-page-sub">Quy chế 919/QĐ-ĐHCN · Trung tâm Thông tin - Truyền thông (ICC)</p>
+              </div>
+              <Link href="/su-kien/" className="ev-btn">
+                Về Bảng lịch mặt bằng
+              </Link>
+            </div>
             <div className="ev-body">
               <div className="ev-alert ev-alert-success">
                 <strong>Đăng ký giữ chỗ &amp; nộp hồ sơ thành công.</strong>
@@ -480,32 +482,29 @@ function RegistrationFormContent() {
             </div>
           </div>
         </main>
+        <PublicFooter />
       </div>
     );
   }
 
   return (
     <div className="ev-page">
-      <header className="ev-topbar">
-        <div className="ev-topbar-inner">
-          <div className="ev-brand">
+      <PublicHeader />
+
+      <main className="ev-container">
+        <div className="ev-shell" style={{ marginBottom: 16 }}>
+          <div className="ev-shell-header">
             <div>
-              <p className="ev-brand-title">PHIẾU ĐĂNG KÝ TỔ CHỨC SỰ KIỆN &amp; ĐẶT MẶT BẰNG IUH</p>
-              <p className="ev-brand-sub">Tiếp nhận trực tuyến theo Quyết định 919/QĐ-ĐHCN</p>
+              <h1 className="ev-page-title">Phiếu Đăng ký Tổ chức Sự kiện &amp; Đặt Mặt bằng IUH</h1>
+              <p className="ev-page-sub">
+                Tiếp nhận trực tuyến theo Quyết định 919/QĐ-ĐHCN · Trung tâm Thông tin - Truyền thông (ICC)
+              </p>
             </div>
-          </div>
-          <div className="ev-topbar-actions">
-            <Link href="/su-kien/" className="ev-top-link">
+            <Link href="/su-kien/" className="ev-btn">
               Xem Bảng lịch trống
-            </Link>
-            <Link href="/" className="ev-top-link">
-              Về ICC WorkFlow
             </Link>
           </div>
         </div>
-      </header>
-
-      <main className="ev-container">
         <form onSubmit={handleReviewBeforeSubmit} noValidate>
           <input
             type="text"
@@ -1380,6 +1379,8 @@ function RegistrationFormContent() {
           </div>
         </div>
       )}
+
+      <PublicFooter />
     </div>
   );
 }

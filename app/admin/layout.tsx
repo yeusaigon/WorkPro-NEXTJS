@@ -527,50 +527,65 @@ export default function AdminLayout({
 
       <div className="admin-workspace">
         <div className="admin-bell-bar">
-          <div className="admin-bell-wrap" ref={desktopBellRef}>
-            <button
-              type="button"
-              className="admin-bell-btn"
-              onClick={() => setBellOpen((v) => !v)}
-              aria-expanded={bellOpen}
-              aria-label="Thông báo đăng ký sự kiện"
-            >
-              <BellIcon />
-              <span>Hồ sơ sự kiện mới</span>
-              {pendingEvents.length > 0 && (
-                <span className="admin-bell-count">{pendingEvents.length}</span>
+          <div className="admin-topbar-context">
+            <span className="admin-topbar-badge">ICC IUH</span>
+            <span className="admin-topbar-title">
+              {pageTitle || 'Điều hành Tác nghiệp & Truyền thông'}
+            </span>
+          </div>
+
+          <div className="admin-topbar-actions">
+            <Link href="/" className="admin-topbar-link">
+              Trang chủ công khai
+            </Link>
+            <Link href="/su-kien/" className="admin-topbar-link">
+              Lịch mặt bằng
+            </Link>
+            <div className="admin-bell-wrap" ref={desktopBellRef}>
+              <button
+                type="button"
+                className="admin-bell-btn"
+                onClick={() => setBellOpen((v) => !v)}
+                aria-expanded={bellOpen}
+                aria-label="Thông báo đăng ký sự kiện"
+              >
+                <BellIcon />
+                <span>Hồ sơ sự kiện mới</span>
+                {pendingEvents.length > 0 && (
+                  <span className="admin-bell-count">{pendingEvents.length}</span>
+                )}
+              </button>
+              {bellOpen && (
+                <div className="admin-bell-dropdown">
+                  <div className="admin-bell-drop-head">
+                    <span>Hồ sơ doanh nghiệp chờ xử lý ({pendingEvents.length})</span>
+                    <Link href="/admin/business/" onClick={() => setBellOpen(false)} style={{ color: '#21409a' }}>
+                      Mở quản lý
+                    </Link>
+                  </div>
+                  <div className="admin-bell-drop-list">
+                    {pendingEvents.length === 0 ? (
+                      <div className="admin-bell-drop-empty">Không có hồ sơ sự kiện nào đang chờ xử lý.</div>
+                    ) : (
+                      pendingEvents.map((ev) => (
+                        <Link
+                          key={ev.id}
+                          href={`/admin/business/?ref=${encodeURIComponent(ev.refCode)}`}
+                          className="admin-bell-drop-item"
+                          onClick={() => setBellOpen(false)}
+                        >
+                          <div style={{ fontWeight: 700, color: '#0f172a' }}>{ev.companyName}</div>
+                          <div style={{ color: '#475569', marginTop: 2 }}>{ev.eventTitle}</div>
+                          <div style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>
+                            {ev.refCode} | {formatDisplayDate(ev.date)}
+                          </div>
+                        </Link>
+                      ))
+                    )}
+                  </div>
+                </div>
               )}
-            </button>
-            {bellOpen && (
-              <div className="admin-bell-dropdown">
-                <div className="admin-bell-drop-head">
-                  <span>Hồ sơ doanh nghiệp chờ xử lý ({pendingEvents.length})</span>
-                  <Link href="/admin/business/" onClick={() => setBellOpen(false)} style={{ color: '#2563eb' }}>
-                    Mở quản lý
-                  </Link>
-                </div>
-                <div className="admin-bell-drop-list">
-                  {pendingEvents.length === 0 ? (
-                    <div className="admin-bell-drop-empty">Không có hồ sơ sự kiện nào đang chờ xử lý.</div>
-                  ) : (
-                    pendingEvents.map((ev) => (
-                      <Link
-                        key={ev.id}
-                        href={`/admin/business/?ref=${encodeURIComponent(ev.refCode)}`}
-                        className="admin-bell-drop-item"
-                        onClick={() => setBellOpen(false)}
-                      >
-                        <div style={{ fontWeight: 700, color: '#0f172a' }}>{ev.companyName}</div>
-                        <div style={{ color: '#475569', marginTop: 2 }}>{ev.eventTitle}</div>
-                        <div style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>
-                          {ev.refCode} | {formatDisplayDate(ev.date)}
-                        </div>
-                      </Link>
-                    ))
-                  )}
-                </div>
-              </div>
-            )}
+            </div>
           </div>
         </div>
 

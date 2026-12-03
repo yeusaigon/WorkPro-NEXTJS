@@ -470,23 +470,24 @@ export default function IccGateLoginPage() {
           gap: 14px;
         }
         .gate-card {
-          background: rgba(255, 255, 255, 0.96);
+          background: #ffffff;
           border: 1px solid #e2e8f0;
-          border-radius: 24px;
-          padding: 32px 28px 26px;
-          box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+          border-top: 3px solid #fdb924;
+          border-radius: 12px;
+          padding: 28px 26px 24px;
+          box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
         }
         .gate-brand {
           display: flex;
           align-items: center;
           gap: 14px;
-          margin-bottom: 24px;
+          margin-bottom: 22px;
         }
         .gate-logo-box {
-          width: 52px;
-          height: 52px;
-          border-radius: 14px;
-          background: #eff6ff;
+          width: 50px;
+          height: 50px;
+          border-radius: 8px;
+          background: #eef2ff;
           border: 1px solid #dbeafe;
           display: flex;
           align-items: center;
@@ -511,13 +512,14 @@ export default function IccGateLoginPage() {
           font-size: 10.5px;
           font-weight: 700;
           letter-spacing: 0.05em;
-          color: #0051b3;
+          color: #21409a;
         }
         .gate-title {
           margin: 0;
-          font-size: 21px;
+          font-family: var(--font-display, var(--font-sans, sans-serif));
+          font-size: 20px;
           font-weight: 700;
-          letter-spacing: -0.02em;
+          letter-spacing: -0.01em;
           color: #0f172a;
           line-height: 1.2;
         }
@@ -531,8 +533,8 @@ export default function IccGateLoginPage() {
           display: flex;
           align-items: flex-start;
           gap: 9px;
-          padding: 11px 13px;
-          border-radius: 12px;
+          padding: 10px 12px;
+          border-radius: 8px;
           font-size: 13px;
           line-height: 1.45;
           margin-bottom: 18px;
@@ -574,7 +576,7 @@ export default function IccGateLoginPage() {
           padding: 0;
           font-size: 12.5px;
           font-weight: 600;
-          color: #0051b3;
+          color: #21409a;
           cursor: pointer;
         }
         .gate-forgot-btn:hover:not(:disabled) {
@@ -597,9 +599,9 @@ export default function IccGateLoginPage() {
         }
         .gate-input {
           width: 100%;
-          height: 44px;
-          padding: 0 14px 0 40px;
-          border-radius: 12px;
+          height: 42px;
+          padding: 0 12px 0 40px;
+          border-radius: 6px;
           border: 1px solid #cbd5e1;
           background: #f8fafc;
           font-size: 14px;
@@ -612,12 +614,12 @@ export default function IccGateLoginPage() {
         }
         .gate-input:focus {
           background: #ffffff;
-          border-color: #0051b3;
-          box-shadow: 0 0 0 3px rgba(0, 81, 179, 0.12);
+          border-color: #21409a;
+          box-shadow: 0 0 0 3px rgba(33, 64, 154, 0.12);
         }
         .gate-eye-btn {
           position: absolute;
-          right: 10px;
+          right: 8px;
           width: 30px;
           height: 30px;
           display: inline-flex;
@@ -626,7 +628,7 @@ export default function IccGateLoginPage() {
           border: none;
           background: transparent;
           color: #64748b;
-          border-radius: 8px;
+          border-radius: 6px;
           cursor: pointer;
         }
         .gate-eye-btn:hover {
@@ -635,25 +637,24 @@ export default function IccGateLoginPage() {
         }
         .gate-submit-btn {
           margin-top: 4px;
-          height: 46px;
+          height: 44px;
           width: 100%;
           border: none;
-          border-radius: 12px;
-          background: linear-gradient(135deg, #0051b3 0%, #0066cc 100%);
+          border-radius: 6px;
+          background: #21409a;
           color: #ffffff;
+          font-family: var(--font-display, var(--font-sans, sans-serif));
           font-size: 14.5px;
-          font-weight: 600;
+          font-weight: 700;
           display: inline-flex;
           align-items: center;
           justify-content: center;
           gap: 8px;
           cursor: pointer;
-          box-shadow: 0 8px 18px rgba(0, 81, 179, 0.22);
-          transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+          transition: background-color 0.15s ease, opacity 0.15s ease;
         }
         .gate-submit-btn:hover:not(:disabled) {
-          transform: translateY(-1px);
-          box-shadow: 0 10px 22px rgba(0, 81, 179, 0.28);
+          background: #162c6e;
         }
         .gate-submit-btn:disabled {
           opacity: 0.65;
@@ -683,8 +684,8 @@ export default function IccGateLoginPage() {
         }
         .gate-google-btn {
           width: 100%;
-          height: 42px;
-          border-radius: 12px;
+          height: 40px;
+          border-radius: 6px;
           border: 1px solid #cbd5e1;
           background: #ffffff;
           color: #334155;
@@ -724,8 +725,8 @@ export default function IccGateLoginPage() {
         }
         @media (max-width: 480px) {
           .gate-card {
-            padding: 26px 20px 22px;
-            border-radius: 20px;
+            padding: 24px 18px 20px;
+            border-radius: 12px;
           }
         }
       `}</style>
