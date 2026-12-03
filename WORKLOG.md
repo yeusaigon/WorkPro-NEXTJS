@@ -24,6 +24,19 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-03] - TỐI ƯU TOÀN DIỆN `/su-kien/`, HỆ THỐNG THÔNG BÁO HỖ TRỢ & SƠ ĐỒ 22 VỊ TRÍ
+- **Khắc phục lỗi bố cục, hiển thị & z-index trên `/su-kien/`** ([page.tsx](app/su-kien/page.tsx), [su-kien.css](app/su-kien/su-kien.css), [EventScheduleMatrix.tsx](app/components/EventScheduleMatrix.tsx), [event-matrix.css](app/components/event-matrix.css), [public-shell.css](app/components/public-shell.css)):
+  - Mở rộng `.ev-container` lên `1320px` và tối ưu chiều rộng cột bảng ma trận (`.evm-table { min-width: 1060px }`), giúp toàn bộ 12 cột **Đặt Bàn / Booth** (tới cột cuối `NHÀ E — Đầu thang cuốn`) hiển thị trọn vẹn trên Desktop `1440px` không bị cắt.
+  - Sửa ngắt chữ giữa từ (`word-break: normal; overflow-wrap: break-word`) và cố định badge `Hôm nay` một dòng (`white-space: nowrap`).
+  - Sửa `.ev-modal-backdrop` lên `z-index: 1150` (trên `.iuh-site-header` `z-index: 1000`), nâng độ mờ đục kính header lên `rgba(255, 255, 255, 0.92)`, bổ sung `role="dialog"`, `aria-modal="true"`, đóng bằng phím `Escape` và loại bỏ nút `Đóng` trùng lặp.
+  - Trên Mobile `<= 640px`, chuyển `.ev-tabs` sang lưới 3 cột hiển thị đủ cả 3 tab cùng lúc (`Lịch mặt bằng`, `Tra cứu hồ sơ`, `Quy định & Biểu mẫu`) với nút chạm tối thiểu `36–40px`; thêm nút `Quay lại Lịch mặt bằng` ở [dang-ky/page.tsx](app/su-kien/dang-ky/page.tsx).
+- **Xây dựng Hệ thống Thông báo Hỗ trợ Toàn diện & Sơ đồ 22 vị trí** ([EventSupportSystem.tsx](app/components/EventSupportSystem.tsx)):
+  - **Smart Contextual Banner**: Tự phát hiện kỳ đang xem trống lịch khi tương lai có sự kiện và cung cấp nút 1 chạm **`Đến sự kiện gần nhất`**.
+  - **Thanh Hỗ trợ & Mốc 10 ngày (`ev-assist-strip`)**: Tự động tính ngày tổ chức hợp lệ sớm nhất theo quy tắc 10 ngày làm việc, gắn nút mở Sơ đồ, Quy định, Hotline ICC (`getEventNotificationConfig`) và nút `Thu gọn`.
+  - **`ActionToastBar`**: Thông báo toast phản hồi tức thì cho mọi thao tác sao chép, nhảy tuần, lọc khu vực và đặt lại bộ lọc.
+  - **`CampusVenueMapModal`**: Sơ đồ SVG phân khu khuôn viên IUH kết hợp ảnh `/brand/iuh-campus-pano.webp`, hỗ trợ lọc lịch 1 chạm và đặt chỗ 1 chạm cho 22 vị trí.
+  - **Nâng cấp Danh sách, Modal & Tab Tra cứu**: Cho phép bấm mở Modal chi tiết ngay từ thẻ `Danh sách sự kiện`; bổ sung bộ lọc trạng thái (`Đã duyệt`, `Chờ duyệt / Trình BGH`, `Nghỉ lễ / Khóa`) + `Đặt lại lọc`; hỗ trợ tra cứu tức thì mã `ICC-SK-...`, `GS-...` hoặc tên đơn vị kèm `LookupProgressCard` Stepper 4 bước; thêm Modal `Chọn vị trí ngày ...` cho thao tác `+ Đặt lịch ngày này` trên Mobile.
+
 ### [2026-12-03] - CHUẨN HÓA ĐỒNG BỘ LIÊN KẾT THAO TÁC DƯỚI CÁC KHỐI NỘI DUNG TRANG CHỦ
 - **Thống nhất vị trí thanh thao tác (`.iuh-section-footer`)**:
   - Chuyển toàn bộ liên kết/nút hành động và thông tin đồng bộ từ thanh tiêu đề `.iuh-section-head` xuống bên dưới từng khối nội dung (`Khai thác hình ảnh`, `Sự kiện hôm nay`, `Lịch mặt bằng`) trong [`app/page.tsx`](app/page.tsx) và [`app/page.css`](app/page.css), giúp dải tiêu đề đầu khối đồng nhất và thoáng mắt hơn trên cả Desktop và Mobile (`justify-content: flex-start` trên mobile).

@@ -131,7 +131,7 @@
 
 .evm-table {
   width: 100%;
-  min-width: 980px;
+  min-width: 1060px;
   border-collapse: collapse;
   font-size: 12px;
 }
@@ -139,7 +139,7 @@
 .evm-table th,
 .evm-table td {
   border: 1px solid #e2e8f0;
-  padding: 5px 6px;
+  padding: 5px 5px;
   vertical-align: top;
 }
 
@@ -157,13 +157,13 @@
   top: 41px;
   background: #f8fafc;
   color: #334155;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
 }
 
 .evm-date-th {
-  width: 140px;
-  min-width: 130px;
+  width: 124px;
+  min-width: 118px;
   left: 0;
   z-index: 5 !important;
   background: #e2e8f0 !important;
@@ -172,19 +172,19 @@
 }
 
 .evm-th-sub {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 500;
   color: #64748b;
   margin-top: 1px;
 }
 
 .evm-cluster-th {
-  font-size: 12px;
+  font-size: 11.5px;
   white-space: nowrap;
 }
 
 .evm-loc-th {
-  min-width: 92px;
+  min-width: 78px;
   white-space: nowrap;
 }
 
@@ -193,7 +193,7 @@
   left: 0;
   z-index: 2;
   background: #ffffff;
-  min-width: 130px;
+  min-width: 118px;
   border-right: 2px solid #cbd5e1 !important;
 }
 
@@ -218,10 +218,11 @@
 .evm-date-main {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   font-weight: 700;
   color: #0f172a;
   font-size: 12px;
+  white-space: nowrap;
 }
 
 .evm-date-week {
@@ -231,16 +232,18 @@
 }
 
 .evm-today-pill {
-  padding: 1px 5px;
+  padding: 2px 6px;
   border-radius: 4px;
   background: #2563eb;
   color: #ffffff;
   font-size: 10px;
   font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .evm-cell-td {
-  min-width: 92px;
+  min-width: 78px;
   height: 44px;
   vertical-align: middle !important;
   text-align: center;
@@ -270,10 +273,11 @@
 }
 
 .evm-chip-name {
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
   line-height: 1.25;
-  word-break: break-word;
+  word-break: normal;
+  overflow-wrap: break-word;
 }
 
 .evm-chip-meta {
@@ -342,9 +346,10 @@
   border: 1px solid #bfdbfe;
   background: #eff6ff;
   color: #1d4ed8;
-  border-radius: 4px;
-  padding: 4px 8px;
-  font-size: 11.5px;
+  border-radius: 6px;
+  padding: 7px 11px;
+  min-height: 36px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }

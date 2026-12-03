@@ -2,29 +2,61 @@
 
 import './su-kien.css';
 import Link from 'next/link';
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import EventScheduleMatrix, { type MatrixPeriodMode } from '@/app/components/EventScheduleMatrix';
+import EventScheduleMatrix, {
+  type MatrixPeriodMode,
+  type MatrixStatusFilter,
+} from '@/app/components/EventScheduleMatrix';
+import {
+  ActionToastBar,
+  CampusVenueMapModal,
+  LookupProgressCard,
+  SupportBannerStack,
+  type ToastNotice,
+} from '@/app/components/EventSupportSystem';
 import PublicHeader from '@/app/components/PublicHeader';
 import PublicFooter from '@/app/components/PublicFooter';
 import {
+  DEFAULT_EVENT_NOTIFICATION_CONFIG,
+  EVENT_LOCATIONS,
   ICC_EVENT_DRIVE_FOLDER_URL,
   ICC_REGULATION_PDF_URL,
   STATUS_LABELS,
   STATUS_STYLES,
   addDaysIso,
+  expandDatesBetween,
   formatDisplayDate,
+  formatWeekdayVi,
   getLocationName,
+  getMondayIso,
   getTodayIso,
 } from '@/lib/event-booking-constants';
 import {
   lookupSlotByRefCode,
   subscribePublicEventSlotsWithFallback,
 } from '@/lib/event-booking-service';
-import type { EventPublicSlotRecord, EventSpaceCategory } from '@/lib/event-booking-types';
+import { getEventNotificationConfig } from '@/lib/event-email-service';
+import type {
+  EventNotificationConfig,
+  EventPublicSlotRecord,
+  EventSpaceCategory,
+} from '@/lib/event-booking-types';
 
 type PublicTab = 'calendar' | 'lookup' | 'rules';
 type ViewType = 'matrix' | 'list';
+
+function getPeriodDateSet(anchorDate: string, periodMode: MatrixPeriodMode): Set<string> {
+  if (periodMode === 'month') {
+    const [y, m] = anchorDate.slice(0, 7).split('-').map(Number);
+    const start = `${y}-${String(m).padStart(2, '0')}-01`;
+    const lastDay = new Date(y, m, 0).getDate();
+    const end = `${y}-${String(m).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
+    return new Set(expandDatesBetween(start, end, 'all', 35));
+  }
+  const mon = getMondayIso(anchorDate);
+  return new Set(Array.from({ length: 7 }, (_, i) => addDaysIso(mon, i)));
+}
 
 function PublicEventsContent() {
   const router = useRouter();
@@ -46,17 +78,46 @@ function PublicEventsContent() {
   const [onlyBookedDays, setOnlyBookedDays] = useState(false);
   const [viewType, setViewType] = useState<ViewType>('matrix');
   const [searchText, setSearchText] = useState('');
+  const [statusFilter, setStatusFilter] = useState<MatrixStatusFilter>('all');
 
   const [slots, setSlots] = useState<EventPublicSlotRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [dataNotice, setDataNotice] = useState<string | null>(null);
+  const [notificationConfig, setNotificationConfig] = useState<EventNotificationConfig>(
+    DEFAULT_EVENT_NOTIFICATION_CONFIG
+  );
+
+  // Modals & Toasts
   const [selectedSlot, setSelectedSlot] = useState<EventPublicSlotRecord | null>(null);
+  const [mapOpen, setMapOpen] = useState(false);
+  const [quickPickDay, setQuickPickDay] = useState<string | null>(null);
+  const [toast, setToast] = useState<ToastNotice | null>(null);
 
   // Lookup tab state
   const [refInput, setRefInput] = useState(initialRef);
   const [lookupLoading, setLookupLoading] = useState(false);
   const [lookupResult, setLookupResult] = useState<EventPublicSlotRecord | null>(null);
   const [lookupError, setLookupError] = useState<string | null>(null);
+
+  const pushToast = useCallback((message: string, tone: ToastNotice['tone'] = 'info') => {
+    setToast({ id: Date.now(), tone, message });
+  }, []);
+
+  const handleCopyText = useCallback(
+    async (value: string, label: string) => {
+      try {
+        if (typeof navigator !== 'undefined' && navigator.clipboard) {
+          await navigator.clipboard.writeText(value);
+          pushToast(`Đã sao chép ${label}: ${value}`, 'success');
+          return;
+        }
+      } catch {
+        // Fallback notice below
+      }
+      pushToast(`${label}: ${value}`, 'info');
+    },
+    [pushToast]
+  );
 
   useEffect(() => {
     return subscribePublicEventSlotsWithFallback((items, notice) => {
@@ -66,39 +127,84 @@ function PublicEventsContent() {
     });
   }, []);
 
-  const handleLookup = async (codeOverride?: string) => {
-    const code = (codeOverride ?? refInput).trim().toUpperCase();
-    if (!code) {
-      setLookupError('Vui lòng nhập Mã hồ sơ (ví dụ: ICC-SK-261202-1234).');
-      setLookupResult(null);
-      return;
-    }
-    setLookupLoading(true);
-    setLookupError(null);
-    try {
-      const found = await lookupSlotByRefCode(code);
-      if (found) {
-        setLookupResult(found);
-      } else {
-        const localMatch = slots.find((s) => s.refCode.toUpperCase() === code) || null;
-        if (localMatch) {
-          setLookupResult(localMatch);
-        } else {
-          setLookupResult(null);
-          setLookupError(`Không tìm thấy hồ sơ mang mã "${code}". Vui lòng kiểm tra lại.`);
+  useEffect(() => {
+    let active = true;
+    getEventNotificationConfig()
+      .then((cfg) => {
+        if (active && cfg) setNotificationConfig(cfg);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!selectedSlot && !quickPickDay) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelectedSlot(null);
+        setQuickPickDay(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [selectedSlot, quickPickDay]);
+
+  const handleLookup = useCallback(
+    async (codeOverride?: string) => {
+      const raw = (codeOverride ?? refInput).trim();
+      const upper = raw.toUpperCase();
+      if (!raw) {
+        setLookupError('Vui lòng nhập Mã hồ sơ (ví dụ: ICC-SK-... hoặc GS-...) hoặc tên đơn vị.');
+        setLookupResult(null);
+        return;
+      }
+
+      setLookupLoading(true);
+      setLookupError(null);
+
+      // 1. Ưu tiên khớp tức thì trong dữ liệu đã tải (bao gồm cả mã GS-... từ Google Sheet)
+      const exactLocal = slots.find((s) => s.refCode.toUpperCase() === upper);
+      if (exactLocal) {
+        setLookupResult(exactLocal);
+        setLookupLoading(false);
+        return;
+      }
+
+      // 2. Thử truy vấn trực tiếp Firestore theo mã chính xác
+      try {
+        const found = await lookupSlotByRefCode(upper);
+        if (found) {
+          setLookupResult(found);
+          setLookupLoading(false);
+          return;
         }
+      } catch {
+        // Bỏ qua lỗi mạng tạm thời, tiếp tục tìm mờ cục bộ
       }
-    } catch {
-      const localMatch = slots.find((s) => s.refCode.toUpperCase() === code) || null;
-      if (localMatch) {
-        setLookupResult(localMatch);
+
+      // 3. Hỗ trợ tìm theo tên đơn vị / tên sự kiện nếu người dùng quên mã hồ sơ
+      const qLower = raw.toLowerCase();
+      const fuzzyLocal = slots.find(
+        (s) =>
+          s.refCode.toUpperCase().includes(upper) ||
+          s.companyName.toLowerCase().includes(qLower) ||
+          s.eventTitle.toLowerCase().includes(qLower)
+      );
+      if (fuzzyLocal) {
+        setLookupResult(fuzzyLocal);
+        pushToast(`Đã tìm thấy hồ sơ khớp với "${raw}": ${fuzzyLocal.refCode}`, 'info');
       } else {
-        setLookupError('Không thể tra cứu trực tuyến lúc này. Vui lòng thử lại sau.');
+        setLookupResult(null);
+        setLookupError(
+          `Không tìm thấy hồ sơ mang mã hoặc tên "${raw}". Vui lòng kiểm tra lại hoặc chọn gợi ý gần đây bên dưới.`
+        );
       }
-    } finally {
       setLookupLoading(false);
-    }
-  };
+    },
+    [refInput, slots, pushToast]
+  );
 
   useEffect(() => {
     const target: PublicTab =
@@ -119,8 +225,7 @@ function PublicEventsContent() {
       handleLookup(initialRef);
     }, 0);
     return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialRef]);
+  }, [initialRef, handleLookup]);
 
   const upcomingList = useMemo(() => {
     const q = searchText.trim().toLowerCase();
@@ -128,9 +233,20 @@ function PublicEventsContent() {
     return slots
       .filter((rec) => {
         if (rec.status === 'rejected' || rec.status === 'cancelled') return false;
-        if (rec.spaceCategory !== spaceCategory && viewType === 'list') {
-          // Cho phép lọc gọn theo nhóm đang chọn hoặc tất cả khi tìm kiếm
-          if (!q) return false;
+        if (rec.spaceCategory !== spaceCategory && viewType === 'list' && !q) {
+          return false;
+        }
+        if (statusFilter === 'approved' && (rec.isHolidayBlock || rec.status !== 'approved')) {
+          return false;
+        }
+        if (
+          statusFilter === 'pending_group' &&
+          (rec.isHolidayBlock || !['pending', 'coordinating', 'submitted_bgh'].includes(rec.status))
+        ) {
+          return false;
+        }
+        if (statusFilter === 'holiday' && !rec.isHolidayBlock) {
+          return false;
         }
         const lastDate =
           rec.timeSlots?.length > 0
@@ -146,7 +262,79 @@ function PublicEventsContent() {
         );
       })
       .sort((a, b) => a.date.localeCompare(b.date));
-  }, [slots, spaceCategory, viewType, searchText, todayIso]);
+  }, [slots, spaceCategory, viewType, searchText, statusFilter, todayIso]);
+
+  // Phát hiện kỳ đang xem trống trong khi tương lai đã có lịch để gợi ý 1 chạm
+  const { periodEmptyButFutureHasSlots, nextUpcomingSlot, futureCount } = useMemo(() => {
+    const activeFuture = slots
+      .filter((rec) => {
+        if (rec.status === 'rejected' || rec.status === 'cancelled') return false;
+        return rec.date >= todayIso;
+      })
+      .sort((a, b) => a.date.localeCompare(b.date));
+
+    const periodDates = getPeriodDateSet(anchorDate, periodMode);
+    const hasEventInViewedPeriod = slots.some((rec) => {
+      if (rec.status === 'rejected' || rec.status === 'cancelled') return false;
+      if (!rec.isHolidayBlock && rec.spaceCategory !== spaceCategory) return false;
+      const datesToCheck =
+        rec.timeSlots?.length > 0 ? rec.timeSlots.map((s) => s.date) : [rec.date];
+      return datesToCheck.some((d) => periodDates.has(d));
+    });
+
+    const futureInCategory = activeFuture.filter(
+      (rec) => rec.isHolidayBlock || rec.spaceCategory === spaceCategory
+    );
+    const fallbackFuture = futureInCategory.length > 0 ? futureInCategory : activeFuture;
+
+    return {
+      periodEmptyButFutureHasSlots:
+        !loading &&
+        !hasEventInViewedPeriod &&
+        fallbackFuture.length > 0 &&
+        !searchText.trim() &&
+        statusFilter === 'all',
+      nextUpcomingSlot: fallbackFuture[0] || null,
+      futureCount: activeFuture.length,
+    };
+  }, [slots, todayIso, anchorDate, periodMode, spaceCategory, loading, searchText, statusFilter]);
+
+  // Gợi ý mã hồ sơ gần đây cho Tab 2 để tra cứu nhanh 1 chạm
+  const recentSampleRefs = useMemo(() => {
+    return slots
+      .filter((s) => s.status !== 'cancelled' && s.status !== 'rejected' && s.date >= todayIso)
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .slice(0, 4);
+  }, [slots, todayIso]);
+
+  const hasActiveFilters = Boolean(searchText.trim() || statusFilter !== 'all' || onlyBookedDays);
+
+  const resetFilters = () => {
+    setSearchText('');
+    setStatusFilter('all');
+    setOnlyBookedDays(false);
+    pushToast('Đã đặt lại toàn bộ bộ lọc hiển thị.', 'info');
+  };
+
+  // Danh sách vị trí cho modal chọn nhanh theo ngày (Mobile)
+  const quickPickLocations = useMemo(() => {
+    if (!quickPickDay) return [];
+    const occupiedMap = new Map<string, string>();
+    for (const rec of slots) {
+      if (rec.status === 'rejected' || rec.status === 'cancelled') continue;
+      if (!rec.isHolidayBlock && rec.spaceCategory !== spaceCategory) continue;
+      const datesToCheck =
+        rec.timeSlots?.length > 0 ? rec.timeSlots.map((s) => s.date) : [rec.date];
+      if (!datesToCheck.includes(quickPickDay)) continue;
+      for (const id of rec.locationIds) {
+        occupiedMap.set(id, rec.companyName);
+      }
+    }
+    return EVENT_LOCATIONS.filter((l) => l.spaceCategory === spaceCategory).map((loc) => ({
+      ...loc,
+      occupiedBy: occupiedMap.get(loc.id) || null,
+    }));
+  }, [quickPickDay, slots, spaceCategory]);
 
   return (
     <div className="ev-page">
@@ -158,17 +346,38 @@ function PublicEventsContent() {
             <div>
               <h1 className="ev-page-title">Lịch Mặt bằng Sự kiện</h1>
               <p className="ev-page-sub">
-                Cập nhật lịch bàn, booth, hội trường và backdrop theo ngày tại cơ sở chính IUH
+                Tra cứu lịch trống và đặt chỗ 22 vị trí đặt Bàn, Booth &amp; Backdrop tại cơ sở chính IUH (12 vị trí Bàn/Booth · 10 vị trí Backdrop)
               </p>
             </div>
-            <a
-              href={ICC_EVENT_DRIVE_FOLDER_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ev-btn"
-            >
-              Kho Hồ sơ mẫu (Drive)
-            </a>
+            <div className="ev-header-actions">
+              <Link href="/su-kien/dang-ky/" className="ev-btn ev-btn-primary">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                <span>Đăng ký mặt bằng</span>
+              </Link>
+              <button
+                type="button"
+                className="ev-btn"
+                onClick={() => setMapOpen(true)}
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
+                  <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
+                  <line x1="8" y1="2" x2="8" y2="18" />
+                  <line x1="16" y1="6" x2="16" y2="22" />
+                </svg>
+                <span>Sơ đồ 22 vị trí</span>
+              </button>
+              <a
+                href={ICC_EVENT_DRIVE_FOLDER_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ev-btn"
+              >
+                Kho Hồ sơ mẫu (Drive)
+              </a>
+            </div>
           </div>
 
           <div className="ev-tabs" role="tablist">
@@ -179,7 +388,7 @@ function PublicEventsContent() {
               className={`ev-tab ${activeTab === 'calendar' ? 'active' : ''}`}
               onClick={() => setActiveTab('calendar')}
             >
-              Bảng lịch theo Cột Địa điểm
+              Lịch mặt bằng
             </button>
             <button
               type="button"
@@ -188,7 +397,7 @@ function PublicEventsContent() {
               className={`ev-tab ${activeTab === 'lookup' ? 'active' : ''}`}
               onClick={() => setActiveTab('lookup')}
             >
-              Tra cứu tiến độ hồ sơ
+              Tra cứu hồ sơ
             </button>
             <button
               type="button"
@@ -197,23 +406,66 @@ function PublicEventsContent() {
               className={`ev-tab ${activeTab === 'rules' ? 'active' : ''}`}
               onClick={() => setActiveTab('rules')}
             >
-              Quy định &amp; Biểu mẫu (Drive)
+              Quy định &amp; Biểu mẫu
             </button>
           </div>
 
           <div className="ev-body">
-            {dataNotice && <div className="ev-alert ev-alert-info">{dataNotice}</div>}
-
             {activeTab === 'calendar' && (
               <>
+                <SupportBannerStack
+                  todayIso={todayIso}
+                  dataNotice={dataNotice}
+                  periodEmptyButFutureHasSlots={periodEmptyButFutureHasSlots}
+                  nextUpcomingSlot={nextUpcomingSlot}
+                  futureCount={futureCount}
+                  notificationConfig={notificationConfig}
+                  onJumpToNextUpcoming={(iso, cat) => {
+                    setSpaceCategory(cat);
+                    setAnchorDate(iso);
+                    pushToast(
+                      `Đã chuyển đến lịch có sự kiện ngày ${formatDisplayDate(iso)}.`,
+                      'success'
+                    );
+                  }}
+                  onOpenMap={() => setMapOpen(true)}
+                  onOpenRules={() => setActiveTab('rules')}
+                  onCopyContact={handleCopyText}
+                />
+
                 <div className="ev-toolbar">
-                  <input
-                    type="search"
-                    className="ev-input ev-search-input"
-                    placeholder="Tìm doanh nghiệp, vị trí, mã..."
-                    value={searchText}
-                    onChange={(e) => setSearchText(e.target.value)}
-                  />
+                  <div className="ev-filter-group">
+                    <input
+                      type="search"
+                      className="ev-input ev-search-input"
+                      aria-label="Tìm theo tên đơn vị, vị trí hoặc mã hồ sơ"
+                      placeholder="Tìm doanh nghiệp, vị trí, mã..."
+                      value={searchText}
+                      onChange={(e) => setSearchText(e.target.value)}
+                    />
+
+                    <select
+                      className="ev-select ev-select-inline"
+                      aria-label="Lọc theo trạng thái xử lý"
+                      value={statusFilter}
+                      onChange={(e) => setStatusFilter(e.target.value as MatrixStatusFilter)}
+                    >
+                      <option value="all">Tất cả trạng thái</option>
+                      <option value="approved">Đã duyệt tổ chức</option>
+                      <option value="pending_group">Chờ duyệt / Trình BGH</option>
+                      <option value="holiday">Ngày nghỉ lễ / Khóa</option>
+                    </select>
+
+                    {hasActiveFilters && (
+                      <button
+                        type="button"
+                        className="ev-btn ev-btn-sm"
+                        onClick={resetFilters}
+                      >
+                        Đặt lại lọc
+                      </button>
+                    )}
+                  </div>
 
                   <div className="ev-seg" aria-label="Kiểu hiển thị">
                     <button
@@ -221,7 +473,7 @@ function PublicEventsContent() {
                       className={`ev-seg-btn ${viewType === 'matrix' ? 'active' : ''}`}
                       onClick={() => setViewType('matrix')}
                     >
-                      Bảng Ngày x Cột Địa điểm
+                      Bảng Ngày x Địa điểm
                     </button>
                     <button
                       type="button"
@@ -242,34 +494,50 @@ function PublicEventsContent() {
                   </div>
                 ) : viewType === 'matrix' ? (
                   <div className="wp-tab-fade">
-                  <EventScheduleMatrix
-                    records={slots}
-                    spaceCategory={spaceCategory}
-                    onSpaceCategoryChange={setSpaceCategory}
-                    periodMode={periodMode}
-                    onPeriodModeChange={setPeriodMode}
-                    anchorDate={anchorDate}
-                    onAnchorDateChange={setAnchorDate}
-                    onlyBookedDays={onlyBookedDays}
-                    onOnlyBookedDaysChange={setOnlyBookedDays}
-                    searchQuery={searchText}
-                    onSelectRecord={(rec) => setSelectedSlot(rec)}
-                    onSelectEmptyCell={(iso, locId) =>
-                      router.push(`/su-kien/dang-ky/?date=${iso}&loc=${encodeURIComponent(locId)}`)
-                    }
-                  />
+                    <EventScheduleMatrix
+                      records={slots}
+                      spaceCategory={spaceCategory}
+                      onSpaceCategoryChange={setSpaceCategory}
+                      periodMode={periodMode}
+                      onPeriodModeChange={setPeriodMode}
+                      anchorDate={anchorDate}
+                      onAnchorDateChange={setAnchorDate}
+                      onlyBookedDays={onlyBookedDays}
+                      onOnlyBookedDaysChange={setOnlyBookedDays}
+                      searchQuery={searchText}
+                      statusFilter={statusFilter}
+                      onSelectRecord={(rec) => setSelectedSlot(rec)}
+                      onSelectEmptyCell={(iso, locId) =>
+                        router.push(`/su-kien/dang-ky/?date=${iso}&loc=${encodeURIComponent(locId)}`)
+                      }
+                      onSelectEmptyDay={(iso) => setQuickPickDay(iso)}
+                    />
                   </div>
                 ) : upcomingList.length === 0 ? (
                   <div className="ev-alert ev-alert-info">
-                    Không có sự kiện nào phù hợp điều kiện lọc hiện tại.
+                    Không có sự kiện nào phù hợp điều kiện lọc hiện tại.{' '}
+                    {hasActiveFilters && (
+                      <button
+                        type="button"
+                        className="ev-inline-link-btn"
+                        onClick={resetFilters}
+                      >
+                        Đặt lại bộ lọc
+                      </button>
+                    )}
                   </div>
                 ) : (
                   <div className="ev-list-grid">
                     {upcomingList.map((rec) => {
                       const st = STATUS_STYLES[rec.status];
                       return (
-                        <div key={rec.id} className="ev-card">
-                          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}>
+                        <button
+                          key={rec.id}
+                          type="button"
+                          className="ev-card ev-card-clickable"
+                          onClick={() => setSelectedSlot(rec)}
+                        >
+                          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center', width: '100%' }}>
                             <span
                               className="ev-badge"
                               style={{ background: st.bg, color: st.text, borderColor: st.border }}
@@ -297,7 +565,10 @@ function PublicEventsContent() {
                                 : ''}
                             </div>
                           </div>
-                        </div>
+                          <span className="ev-card-foot-hint">
+                            Bấm để xem chi tiết &amp; theo dõi tiến độ
+                          </span>
+                        </button>
                       );
                     })}
                   </div>
@@ -306,20 +577,20 @@ function PublicEventsContent() {
             )}
 
             {activeTab === 'lookup' && (
-              <div style={{ maxWidth: 680 }}>
+              <div style={{ maxWidth: 740 }}>
                 <div className="ev-section-card">
                   <h2 className="ev-section-title">Tra cứu tiến độ xử lý hồ sơ sự kiện</h2>
                   <p style={{ fontSize: 13, color: '#475569', marginTop: 0 }}>
-                    Nhập Mã hồ sơ được cấp sau khi đăng ký (ví dụ: <code>ICC-SK-261202-1234</code>) để theo dõi tình trạng thẩm định và trình Ban Giám hiệu.
+                    Nhập <strong>Mã hồ sơ</strong> (dạng <code>ICC-SK-...</code> hoặc <code>GS-...</code>) hoặc <strong>Tên đơn vị</strong> để theo dõi tiến trình thẩm định và trình Ban Giám hiệu.
                   </p>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                     <input
                       type="text"
                       className="ev-input"
                       style={{ flex: 1, minWidth: 220 }}
-                      placeholder="Nhập mã hồ sơ ICC-SK-..."
+                      placeholder="Nhập mã hồ sơ (ICC-SK-..., GS-...) hoặc tên đơn vị"
                       value={refInput}
-                      onChange={(e) => setRefInput(e.target.value.toUpperCase())}
+                      onChange={(e) => setRefInput(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && handleLookup()}
                     />
                     <button
@@ -332,6 +603,25 @@ function PublicEventsContent() {
                     </button>
                   </div>
 
+                  {recentSampleRefs.length > 0 && (
+                    <div className="ev-lookup-chips">
+                      <span>Tra cứu nhanh:</span>
+                      {recentSampleRefs.map((sample) => (
+                        <button
+                          key={sample.id}
+                          type="button"
+                          className="ev-lookup-chip"
+                          onClick={() => {
+                            setRefInput(sample.refCode);
+                            handleLookup(sample.refCode);
+                          }}
+                        >
+                          {sample.refCode} · {sample.companyName}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
                   {lookupError && (
                     <div className="ev-alert ev-alert-danger" style={{ marginTop: 12, marginBottom: 0 }}>
                       {lookupError}
@@ -339,40 +629,10 @@ function PublicEventsContent() {
                   )}
 
                   {lookupResult && (
-                    <div
-                      className="ev-section-card"
-                      style={{ marginTop: 14, marginBottom: 0, background: '#f8fafc' }}
-                    >
-                      <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
-                        <strong>Mã hồ sơ: {lookupResult.refCode}</strong>
-                        <span
-                          className="ev-badge"
-                          style={{
-                            background: STATUS_STYLES[lookupResult.status].bg,
-                            color: STATUS_STYLES[lookupResult.status].text,
-                            borderColor: STATUS_STYLES[lookupResult.status].border,
-                          }}
-                        >
-                          {STATUS_LABELS[lookupResult.status]}
-                        </span>
-                      </div>
-                      <div className="ev-card-meta">
-                        <div><strong>Đơn vị đăng ký:</strong> {lookupResult.companyName}</div>
-                        <div><strong>Tên sự kiện:</strong> {lookupResult.eventTitle}</div>
-                        <div>
-                          <strong>Vị trí:</strong> {lookupResult.locationIds.map(getLocationName).join(', ')}
-                        </div>
-                        <div>
-                          <strong>Lịch thực hiện:</strong>{' '}
-                          {(lookupResult.timeSlots || []).map((s) => `${formatDisplayDate(s.date)} (${s.prepStart}–${s.teardownEnd})`).join('; ')}
-                        </div>
-                        {lookupResult.needsThreePartySign && (
-                          <div style={{ marginTop: 6, color: '#92400e' }}>
-                            Lưu ý hồ sơ: Có hạng mục thi công/điện — áp dụng Biên bản phối hợp 3 bên (TT TT-TT, Phòng Dịch vụ, Phòng QL KTX).
-                          </div>
-                        )}
-                      </div>
-                    </div>
+                    <LookupProgressCard
+                      record={lookupResult}
+                      onCopyRef={(code) => handleCopyText(code, 'Mã hồ sơ')}
+                    />
                   )}
                 </div>
               </div>
@@ -414,6 +674,13 @@ function PublicEventsContent() {
                     >
                       Tải văn bản quy định (PDF)
                     </a>
+                    <button
+                      type="button"
+                      className="ev-btn"
+                      onClick={() => setMapOpen(true)}
+                    >
+                      Xem sơ đồ 22 vị trí
+                    </button>
                   </div>
                 </div>
 
@@ -447,38 +714,166 @@ function PublicEventsContent() {
         </div>
       </main>
 
+      {/* Modal Chi tiết Lịch Giữ Chỗ */}
       {selectedSlot && (
         <div
           className="ev-modal-backdrop"
           onClick={(e) => e.target === e.currentTarget && setSelectedSlot(null)}
         >
-          <div className="ev-modal">
+          <div
+            className="ev-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="slot-detail-title"
+          >
             <div className="ev-modal-head">
-              <h3 className="ev-modal-title">Chi tiết lịch giữ chỗ mặt bằng</h3>
-              <button type="button" className="ev-btn" onClick={() => setSelectedSlot(null)}>
-                Đóng
+              <h3 id="slot-detail-title" className="ev-modal-title">
+                Chi tiết lịch giữ chỗ mặt bằng
+              </h3>
+              <button
+                type="button"
+                className="ev-modal-icon-close"
+                onClick={() => setSelectedSlot(null)}
+                aria-label="Đóng cửa sổ chi tiết"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
               </button>
             </div>
             <div className="ev-modal-body">
-              <p><strong>Mã lịch:</strong> {selectedSlot.refCode}</p>
+              <p><strong>Mã hồ sơ:</strong> {selectedSlot.refCode}</p>
               <p><strong>Đơn vị:</strong> {selectedSlot.companyName}</p>
-              <p><strong>Sự kiện:</strong> {selectedSlot.eventTitle}</p>
+              <p><strong>Sự kiện:</strong> {selectedSlot.eventTitle || selectedSlot.companyName}</p>
               <p><strong>Vị trí:</strong> {selectedSlot.locationIds.map(getLocationName).join(', ')}</p>
               <p>
                 <strong>Thời gian:</strong>{' '}
                 {(selectedSlot.timeSlots || []).map((s) => `${formatDisplayDate(s.date)} (${s.prepStart}–${s.teardownEnd})`).join('; ')}
               </p>
               <p><strong>Trạng thái:</strong> {STATUS_LABELS[selectedSlot.status]}</p>
+              {selectedSlot.needsThreePartySign && (
+                <div className="ev-alert ev-alert-warn" style={{ marginBottom: 0 }}>
+                  Hạng mục có thi công/nguồn điện — áp dụng Biên bản phối hợp 3 bên.
+                </div>
+              )}
             </div>
             <div className="ev-modal-foot">
-              <button type="button" className="ev-btn ev-btn-primary" onClick={() => setSelectedSlot(null)}>
-                Đóng
+              <button
+                type="button"
+                className="ev-btn"
+                onClick={() => handleCopyText(selectedSlot.refCode, 'Mã hồ sơ')}
+              >
+                Sao chép mã
+              </button>
+              <button
+                type="button"
+                className="ev-btn ev-btn-primary"
+                onClick={() => {
+                  const target = selectedSlot;
+                  setSelectedSlot(null);
+                  setRefInput(target.refCode);
+                  setLookupResult(target);
+                  setLookupError(null);
+                  setActiveTab('lookup');
+                }}
+              >
+                Theo dõi tiến độ hồ sơ
               </button>
             </div>
           </div>
         </div>
       )}
 
+      {/* Modal Chọn nhanh vị trí khi bấm "+ Đặt lịch ngày này" trên Mobile */}
+      {quickPickDay && (
+        <div
+          className="ev-modal-backdrop"
+          onClick={(e) => e.target === e.currentTarget && setQuickPickDay(null)}
+        >
+          <div
+            className="ev-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="quick-pick-title"
+          >
+            <div className="ev-modal-head">
+              <div>
+                <h3 id="quick-pick-title" className="ev-modal-title">
+                  Chọn vị trí ngày {formatWeekdayVi(quickPickDay)}, {formatDisplayDate(quickPickDay)}
+                </h3>
+                <p style={{ margin: '2px 0 0', fontSize: 12, color: '#64748b' }}>
+                  Nhóm đang xem: {spaceCategory === 'backdrop' ? 'Đặt Backdrop (10 vị trí)' : 'Đặt Bàn / Booth (12 vị trí)'}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="ev-modal-icon-close"
+                onClick={() => setQuickPickDay(null)}
+                aria-label="Đóng chọn vị trí"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
+            <div className="ev-modal-body">
+              <div className="ev-quick-pick-grid">
+                {quickPickLocations.map((loc) => (
+                  <button
+                    key={loc.id}
+                    type="button"
+                    disabled={Boolean(loc.occupiedBy)}
+                    className="ev-quick-pick-item"
+                    onClick={() => {
+                      const d = quickPickDay;
+                      setQuickPickDay(null);
+                      router.push(`/su-kien/dang-ky/?date=${d}&loc=${encodeURIComponent(loc.id)}`);
+                    }}
+                  >
+                    <div>
+                      <div className="ev-map-loc-name">{loc.name}</div>
+                      <div className="ev-map-loc-rule">
+                        {loc.occupiedBy ? `Đã giữ chỗ: ${loc.occupiedBy}` : loc.capacityRule}
+                      </div>
+                    </div>
+                    <span
+                      className="ev-badge"
+                      style={
+                        loc.occupiedBy
+                          ? { background: '#fef2f2', color: '#991b1b', borderColor: '#fecaca' }
+                          : { background: '#eff6ff', color: '#1d4ed8', borderColor: '#bfdbfe' }
+                      }
+                    >
+                      {loc.occupiedBy ? 'Đã có lịch' : 'Đặt chỗ'}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Sơ đồ 22 vị trí tương tác */}
+      <CampusVenueMapModal
+        open={mapOpen}
+        activeCategory={spaceCategory}
+        onClose={() => setMapOpen(false)}
+        onFilterByBuilding={(keyword, cat) => {
+          setActiveTab('calendar');
+          setSpaceCategory(cat);
+          setSearchText(keyword);
+          pushToast(`Đang lọc lịch khu vực ${keyword}.`, 'info');
+        }}
+        onBookLocation={(locId) => {
+          setMapOpen(false);
+          router.push(`/su-kien/dang-ky/?loc=${encodeURIComponent(locId)}`);
+        }}
+      />
+
+      <ActionToastBar toast={toast} onDismiss={() => setToast(null)} />
       <PublicFooter />
     </div>
   );
@@ -490,7 +885,7 @@ export default function PublicEventsPage() {
       fallback={
         <div className="ev-page">
           <div className="ev-container">
-            <div className="ev-alert ev-alert-info">Đang tải Cổng sự kiện doanh nghiệp IUH...</div>
+            <div className="ev-alert ev-alert-info">Đang tải Cổng Mặt bằng Sự kiện IUH...</div>
           </div>
         </div>
       }

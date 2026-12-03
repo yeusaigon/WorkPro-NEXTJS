@@ -98,7 +98,7 @@
   position: sticky;
   top: 0;
   z-index: 1000;
-  background: var(--glass-surface-light, rgba(255, 255, 255, 0.8));
+  background: rgba(255, 255, 255, 0.92);
   backdrop-filter: var(--glass-blur-lg, blur(22px) saturate(180%));
   -webkit-backdrop-filter: var(--glass-blur-lg, blur(22px) saturate(180%));
   border-bottom: 3px solid #fdb924;

@@ -21,6 +21,7 @@ import type {
 } from '@/lib/event-booking-types';
 
 export type MatrixPeriodMode = 'week' | 'month';
+export type MatrixStatusFilter = 'all' | 'approved' | 'pending_group' | 'holiday';
 
 export interface EventScheduleMatrixProps {
   records: EventPublicSlotRecord[];
@@ -33,8 +34,10 @@ export interface EventScheduleMatrixProps {
   onlyBookedDays: boolean;
   onOnlyBookedDaysChange: (val: boolean) => void;
   searchQuery?: string;
+  statusFilter?: MatrixStatusFilter;
   onSelectRecord?: (rec: EventPublicSlotRecord) => void;
   onSelectEmptyCell?: (isoDate: string, locationId: string) => void;
+  onSelectEmptyDay?: (isoDate: string) => void;
   isAdmin?: boolean;
 }
 
@@ -63,8 +66,10 @@ export default function EventScheduleMatrix({
   onlyBookedDays,
   onOnlyBookedDaysChange,
   searchQuery = '',
+  statusFilter = 'all',
   onSelectRecord,
   onSelectEmptyCell,
+  onSelectEmptyDay,
   isAdmin = false,
 }: EventScheduleMatrixProps) {
   const todayIso = getTodayIso();
@@ -104,6 +109,20 @@ export default function EventScheduleMatrix({
     for (const rec of records) {
       if (rec.status === 'rejected' || rec.status === 'cancelled') continue;
       if (!rec.isHolidayBlock && rec.spaceCategory !== spaceCategory) continue;
+
+      if (statusFilter === 'approved' && (rec.isHolidayBlock || rec.status !== 'approved')) {
+        continue;
+      }
+      if (
+        statusFilter === 'pending_group' &&
+        (rec.isHolidayBlock ||
+          !['pending', 'coordinating', 'submitted_bgh'].includes(rec.status))
+      ) {
+        continue;
+      }
+      if (statusFilter === 'holiday' && !rec.isHolidayBlock) {
+        continue;
+      }
 
       if (q) {
         const match =
@@ -147,7 +166,7 @@ export default function EventScheduleMatrix({
       }
     }
     return map;
-  }, [records, allDates, spaceCategory, flatColumns, searchQuery]);
+  }, [records, allDates, spaceCategory, flatColumns, searchQuery, statusFilter]);
 
   const displayedDates = useMemo(() => {
     if (!onlyBookedDays) return allDates;
@@ -294,7 +313,11 @@ export default function EventScheduleMatrix({
                 </tr>
                 <tr>
                   {flatColumns.map((col) => (
-                    <th key={col.id} className="evm-loc-th">
+                    <th
+                      key={col.id}
+                      className="evm-loc-th"
+                      title={`${col.cluster} — ${col.label}. Bấm ô trống (+) để đặt lịch vị trí này`}
+                    >
                       {col.label}
                     </th>
                   ))}
@@ -405,11 +428,15 @@ export default function EventScheduleMatrix({
                   {dayBookings.length === 0 ? (
                     <div className="evm-mob-empty">
                       <span>Trống toàn bộ vị trí</span>
-                      {(! (iso < todayIso) || isAdmin) && onSelectEmptyCell && (
+                      {(! (iso < todayIso) || isAdmin) && (onSelectEmptyDay || onSelectEmptyCell) && (
                         <button
                           type="button"
                           className="evm-mob-add-btn"
-                          onClick={() => onSelectEmptyCell(iso, flatColumns[0].id)}
+                          onClick={() =>
+                            onSelectEmptyDay
+                              ? onSelectEmptyDay(iso)
+                              : onSelectEmptyCell?.(iso, flatColumns[0].id)
+                          }
                         >
                           + Đặt lịch ngày này
                         </button>
