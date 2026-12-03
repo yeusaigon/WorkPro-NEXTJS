@@ -24,6 +24,14 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-03] - CHUẨN HÓA ĐỒNG BỘ LIÊN KẾT THAO TÁC DƯỚI CÁC KHỐI NỘI DUNG TRANG CHỦ
+- **Thống nhất vị trí thanh thao tác (`.iuh-section-footer`)**:
+  - Chuyển toàn bộ liên kết/nút hành động và thông tin đồng bộ từ thanh tiêu đề `.iuh-section-head` xuống bên dưới từng khối nội dung (`Khai thác hình ảnh`, `Sự kiện hôm nay`, `Lịch mặt bằng`) trong [`app/page.tsx`](app/page.tsx) và [`app/page.css`](app/page.css), giúp dải tiêu đề đầu khối đồng nhất và thoáng mắt hơn trên cả Desktop và Mobile (`justify-content: flex-start` trên mobile).
+- **Đồng bộ loại bỏ & chuẩn hóa tên gọi chuyên nghiệp**:
+  - Khối **Khai thác hình ảnh**: Gỡ bỏ liên kết `Tin tức ICC` (`https://icc.iuh.edu.vn/web/tin-tuc-hoat-dong/`) khỏi khối; chuẩn hóa nhãn liên kết bên dưới thành `Truy cập Kho ảnh sự kiện (904 album)` (`https://icc.iuh.edu.vn/web/data/hinhanh/`), đồng bộ nút trong trình chiếu thành `Mở Album Google Photos`, `Xem bài viết trên ICC`, `Sao chép liên kết ảnh`. Giữ nguyên khóa chiều cao khối `section.iuh-media-section` qua các slide (`733.71875 px` Desktop / `1098.34375 px` Mobile).
+  - Khối **Sự kiện hôm nay**: Chuyển thông tin tuần & thời điểm cập nhật (`Tuần ...` / `Cập nhật lúc ...`) xuống `.iuh-section-footer` dưới bảng sự kiện.
+  - Khối **Lịch mặt bằng**: Chuyển 2 liên kết xuống `.iuh-section-footer` dưới bảng với tên chuẩn hóa `Đăng ký sử dụng mặt bằng` (`/su-kien/dang-ky/`) và `Xem toàn bộ lịch mặt bằng` (`/su-kien/`).
+
 ### [2026-12-03] - ĐỒNG BỘ TÊN MENU `Màn hình LED` & CHI TIẾT `Màn hình LED khu vực Nhà H (Phòng Truyền thống)`
 - **Đổi nhãn menu/nút sang `Màn hình LED` (`app/components/PublicHeader.tsx`, `app/components/PublicFooter.tsx`, `app/page.tsx`, `app/layout.tsx`, `app/admin/layout.tsx`, `app/nghiep-vu/page.tsx`)**: Thay đồng bộ các tên gọi ngắn ở menu điều hướng công khai, nút Hero, Footer, sidebar Admin và thẻ giới thiệu `/nghiep-vu/` từ `LED Nhà H` / `LED Phòng Truyền thống` thành **`Màn hình LED`**.
 - **Ghi rõ vị trí chi tiết bên trong trang (`app/led-nha-h/page.tsx`, `lib/led-booking-constants.ts`, `app/admin/led/page.tsx`)**: Cập nhật tiêu đề, mô tả, thông số `screenName`, hướng dẫn phối hợp và thông báo trong cả trang công khai lẫn quản trị sang **`Màn hình LED khu vực Nhà H (Phòng Truyền thống)`**.

@@ -376,38 +376,58 @@
   color: #21409a;
 }
 
-.iuh-section-actions {
+.iuh-section-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.iuh-section-meta {
   display: flex;
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
 }
 
+.iuh-section-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
 .iuh-section-pill-link {
   display: inline-flex;
   align-items: center;
-  padding: 5px 10px;
+  gap: 6px;
+  padding: 7px 14px;
   border-radius: 6px;
   background: #ffffff;
   border: 1px solid #cbd5e1;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   color: #21409a;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .iuh-section-pill-link:hover {
   border-color: #21409a;
   background: #eef2ff;
+  box-shadow: 0 2px 6px rgba(33, 64, 154, 0.08);
 }
 
 .iuh-section-link {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 600;
   color: #21409a;
+  text-decoration: none;
 }
 
 .iuh-section-link:hover {
@@ -869,6 +889,10 @@
 
   .iuh-section-container {
     padding: 0 14px;
+  }
+
+  .iuh-section-footer {
+    justify-content: flex-start;
   }
 
   .iuh-featured-body {

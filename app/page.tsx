@@ -282,29 +282,6 @@ export default function HomePage() {
                   Khai thác hình ảnh
                 </h2>
               </div>
-
-              <div className="iuh-section-actions">
-                <a
-                  href="https://icc.iuh.edu.vn/web/data/hinhanh/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="iuh-section-pill-link"
-                >
-                  Kho ảnh ({totalAlbums.toLocaleString('vi-VN')} album)
-                </a>
-                <a
-                  href="https://icc.iuh.edu.vn/web/tin-tuc-hoat-dong/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="iuh-section-link"
-                >
-                  Tin tức ICC
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-                    <path d="M5 12h14" />
-                    <path d="m12 5 7 7-7 7" />
-                  </svg>
-                </a>
-              </div>
             </div>
 
             <div
@@ -405,7 +382,7 @@ export default function HomePage() {
                         rel="noopener noreferrer"
                         className="iuh-btn-secondary"
                       >
-                        Đọc bài trên ICC
+                        Xem bài viết trên ICC
                       </a>
                     )}
                     <button
@@ -413,7 +390,7 @@ export default function HomePage() {
                       onClick={handleCopyActiveAlbum}
                       className={`iuh-btn-secondary ${copiedLink ? 'is-copied' : ''}`}
                     >
-                      {copiedLink ? 'Đã sao chép liên kết' : 'Sao chép link ảnh'}
+                      {copiedLink ? 'Đã sao chép liên kết' : 'Sao chép liên kết ảnh'}
                     </button>
                   </div>
                 </div>
@@ -483,6 +460,23 @@ export default function HomePage() {
                 </aside>
               )}
             </div>
+
+            <div className="iuh-section-footer">
+              <div className="iuh-section-actions">
+                <a
+                  href="https://icc.iuh.edu.vn/web/data/hinhanh/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="iuh-section-pill-link"
+                >
+                  <span>Truy cập Kho ảnh sự kiện ({totalAlbums.toLocaleString('vi-VN')} album)</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                    <path d="M5 12h14" />
+                    <path d="m12 5 7 7-7 7" />
+                  </svg>
+                </a>
+              </div>
+            </div>
           </div>
         </section>
       </RevealSection>
@@ -499,13 +493,6 @@ export default function HomePage() {
                 </h2>
                 {todayHeadingDate && (
                   <span className="iuh-today-date-chip">{todayHeadingDate}</span>
-                )}
-              </div>
-
-              <div className="iuh-section-actions">
-                {todayWeekName && <span className="iuh-sync-meta">{todayWeekName}</span>}
-                {lastSyncedAt && (
-                  <span className="iuh-sync-meta">Cập nhật lúc {lastSyncedAt}</span>
                 )}
               </div>
             </div>
@@ -538,6 +525,17 @@ export default function HomePage() {
                 </div>
               )}
             </div>
+
+            {(todayWeekName || lastSyncedAt) && (
+              <div className="iuh-section-footer">
+                <div className="iuh-section-meta">
+                  {todayWeekName && <span className="iuh-sync-meta">{todayWeekName}</span>}
+                  {lastSyncedAt && (
+                    <span className="iuh-sync-meta">Cập nhật lúc {lastSyncedAt}</span>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         </section>
       </RevealSection>
@@ -555,19 +553,6 @@ export default function HomePage() {
                 <h2 id="upcoming-spaces-heading" className="iuh-section-title">
                   Lịch mặt bằng
                 </h2>
-              </div>
-
-              <div className="iuh-section-actions">
-                <Link href="/su-kien/dang-ky/" className="iuh-section-pill-link">
-                  Đăng ký mặt bằng
-                </Link>
-                <Link href="/su-kien/" className="iuh-section-link">
-                  Xem tất cả
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-                    <path d="M5 12h14" />
-                    <path d="m12 5 7 7-7 7" />
-                  </svg>
-                </Link>
               </div>
             </div>
 
@@ -623,6 +608,21 @@ export default function HomePage() {
                   })}
                 </div>
               )}
+            </div>
+
+            <div className="iuh-section-footer">
+              <div className="iuh-section-actions">
+                <Link href="/su-kien/dang-ky/" className="iuh-section-pill-link">
+                  <span>Đăng ký sử dụng mặt bằng</span>
+                </Link>
+                <Link href="/su-kien/" className="iuh-section-link">
+                  <span>Xem toàn bộ lịch mặt bằng</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                    <path d="M5 12h14" />
+                    <path d="m12 5 7 7-7 7" />
+                  </svg>
+                </Link>
+              </div>
             </div>
           </div>
         </section>
