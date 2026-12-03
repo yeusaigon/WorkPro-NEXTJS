@@ -94,13 +94,7 @@ export default function PublicFooter() {
 
         <div className="iuh-footer-bottom">
           <span>Trạm Truyền thông ICC</span>
-          <span>
-            &copy; {year} Trung tâm Thông tin - Truyền thông (ICC) IUH · Phát triển bởi Phan Minh Trí (
-            <a href="https://www.appsviet.com/" target="_blank" rel="noopener noreferrer">
-              AppsViet Projects
-            </a>
-            ).
-          </span>
+          <span>&copy; {year} Trung tâm Thông tin - Truyền thông (ICC) IUH</span>
         </div>
       </div>
     </footer>
