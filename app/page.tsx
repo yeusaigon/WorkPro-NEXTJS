@@ -201,7 +201,7 @@ export default function HomePage() {
           rec.status !== 'cancelled'
       )
       .sort((a, b) => a.date.localeCompare(b.date))
-      .slice(0, 4);
+      .slice(0, 5);
   }, [publicSlots]);
 
   const handleCopyActiveAlbum = () => {
@@ -223,7 +223,7 @@ export default function HomePage() {
     <div className="iuh-portal-root">
       <PublicHeader />
 
-      {/* ─── 1. Hero & Lịch Mặt bằng Sắp tới ─── */}
+      {/* ─── 1. Hero Banner (Trạm Truyền thông ICC) ─── */}
       <section className="iuh-hero">
         <div
           className="iuh-hero-bg"
@@ -231,7 +231,7 @@ export default function HomePage() {
           aria-hidden="true"
         />
         <div className="iuh-hero-scrim" aria-hidden="true" />
-        <IuhThreeArrowsSvg className="iuh-hero-arrows" opacity={0.11} />
+        <IuhThreeArrowsSvg className="iuh-hero-arrows" opacity={0.14} />
 
         <div className="iuh-hero-inner">
           <div className="iuh-hero-copy">
@@ -266,73 +266,19 @@ export default function HomePage() {
               </a>
             </div>
           </div>
-
-          <aside className="iuh-hero-widget" aria-label="Lịch mặt bằng sắp diễn ra">
-            <div className="iuh-widget-head">
-              <h2 className="iuh-widget-title">Lịch mặt bằng sắp diễn ra</h2>
-              <Link href="/su-kien/" className="iuh-widget-more">
-                Xem tất cả
-              </Link>
-            </div>
-
-            <div className="iuh-widget-list">
-              {slotsLoading ? (
-                <>
-                  <div className="wp-skeleton" style={{ height: 48 }} />
-                  <div className="wp-skeleton" style={{ height: 48 }} />
-                  <div className="wp-skeleton" style={{ height: 48 }} />
-                </>
-              ) : upcomingEvents.length === 0 ? (
-                <div className="iuh-widget-empty">
-                  Chưa có lịch mới từ hôm nay. Mời tra cứu toàn bộ tại{' '}
-                  <Link href="/su-kien/">Lịch mặt bằng</Link>.
-                </div>
-              ) : (
-                upcomingEvents.map((ev) => {
-                  const locText = ev.locationIds?.length
-                    ? getLocationName(ev.locationIds[0])
-                    : 'Khuôn viên IUH';
-                  const isApproved = ev.status === 'approved';
-                  return (
-                    <Link
-                      key={ev.id}
-                      href={`/su-kien/?ref=${encodeURIComponent(ev.refCode)}`}
-                      className="iuh-widget-item"
-                    >
-                      <div className="iuh-widget-date">
-                        <span>{formatDisplayDate(ev.date).slice(0, 5)}</span>
-                        <small>{formatDisplayDate(ev.date).slice(6)}</small>
-                      </div>
-                      <div className="iuh-widget-info">
-                        <div className="iuh-widget-company">{ev.companyName}</div>
-                        <div className="iuh-widget-sub">
-                          {locText} · {ev.timeStart}–{ev.timeEnd}
-                        </div>
-                      </div>
-                      <span
-                        className={`iuh-widget-status ${
-                          isApproved ? 'status-ok' : 'status-wait'
-                        }`}
-                      >
-                        {STATUS_LABELS[ev.status]}
-                      </span>
-                    </Link>
-                  );
-                })
-              )}
-            </div>
-          </aside>
         </div>
       </section>
 
-      {/* ─── 2. Phóng sự Ảnh & Hoạt động Mới nhất (Đồng bộ icc.iuh.edu.vn/web/data/hinhanh/) ─── */}
+      {/* ─── 2. Hoạt động Mới (Đồng bộ icc.iuh.edu.vn/web/data/hinhanh/) ─── */}
       <RevealSection delayMs={40}>
-        <section className="iuh-media-section">
+        <section className="iuh-media-section" aria-labelledby="recent-activities-heading">
           <div className="iuh-section-container">
             <div className="iuh-section-head">
               <div className="iuh-section-heading-group">
                 <IuhRosetteIcon size={22} />
-                <h2 className="iuh-section-title">Phóng sự Ảnh &amp; Hoạt động Mới nhất</h2>
+                <h2 id="recent-activities-heading" className="iuh-section-title">
+                  Hoạt động Mới
+                </h2>
               </div>
 
               <div className="iuh-section-actions">
@@ -538,7 +484,7 @@ export default function HomePage() {
         </section>
       </RevealSection>
 
-      {/* ─── 3. Lịch Công tác & Sự kiện Hôm nay (Đồng bộ Google Sheet) ─── */}
+      {/* ─── 3. Sự kiện hôm nay (Đồng bộ Google Sheet) ─── */}
       <RevealSection delayMs={70}>
         <section className="iuh-today-photo-section" aria-labelledby="today-photo-heading">
           <div className="iuh-section-container">
@@ -546,7 +492,7 @@ export default function HomePage() {
               <div className="iuh-section-heading-group">
                 <IuhRosetteIcon size={22} />
                 <h2 id="today-photo-heading" className="iuh-section-title">
-                  Lịch Công tác &amp; Sự kiện Hôm nay
+                  Sự kiện hôm nay
                 </h2>
                 {todayHeadingDate && (
                   <span className="iuh-today-date-chip">{todayHeadingDate}</span>
@@ -586,6 +532,92 @@ export default function HomePage() {
                       </div>
                     </div>
                   ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      </RevealSection>
+
+      {/* ─── 4. Lịch mặt bằng sắp diễn ra (Đưa vào khu vực Body công khai) ─── */}
+      <RevealSection delayMs={90}>
+        <section
+          className="iuh-upcoming-spaces-section"
+          aria-labelledby="upcoming-spaces-heading"
+        >
+          <div className="iuh-section-container">
+            <div className="iuh-section-head">
+              <div className="iuh-section-heading-group">
+                <IuhRosetteIcon size={22} />
+                <h2 id="upcoming-spaces-heading" className="iuh-section-title">
+                  Lịch mặt bằng sắp diễn ra
+                </h2>
+              </div>
+
+              <div className="iuh-section-actions">
+                <Link href="/su-kien/dang-ky/" className="iuh-section-pill-link">
+                  Đăng ký mặt bằng
+                </Link>
+                <Link href="/su-kien/" className="iuh-section-link">
+                  Xem tất cả
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                    <path d="M5 12h14" />
+                    <path d="m12 5 7 7-7 7" />
+                  </svg>
+                </Link>
+              </div>
+            </div>
+
+            <div className="iuh-today-card">
+              {slotsLoading ? (
+                <div className="iuh-today-skeleton">
+                  <div className="wp-skeleton" style={{ height: 48 }} />
+                  <div className="wp-skeleton" style={{ height: 48 }} />
+                  <div className="wp-skeleton" style={{ height: 48 }} />
+                </div>
+              ) : upcomingEvents.length === 0 ? (
+                <div className="iuh-today-empty">
+                  Chưa ghi nhận lịch giữ chỗ mặt bằng mới từ hôm nay. Mời xem toàn bộ lịch trống tại{' '}
+                  <Link href="/su-kien/" style={{ color: '#21409a', fontWeight: 600, textDecoration: 'underline' }}>
+                    Mặt bằng sự kiện
+                  </Link>
+                  .
+                </div>
+              ) : (
+                <div className="iuh-today-list">
+                  {upcomingEvents.map((ev) => {
+                    const locText = ev.locationIds?.length
+                      ? getLocationName(ev.locationIds[0])
+                      : 'Khuôn viên IUH';
+                    const extraLoc =
+                      ev.locationIds && ev.locationIds.length > 1
+                        ? ` (+${ev.locationIds.length - 1} vị trí)`
+                        : '';
+                    const isApproved = ev.status === 'approved';
+                    return (
+                      <Link
+                        key={ev.id}
+                        href={`/su-kien/?ref=${encodeURIComponent(ev.refCode)}`}
+                        className="iuh-venue-row"
+                      >
+                        <div className="iuh-today-time">{formatDisplayDate(ev.date)}</div>
+                        <div className="iuh-venue-main">
+                          <div className="iuh-today-title">{ev.companyName}</div>
+                          <div className="iuh-venue-meta">
+                            {locText}
+                            {extraLoc} · {ev.timeStart}–{ev.timeEnd}
+                          </div>
+                        </div>
+                        <span
+                          className={`iuh-venue-status ${
+                            isApproved ? 'status-ok' : 'status-wait'
+                          }`}
+                        >
+                          {STATUS_LABELS[ev.status]}
+                        </span>
+                      </Link>
+                    );
+                  })}
                 </div>
               )}
             </div>

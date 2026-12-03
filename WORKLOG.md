@@ -24,6 +24,15 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-03] - TINH GỌN HERO, ĐƯA LỊCH MẶT BẰNG XUỐNG BODY & ĐỔI NHÃN CÁC KHỐI TRANG CHỦ
+- **Tinh gọn khu vực Hero (`app/page.tsx`, `app/page.css`)**: Bỏ `.iuh-hero-widget` khỏi cột phải Hero, giữ bố cục Hero 1 khối gọn nhẹ (`height ~ 257 px` trên Desktop) giúp nhìn thấy ngay phần trên của khối **Hoạt động Mới** ngay từ đầu trang.
+- **Đưa `Lịch mặt bằng sắp diễn ra` xuống phần Body công khai & chuẩn hóa nhãn**:
+  - Đổi tiêu đề `Phóng sự Ảnh & Hoạt động Mới nhất` -> **`Hoạt động Mới`** (`.iuh-media-section`, nền `#f4f7fb`).
+  - Đổi tiêu đề `Lịch Công tác & Sự kiện Hôm nay` -> **`Sự kiện hôm nay`** (`.iuh-today-photo-section`, nền `#ffffff`).
+  - Đưa **`Lịch mặt bằng sắp diễn ra`** (`.iuh-upcoming-spaces-section`, nền `#f4f7fb`) thành khối hàng ngang đồng bộ `.iuh-venue-row` / `.iuh-today-card` gồm ngày, tên đơn vị, vị trí/giờ và trạng thái duyệt (tối đa `5` mục + nút `Đăng ký mặt bằng`, `Xem tất cả`).
+- **Khắc phục lỗi không hiện khi cuộn nhanh (`app/components/RevealSection.tsx`)**: Bổ sung kiểm tra vị trí phần tử phía trên viewport khi cuộn cùng cơ chế dự phòng `650 ms` để không bao giờ để lại khoảng trắng ẩn khi cuộn nhanh hoặc nhảy trang.
+- **Kiểm chứng thực tế**: `npx eslint app/page.tsx app/components/RevealSection.tsx`, `npm run build` (`27/27` route) và `npx tsc --noEmit` đều Exit 0; xác minh trực tiếp `http://localhost:3000/` trên Desktop `1440x900` và Mobile `390x844` (kể cả nhảy cuộn qua nhiều khối) xác nhận thứ tự tăng dần (`73` -> `330.42` -> `983.67` -> `1281.92` -> `1759.16`), `0` khoảng trắng ẩn, `0` tràn ngang, `0` lỗi console và `0` lỗi HTTP localhost.
+
 ### [2026-12-03] - HIỆU CHỈNH SƠ ĐỒ & HƯỚNG DẪN KỸ THUẬT `/led-nha-h/` THEO ẢNH THỰC TẾ SẢNH NHÀ H
 - **Bổ sung ảnh thực tế & cân tỷ lệ mô hình LED (`app/led-nha-h/page.tsx`, `app/led-nha-h/led-nha-h.css`, `public/images/led-nha-h-real.jpg`, `lib/led-booking-constants.ts`)**:
   - Đưa ảnh thực tế hệ thống LED cong phía trên cửa Phòng Truyền thống Nhà H (`public/images/led-nha-h-real.jpg`, `1024 × 768 px`, `130 KB`) vào thẻ phối cảnh `.led-venue-photo-card` kèm chú thích vị trí thực tế của 2 màn hình.

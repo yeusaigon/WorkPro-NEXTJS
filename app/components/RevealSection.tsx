@@ -33,18 +33,40 @@ export default function RevealSection({
     const el = ref.current;
     if (!el) return;
 
+    const reveal = () => {
+      setVisible(true);
+      observer.disconnect();
+      window.removeEventListener('scroll', checkAboveOrVisible);
+      clearTimeout(safetyTimer);
+    };
+
+    const checkAboveOrVisible = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= window.innerHeight + 60) {
+        reveal();
+      }
+    };
+
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
-          setVisible(true);
-          observer.disconnect();
+          reveal();
         }
       },
-      { threshold: 0.04, rootMargin: '0px 0px -16px 0px' }
+      { threshold: 0.01, rootMargin: '60px 0px 60px 0px' }
     );
 
     observer.observe(el);
-    return () => observer.disconnect();
+    window.addEventListener('scroll', checkAboveOrVisible, { passive: true });
+    const safetyTimer = setTimeout(reveal, 650);
+    const rafId = requestAnimationFrame(checkAboveOrVisible);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      clearTimeout(safetyTimer);
+      window.removeEventListener('scroll', checkAboveOrVisible);
+      observer.disconnect();
+    };
   }, []);
 
   return (

@@ -54,10 +54,10 @@
   max-width: 1180px;
   margin: 0 auto;
   padding: 40px 20px 44px;
-  display: grid;
-  grid-template-columns: 1.24fr 0.96fr;
-  gap: 28px;
-  align-items: center;
+}
+
+.iuh-hero-copy {
+  max-width: 660px;
 }
 
 .iuh-hero-title {
@@ -133,157 +133,16 @@
   transform: translateY(-1px);
 }
 
-/* ── Right Hero Service Widget (12px Liquid Glass Light Card) ── */
-.iuh-hero-widget {
-  background: var(--glass-surface-card, rgba(255, 255, 255, 0.85));
-  backdrop-filter: var(--glass-blur-lg, blur(22px) saturate(180%));
-  -webkit-backdrop-filter: var(--glass-blur-lg, blur(22px) saturate(180%));
-  color: #0f172a;
-  border-radius: 12px;
-  border: 1px solid var(--glass-border-light, rgba(255, 255, 255, 0.72));
-  border-top: 4px solid #fdb924;
-  box-shadow:
-    var(--glass-specular-top, inset 0 1px 0 rgba(255, 255, 255, 0.9)),
-    0 20px 44px rgba(10, 22, 58, 0.34);
-  overflow: hidden;
-}
-
-.iuh-widget-head {
-  padding: 14px 16px;
-  background: rgba(248, 250, 252, 0.62);
-  border-bottom: 1px solid rgba(203, 213, 225, 0.6);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.iuh-widget-title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 15.5px;
-  font-weight: 700;
-  color: #0f172a;
-}
-
-.iuh-widget-more {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #21409a;
-  white-space: nowrap;
-}
-
-.iuh-widget-more:hover {
-  text-decoration: underline;
-}
-
-.iuh-widget-list {
-  padding: 10px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.iuh-widget-item {
-  display: grid;
-  grid-template-columns: 52px minmax(0, 1fr) auto;
-  gap: 10px;
-  align-items: center;
-  padding: 8px 10px;
-  border-radius: 6px;
-  border: 1px solid rgba(203, 213, 225, 0.68);
-  background: rgba(255, 255, 255, 0.78);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  text-decoration: none;
-  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.iuh-widget-item:hover {
-  border-color: #21409a;
-  background: rgba(255, 255, 255, 0.96);
-  box-shadow: 0 4px 12px rgba(33, 64, 154, 0.1);
-}
-
-.iuh-widget-date {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 4px;
-  border-radius: 4px;
-  background: #eef2ff;
-  color: #21409a;
-  line-height: 1.15;
-}
-
-.iuh-widget-date span {
-  font-size: 12.5px;
-  font-weight: 700;
-}
-
-.iuh-widget-date small {
-  font-size: 10px;
-  color: #475569;
-  font-weight: 600;
-}
-
-.iuh-widget-info {
-  min-width: 0;
-}
-
-.iuh-widget-company {
-  font-size: 13px;
-  font-weight: 600;
-  color: #0f172a;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.iuh-widget-sub {
-  font-size: 11.5px;
-  color: #64748b;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.iuh-widget-status {
-  padding: 2px 7px;
-  border-radius: 4px;
-  font-size: 10.5px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.iuh-widget-status.status-ok {
-  background: #dcfce7;
-  color: #166534;
-}
-
-.iuh-widget-status.status-wait {
-  background: #fef3c7;
-  color: #92400e;
-}
-
-.iuh-widget-empty {
-  padding: 18px 12px;
-  text-align: center;
-  font-size: 13px;
-  color: #475569;
-  line-height: 1.5;
-}
-
-.iuh-widget-empty a {
-  color: #21409a;
-  font-weight: 600;
-  text-decoration: underline;
-}
-
-/* ── 3. Today's Activity & Event Schedule Section (Google Sheet) ── */
+/* ── 3 & 4. Schedule Sections (Sự kiện hôm nay & Lịch mặt bằng sắp diễn ra) ── */
 .iuh-today-photo-section {
   background: #ffffff;
-  padding: 34px 0 42px;
+  padding: 34px 0 40px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.iuh-upcoming-spaces-section {
+  background: #f4f7fb;
+  padding: 34px 0 44px;
   border-top: 1px solid #e2e8f0;
 }
 
@@ -327,21 +186,61 @@
   flex-direction: column;
 }
 
-.iuh-today-row {
+.iuh-today-row,
+.iuh-venue-row {
   display: grid;
-  grid-template-columns: 112px minmax(0, 1fr) minmax(150px, 240px);
   gap: 16px;
   align-items: center;
   padding: 12px 16px;
   border-bottom: 1px solid #f1f5f9;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
 }
 
-.iuh-today-row:last-child {
+.iuh-today-row {
+  grid-template-columns: 112px minmax(0, 1fr) minmax(150px, 240px);
+}
+
+.iuh-venue-row {
+  grid-template-columns: 112px minmax(0, 1fr) auto;
+}
+
+.iuh-today-row:last-child,
+.iuh-venue-row:last-child {
   border-bottom: none;
 }
 
-.iuh-today-row:hover {
+.iuh-today-row:hover,
+.iuh-venue-row:hover {
   background: #f8fafc;
+}
+
+.iuh-venue-main {
+  min-width: 0;
+}
+
+.iuh-venue-meta {
+  font-size: 12.5px;
+  color: #475569;
+  margin-top: 2px;
+}
+
+.iuh-venue-status {
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.iuh-venue-status.status-ok {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.iuh-venue-status.status-wait {
+  background: #fef3c7;
+  color: #92400e;
 }
 
 .iuh-today-time {
@@ -880,8 +779,6 @@
 /* ── Responsive ── */
 @media (max-width: 1024px) {
   .iuh-hero-inner {
-    grid-template-columns: 1fr;
-    gap: 22px;
     padding: 32px 20px 36px;
   }
 
@@ -924,13 +821,15 @@
     height: 52px;
   }
 
-  .iuh-today-row {
+  .iuh-today-row,
+  .iuh-venue-row {
     grid-template-columns: 1fr;
     gap: 6px;
     padding: 12px 14px;
   }
 
-  .iuh-today-time {
+  .iuh-today-time,
+  .iuh-venue-status {
     justify-self: flex-start;
   }
 
