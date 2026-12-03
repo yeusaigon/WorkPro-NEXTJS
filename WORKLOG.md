@@ -24,6 +24,13 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-03] - BỔ SUNG TOPBAR FLASHNEWS TIN TỨC IUH TỰ ĐỘNG ĐỒNG BỘ LIVE/LOCAL
+- **Thanh TopBar FlashNews (`app/components/TopBarFlashNews.tsx`, `app/components/PublicHeader.tsx`, `app/components/public-shell.css`)**: Bổ sung dải TopBar mảnh (`32 px` Desktop / `30 px` Mobile) phía trên thanh Header chính với nhãn `TIN IUH`, luân chuyển tự động `6` tiêu đề tin tức mới nhất (mỗi tin `6,5` giây, tạm dừng khi rê chuột/focus, có chấm chuyển slide trực tiếp trên Desktop) dẫn sang bài gốc `https://iuh.edu.vn/...` kèm liên kết `iuh.edu.vn` và ngày hiện tại theo múi giờ Việt Nam (`Asia/Ho_Chi_Minh`).
+- **Đồng bộ tin tức đa nguồn không lỗi CORS trên cả Live & Local (`lib/live-data-fetcher.ts`, `scripts/crawl-iuh-news.py`, `.github/workflows/crawl-iuh-news.yml`, `public/data/iuh_news.json`)**:
+  - Thêm `fetchLiveIuhFlashNews()` hợp nhất và khử trùng theo `link` từ `/data/iuh_news.json` (local, vừa cào mới `370` bài từ `iuh.edu.vn` gồm bài `#2318` *Tốt nghiệp IUH: Sau tấm bằng là những năm tháng không bỏ cuộc*) và GitHub Raw `iuh_news.json` (`Access-Control-Allow-Origin: *`), tự sắp xếp bài mới nhất theo ngày + mã bài và tự làm mới mỗi `3` phút / khi quay lại tab.
+  - Tăng tần suất workflow tự động cào & đẩy dữ liệu trên GitHub Actions lên mỗi `2` giờ (`0 */2 * * *`).
+- **Kiểm chứng thực tế**: `npx eslint`, `npm run build` (`29/29` route tĩnh) và `npx tsc --noEmit` đều Exit 0; xác minh trực tiếp `http://localhost:3000/` trên Desktop `1440x900` và Mobile `390x844` xác nhận `/data/iuh_news.json` HTTP `200`, Slide 1 hiển thị đúng bài mới nhất `#2318`, bấm chuyển slide hoạt động chính xác, `0` lỗi React key/console (`0` Issues), `0` tràn ngang (`width: 375 px`) và `0` lỗi HTTP localhost.
+
 ### [2026-12-03] - ĐỒNG BỘ KÍCH THƯỚC LOGO HEADER VỚI `icc.iuh.edu.vn/web/`
 - **Canh chỉnh kích thước `.iuh-logo-img` (`app/components/public-shell.css`)**: Đo kích thước hiển thị thực tế của logo trên `https://icc.iuh.edu.vn/web/` (`400 × 57 px` Desktop, `345 × 49 px` Mobile) và cập nhật `.iuh-logo-img` tương ứng: `width: 400px` (`400 × 68.45 px`, tương đương chiều cao đồ họa lõi) trên Desktop kèm padding thanh header `6px 20px`, `width: 320px` ở ngưỡng `<= 960 px`, và `max-height: 48px` (`280.41 × 47.98 px`) trên Mobile `<= 640 px`.
 - **Kiểm chứng thực tế**: `npx eslint app/components/PublicHeader.tsx`, `npm run build` (`29/29` route tĩnh) và `npx tsc --noEmit` đều Exit 0; xác minh trực tiếp `http://localhost:3000/` trên Desktop `1440x900` (`.iuh-logo-img` đạt đúng `400 px` rộng cạnh `.iuh-nav` 4 mục không chồng lấn) và Mobile `390x844` (`280.41 × 47.98 px`, `0` tràn ngang, `0` lỗi console và `0` lỗi HTTP localhost).

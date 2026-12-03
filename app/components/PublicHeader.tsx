@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import { getFirebaseAuth } from '@/lib/firebase';
 import { isAuthorizedIccUser } from '@/lib/admin-auth-guard';
+import TopBarFlashNews from './TopBarFlashNews';
 
 type NavItem = {
   label: string;
@@ -50,6 +51,7 @@ export default function PublicHeader() {
 
   return (
     <header className="iuh-site-header">
+      <TopBarFlashNews />
       <div className="iuh-site-header-inner">
         <Link href="/" className="iuh-logo-link" aria-label="Về trang chủ Trạm Truyền thông ICC">
           {/* eslint-disable-next-line @next/next/no-img-element */}

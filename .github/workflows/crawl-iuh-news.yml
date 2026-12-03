@@ -2,8 +2,8 @@ name: Tu dong dong bo Tin tuc IUH, Lich Google Sheet va Anh ICC
 
 on:
   schedule:
-    # Tu dong chay moi 6 gio (01:00, 07:00, 13:00, 19:00 gio Viet Nam)
-    - cron: '0 0,6,12,18 * * *'
+    # Tu dong chay moi 2 gio de dong bo tin tuc iuh.edu.vn, Google Sheet va Kho anh ICC
+    - cron: '0 */2 * * *'
   workflow_dispatch: # Cho phep bam nut chay thu cong tren GitHub bat cu luc nao
 
 permissions:

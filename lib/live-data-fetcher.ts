@@ -401,3 +401,118 @@ export async function fetchTodayPhotographyEvents(
     clearTimeout(timer);
   }
 }
+
+export interface IuhFlashNewsItem {
+  id: string;
+  title: string;
+  date: string;
+  displayDate: string;
+  link: string;
+  typeLabel: string;
+}
+
+interface RawIuhNewsRecord {
+  id?: string;
+  title?: string;
+  date?: string;
+  display_date?: string;
+  link?: string;
+  type_label?: string;
+}
+
+export const DEFAULT_IUH_FLASH_NEWS: IuhFlashNewsItem[] = [
+  {
+    id: "iuh-20261202-001",
+    title: "Tốt nghiệp IUH: Sau tấm bằng là những năm tháng không bỏ cuộc",
+    date: "2026-12-02",
+    displayDate: "02/12/2026",
+    link: "https://iuh.edu.vn/vi/tin-tuc/tot-nghiep-iuh-sau-tam-bang-la-nhung-nam-thang-khong-bo-cuoc-2318.html",
+    typeLabel: "Tin tức",
+  },
+  {
+    id: "iuh-20261202-002",
+    title:
+      "Nam sinh tốt nghiệp sớm một học kỳ, trở thành thủ khoa và giành học bổng tiến sĩ tại Hàn Quốc",
+    date: "2026-12-02",
+    displayDate: "02/12/2026",
+    link: "https://iuh.edu.vn/vi/tin-tuc/nam-sinh-tot-nghiep-som-mot-hoc-ky-tro-thanh-thu-khoa-va-gianh-hoc-bong-tien-si-tai-han-quoc-2317.html",
+    typeLabel: "Tin tức",
+  },
+  {
+    id: "iuh-20261201-001",
+    title:
+      "Thông báo v/v điều chỉnh mức đóng BHYT đối với sinh viên theo học tại Phân hiệu Quảng Ngãi",
+    date: "2026-12-01",
+    displayDate: "01/12/2026",
+    link: "https://iuh.edu.vn/vi/thong-bao/thong-bao-ve-viec-dieu-chinh-muc-dong-bhyt-doi-voi-sinh-vien-theo-hoc-tai-phan-hieu-quang-ngai-2316.html",
+    typeLabel: "Thông báo",
+  },
+];
+
+function extractIuhArticleNumber(link: string): number {
+  const m = link.match(/-(\d+)\.html(?:$|[?#])/);
+  return m ? parseInt(m[1], 10) : 0;
+}
+
+export async function fetchLiveIuhFlashNews(
+  options: { forceRefresh?: boolean; limit?: number } = {}
+): Promise<IuhFlashNewsItem[]> {
+  const { forceRefresh = false, limit = 6 } = options;
+  const cacheBuster = `?_t=${Date.now()}`;
+
+  const [localList, remoteList] = await Promise.all([
+    fetchJsonWithTimeout<RawIuhNewsRecord[]>(`/data/iuh_news.json${cacheBuster}`, 3000, forceRefresh),
+    forceRefresh
+      ? fetchJsonWithTimeout<RawIuhNewsRecord[]>(
+          `${GITHUB_RAW_BASE}/iuh_news.json${cacheBuster}`,
+          4500,
+          true
+        )
+      : Promise.resolve<RawIuhNewsRecord[] | null>(null),
+  ]);
+
+  const mergedRaw = [
+    ...(Array.isArray(remoteList) ? remoteList : []),
+    ...(Array.isArray(localList) ? localList : []),
+  ];
+
+  if (mergedRaw.length === 0) {
+    return DEFAULT_IUH_FLASH_NEWS.slice(0, limit);
+  }
+
+  const seenLinks = new Set<string>();
+  const normalized: IuhFlashNewsItem[] = [];
+
+  for (const row of mergedRaw) {
+    const title = decodeHtmlEntities(String(row.title || "").trim());
+    const link = String(row.link || "").trim();
+    if (!title || !link || seenLinks.has(link)) continue;
+    seenLinks.add(link);
+
+    const date = String(row.date || "").trim();
+    const displayDate =
+      String(row.display_date || "").trim() ||
+      (date.length === 10
+        ? `${date.slice(8, 10)}/${date.slice(5, 7)}/${date.slice(0, 4)}`
+        : "");
+
+    normalized.push({
+      id: String(row.id || link),
+      title,
+      date,
+      displayDate,
+      link,
+      typeLabel: String(row.type_label || "Tin tức"),
+    });
+  }
+
+  normalized.sort((a, b) => {
+    const dateDiff = b.date.localeCompare(a.date);
+    if (dateDiff !== 0) return dateDiff;
+    return extractIuhArticleNumber(b.link) - extractIuhArticleNumber(a.link);
+  });
+
+  return normalized.length > 0
+    ? normalized.slice(0, limit)
+    : DEFAULT_IUH_FLASH_NEWS.slice(0, limit);
+}

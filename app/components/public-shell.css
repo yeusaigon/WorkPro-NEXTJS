@@ -3,6 +3,156 @@
    Font chuẩn: SF Pro Display · Bo góc 12/8/6/4/0px
    ========================================================================== */
 
+/* ── TopBar FlashNews IUH (Auto-synced from iuh.edu.vn) ── */
+.iuh-topbar {
+  background: linear-gradient(90deg, #0f2156 0%, #162c6e 58%, #21409a 100%);
+  border-bottom: 1px solid rgba(253, 185, 36, 0.3);
+  color: #e2e8f0;
+  height: 32px;
+}
+
+.iuh-topbar-inner {
+  max-width: 1180px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.iuh-topbar-news {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.iuh-topbar-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(253, 185, 36, 0.16);
+  border: 1px solid rgba(253, 185, 36, 0.45);
+  color: #fdb924;
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.iuh-topbar-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fdb924;
+  animation: iuh-topbar-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes iuh-topbar-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.iuh-topbar-headline {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 500;
+  color: #f8fafc;
+  text-decoration: none;
+  animation: iuh-flash-in 0.35s ease;
+  transition: color 0.15s ease;
+}
+
+.iuh-topbar-headline:hover {
+  color: #ffe293;
+  text-decoration: underline;
+}
+
+@keyframes iuh-flash-in {
+  from {
+    opacity: 0.25;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.iuh-topbar-date {
+  font-size: 11px;
+  color: #94a3b8;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.iuh-topbar-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  margin-left: 4px;
+}
+
+.iuh-topbar-dot-btn {
+  width: 6px;
+  height: 4px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+  cursor: pointer;
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.iuh-topbar-dot-btn:hover {
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.iuh-topbar-dot-btn.is-active {
+  width: 16px;
+  background: #fdb924;
+}
+
+.iuh-topbar-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  font-size: 11.5px;
+  color: #cbd5e1;
+  white-space: nowrap;
+}
+
+.iuh-topbar-source {
+  font-weight: 600;
+  color: #ffe293;
+  text-decoration: none;
+}
+
+.iuh-topbar-source:hover {
+  text-decoration: underline;
+}
+
+.iuh-topbar-sep {
+  color: rgba(255, 255, 255, 0.3);
+}
+
 /* ── Main Header Bar (Sticky Liquid Glass Light + Gold Bottom Border) ── */
 .iuh-site-header {
   position: sticky;
@@ -357,7 +507,22 @@
   }
 }
 
+@media (max-width: 768px) {
+  .iuh-topbar-meta,
+  .iuh-topbar-dots {
+    display: none;
+  }
+}
+
 @media (max-width: 640px) {
+  .iuh-topbar {
+    height: 30px;
+  }
+
+  .iuh-topbar-inner {
+    padding: 0 14px;
+  }
+
   .iuh-site-header-inner {
     padding: 8px 14px;
     gap: 10px;
@@ -374,5 +539,12 @@
     padding: 0 8px;
     height: 32px;
     font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iuh-topbar-dot,
+  .iuh-topbar-headline {
+    animation: none;
   }
 }
