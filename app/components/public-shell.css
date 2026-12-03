@@ -20,7 +20,7 @@
 .iuh-site-header-inner {
   max-width: 1180px;
   margin: 0 auto;
-  padding: 10px 20px;
+  padding: 6px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -36,8 +36,8 @@
 }
 
 .iuh-logo-img {
-  height: 50px;
-  width: auto;
+  width: 400px;
+  height: auto;
   max-width: 100%;
   display: block;
   object-fit: contain;
@@ -310,7 +310,8 @@
   }
 
   .iuh-logo-img {
-    height: 42px;
+    width: 320px;
+    height: auto;
   }
 
   .iuh-mobile-toggle {
@@ -358,15 +359,15 @@
 
 @media (max-width: 640px) {
   .iuh-site-header-inner {
-    padding: 10px 14px;
+    padding: 8px 14px;
     gap: 10px;
   }
 
   .iuh-logo-img {
-    height: auto;
-    max-height: 38px;
-    max-width: 100%;
     width: auto;
+    height: auto;
+    max-height: 48px;
+    max-width: 100%;
   }
 
   .iuh-staff-pill {

@@ -24,6 +24,10 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-03] - ĐỒNG BỘ KÍCH THƯỚC LOGO HEADER VỚI `icc.iuh.edu.vn/web/`
+- **Canh chỉnh kích thước `.iuh-logo-img` (`app/components/public-shell.css`)**: Đo kích thước hiển thị thực tế của logo trên `https://icc.iuh.edu.vn/web/` (`400 × 57 px` Desktop, `345 × 49 px` Mobile) và cập nhật `.iuh-logo-img` tương ứng: `width: 400px` (`400 × 68.45 px`, tương đương chiều cao đồ họa lõi) trên Desktop kèm padding thanh header `6px 20px`, `width: 320px` ở ngưỡng `<= 960 px`, và `max-height: 48px` (`280.41 × 47.98 px`) trên Mobile `<= 640 px`.
+- **Kiểm chứng thực tế**: `npx eslint app/components/PublicHeader.tsx`, `npm run build` (`29/29` route tĩnh) và `npx tsc --noEmit` đều Exit 0; xác minh trực tiếp `http://localhost:3000/` trên Desktop `1440x900` (`.iuh-logo-img` đạt đúng `400 px` rộng cạnh `.iuh-nav` 4 mục không chồng lấn) và Mobile `390x844` (`280.41 × 47.98 px`, `0` tràn ngang, `0` lỗi console và `0` lỗi HTTP localhost).
+
 ### [2026-12-03] - TÁCH CỔNG ĐĂNG NHẬP QUẢN TRỊ SANG `/gate-icc-admin/` & TINH GỌN `/gate-icc/`
 - **Tách dùng chung shell (`app/components/IccGateShell.tsx`)**: Hợp nhất giao diện Liquid Glass trên nền Navy IUH, spinner kiểm tra phiên, bộ biểu tượng SVG và hàm xử lý lỗi Firebase (`extractFirebaseErrorCode`, `mapFirebaseAuthError`) cho cả hai cổng đăng nhập; đồng thời đổi nhãn nút quay lại thành **`Về trang chủ`** (`/`).
 - **Tinh gọn cổng đăng nhập nhân sự `/gate-icc/` (`app/gate-icc/page.tsx`)**: Gỡ bỏ nút Google Allowlist và khối "Quên mật khẩu?", chỉ giữ form đăng nhập Email/Mật khẩu nội bộ với gợi ý email chuẩn **`hovaten@iuh.edu.vn`**; lược bỏ cụm Google Allowlist khỏi văn bản mô tả trên `/nghiep-vu/` (`app/nghiep-vu/page.tsx`).
