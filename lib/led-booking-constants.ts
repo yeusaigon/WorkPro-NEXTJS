@@ -26,7 +26,7 @@ export const LED_STATUS_LABELS: Record<LedBookingStatus, string> = {
 };
 
 export const LED_NHA_H_SPECS = {
-  screenName: 'Màn hình LED cong sảnh Nhà H (trước Phòng Truyền thống)',
+  screenName: 'Màn hình LED khu vực Nhà H (Phòng Truyền thống)',
   combinedWidth: 3328,
   combinedHeight: 832,
   combinedNotationDocx: '832 × 3328 px (Cao × Rộng)',
@@ -54,7 +54,7 @@ export const LED_NHA_H_SPECS = {
     unitResponsibility:
       'Khoa / Viện / Đơn vị đăng ký chủ động tự thiết kế nội dung đúng quy chuẩn 3328 × 832 px (tách 2 vùng trên/dưới), kiểm tra kích thước tệp trước khi nộp link Google Drive.',
     iccResponsibility:
-      'Trung tâm Thông tin - Truyền thông (ICC) tiếp nhận đăng ký, rà soát kỹ thuật & thẩm định nội dung, phê duyệt lịch phát và trực tiếp vận hành trình chiếu tại Nhà H.',
+      'Trung tâm Thông tin - Truyền thông (ICC) tiếp nhận đăng ký, rà soát kỹ thuật & thẩm định nội dung, phê duyệt lịch phát và trực tiếp vận hành trình chiếu tại Màn hình LED khu vực Nhà H (Phòng Truyền thống).',
   },
   recommendedFormats: {
     videoContainer: '.mov (Apple ProRes 422 HQ) hoặc .mp4 (H.264 bit-rate cao)',

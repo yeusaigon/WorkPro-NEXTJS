@@ -18,7 +18,7 @@ type NavItem = {
 const PUBLIC_NAV_ITEMS: NavItem[] = [
   { label: 'Trang chủ', href: '/' },
   { label: 'Mặt bằng sự kiện', href: '/su-kien/' },
-  { label: 'LED Nhà H', href: '/led-nha-h/' },
+  { label: 'Màn hình LED', href: '/led-nha-h/' },
   { label: 'Nghiệp vụ ICC', href: '/nghiep-vu/' },
 ];
 

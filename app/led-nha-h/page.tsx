@@ -235,7 +235,9 @@ function LedPageContent() {
       return;
     }
     if (liveConflicts.length > 0) {
-      setErrorMsg('Khung giờ này đã có đơn vị khác đăng ký sử dụng LED Nhà H.');
+      setErrorMsg(
+        'Khung giờ này đã có đơn vị khác đăng ký sử dụng Màn hình LED khu vực Nhà H (Phòng Truyền thống).'
+      );
       return;
     }
     if (!confirmedSpecs) {
@@ -288,9 +290,9 @@ function LedPageContent() {
         <div className="led-shell">
           <div className="led-shell-header">
             <div>
-              <h1 className="led-page-title">Khai thác Màn hình LED Nhà H (Phòng Truyền thống)</h1>
+              <h1 className="led-page-title">Khai thác Màn hình LED khu vực Nhà H (Phòng Truyền thống)</h1>
               <p className="led-page-sub">
-                Hướng dẫn kỹ thuật thiết kế file 3328 × 832 px và tiếp nhận lịch sử dụng dành cho các Khoa, Viện, Đơn vị IUH (Đơn vị tự thiết kế nội dung · ICC kiểm tra và phê duyệt).
+                Hướng dẫn kỹ thuật thiết kế file 3328 × 832 px cho Màn hình LED khu vực Nhà H (Phòng Truyền thống) dành cho các Khoa, Viện, Đơn vị IUH (Đơn vị tự thiết kế nội dung · ICC kiểm tra và phê duyệt).
               </p>
             </div>
             {activeTab !== 'register' && (
@@ -299,7 +301,7 @@ function LedPageContent() {
                 className="led-btn led-btn-primary"
                 onClick={() => setActiveTab('register')}
               >
-                Đăng ký sử dụng LED
+                Đăng ký Màn hình LED
               </button>
             )}
           </div>
@@ -337,7 +339,7 @@ function LedPageContent() {
           <div className="led-body">
             {activeTab === 'specs' && (
               <>
-                <div className="led-workflow-grid" aria-label="Quy trình phối hợp khai thác LED Nhà H">
+                <div className="led-workflow-grid" aria-label="Quy trình phối hợp khai thác Màn hình LED khu vực Nhà H (Phòng Truyền thống)">
                   <div className="led-workflow-step">
                     <span className="led-step-badge">1. Khoa / Viện / Đơn vị đăng ký</span>
                     <p>{LED_NHA_H_SPECS.workflowRoles.unitResponsibility}</p>
@@ -494,11 +496,13 @@ function LedPageContent() {
             {activeTab === 'schedule' && (
               <>
                 {slotsLoading ? (
-                  <p style={{ fontSize: 13.5, color: '#64748b' }}>Đang tải lịch phát LED Nhà H...</p>
+                  <p style={{ fontSize: 13.5, color: '#64748b' }}>
+                    Đang tải lịch phát Màn hình LED khu vực Nhà H (Phòng Truyền thống)...
+                  </p>
                 ) : upcomingSlots.length === 0 ? (
                   <div style={{ padding: '24px 0', textAlign: 'center' }}>
                     <p style={{ fontSize: 14, color: '#475569', marginBottom: 14 }}>
-                      Hiện chưa có lịch trình chiếu LED Phòng Truyền thống nào được đặt từ hôm nay.
+                      Hiện chưa có lịch trình chiếu Màn hình LED khu vực Nhà H (Phòng Truyền thống) nào được đặt từ hôm nay.
                     </p>
                     <button
                       type="button"
@@ -554,7 +558,7 @@ function LedPageContent() {
               <>
                 {submittedRef && (
                   <div className="led-alert led-alert-success">
-                    <strong>Đăng ký khai thác Màn hình LED Nhà H thành công.</strong> Mã hồ sơ:{' '}
+                    <strong>Đăng ký khai thác Màn hình LED khu vực Nhà H (Phòng Truyền thống) thành công.</strong> Mã hồ sơ:{' '}
                     <strong>{submittedRef}</strong>. Trung tâm Thông tin - Truyền thông (ICC) sẽ kiểm tra file tự thiết kế (3328 × 832 px) của Quý Khoa/Đơn vị, phê duyệt nội dung và xác nhận lịch phát sóng.
                   </div>
                 )}
@@ -761,7 +765,7 @@ function LedPageContent() {
                       className="led-btn led-btn-primary"
                       disabled={submitting}
                     >
-                      {submitting ? 'Đang gửi đăng ký...' : 'Gửi đăng ký sử dụng LED Nhà H'}
+                      {submitting ? 'Đang gửi đăng ký...' : 'Gửi đăng ký sử dụng Màn hình LED'}
                     </button>
                     <button
                       type="button"
@@ -790,7 +794,7 @@ export default function LedNhaHPage() {
         <div className="led-page">
           <div className="led-container">
             <p style={{ fontSize: 14, color: '#475569' }}>
-              Đang tải thông tin Màn hình LED Phòng Truyền thống Nhà H...
+              Đang tải thông tin Màn hình LED khu vực Nhà H (Phòng Truyền thống)...
             </p>
           </div>
         </div>

@@ -25,9 +25,9 @@ const CORE_ICC_MODULES: SystemModule[] = [
     targetPath: '/admin/business/',
   },
   {
-    title: 'Quản lý Màn hình LED Nhà H',
-    tag: 'Phòng Truyền thống',
-    desc: 'Kiểm tra đường dẫn file thiết kế 3328 × 832 px từ các Khoa/Viện/Đơn vị, phê duyệt hoặc phản hồi chỉnh sửa và khóa khung giờ phát tránh trùng.',
+    title: 'Quản lý Màn hình LED',
+    tag: 'Nhà H · Phòng Truyền thống',
+    desc: 'Kiểm tra đường dẫn file thiết kế 3328 × 832 px cho Màn hình LED khu vực Nhà H (Phòng Truyền thống), phê duyệt hoặc phản hồi chỉnh sửa và khóa khung giờ phát tránh trùng.',
     targetPath: '/admin/led/',
   },
   {
@@ -106,7 +106,7 @@ export default function NghiepVuIccPage() {
             <span className="nv-eyebrow">Cổng điều hành nội bộ ICC</span>
             <h1 className="nv-title">Hệ thống Nghiệp vụ Trung tâm Thông tin - Truyền thông</h1>
             <p className="nv-desc">
-              Không gian làm việc tập trung dành cho cán bộ, chuyên viên ICC trong việc tiếp nhận hồ sơ sự kiện, kiểm duyệt nội dung LED Nhà H, theo dõi lịch tác nghiệp và tổng hợp báo cáo tháng.
+              Không gian làm việc tập trung dành cho cán bộ, chuyên viên ICC trong việc tiếp nhận hồ sơ sự kiện, kiểm duyệt nội dung Màn hình LED, theo dõi lịch tác nghiệp và tổng hợp báo cáo tháng.
             </p>
             <div className="nv-hero-actions">
               <Link href={targetEntryPath} className="nv-btn-gold">

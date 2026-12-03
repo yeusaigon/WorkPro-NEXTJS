@@ -54,7 +54,7 @@ export default function PublicFooter() {
                 <Link href="/su-kien/?tab=lookup">Tra cứu tiến độ hồ sơ</Link>
               </li>
               <li>
-                <Link href="/led-nha-h/">Màn hình LED Nhà H</Link>
+                <Link href="/led-nha-h/">Màn hình LED</Link>
               </li>
               <li>
                 <a href={ICC_EVENT_DRIVE_FOLDER_URL} target="_blank" rel="noopener noreferrer">

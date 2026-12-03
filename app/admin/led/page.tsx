@@ -140,13 +140,13 @@ export default function AdminLedPage() {
 
       <header className="biz-header">
         <div className="biz-title-group">
-          <h1>Điều phối Màn hình LED Nhà H (Phòng Truyền thống)</h1>
+          <h1>Điều phối Màn hình LED khu vực Nhà H (Phòng Truyền thống)</h1>
           <span className="biz-subtitle-pill">3328 × 832 px</span>
         </div>
 
         <div className="biz-header-actions">
           <Link href="/led-nha-h/" target="_blank" rel="noopener noreferrer" className="biz-btn">
-            Trang công khai LED
+            Trang công khai Màn hình LED
           </Link>
           <button
             type="button"
@@ -199,7 +199,7 @@ export default function AdminLedPage() {
             </p>
           ) : filtered.length === 0 ? (
             <p style={{ fontSize: 13, color: '#64748b', margin: '12px 0' }}>
-              Chưa có hồ sơ đăng ký khai thác Màn hình LED Nhà H nào.
+              Chưa có hồ sơ đăng ký khai thác Màn hình LED khu vực Nhà H (Phòng Truyền thống) nào.
             </p>
           ) : (
             <div className="biz-table-wrap">
@@ -377,7 +377,7 @@ export default function AdminLedPage() {
         >
           <div className="biz-modal">
             <div className="biz-modal-head">
-              <h3>Thêm lịch Màn hình LED Nhà H</h3>
+              <h3>Thêm lịch Màn hình LED khu vực Nhà H (Phòng Truyền thống)</h3>
               <button type="button" className="biz-btn" onClick={() => setCreateOpen(false)}>
                 Đóng
               </button>

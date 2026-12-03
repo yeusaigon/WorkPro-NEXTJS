@@ -48,7 +48,7 @@ const navGroups: NavGroup[] = [
     title: 'Nghiệp vụ ICC',
     items: [
       { href: '/admin/business/', label: 'Sự kiện doanh nghiệp', icon: BusinessIcon, badgeKey: 'businessPending' },
-      { href: '/admin/led/', label: 'LED Phòng Truyền thống', icon: LedIcon, badgeKey: 'ledPending' },
+      { href: '/admin/led/', label: 'Màn hình LED', icon: LedIcon, badgeKey: 'ledPending' },
       { href: '/admin/schedule/', label: 'Nhiếp ảnh sự kiện', icon: CameraIcon },
       { href: '/admin/news/', label: 'Tin tức & truyền thông', icon: NewsIcon },
     ],

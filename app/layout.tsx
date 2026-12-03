@@ -13,7 +13,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: 'Trạm Truyền thông ICC',
   description:
-    'Tra cứu lịch mặt bằng sự kiện, đăng ký màn hình LED Nhà H và cập nhật phóng sự ảnh hoạt động - Trung tâm Thông tin - Truyền thông (ICC), Trường Đại học Công nghiệp TP.HCM.',
+    'Tra cứu lịch mặt bằng sự kiện, đăng ký Màn hình LED và cập nhật phóng sự ảnh hoạt động - Trung tâm Thông tin - Truyền thông (ICC), Trường Đại học Công nghiệp TP.HCM.',
   manifest: '/manifest.json',
   icons: {
     icon: '/logo.svg',

@@ -24,6 +24,11 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-03] - ĐỒNG BỘ TÊN MENU `Màn hình LED` & CHI TIẾT `Màn hình LED khu vực Nhà H (Phòng Truyền thống)`
+- **Đổi nhãn menu/nút sang `Màn hình LED` (`app/components/PublicHeader.tsx`, `app/components/PublicFooter.tsx`, `app/page.tsx`, `app/layout.tsx`, `app/admin/layout.tsx`, `app/nghiep-vu/page.tsx`)**: Thay đồng bộ các tên gọi ngắn ở menu điều hướng công khai, nút Hero, Footer, sidebar Admin và thẻ giới thiệu `/nghiep-vu/` từ `LED Nhà H` / `LED Phòng Truyền thống` thành **`Màn hình LED`**.
+- **Ghi rõ vị trí chi tiết bên trong trang (`app/led-nha-h/page.tsx`, `lib/led-booking-constants.ts`, `app/admin/led/page.tsx`)**: Cập nhật tiêu đề, mô tả, thông số `screenName`, hướng dẫn phối hợp và thông báo trong cả trang công khai lẫn quản trị sang **`Màn hình LED khu vực Nhà H (Phòng Truyền thống)`**.
+- **Kiểm chứng thực tế**: `npx eslint` (0 lỗi trên các tệp chỉnh sửa), `npm run build` (`29/29` route tĩnh) và `npx tsc --noEmit` đều Exit 0; kiểm tra trực tiếp trên trình duyệt `/`, `/led-nha-h/` và `/nghiep-vu/` xác nhận đầy đủ tên menu và tiêu đề mới, `0` tràn ngang (`width: 375 px`), `0` lỗi console và `0` lỗi HTTP localhost.
+
 ### [2026-12-03] - BỔ SUNG TOPBAR FLASHNEWS TIN TỨC IUH TỰ ĐỘNG ĐỒNG BỘ LIVE/LOCAL
 - **Thanh TopBar FlashNews tối giản (`app/components/TopBarFlashNews.tsx`, `app/components/PublicHeader.tsx`, `app/components/public-shell.css`)**: Đặt dải TopBar mảnh (`30 px` Desktop / `28 px` Mobile) phía trên Header chính, tối giản chỉ giữ tiêu đề tin tức mới nhất + ngày `(dd/mm)` + liên kết sang `https://iuh.edu.vn/...` cùng cụm chấm chuyển slide trên Desktop (gỡ bỏ icon/nhãn `TIN IUH` và khối ngày bên phải).
 - **Đồng bộ tin tức đa nguồn không lỗi CORS trên cả Live & Local (`lib/live-data-fetcher.ts`, `scripts/crawl-iuh-news.py`, `.github/workflows/crawl-iuh-news.yml`, `public/data/iuh_news.json`)**:
