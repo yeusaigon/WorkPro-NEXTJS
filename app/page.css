@@ -489,6 +489,112 @@
   display: block;
 }
 
+.iuh-featured-thumb.is-entering {
+  animation: iuh-slide-img-in 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.iuh-featured-body.is-entering {
+  animation: iuh-slide-copy-in 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes iuh-slide-img-in {
+  from {
+    opacity: 0.65;
+    transform: scale(1.025);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes iuh-slide-copy-in {
+  from {
+    opacity: 0.5;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Liquid Glass Carousel Arrows & Dots */
+.iuh-slide-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.44);
+  backdrop-filter: blur(14px) saturate(175%);
+  -webkit-backdrop-filter: blur(14px) saturate(175%);
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 6px 18px rgba(15, 23, 42, 0.28);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.16s ease, transform 0.16s ease, border-color 0.16s ease;
+}
+
+.iuh-slide-nav-btn.is-prev {
+  left: 12px;
+}
+
+.iuh-slide-nav-btn.is-next {
+  right: 12px;
+}
+
+.iuh-slide-nav-btn:hover {
+  background: rgba(33, 64, 154, 0.78);
+  border-color: rgba(255, 255, 255, 0.85);
+  transform: translateY(-50%) scale(1.06);
+}
+
+.iuh-slide-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.42);
+  backdrop-filter: blur(14px) saturate(175%);
+  -webkit-backdrop-filter: blur(14px) saturate(175%);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+.iuh-slide-dot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+  transition: width 0.22s ease, background-color 0.2s ease;
+}
+
+.iuh-slide-dot:hover {
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.iuh-slide-dot.is-active {
+  width: 22px;
+  background: #fdb924;
+}
+
 .iuh-featured-badges {
   position: absolute;
   top: 12px;
@@ -669,20 +775,59 @@
 }
 
 .iuh-recent-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid #eef2f6;
+  background: #ffffff;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.iuh-recent-item:hover {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+}
+
+.iuh-recent-item.is-active {
+  border-color: #21409a;
+  background: #eef2ff;
+  box-shadow: inset 3px 0 0 #fdb924;
+}
+
+.iuh-recent-select-btn {
+  flex: 1;
+  min-width: 0;
   display: grid;
   grid-template-columns: 88px minmax(0, 1fr);
   gap: 12px;
   align-items: center;
-  padding: 8px;
-  border-radius: 6px;
-  border: 1px solid #eef2f6;
-  text-decoration: none;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  text-align: left;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
 }
 
-.iuh-recent-item:hover {
+.iuh-recent-ext-link {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+  background: rgba(255, 255, 255, 0.85);
+  color: #64748b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.iuh-recent-ext-link:hover {
   border-color: #21409a;
-  background: #f8fafc;
+  color: #21409a;
+  background: #ffffff;
 }
 
 .iuh-recent-thumb-box {
@@ -764,8 +909,14 @@
     padding: 16px;
   }
 
-  .iuh-recent-item {
+  .iuh-recent-select-btn {
     grid-template-columns: 76px minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .iuh-slide-nav-btn {
+    width: 32px;
+    height: 32px;
   }
 
   .iuh-recent-thumb-box {
@@ -786,5 +937,12 @@
   .iuh-today-location {
     justify-self: flex-start;
     text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iuh-featured-thumb.is-entering,
+  .iuh-featured-body.is-entering {
+    animation: none;
   }
 }

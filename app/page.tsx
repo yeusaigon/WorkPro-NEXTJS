@@ -37,29 +37,37 @@ const DEFAULT_LATEST_ALBUM: ICCPhotoAlbum = {
   photo_count: 41,
 };
 
-function RecentAlbumThumb({ album }: { album: ICCPhotoAlbum }) {
-  const [src, setSrc] = useState(
-    album.thumbnail || album.cover_image || '/images/latest-event-cover.jpg'
-  );
-
-  useEffect(() => {
-    const rafId = requestAnimationFrame(() => {
-      setSrc(album.thumbnail || album.cover_image || '/images/latest-event-cover.jpg');
-    });
-    return () => cancelAnimationFrame(rafId);
+function AlbumImage({
+  album,
+  className,
+  eager = false,
+}: {
+  album: ICCPhotoAlbum;
+  className?: string;
+  eager?: boolean;
+}) {
+  const candidates = useMemo(() => {
+    const list = [album.thumbnail, album.cover_image, '/images/latest-event-cover.jpg'].filter(
+      (u): u is string => Boolean(u)
+    );
+    return Array.from(new Set(list));
   }, [album.thumbnail, album.cover_image]);
+
+  const [fallbackIdx, setFallbackIdx] = useState(0);
+  const src =
+    candidates[Math.min(fallbackIdx, candidates.length - 1)] || '/images/latest-event-cover.jpg';
 
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={src}
       alt={album.title}
-      loading="lazy"
+      className={className}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
       onError={() => {
-        if (album.cover_image && src !== album.cover_image) {
-          setSrc(album.cover_image);
-        } else if (src !== '/images/latest-event-cover.jpg') {
-          setSrc('/images/latest-event-cover.jpg');
+        if (fallbackIdx < candidates.length - 1) {
+          setFallbackIdx((prev) => prev + 1);
         }
       }}
     />
@@ -71,15 +79,14 @@ export default function HomePage() {
   const [albums, setAlbums] = useState<ICCPhotoAlbum[]>([DEFAULT_LATEST_ALBUM]);
   const [albumsLoading, setAlbumsLoading] = useState(true);
   const [totalAlbums, setTotalAlbums] = useState<number>(904);
-  const [imgSrc, setImgSrc] = useState<string>(
-    DEFAULT_LATEST_ALBUM.thumbnail || '/images/latest-event-cover.jpg'
-  );
+  const [activeSlideIdx, setActiveSlideIdx] = useState(0);
+  const [sliderPaused, setSliderPaused] = useState(false);
 
   // Lịch mặt bằng doanh nghiệp (Firestore)
   const [publicSlots, setPublicSlots] = useState<EventPublicSlotRecord[]>([]);
   const [slotsLoading, setSlotsLoading] = useState(true);
 
-  // Sự kiện nhiếp ảnh hôm nay (Google Sheet)
+  // Sự kiện & lịch công tác hôm nay (Google Sheet)
   const [todayPhotoEvents, setTodayPhotoEvents] = useState<PublicTodayPhotoEvent[]>([]);
   const [todayPhotoLoading, setTodayPhotoLoading] = useState(true);
   const [todayWeekName, setTodayWeekName] = useState('');
@@ -92,8 +99,6 @@ export default function HomePage() {
         if (totalCount > 0) setTotalAlbums(totalCount);
         if (fetched.length > 0) {
           setAlbums(fetched);
-          const newest = fetched[0];
-          setImgSrc(newest.thumbnail || newest.cover_image || '/images/latest-event-cover.jpg');
         }
       })
       .catch(() => undefined)
@@ -131,8 +136,6 @@ export default function HomePage() {
         if (!mounted || localAlbums.length === 0) return;
         setAlbums(localAlbums);
         setTotalAlbums(localAlbums.length);
-        const first = localAlbums[0];
-        setImgSrc(first.thumbnail || first.cover_image || '/images/latest-event-cover.jpg');
         setAlbumsLoading(false);
       })
       .catch(() => undefined);
@@ -166,8 +169,27 @@ export default function HomePage() {
     });
   }, []);
 
-  const latestAlbum = albums[0] || DEFAULT_LATEST_ALBUM;
-  const recentAlbums = useMemo(() => albums.slice(1, 5), [albums]);
+  const slideAlbums = useMemo(
+    () => (albums.length > 0 ? albums.slice(0, 5) : [DEFAULT_LATEST_ALBUM]),
+    [albums]
+  );
+  const safeSlideIdx = slideAlbums.length > 0 ? activeSlideIdx % slideAlbums.length : 0;
+  const activeAlbum = slideAlbums[safeSlideIdx] || DEFAULT_LATEST_ALBUM;
+
+  useEffect(() => {
+    if (sliderPaused || slideAlbums.length <= 1) return;
+    const timer = setInterval(() => {
+      setCopiedLink(false);
+      setActiveSlideIdx((prev) => (prev + 1) % slideAlbums.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [sliderPaused, slideAlbums.length]);
+
+  const handleSelectSlide = (idx: number) => {
+    if (slideAlbums.length === 0) return;
+    setCopiedLink(false);
+    setActiveSlideIdx(((idx % slideAlbums.length) + slideAlbums.length) % slideAlbums.length);
+  };
 
   const upcomingEvents = useMemo(() => {
     const today = getTodayIso();
@@ -182,20 +204,20 @@ export default function HomePage() {
       .slice(0, 4);
   }, [publicSlots]);
 
-  const handleCopyLatest = () => {
-    if (!latestAlbum.photo_link) return;
-    navigator.clipboard.writeText(latestAlbum.photo_link);
+  const handleCopyActiveAlbum = () => {
+    if (!activeAlbum.photo_link) return;
+    navigator.clipboard.writeText(activeAlbum.photo_link);
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 2000);
   };
 
-  const sessionLabel = latestAlbum.web_link?.includes('buoi-chieu')
+  const sessionLabel = activeAlbum.web_link?.includes('buoi-chieu')
     ? 'Buổi chiều'
-    : latestAlbum.web_link?.includes('buoi-sang')
+    : activeAlbum.web_link?.includes('buoi-sang')
     ? 'Buổi sáng'
     : 'icc.iuh.edu.vn';
 
-  const showSideFeed = albumsLoading || recentAlbums.length > 0;
+  const showSideFeed = albumsLoading || slideAlbums.length > 1;
 
   return (
     <div className="iuh-portal-root">
@@ -337,51 +359,90 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className={`iuh-media-grid ${showSideFeed ? '' : 'is-single'}`}>
-              <article className="iuh-featured-album">
+            <div
+              className={`iuh-media-grid ${showSideFeed ? '' : 'is-single'}`}
+              onMouseEnter={() => setSliderPaused(true)}
+              onMouseLeave={() => setSliderPaused(false)}
+              onFocusCapture={() => setSliderPaused(true)}
+              onBlurCapture={() => setSliderPaused(false)}
+            >
+              <article className="iuh-featured-album" aria-roledescription="carousel" aria-label="Trình chiếu hoạt động nổi bật">
                 <div className="iuh-featured-thumb-wrap">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={imgSrc}
-                    alt={latestAlbum.title}
-                    className="iuh-featured-thumb"
-                    loading="lazy"
-                    decoding="async"
-                    onError={() => {
-                      if (latestAlbum.cover_image && imgSrc !== latestAlbum.cover_image) {
-                        setImgSrc(latestAlbum.cover_image);
-                      } else if (imgSrc !== '/images/latest-event-cover.jpg') {
-                        setImgSrc('/images/latest-event-cover.jpg');
-                      }
-                    }}
+                  <AlbumImage
+                    key={activeAlbum.id}
+                    album={activeAlbum}
+                    className="iuh-featured-thumb is-entering"
+                    eager
                   />
                   <div className="iuh-featured-badges">
-                    <span className="iuh-badge-navy">Mới nhất</span>
-                    {latestAlbum.photo_count ? (
+                    <span className="iuh-badge-navy">
+                      {safeSlideIdx === 0 ? 'Mới nhất' : `Hoạt động ${safeSlideIdx + 1}/${slideAlbums.length}`}
+                    </span>
+                    {activeAlbum.photo_count ? (
                       <span className="iuh-badge-light">
-                        {latestAlbum.photo_count.toLocaleString('vi-VN')} ảnh
+                        {activeAlbum.photo_count.toLocaleString('vi-VN')} ảnh
                       </span>
                     ) : null}
                   </div>
+
+                  {slideAlbums.length > 1 && (
+                    <>
+                      <button
+                        type="button"
+                        className="iuh-slide-nav-btn is-prev"
+                        aria-label="Hoạt động trước"
+                        onClick={() => handleSelectSlide(safeSlideIdx - 1)}
+                      >
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <polyline points="15 18 9 12 15 6" />
+                        </svg>
+                      </button>
+
+                      <button
+                        type="button"
+                        className="iuh-slide-nav-btn is-next"
+                        aria-label="Hoạt động tiếp theo"
+                        onClick={() => handleSelectSlide(safeSlideIdx + 1)}
+                      >
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <polyline points="9 18 15 12 9 6" />
+                        </svg>
+                      </button>
+
+                      <div className="iuh-slide-dots" role="tablist" aria-label="Chọn hoạt động trình chiếu">
+                        {slideAlbums.map((slide, idx) => (
+                          <button
+                            key={slide.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={idx === safeSlideIdx}
+                            aria-label={`Xem hoạt động ${idx + 1}: ${slide.title}`}
+                            className={`iuh-slide-dot ${idx === safeSlideIdx ? 'is-active' : ''}`}
+                            onClick={() => handleSelectSlide(idx)}
+                          />
+                        ))}
+                      </div>
+                    </>
+                  )}
                 </div>
 
-                <div className="iuh-featured-body">
+                <div key={`body-${activeAlbum.id}`} className="iuh-featured-body is-entering">
                   <div className="iuh-featured-meta">
                     <span className="iuh-cat-chip">
-                      {latestAlbum.category || 'Hình ảnh sự kiện'}
+                      {activeAlbum.category || 'Hình ảnh sự kiện'}
                     </span>
                     <span className="iuh-meta-sep">·</span>
-                    <span>{latestAlbum.display_date}</span>
+                    <span>{activeAlbum.display_date}</span>
                     <span className="iuh-meta-sep">·</span>
                     <span>{sessionLabel}</span>
                   </div>
 
-                  <h3 className="iuh-featured-title">{latestAlbum.title}</h3>
+                  <h3 className="iuh-featured-title">{activeAlbum.title}</h3>
 
                   <div className="iuh-featured-actions">
-                    {latestAlbum.photo_link && (
+                    {activeAlbum.photo_link && (
                       <a
-                        href={latestAlbum.photo_link}
+                        href={activeAlbum.photo_link}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="iuh-btn-navy"
@@ -389,9 +450,9 @@ export default function HomePage() {
                         Mở Album Google Photos
                       </a>
                     )}
-                    {latestAlbum.web_link && (
+                    {activeAlbum.web_link && (
                       <a
-                        href={latestAlbum.web_link}
+                        href={activeAlbum.web_link}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="iuh-btn-secondary"
@@ -401,7 +462,7 @@ export default function HomePage() {
                     )}
                     <button
                       type="button"
-                      onClick={handleCopyLatest}
+                      onClick={handleCopyActiveAlbum}
                       className={`iuh-btn-secondary ${copiedLink ? 'is-copied' : ''}`}
                     >
                       {copiedLink ? 'Đã sao chép liên kết' : 'Sao chép link ảnh'}
@@ -414,6 +475,11 @@ export default function HomePage() {
                 <aside className="iuh-recent-feed">
                   <div className="iuh-recent-head">
                     <h3>Hoạt động gần đây</h3>
+                    {slideAlbums.length > 1 && (
+                      <span>
+                        Slide {safeSlideIdx + 1}/{slideAlbums.length}
+                      </span>
+                    )}
                   </div>
 
                   <div className="iuh-recent-list">
@@ -425,25 +491,43 @@ export default function HomePage() {
                         <div className="wp-skeleton" style={{ height: 68 }} />
                       </>
                     ) : (
-                      recentAlbums.map((item) => (
-                        <a
+                      slideAlbums.map((item, idx) => (
+                        <div
                           key={item.id}
-                          href={item.web_link || item.photo_link || 'https://icc.iuh.edu.vn/web/'}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="iuh-recent-item"
+                          className={`iuh-recent-item ${idx === safeSlideIdx ? 'is-active' : ''}`}
                         >
-                          <div className="iuh-recent-thumb-box">
-                            <RecentAlbumThumb album={item} />
-                          </div>
-                          <div className="iuh-recent-copy">
-                            <div className="iuh-recent-meta">
-                              <span>{item.display_date}</span>
-                              {item.photo_count ? <span>{item.photo_count} ảnh</span> : null}
+                          <button
+                            type="button"
+                            className="iuh-recent-select-btn"
+                            onClick={() => handleSelectSlide(idx)}
+                          >
+                            <div className="iuh-recent-thumb-box">
+                              <AlbumImage key={item.id} album={item} />
                             </div>
-                            <h4 className="iuh-recent-title">{item.title}</h4>
-                          </div>
-                        </a>
+                            <div className="iuh-recent-copy">
+                              <div className="iuh-recent-meta">
+                                <span>{item.display_date}</span>
+                                {item.photo_count ? <span>{item.photo_count} ảnh</span> : null}
+                              </div>
+                              <h4 className="iuh-recent-title">{item.title}</h4>
+                            </div>
+                          </button>
+
+                          <a
+                            href={item.web_link || item.photo_link || 'https://icc.iuh.edu.vn/web/'}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="iuh-recent-ext-link"
+                            aria-label={`Mở bài viết ${item.title}`}
+                            title="Mở chi tiết"
+                          >
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                              <polyline points="15 3 21 3 21 9" />
+                              <line x1="10" y1="14" x2="21" y2="3" />
+                            </svg>
+                          </a>
+                        </div>
                       ))
                     )}
                   </div>

@@ -24,6 +24,12 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-03] - TRÌNH CHIẾU SLIDE ĐỒNG BỘ CHO PHÓNG SỰ ẢNH & HOẠT ĐỘNG MỚI NHẤT
+- **Nâng cấp khối `Phóng sự Ảnh & Hoạt động Mới nhất` thành Slide trình chiếu (`app/page.tsx`, `app/page.css`)**:
+  - Đồng bộ top 5 hoạt động mới nhất giữa khung sân khấu nổi bật bên trái (tự động chuyển mỗi `5` giây, tạm dừng khi rê chuột hoặc focus, chuyển mượt theo hiệu ứng `iuh-slide-img-in`/`iuh-slide-copy-in`) và danh sách `Hoạt động gần đây` bên phải (hiển thị nhãn `Slide X/5` cùng viền Navy + vạch vàng đánh dấu mục đang chiếu).
+  - Thêm bộ điều khiển Liquid Glass trên khung ảnh (`.iuh-slide-nav-btn` trước/sau, thanh chấm `.iuh-slide-dots`), nút chọn slide trực tiếp trên từng dòng hoạt động (`.iuh-recent-select-btn`) kèm nút mở bài viết riêng (`.iuh-recent-ext-link`), và hợp nhất xử lý fallback ảnh qua component `<AlbumImage />`.
+- **Kiểm chứng thực tế**: `npx eslint app/page.tsx`, `npm run build` (`27/27` route) và `npx tsc --noEmit` đều Exit 0; xác minh trực tiếp trên trình duyệt Desktop (`1440x900`) và Mobile (`390x844`) cho hoạt động bấm next (`1/5` -> `2/5`) và chọn từ danh sách bên phải (`3/5`), đạt 0 tràn ngang, 0 lỗi console và 0 lỗi HTTP localhost.
+
 ### [2026-12-03] - LƯỢC BỎ MÃ VĂN BẢN NỘI BỘ & TINH GỌN FOOTER CÔNG KHAI
 - **Làm sạch thông tin mô tả cho khách truy cập (`app/layout.tsx`, `app/page.tsx`, `app/su-kien/page.tsx`, `app/su-kien/dang-ky/page.tsx`, `lib/event-booking-constants.ts`, `lib/led-booking-constants.ts`)**: Gỡ bỏ toàn bộ trích dẫn số hiệu văn bản nội bộ (`QĐ 919`, `919/QĐ-ĐHCN`, `Điều 5`, `QĐ 3186/QĐ-ĐHCN`) khỏi giao diện công khai; chỉ giữ nội dung hướng dẫn trực tiếp về địa điểm, thời hạn nộp hồ sơ (`10 ngày làm việc`) và quy chuẩn thiết kế đúng với từng trang và đối tượng truy cập.
 - **Tinh gọn Footer xuống `3 + 3` liên kết cốt lõi (`app/components/PublicFooter.tsx`)**: Bỏ 2 mục dư thừa đối với khách (`Quy chế sự kiện (QĐ 919)` và `Văn phòng Điện tử (E-Office)`), lược bỏ phần ghi công cá nhân/AppsViet Projects ở dòng chân trang, và sắp xếp gọn thành 2 cột cân đối: **Dịch vụ trực tuyến** (`Tra cứu tiến độ hồ sơ`, `Màn hình LED Nhà H`, `Kho Biểu mẫu sự kiện`) và **Liên kết IUH** (`Cổng thông tin IUH`, `Trang tin tức ICC`, `Tra cứu Ảnh Tốt nghiệp`).
