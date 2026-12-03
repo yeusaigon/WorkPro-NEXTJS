@@ -97,6 +97,43 @@
   padding: 22px;
 }
 
+/* ── Workflow Role Cards (Unit Designs, ICC Approves) ── */
+.led-workflow-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.led-workflow-step {
+  padding: 13px 15px;
+  border-radius: 8px;
+  border: 1px solid #dbe4f0;
+  background: #f8fafc;
+}
+
+.led-workflow-step p {
+  margin: 7px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #334155;
+}
+
+.led-step-badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 4px;
+  background: #eef2ff;
+  color: #21409a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.led-step-badge.is-icc {
+  background: #fef3c7;
+  color: #92400e;
+}
+
 /* ── Proportional LED Physical Architecture Diagram ── */
 .led-diagram-wrap {
   display: grid;
@@ -152,16 +189,16 @@
 }
 
 .led-screen-top {
-  min-height: 156px;
+  min-height: 176px;
   padding: 18px 16px;
-  background: linear-gradient(135deg, #21409a 0%, #162c6e 100%);
+  background: radial-gradient(ellipse at 50% 0%, #3b82f6 0%, #21409a 48%, #162c6e 100%);
   color: #ffffff;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  gap: 6px;
+  gap: 5px;
 }
 
 .led-screen-badge {
@@ -182,34 +219,71 @@
 
 .led-screen-note {
   font-size: 12.5px;
-  color: #cbd5e1;
+  color: #e2e8f0;
+  font-weight: 600;
+}
+
+.led-screen-safe {
+  font-size: 11.5px;
+  color: #bfdbfe;
+  max-width: 48ch;
+  line-height: 1.4;
 }
 
 .led-alu-divider {
   background: #64748b;
   color: #f8fafc;
-  padding: 5px 12px;
-  font-size: 11px;
+  padding: 4px 10px;
+  font-size: 10.5px;
   font-weight: 700;
   text-align: center;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
   border-top: 1px solid #475569;
   border-bottom: 1px solid #475569;
 }
 
 .led-screen-bottom {
-  min-height: 52px;
-  padding: 8px 14px;
+  min-height: 28px;
+  padding: 5px 12px;
   background: linear-gradient(90deg, #162c6e 0%, #21409a 50%, #162c6e 100%);
-  color: #ffe293;
+  color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
-  font-size: 12.5px;
-  font-weight: 600;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.led-screen-bottom strong {
+  color: #ffe293;
+}
+
+.led-venue-photo-card {
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+}
+
+.led-venue-photo {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: center 42%;
+  display: block;
+}
+
+.led-venue-caption {
+  padding: 10px 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #334155;
+  border-top: 1px solid #e2e8f0;
+  background: #ffffff;
 }
 
 .led-combine-banner {
@@ -542,7 +616,8 @@
 }
 
 @media (max-width: 900px) {
-  .led-diagram-wrap {
+  .led-diagram-wrap,
+  .led-workflow-grid {
     grid-template-columns: 1fr;
   }
 }

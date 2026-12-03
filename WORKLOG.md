@@ -24,6 +24,13 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-03] - HIỆU CHỈNH SƠ ĐỒ & HƯỚNG DẪN KỸ THUẬT `/led-nha-h/` THEO ẢNH THỰC TẾ SẢNH NHÀ H
+- **Bổ sung ảnh thực tế & cân tỷ lệ mô hình LED (`app/led-nha-h/page.tsx`, `app/led-nha-h/led-nha-h.css`, `public/images/led-nha-h-real.jpg`, `lib/led-booking-constants.ts`)**:
+  - Đưa ảnh thực tế hệ thống LED cong phía trên cửa Phòng Truyền thống Nhà H (`public/images/led-nha-h-real.jpg`, `1024 × 768 px`, `130 KB`) vào thẻ phối cảnh `.led-venue-photo-card` kèm chú thích vị trí thực tế của 2 màn hình.
+  - Hiệu chỉnh sơ đồ `.led-screen-stack` theo tỷ lệ đứng thực tế (~`12 : 1` giữa MHL lớn `3328 × 768 px` [chiếm `92,3%` chiều cao, tọa độ `Y: 0–768 px`] và dải MHL nhỏ `3328 × 64 px` [`7,7%`, chỉ phù hợp chạy `1` dòng chữ/slogan ngắn] phân cách bởi khe Alu cong khác bán kính R).
+- **Làm rõ quy trình phân công (Khoa/Viện tự thiết kế · ICC tiếp nhận & phê duyệt)**: Bổ sung khối 2 bước `.led-workflow-grid`, dòng `Đối tượng áp dụng` trong bảng thông số và điều chỉnh nhãn cam kết/phản hồi trong tab đăng ký đúng vai trò `Khoa / Viện / Đơn vị`.
+- **Kiểm chứng thực tế**: `npx eslint app/led-nha-h/page.tsx`, `npm run build` (`27/27` route) và `npx tsc --noEmit` đều Exit 0; kiểm tra trực tiếp `/led-nha-h/` trên trình duyệt Desktop (`1440x900`) và Mobile (`390x844`) xác nhận ảnh thực tế (`200 OK`), sơ đồ tỷ lệ chuẩn, tab đăng ký chính xác, `0` tràn ngang, `0` lỗi console và `0` lỗi HTTP localhost.
+
 ### [2026-12-03] - TĂNG KÍCH THƯỚC LOGO HEADER & CHUYỂN FOOTER SANG DẠNG CHỮ THUẦN
 - **Tăng kích thước logo Header (`app/components/public-shell.css`)**: Nâng `.iuh-logo-img` lên `50 px` trên Desktop (`292.09 × 50 px`), `42 px` ở ngưỡng `<= 960 px` và `max-height: 38 px` (`222 × 38 px`) trên Mobile `<= 640 px` nhằm tăng sự uy tín, trang trọng mà vẫn giữ nguyên `0` tràn ngang.
 - **Cập nhật Footer sang dạng chữ thuần & thay link Bộ nhận diện (`app/components/PublicFooter.tsx`, `app/components/public-shell.css`)**: Thay logo ảnh bằng cụm chữ `.iuh-footer-brand-copy` (`TRƯỜNG ĐẠI HỌC CÔNG NGHIỆP TP. HỒ CHÍ MINH` / `TRUNG TÂM THÔNG TIN - TRUYỀN THÔNG (ICC)`), và tại cột `Liên kết IUH` thay `Tra cứu Ảnh Tốt nghiệp` bằng `Bộ nhận diện` (`https://icc.iuh.edu.vn/web/he-thong-nhan-dien-thuong-hieu/`).

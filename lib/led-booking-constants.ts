@@ -26,26 +26,35 @@ export const LED_STATUS_LABELS: Record<LedBookingStatus, string> = {
 };
 
 export const LED_NHA_H_SPECS = {
-  screenName: 'Màn hình LED Phòng Truyền thống Nhà H (TTV - ĐHCN TP.HCM)',
+  screenName: 'Màn hình LED cong sảnh Nhà H (trước Phòng Truyền thống)',
   combinedWidth: 3328,
   combinedHeight: 832,
   combinedNotationDocx: '832 × 3328 px (Cao × Rộng)',
   combinedNotationVideo: '3328 × 832 px (Rộng × Cao · Tỉ lệ 4:1)',
   topScreen: {
-    label: 'MHL lớn (trên)',
+    label: 'MHL lớn (trên vòm sảnh)',
     width: 3328,
     height: 768,
-    ratio: '13:3 (~4.33:1)',
+    ratio: '13:3 (~4.33:1 · 92,3% chiều cao)',
+    note: 'Tọa độ dọc Y: 0 – 768 px · Vùng trình chiếu đồ họa, tiêu đề và hình ảnh chính',
   },
   aluGap: {
-    label: 'Phần Alu ngăn cách',
-    note: 'Khe cơ khí phân tách 2 cụm module LED, không hiển thị điểm ảnh.',
+    label: 'Khe Alu ngăn cách cong',
+    note: 'Ranh giới cơ khí tách 2 cụm LED có bán kính cong R khác nhau, không hiển thị điểm ảnh.',
   },
   bottomScreen: {
-    label: 'MHL nhỏ (dưới - dải chữ chạy)',
+    label: 'MHL nhỏ (dải chữ chạy ngay trên cửa Phòng Truyền thống)',
     width: 3328,
     height: 64,
-    ratio: '52:1',
+    ratio: '52:1 (7,7% chiều cao)',
+    note: 'Tọa độ dọc Y: 769 – 832 px · Dải rất hẹp (bằng 1/12 màn trên), chỉ nên chạy 1 dòng slogan/tiêu đề ngắn',
+  },
+  workflowRoles: {
+    targetUsers: 'Các Khoa, Viện, Phòng/Ban, Trung tâm và tổ chức trực thuộc Trường',
+    unitResponsibility:
+      'Khoa / Viện / Đơn vị đăng ký chủ động tự thiết kế nội dung đúng quy chuẩn 3328 × 832 px (tách 2 vùng trên/dưới), kiểm tra kích thước tệp trước khi nộp link Google Drive.',
+    iccResponsibility:
+      'Trung tâm Thông tin - Truyền thông (ICC) tiếp nhận đăng ký, rà soát kỹ thuật & thẩm định nội dung, phê duyệt lịch phát và trực tiếp vận hành trình chiếu tại Nhà H.',
   },
   recommendedFormats: {
     videoContainer: '.mov (Apple ProRes 422 HQ) hoặc .mp4 (H.264 bit-rate cao)',
@@ -56,10 +65,10 @@ export const LED_NHA_H_SPECS = {
     audio: 'Không có kênh âm thanh (No Audio)',
   },
   mandatoryRules: [
-    'Thiết kế nội dung đúng tỉ lệ độ phân giải từng màn hình, không bỏ trống hoặc tự ý cắt bớt vùng hiển thị.',
-    'Không thiết kế hình ảnh/video chạy liền mạch xuyên suốt từ MHL lớn xuống MHL nhỏ vì bán kính cong R của hai màn khác nhau sẽ làm lệch đường ghép module.',
-    'Bắt buộc tạo 2 nội dung riêng biệt cho MHL lớn (3328 × 768 px) và MHL nhỏ (3328 × 64 px), sau đó ghép dọc thành 1 file tổng duy nhất 3328 × 832 px trước khi gửi.',
-    'Tuân thủ Bộ Nhận diện Thương hiệu IUH 2025: không đặt dấu gạch đứng (|) giữa Logo IUH và Biểu trưng kỷ niệm; ưu tiên font SF Pro Display, giữ tỉ lệ gốc logo.',
+    'Màn hình lắp uốn cong trên cao trước cửa Phòng Truyền thống: bố trí chữ và logo chính tập trung ở khoảng giữa, kích thước lớn và tương phản cao để nhìn rõ từ sảnh bên dưới; tránh đặt chữ nhỏ quá sát mép trái/phải.',
+    'Không thiết kế hình ảnh/video chạy nối liền xuyên suốt từ MHL lớn xuống MHL nhỏ vì giữa hai màn có thanh Alu và bán kính cong R khác nhau làm lệch đường ghép.',
+    'Tạo riêng 2 bố cục độc lập: MHL lớn (3328 × 768 px ở nửa trên) và dải MHL nhỏ (3328 × 64 px rất mảnh ở dưới — chỉ phù hợp 1 dòng chữ/slogan ngắn), sau đó ghép dọc thành 01 file tổng 3328 × 832 px trước khi gửi.',
+    'Tuân thủ Bộ Nhận diện Thương hiệu IUH 2025: không đặt dấu gạch đứng (|) giữa Logo IUH và Biểu trưng kỷ niệm; ưu tiên font SF Pro Display, giữ đúng tỉ lệ logo.',
   ],
 } as const;
 

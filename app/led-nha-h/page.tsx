@@ -290,7 +290,7 @@ function LedPageContent() {
             <div>
               <h1 className="led-page-title">Khai thác Màn hình LED Nhà H (Phòng Truyền thống)</h1>
               <p className="led-page-sub">
-                Hướng dẫn quy cách kỹ thuật file 3328 × 832 px và tiếp nhận lịch sử dụng dành cho các Khoa, Viện, Đơn vị IUH.
+                Hướng dẫn kỹ thuật thiết kế file 3328 × 832 px và tiếp nhận lịch sử dụng dành cho các Khoa, Viện, Đơn vị IUH (Đơn vị tự thiết kế nội dung · ICC kiểm tra và phê duyệt).
               </p>
             </div>
             {activeTab !== 'register' && (
@@ -337,11 +337,22 @@ function LedPageContent() {
           <div className="led-body">
             {activeTab === 'specs' && (
               <>
+                <div className="led-workflow-grid" aria-label="Quy trình phối hợp khai thác LED Nhà H">
+                  <div className="led-workflow-step">
+                    <span className="led-step-badge">1. Khoa / Viện / Đơn vị đăng ký</span>
+                    <p>{LED_NHA_H_SPECS.workflowRoles.unitResponsibility}</p>
+                  </div>
+                  <div className="led-workflow-step">
+                    <span className="led-step-badge is-icc">2. ICC tiếp nhận &amp; phê duyệt</span>
+                    <p>{LED_NHA_H_SPECS.workflowRoles.iccResponsibility}</p>
+                  </div>
+                </div>
+
                 <div className="led-diagram-wrap">
                   <div className="led-blueprint-card">
                     <div className="led-blueprint-head">
-                      <h2>Cấu trúc Vật lý &amp; Độ phân giải Ghép dọc</h2>
-                      <span className="led-dim-pill">Tổng xuất file: 3328 × 832 px</span>
+                      <h2>Tỷ lệ Thực tế &amp; Cấu trúc Ghép dọc 2 Vùng LED</h2>
+                      <span className="led-dim-pill">File tổng: 3328 × 832 px</span>
                     </div>
 
                     <div className="led-screen-stack">
@@ -349,17 +360,20 @@ function LedPageContent() {
                         <span className="led-screen-badge">{LED_NHA_H_SPECS.topScreen.label}</span>
                         <div className="led-screen-res">3328 × 768 Pixel</div>
                         <div className="led-screen-note">
-                          Nội dung chính sân khấu · Tỉ lệ {LED_NHA_H_SPECS.topScreen.ratio}
+                          Vùng nội dung chính · Tỉ lệ {LED_NHA_H_SPECS.topScreen.ratio}
+                        </div>
+                        <div className="led-screen-safe">
+                          {LED_NHA_H_SPECS.topScreen.note}
                         </div>
                       </div>
 
                       <div className="led-alu-divider">
-                        {LED_NHA_H_SPECS.aluGap.label} — Ngăn cách cơ học (không nối liền hình)
+                        {LED_NHA_H_SPECS.aluGap.label} (khác bán kính cong R · không nối liền hình)
                       </div>
 
                       <div className="led-screen-bottom">
-                        <span>{LED_NHA_H_SPECS.bottomScreen.label}</span>
-                        <strong>3328 × 64 Pixel ({LED_NHA_H_SPECS.bottomScreen.ratio})</strong>
+                        <span>MHL NHỎ: 3328 × 64 PX · CHỈ CHẠY 1 DÒNG CHỮ / SLOGAN NGẮN</span>
+                        <strong>{LED_NHA_H_SPECS.bottomScreen.ratio}</strong>
                       </div>
                     </div>
 
@@ -369,14 +383,36 @@ function LedPageContent() {
                         768 × 3328 (trên) + 64 × 3328 (dưới) = {LED_NHA_H_SPECS.combinedNotationDocx}
                       </strong>
                     </div>
+
+                    <div className="led-venue-photo-card">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/images/led-nha-h-real.jpg"
+                        alt="Ảnh thực tế hệ thống màn hình LED cong phía trên cửa vào Phòng Truyền thống Nhà H"
+                        className="led-venue-photo"
+                      />
+                      <div className="led-venue-caption">
+                        <strong>Phối cảnh lắp đặt thực tế tại sảnh Nhà H:</strong> MHL lớn uốn cong trên vòm trần hiển thị đồ họa chính; dải MHL nhỏ (64 px) nằm sát bên dưới ngay phía trên cửa vào Phòng Truyền thống để chạy khẩu hiệu/tên sự kiện.
+                      </div>
+                    </div>
                   </div>
 
                   <div className="led-spec-card">
                     <h3>Thông số Xuất bản Chuẩn</h3>
                     <div className="led-spec-rows">
                       <div className="led-spec-row">
+                        <span className="led-spec-key">Đối tượng áp dụng</span>
+                        <span className="led-spec-val">{LED_NHA_H_SPECS.workflowRoles.targetUsers}</span>
+                      </div>
+                      <div className="led-spec-row">
                         <span className="led-spec-key">File tổng bắt buộc</span>
                         <span className="led-spec-val">{LED_NHA_H_SPECS.combinedNotationVideo}</span>
+                      </div>
+                      <div className="led-spec-row">
+                        <span className="led-spec-key">Phân vùng Y (trên/dưới)</span>
+                        <span className="led-spec-val">
+                          0–768 px (MHL lớn) + 769–832 px (MHL nhỏ 64 px)
+                        </span>
                       </div>
                       <div className="led-spec-row">
                         <span className="led-spec-key">Định dạng Video</span>
@@ -519,7 +555,7 @@ function LedPageContent() {
                 {submittedRef && (
                   <div className="led-alert led-alert-success">
                     <strong>Đăng ký khai thác Màn hình LED Nhà H thành công.</strong> Mã hồ sơ:{' '}
-                    <strong>{submittedRef}</strong>. Chuyên viên ICC sẽ kiểm tra file thiết kế 3328 × 832 px và xác nhận lịch phát sóng.
+                    <strong>{submittedRef}</strong>. Trung tâm Thông tin - Truyền thông (ICC) sẽ kiểm tra file tự thiết kế (3328 × 832 px) của Quý Khoa/Đơn vị, phê duyệt nội dung và xác nhận lịch phát sóng.
                   </div>
                 )}
 
@@ -681,11 +717,11 @@ function LedPageContent() {
                     </div>
 
                     <div className="led-field full">
-                      <label className="led-label">Ghi chú kỹ thuật / Yêu cầu phối hợp thêm</label>
+                      <label className="led-label">Ghi chú kỹ thuật / Yêu cầu phối hợp giờ chạy thử</label>
                       <textarea
                         rows={2}
                         className="led-textarea"
-                        placeholder="Ghi chú giờ thử file, chữ chạy chân tường (nếu cần hỗ trợ)..."
+                        placeholder="VD: Xin mở màn hình từ 07:00 để đơn vị chạy thử file thực tế trước sự kiện..."
                         value={notes}
                         onChange={(e) => setNotes(e.target.value)}
                       />
@@ -709,7 +745,7 @@ function LedPageContent() {
                           style={{ marginTop: 3 }}
                         />
                         <span>
-                          Đơn vị xác nhận nội dung trình chiếu đã tách riêng 2 vùng (MHL lớn 3328×768 và MHL nhỏ 3328×64) và ghép thành 01 file tổng <strong>3328 × 832 px</strong> đúng hướng dẫn kỹ thuật.
+                          Khoa / Viện / Đơn vị xác nhận đã tự thiết kế nội dung tách riêng 2 vùng (MHL lớn 3328×768 ở trên và dải MHL nhỏ 3328×64 ở dưới), ghép thành 01 file tổng <strong>3328 × 832 px</strong> và gửi để ICC kiểm tra, phê duyệt trình chiếu.
                         </span>
                       </label>
                     </div>
