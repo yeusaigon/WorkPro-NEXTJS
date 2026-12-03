@@ -156,9 +156,9 @@ function PublicEventsContent() {
         <div className="ev-shell">
           <div className="ev-shell-header">
             <div>
-              <h1 className="ev-page-title">Lịch Mặt bằng Sự kiện Doanh nghiệp</h1>
+              <h1 className="ev-page-title">Lịch Mặt bằng Sự kiện</h1>
               <p className="ev-page-sub">
-                Cập nhật lịch bàn, booth, hội trường và backdrop theo ngày (QĐ 919/QĐ-ĐHCN)
+                Cập nhật lịch bàn, booth, hội trường và backdrop theo ngày tại cơ sở chính IUH
               </p>
             </div>
             <a
@@ -197,7 +197,7 @@ function PublicEventsContent() {
               className={`ev-tab ${activeTab === 'rules' ? 'active' : ''}`}
               onClick={() => setActiveTab('rules')}
             >
-              Quy chế QĐ 919 &amp; Hồ sơ mẫu (Drive)
+              Quy định &amp; Biểu mẫu (Drive)
             </button>
           </div>
 
@@ -381,20 +381,20 @@ function PublicEventsContent() {
             {activeTab === 'rules' && (
               <div className="ev-grid-2">
                 <div className="ev-section-card">
-                  <h2 className="ev-section-title">Quy chế 919/QĐ-ĐHCN &amp; Kho Hồ sơ Drive</h2>
+                  <h2 className="ev-section-title">Quy định Tổ chức Sự kiện &amp; Hồ sơ mẫu</h2>
                   <ul className="ev-rule-list">
                     <li>
-                      <strong>Thời hạn nộp hồ sơ sân trường (Điều 5):</strong> Tối thiểu{' '}
+                      <strong>Thời hạn gửi hồ sơ sân trường:</strong> Tối thiểu{' '}
                       <strong>10 ngày làm việc</strong> trước ngày dự kiến tổ chức, gửi về Trung tâm Thông tin - Truyền thông (ICC).
                     </li>
                     <li>
-                      <strong>Quy trình thẩm định &amp; trình BGH:</strong> Quảng bá sản phẩm/dịch vụ doanh nghiệp tham mưu BGH trong 03 ngày làm việc; sự kiện phức hợp lấy ý kiến các đơn vị liên quan (Dịch vụ, Quản trị, QL KTX, PCCC, ATVSLĐ, ATVSTP) trong 03–05 ngày làm việc trước khi trình BGH.
+                      <strong>Quy trình xét duyệt:</strong> Hoạt động quảng bá sản phẩm/dịch vụ được rà soát trong 03 ngày làm việc; sự kiện phức hợp cần lấy ý kiến phối hợp các đơn vị liên quan (03–05 ngày làm việc) trước khi phê duyệt.
                     </li>
                     <li>
-                      <strong>Nguyên tắc ưu tiên &amp; chống trùng lịch:</strong> Hệ thống khóa cứng các ô đã giữ chỗ để tránh trùng lặp.
+                      <strong>Nguyên tắc ưu tiên &amp; chống trùng lịch:</strong> Hệ thống khóa các ô đã giữ chỗ để tránh trùng lặp vị trí và khung giờ.
                     </li>
                     <li>
-                      <strong>Trách nhiệm an toàn &amp; hoàn trả:</strong> Không bán vé trái phép, không ủy quyền bên thứ ba, bồi thường nếu hư hỏng cơ sở vật chất và hoàn trả nguyên trạng mặt bằng.
+                      <strong>Trách nhiệm an toàn &amp; hoàn trả:</strong> Không bán vé trái phép, không chuyển nhượng bên thứ ba, bồi thường nếu hư hỏng cơ sở vật chất và hoàn trả nguyên trạng mặt bằng.
                     </li>
                   </ul>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
@@ -412,7 +412,7 @@ function PublicEventsContent() {
                       rel="noopener noreferrer"
                       className="ev-btn"
                     >
-                      Tải toàn văn QĐ 919 (PDF)
+                      Tải văn bản quy định (PDF)
                     </a>
                   </div>
                 </div>

@@ -305,7 +305,7 @@ function RegistrationFormContent() {
 
     if (isUnderTenWorkingDays && config.tenDayRuleMode === 'strict') {
       setErrorMsg(
-        `Theo Quyết định 919/QĐ-ĐHCN, hồ sơ tổ chức tại sân trường phải nộp trước tối thiểu 10 ngày làm việc (hiện chỉ còn ${workingDaysLead} ngày làm việc).`
+        `Hồ sơ tổ chức sự kiện tại sân trường cần nộp trước tối thiểu 10 ngày làm việc (hiện chỉ còn ${workingDaysLead} ngày làm việc).`
       );
       return;
     }
@@ -328,7 +328,7 @@ function RegistrationFormContent() {
     }
 
     if (!agreedRules) {
-      setErrorMsg('Vui lòng xác nhận cam kết tuân thủ Quy chế 919/QĐ-ĐHCN của Trường.');
+      setErrorMsg('Vui lòng xác nhận cam kết tuân thủ quy định tổ chức sự kiện của Trường.');
       return;
     }
 
@@ -443,7 +443,7 @@ function RegistrationFormContent() {
             <div className="ev-shell-header">
               <div>
                 <h1 className="ev-page-title">Tiếp nhận Hồ sơ Sự kiện Thành công</h1>
-                <p className="ev-page-sub">Tiếp nhận trực tuyến theo QĐ 919/QĐ-ĐHCN</p>
+                <p className="ev-page-sub">Tiếp nhận trực tuyến tại Trung tâm Thông tin - Truyền thông (ICC)</p>
               </div>
             </div>
             <div className="ev-body">
@@ -493,7 +493,7 @@ function RegistrationFormContent() {
           <div className="ev-shell-header">
             <div>
               <h1 className="ev-page-title">Phiếu Đăng ký Tổ chức Sự kiện &amp; Đặt Mặt bằng IUH</h1>
-              <p className="ev-page-sub">Tiếp nhận trực tuyến theo QĐ 919/QĐ-ĐHCN</p>
+              <p className="ev-page-sub">Tiếp nhận trực tuyến tại Trung tâm Thông tin - Truyền thông (ICC)</p>
             </div>
           </div>
         </div>
@@ -528,7 +528,7 @@ function RegistrationFormContent() {
 
               {isUnderTenWorkingDays && (
                 <div className={`ev-alert ${config.tenDayRuleMode === 'strict' ? 'ev-alert-danger' : 'ev-alert-warn'}`}>
-                  <strong>Lưu ý thời hạn theo Quyết định 919/QĐ-ĐHCN (Điều 5):</strong> Hồ sơ sự kiện sân trường cần gửi trước tối thiểu <strong>10 ngày làm việc</strong> (hiện còn <strong>{workingDaysLead}</strong> ngày làm việc).
+                  <strong>Lưu ý thời hạn nộp hồ sơ:</strong> Hồ sơ sự kiện sân trường cần gửi trước tối thiểu <strong>10 ngày làm việc</strong> (hiện còn <strong>{workingDaysLead}</strong> ngày làm việc).
                   {config.tenDayRuleMode === 'advisory' &&
                     ' Phiếu sẽ được gắn cờ xử lý gấp để ICC xem xét ưu tiên hoặc xin chủ trương đặc biệt.'}
                 </div>
@@ -1226,7 +1226,7 @@ function RegistrationFormContent() {
                     style={{ marginTop: 3 }}
                   />
                   <span>
-                    Tôi đã đối chiếu lịch trống trên cổng <code>/su-kien/</code>, đồng thời cam kết tuân thủ Quy chế quản lý tổ chức sự kiện ban hành kèm Quyết định số 919/QĐ-ĐHCN ngày 27/03/2025, hoàn trả nguyên trạng mặt bằng và đảm bảo an toàn trong suốt thời gian thực hiện.
+                    Tôi đã đối chiếu lịch trống trên hệ thống, cam kết tuân thủ quy định tổ chức sự kiện tại Trường, hoàn trả nguyên trạng mặt bằng và đảm bảo an toàn trong suốt thời gian thực hiện.
                   </span>
                 </label>
 
@@ -1284,14 +1284,14 @@ function RegistrationFormContent() {
               </div>
 
               <div className="ev-section-card" style={{ marginBottom: 0 }}>
-                <h3 className="ev-section-title">Quy định bắt buộc (QĐ 919)</h3>
+                <h3 className="ev-section-title">Lưu ý &amp; Quy định bắt buộc</h3>
                 <ul className="ev-rule-list">
                   {config.rulesSummary.map((rule, i) => (
                     <li key={i}>{rule}</li>
                   ))}
                 </ul>
                 <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid #f1f5f9', fontSize: 12, color: '#475569' }}>
-                  <strong>Kho hồ sơ mẫu &amp; QĐ 919:</strong>
+                  <strong>Biểu mẫu &amp; Quy định sự kiện:</strong>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 6 }}>
                     <a
                       href={ICC_EVENT_DRIVE_FOLDER_URL}
@@ -1309,7 +1309,7 @@ function RegistrationFormContent() {
                       className="ev-btn"
                       style={{ width: '100%' }}
                     >
-                      Xem QĐ 919/QĐ-ĐHCN (PDF)
+                      Xem văn bản quy định (PDF)
                     </a>
                   </div>
                   <div style={{ marginTop: 10 }}>

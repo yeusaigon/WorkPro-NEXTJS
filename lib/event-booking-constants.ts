@@ -425,7 +425,7 @@ export const DEFAULT_EVENT_NOTIFICATION_CONFIG: EventNotificationConfig = {
   tenDayRuleMode: 'advisory',
   showHomeQuickLink: true,
   rulesSummary: [
-    'Theo Quyết định 919/QĐ-ĐHCN ngày 27/03/2025, đơn vị tổ chức sự kiện tại sân trường cần gửi hồ sơ đăng ký tới Trung tâm Thông tin - Truyền thông (ICC) tối thiểu 10 ngày làm việc trước ngày dự kiến.',
+    'Đơn vị tổ chức sự kiện tại sân trường cần gửi hồ sơ đăng ký tới Trung tâm Thông tin - Truyền thông (ICC) tối thiểu 10 ngày làm việc trước ngày dự kiến.',
     'Mỗi vị trí trong cùng một ngày/khung giờ chỉ tiếp nhận 01 hồ sơ đang xử lý hoặc đã duyệt; hệ thống tự động khóa trùng lịch để tránh chồng chéo mặt bằng.',
     'Doanh nghiệp có thi công, dùng nguồn điện, xe vận chuyển hoặc phát mẫu dùng thử (đồ ăn/thức uống) bắt buộc khai báo danh sách nhân sự (CCCD), danh sách thiết bị và cam kết an toàn, ATVSTP, PCCC.',
     'Nghiêm cấm bán vé, thu tiền vào cổng trái phép, ủy quyền cho bên thứ ba hoặc quảng bá sản phẩm trái quy định pháp luật và thuần phong mỹ tục.',

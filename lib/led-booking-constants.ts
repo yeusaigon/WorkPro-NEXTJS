@@ -59,7 +59,7 @@ export const LED_NHA_H_SPECS = {
     'Thiết kế nội dung đúng tỉ lệ độ phân giải từng màn hình, không bỏ trống hoặc tự ý cắt bớt vùng hiển thị.',
     'Không thiết kế hình ảnh/video chạy liền mạch xuyên suốt từ MHL lớn xuống MHL nhỏ vì bán kính cong R của hai màn khác nhau sẽ làm lệch đường ghép module.',
     'Bắt buộc tạo 2 nội dung riêng biệt cho MHL lớn (3328 × 768 px) và MHL nhỏ (3328 × 64 px), sau đó ghép dọc thành 1 file tổng duy nhất 3328 × 832 px trước khi gửi.',
-    'Tuân thủ QĐ 3186/QĐ-ĐHCN: không đặt dấu gạch đứng (|) giữa Logo IUH và Biểu trưng kỷ niệm; ưu tiên font SF Pro Display, giữ tỉ lệ gốc logo.',
+    'Tuân thủ Bộ Nhận diện Thương hiệu IUH 2025: không đặt dấu gạch đứng (|) giữa Logo IUH và Biểu trưng kỷ niệm; ưu tiên font SF Pro Display, giữ tỉ lệ gốc logo.',
   ],
 } as const;
 

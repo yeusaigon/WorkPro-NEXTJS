@@ -216,7 +216,7 @@ export default function HomePage() {
             <h1 className="iuh-hero-title">Trạm Truyền thông ICC</h1>
 
             <p className="iuh-hero-desc">
-              Tra cứu lịch mặt bằng sự kiện (QĐ 919), khai thác Màn hình LED Nhà H và cập nhật phóng sự ảnh hoạt động IUH.
+              Tra cứu lịch mặt bằng sự kiện, khai thác Màn hình LED Nhà H và cập nhật phóng sự ảnh hoạt động tại IUH.
             </p>
 
             <div className="iuh-hero-actions">

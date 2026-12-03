@@ -50,41 +50,33 @@ export default function PublicFooter() {
           </div>
 
           <div>
-            <h4 className="iuh-footer-col-title">Hỗ trợ &amp; Quy chế</h4>
+            <h4 className="iuh-footer-col-title">Dịch vụ trực tuyến</h4>
             <ul className="iuh-footer-links">
               <li>
-                <Link href="/su-kien/?tab=lookup">Tra cứu hồ sơ sự kiện</Link>
+                <Link href="/su-kien/?tab=lookup">Tra cứu tiến độ hồ sơ</Link>
               </li>
               <li>
-                <Link href="/su-kien/?tab=rules">Quy chế sự kiện (QĐ 919)</Link>
-              </li>
-              <li>
-                <Link href="/led-nha-h/">Quy chuẩn LED Nhà H (3328×832)</Link>
+                <Link href="/led-nha-h/">Màn hình LED Nhà H</Link>
               </li>
               <li>
                 <a href={ICC_EVENT_DRIVE_FOLDER_URL} target="_blank" rel="noopener noreferrer">
-                  Kho Biểu mẫu (Google Drive)
+                  Kho Biểu mẫu sự kiện
                 </a>
               </li>
             </ul>
           </div>
 
           <div>
-            <h4 className="iuh-footer-col-title">Hệ thống IUH</h4>
+            <h4 className="iuh-footer-col-title">Liên kết IUH</h4>
             <ul className="iuh-footer-links">
               <li>
                 <a href="https://www.iuh.edu.vn" target="_blank" rel="noopener noreferrer">
-                  Cổng Thông tin IUH (iuh.edu.vn)
+                  Cổng thông tin IUH
                 </a>
               </li>
               <li>
                 <a href="https://icc.iuh.edu.vn/web/" target="_blank" rel="noopener noreferrer">
-                  Trang Thông tin ICC (icc.iuh.edu.vn)
-                </a>
-              </li>
-              <li>
-                <a href="https://eoffice.iuh.edu.vn" target="_blank" rel="noopener noreferrer">
-                  Văn phòng Điện tử (E-Office)
+                  Trang tin tức ICC
                 </a>
               </li>
               <li>

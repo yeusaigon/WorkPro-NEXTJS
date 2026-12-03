@@ -24,6 +24,11 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-03] - LƯỢC BỎ MÃ VĂN BẢN NỘI BỘ & TINH GỌN FOOTER CÔNG KHAI
+- **Làm sạch thông tin mô tả cho khách truy cập (`app/layout.tsx`, `app/page.tsx`, `app/su-kien/page.tsx`, `app/su-kien/dang-ky/page.tsx`, `lib/event-booking-constants.ts`, `lib/led-booking-constants.ts`)**: Gỡ bỏ toàn bộ trích dẫn số hiệu văn bản nội bộ (`QĐ 919`, `919/QĐ-ĐHCN`, `Điều 5`, `QĐ 3186/QĐ-ĐHCN`) khỏi giao diện công khai; chỉ giữ nội dung hướng dẫn trực tiếp về địa điểm, thời hạn nộp hồ sơ (`10 ngày làm việc`) và quy chuẩn thiết kế đúng với từng trang và đối tượng truy cập.
+- **Tinh gọn Footer xuống `3 + 3` liên kết cốt lõi (`app/components/PublicFooter.tsx`)**: Bỏ 2 mục dư thừa đối với khách (`Quy chế sự kiện (QĐ 919)` và `Văn phòng Điện tử (E-Office)`) cùng các hậu tố trong ngoặc rườm rà, sắp xếp gọn thành 2 cột cân đối: **Dịch vụ trực tuyến** (`Tra cứu tiến độ hồ sơ`, `Màn hình LED Nhà H`, `Kho Biểu mẫu sự kiện`) và **Liên kết IUH** (`Cổng thông tin IUH`, `Trang tin tức ICC`, `Tra cứu Ảnh Tốt nghiệp`).
+- **Kiểm chứng thực tế**: `grep` xác nhận `0` chuỗi `919`/`3186`/`QĐ`/`Quyết định` còn sót trên toàn bộ route công khai; `eslint`, `npm run build` (`27/27` route) và `npx tsc --noEmit` đều Exit 0; kiểm tra trực tiếp trên trình duyệt `/`, `/su-kien/` và `/su-kien/dang-ky/` đạt `0` lỗi console và `0` lỗi HTTP localhost.
+
 ### [2026-12-03] - TINH GỌN HEADER & ÁP DỤNG APPLE LIQUID GLASS CHO CÁC LỚP NỔI
 - **Tinh gọn thanh điều hướng Header (`app/components/PublicHeader.tsx`, `app/components/public-shell.css`)**:
   - Rút gọn 5 mục chen chúc thành **4 mục rõ ràng** (`Trang chủ`, `Mặt bằng sự kiện` [gộp active state cho cả `/su-kien/` và `/su-kien/dang-ky/`], `LED Nhà H`, `Bộ nhận diện`) nằm trong thanh phân đoạn kính mờ gọn gàng; loại bỏ gạch chân vàng thừa bên dưới nút active và tối ưu co giãn logo trên Mobile (`max-height: 32px`, `min-width: 0`) giúp nút hamburger luôn nằm gọn trong `375 px` với 0 tràn ngang.
