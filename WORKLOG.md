@@ -24,6 +24,13 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-03] - TỰ ẨN TOPBAR KHI CUỘN MÀN HÌNH & TINH GỌN FOOTER 2 CỘT
+- **TopBar tự ẩn khi cuộn trang** ([PublicHeader.tsx](app/components/PublicHeader.tsx), [public-shell.css](app/components/public-shell.css)):
+  - Tách `<TopBarFlashNews />` đặt ngay phía trên `<header className="iuh-site-header">` (`position: sticky; top: 0`) giúp thanh TopBar (`30px`) tự cuộn ẩn mượt mà ra khỏi khung nhìn khi người dùng lướt xuống, giữ Header điều hướng dính gọn sát mép trên màn hình và hiện lại tự nhiên khi về đầu trang (`0ms` giật khung).
+- **Tinh gọn Footer 2 cột & cập nhật bản quyền** ([PublicFooter.tsx](app/components/PublicFooter.tsx), [public-shell.css](app/components/public-shell.css)):
+  - Gỡ bỏ nút `Trung tâm Trợ giúp & Thông báo`, gộp gọn thành Footer 2 cột cân đối (`1.6fr 1fr`: Thông tin ICC bên trái và cột `Liên kết & Tài liệu` gồm 4 liên kết bên phải).
+  - Rút gọn 2 dòng chân Footer thành `Trạm Truyền thông · Phát triển: Phan Minh Trí` và `© 2026 Trung tâm Thông tin - Truyền thông`.
+
 ### [2026-12-03] - TỐI ƯU KIẾN TRÚC LIÊN KẾT TRANG CHỦ & ĐỒNG NHẤT KHUNG MEGA MENU BAO QUÁT TOÀN NHÓM NAV
 - **Loại bỏ triệt để liên kết trùng lặp trên Trang chủ (`/`)** ([PublicHeader.tsx](app/components/PublicHeader.tsx), [page.tsx](app/page.tsx), [PublicFooter.tsx](app/components/PublicFooter.tsx)):
   - **Mega Menu (`Mặt bằng sự kiện`, `Màn hình LED`, `Nghiệp vụ ICC`)**: Gỡ bỏ các anchor trùng trên Trang chủ (`/#lich-mat-bang`, `/#su-kien-hom-nay`) và liên kết `Kho Biểu mẫu` Drive; ở trạng thái chưa đăng nhập tại nhóm `Nghiệp vụ ICC`, hiển thị 3 lối vào tách biệt (`Đăng nhập cán bộ` `/gate-icc/`, `Quản trị viên` `/gate-icc-admin/`, `Tổng quan nghiệp vụ` `/nghiep-vu/`) và chỉ mở rộng cột `Phân hệ` (`/admin/business/`, `/admin/led/`, `/admin/schedule/`) sau khi cán bộ đã đăng nhập.

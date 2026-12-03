@@ -1,12 +1,10 @@
 'use client';
 
 import { IuhThreeArrowsSvg } from './IuhMotifs';
-import { useAppNotify } from './AppNotificationProvider';
 import { ICC_EVENT_DRIVE_FOLDER_URL } from '@/lib/event-booking-constants';
 
 export default function PublicFooter() {
   const year = new Date().getFullYear();
-  const { openHelpCenter } = useAppNotify();
 
   return (
     <footer className="iuh-site-footer">
@@ -51,28 +49,13 @@ export default function PublicFooter() {
           </div>
 
           <div>
-            <h4 className="iuh-footer-col-title">Tài liệu &amp; Hỗ trợ</h4>
+            <h4 className="iuh-footer-col-title">Liên kết &amp; Tài liệu</h4>
             <ul className="iuh-footer-links">
               <li>
                 <a href={ICC_EVENT_DRIVE_FOLDER_URL} target="_blank" rel="noopener noreferrer">
                   Kho Biểu mẫu sự kiện
                 </a>
               </li>
-              <li>
-                <button
-                  type="button"
-                  className="iuh-footer-help-btn"
-                  onClick={() => openHelpCenter('guide')}
-                >
-                  Trung tâm Trợ giúp &amp; Thông báo
-                </button>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="iuh-footer-col-title">Liên kết IUH</h4>
-            <ul className="iuh-footer-links">
               <li>
                 <a href="https://www.iuh.edu.vn" target="_blank" rel="noopener noreferrer">
                   Cổng thông tin IUH
@@ -97,8 +80,8 @@ export default function PublicFooter() {
         </div>
 
         <div className="iuh-footer-bottom">
-          <span>Trạm Truyền thông ICC · Phát triển: Phan Minh Trí</span>
-          <span>&copy; {year} Trung tâm Thông tin - Truyền thông (ICC) IUH</span>
+          <span>Trạm Truyền thông · Phát triển: Phan Minh Trí</span>
+          <span>&copy; {year} Trung tâm Thông tin - Truyền thông</span>
         </div>
       </div>
     </footer>

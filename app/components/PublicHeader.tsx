@@ -464,9 +464,10 @@ export default function PublicHeader() {
   };
 
   return (
-    <header className="iuh-site-header">
+    <>
       <TopBarFlashNews />
-      <div className="iuh-site-header-inner">
+      <header className="iuh-site-header">
+        <div className="iuh-site-header-inner">
         <Link href="/" className="iuh-logo-link" aria-label="Về trang chủ Trạm Truyền thông ICC" title="Về Trang chủ">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -661,6 +662,7 @@ export default function PublicHeader() {
           </div>
         </div>
       </div>
-    </header>
+      </header>
+    </>
   );
 }

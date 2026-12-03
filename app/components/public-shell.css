@@ -5,6 +5,9 @@
 
 /* ── TopBar FlashNews IUH (Tối giản, tự đồng bộ từ iuh.edu.vn) ── */
 .iuh-topbar {
+  position: relative;
+  z-index: 1001;
+  flex-shrink: 0;
   background: linear-gradient(90deg, #0f2156 0%, #162c6e 58%, #21409a 100%);
   border-bottom: 1px solid rgba(253, 185, 36, 0.25);
   color: #e2e8f0;
@@ -98,6 +101,7 @@
   position: sticky;
   top: 0;
   z-index: 1000;
+  flex-shrink: 0;
   background: rgba(255, 255, 255, 0.92);
   backdrop-filter: var(--glass-blur-lg, blur(22px) saturate(180%));
   -webkit-backdrop-filter: var(--glass-blur-lg, blur(22px) saturate(180%));
@@ -448,7 +452,7 @@
 
 .iuh-footer-grid {
   display: grid;
-  grid-template-columns: 1.45fr 1fr 1fr;
+  grid-template-columns: 1.6fr 1fr;
   gap: 32px;
   padding-bottom: 24px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.14);
