@@ -24,6 +24,13 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-03] - THAY MENU `Bộ nhận diện` BẰNG `Nghiệp vụ ICC` & TẠO TRANG GIỚI THIỆU HỆ THỐNG `/nghiep-vu/`
+- **Cập nhật thanh điều hướng Header (`app/components/PublicHeader.tsx`)**: Thay mục `Bộ nhận diện` (vốn đã có liên kết tại Footer) thành **`Nghiệp vụ ICC`** trỏ tới `/nghiep-vu/`, hoàn thiện 4 mục điều hướng nội bộ cân đối (`Trang chủ`, `Mặt bằng sự kiện`, `LED Nhà H`, `Nghiệp vụ ICC`).
+- **Tạo trang giới thiệu chức năng nội bộ (`/nghiep-vu/`: `app/nghiep-vu/page.tsx`, `app/nghiep-vu/nghiep-vu.css`)**:
+  - Trình bày đầy đủ 2 nhóm phân hệ thực tế dành cho cán bộ ICC: **Phân hệ Nghiệp vụ Trung tâm** (`4` thẻ: `Điều phối Sự kiện Doanh nghiệp`, `Quản lý Màn hình LED Nhà H`, `Nhiếp ảnh & Tác nghiệp Sự kiện`, `Tin tức & Truyền thông`) và **Tác vụ Cá nhân, Báo cáo & Cấu hình** (`6` thẻ: `Cập nhật công việc`, `Nhật ký công việc`, `Việc định kỳ`, `Báo cáo tháng`, `Cài đặt hệ thống`, `Đa phương tiện / CTV / Tổ Công đoàn`).
+  - Tự động nhận diện phiên đăng nhập cán bộ (`onAuthStateChanged` + `isAuthorizedIccUser`): dẫn nút CTA thẳng vào `/admin/` nếu đã đăng nhập hoặc sang cổng `/gate-icc/` nếu chưa đăng nhập, kèm khối hướng dẫn phân quyền an toàn.
+- **Kiểm chứng thực tế**: `npx eslint app/components/PublicHeader.tsx app/nghiep-vu/page.tsx`, `npm run build` (`28/28` route tĩnh, gồm `/nghiep-vu`) và `npx tsc --noEmit` đều Exit 0; xác minh trực tiếp từ Header -> `/nghiep-vu/` trên Desktop `1440x900` và Mobile `390x844` (`4 + 6` thẻ, trạng thái `active`, `0` tràn ngang, `0` lỗi console và `0` lỗi HTTP localhost).
+
 ### [2026-12-03] - ĐỔI NHÃN KHAI THÁC HÌNH ẢNH / LỊCH MẶT BẰNG, CỐ ĐỊNH CHIỀU CAO SLIDE & NÂNG TẦM HERO THƯƠNG HIỆU
 - **Cập nhật nhãn các khối (`app/page.tsx`)**: Đổi `Hoạt động Mới` -> **`Khai thác hình ảnh`** và `Lịch mặt bằng sắp diễn ra` -> **`Lịch mặt bằng`**.
 - **Cố định chiều cao khối `Khai thác hình ảnh` (`app/page.css`, `app/page.tsx`)**: Khóa cứng `.iuh-featured-meta` (`min-height: 24px`, 1 dòng), `.iuh-featured-title` (`-webkit-line-clamp: 2`, `height: calc(19px * 1.38 * 2)` trên Desktop / `calc(17px * 1.38 * 2)` trên Mobile), `.iuh-featured-actions` (`min-height: 42px` Desktop / `80px` Mobile) và 5 thanh skeleton nạp đầu giúp giao diện hoàn toàn đứng yên qua mọi slide (`0 px` giật khung).
