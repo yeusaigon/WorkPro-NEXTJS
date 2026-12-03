@@ -33,7 +33,7 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ### [2026-12-03] - TĂNG KÍCH THƯỚC LOGO HEADER & CHUYỂN FOOTER SANG DẠNG CHỮ THUẦN
 - **Tăng kích thước logo Header (`app/components/public-shell.css`)**: Nâng `.iuh-logo-img` lên `50 px` trên Desktop (`292.09 × 50 px`), `42 px` ở ngưỡng `<= 960 px` và `max-height: 38 px` (`222 × 38 px`) trên Mobile `<= 640 px` nhằm tăng sự uy tín, trang trọng mà vẫn giữ nguyên `0` tràn ngang.
-- **Cập nhật Footer sang dạng chữ thuần & thay link Bộ nhận diện (`app/components/PublicFooter.tsx`, `app/components/public-shell.css`)**: Thay logo ảnh bằng cụm chữ `.iuh-footer-brand-copy` (`TRƯỜNG ĐẠI HỌC CÔNG NGHIỆP TP. HỒ CHÍ MINH` / `TRUNG TÂM THÔNG TIN - TRUYỀN THÔNG (ICC)`), và tại cột `Liên kết IUH` thay `Tra cứu Ảnh Tốt nghiệp` bằng `Bộ nhận diện` (`https://icc.iuh.edu.vn/web/he-thong-nhan-dien-thuong-hieu/`).
+- **Cập nhật Footer sang dạng chữ thuần & thay link Bộ nhận diện (`app/components/PublicFooter.tsx`, `app/components/public-shell.css`)**: Thay logo ảnh bằng cụm chữ `.iuh-footer-brand-copy` (`TRƯỜNG ĐẠI HỌC CÔNG NGHIỆP TP. HỒ CHÍ MINH` / `TRUNG TÂM THÔNG TIN - TRUYỀN THÔNG (ICC)`), thay link `Tra cứu Ảnh Tốt nghiệp` bằng `Bộ nhận diện` (`https://icc.iuh.edu.vn/web/he-thong-nhan-dien-thuong-hieu/`), và ghi rõ `Trạm Truyền thông ICC · Phát triển: Phan Minh Trí` tại `.iuh-footer-bottom`.
 - **Kiểm chứng thực tế**: `npx eslint app/components/PublicFooter.tsx`, `npm run build` (`27/27` route) và `npx tsc --noEmit` đều Exit 0; kiểm tra trực tiếp `http://localhost:3000/` xác nhận Footer hiển thị đúng 3 liên kết cột `Liên kết IUH`, `0` lỗi console và `0` lỗi HTTP localhost.
 
 ### [2026-12-03] - TRÌNH CHIẾU SLIDE ĐỒNG BỘ CHO PHÓNG SỰ ẢNH & HOẠT ĐỘNG MỚI NHẤT
