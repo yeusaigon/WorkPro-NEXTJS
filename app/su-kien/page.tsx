@@ -136,24 +136,19 @@ function PublicEventsContent() {
         <div className="ev-shell">
           <div className="ev-shell-header">
             <div>
-              <h1 className="ev-page-title">Theo dõi Lịch Mặt bằng Bàn / Booth &amp; Backdrop</h1>
+              <h1 className="ev-page-title">Lịch Mặt bằng Sự kiện Doanh nghiệp</h1>
               <p className="ev-page-sub">
-                Trung tâm Thông tin - Truyền thông (ICC) · Tra cứu trực tuyến tình trạng trống theo cột địa điểm (Quy chế 919/QĐ-ĐHCN) trước khi nộp hồ sơ.
+                Cập nhật lịch bàn, booth, hội trường và backdrop theo ngày (QĐ 919/QĐ-ĐHCN)
               </p>
             </div>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <a
-                href={ICC_EVENT_DRIVE_FOLDER_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="ev-btn"
-              >
-                Kho Hồ sơ mẫu (Drive)
-              </a>
-              <Link href="/su-kien/dang-ky/" className="ev-btn ev-btn-primary">
-                Tạo phiếu đăng ký mới
-              </Link>
-            </div>
+            <a
+              href={ICC_EVENT_DRIVE_FOLDER_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ev-btn"
+            >
+              Kho Hồ sơ mẫu (Drive)
+            </a>
           </div>
 
           <div className="ev-tabs" role="tablist">

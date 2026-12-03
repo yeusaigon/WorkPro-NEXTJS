@@ -443,11 +443,8 @@ function RegistrationFormContent() {
             <div className="ev-shell-header">
               <div>
                 <h1 className="ev-page-title">Tiếp nhận Hồ sơ Sự kiện Thành công</h1>
-                <p className="ev-page-sub">Quy chế 919/QĐ-ĐHCN · Trung tâm Thông tin - Truyền thông (ICC)</p>
+                <p className="ev-page-sub">Tiếp nhận trực tuyến theo QĐ 919/QĐ-ĐHCN</p>
               </div>
-              <Link href="/su-kien/" className="ev-btn">
-                Về Bảng lịch mặt bằng
-              </Link>
             </div>
             <div className="ev-body">
               <div className="ev-alert ev-alert-success">
@@ -496,13 +493,8 @@ function RegistrationFormContent() {
           <div className="ev-shell-header">
             <div>
               <h1 className="ev-page-title">Phiếu Đăng ký Tổ chức Sự kiện &amp; Đặt Mặt bằng IUH</h1>
-              <p className="ev-page-sub">
-                Tiếp nhận trực tuyến theo Quyết định 919/QĐ-ĐHCN · Trung tâm Thông tin - Truyền thông (ICC)
-              </p>
+              <p className="ev-page-sub">Tiếp nhận trực tuyến theo QĐ 919/QĐ-ĐHCN</p>
             </div>
-            <Link href="/su-kien/" className="ev-btn">
-              Xem Bảng lịch trống
-            </Link>
           </div>
         </div>
         <form onSubmit={handleReviewBeforeSubmit} noValidate>

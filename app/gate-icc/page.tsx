@@ -440,15 +440,9 @@ export default function IccGateLoginPage() {
           </button>
 
           <p className="gate-footnote">
-            Cổng này không mở đăng ký công khai. Tài khoản chuyên viên và Ban Giám đốc ICC được cấp phát và quản lý tập trung qua Firebase Authentication.
+            Tài khoản do Quản trị viên ICC cấp phát nội bộ.
           </p>
         </section>
-
-        <footer className="gate-footer">
-          <span>ICC WorkFlow Security Gate</span>
-          <span aria-hidden="true">·</span>
-          <span>Phiên bản nội bộ IUH</span>
-        </footer>
       </div>
 
       <style jsx>{`

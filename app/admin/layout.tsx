@@ -527,16 +527,9 @@ export default function AdminLayout({
 
       <div className="admin-workspace">
         <div className="admin-bell-bar">
-          <div className="admin-topbar-context">
-            <span className="admin-topbar-badge">ICC IUH</span>
-            <span className="admin-topbar-title">
-              {pageTitle || 'Điều hành Tác nghiệp & Truyền thông'}
-            </span>
-          </div>
-
           <div className="admin-topbar-actions">
             <Link href="/" className="admin-topbar-link">
-              Trang chủ công khai
+              Trang chủ
             </Link>
             <Link href="/su-kien/" className="admin-topbar-link">
               Lịch mặt bằng

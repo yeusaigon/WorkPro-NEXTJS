@@ -1,73 +1,7 @@
 /* ==========================================================================
-   IUH - ICC PUBLIC WEBSITE SHELL (Header 2 Tầng + Footer 3 Cột)
-   Chuẩn nhận diện IUH 2025 (QĐ 3186 / QĐ 688) & Bo góc 12/8/6/4/0px
+   IUH - ICC PUBLIC WEBSITE SHELL (Header 1 Tầng tinh gọn + Footer 3 Cột)
+   Font chuẩn: SF Pro Display · Bo góc 12/8/6/4/0px
    ========================================================================== */
-
-.iuh-top-utility {
-  background: #162c6e;
-  color: rgba(255, 255, 255, 0.9);
-  font-size: 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.iuh-top-utility-inner {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 7px 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.iuh-utility-left {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  min-width: 0;
-}
-
-.iuh-utility-left span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.iuh-utility-gold-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 2px;
-  background: #fdb924;
-  flex-shrink: 0;
-}
-
-.iuh-utility-right {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  flex-shrink: 0;
-  color: #cbd5e1;
-}
-
-.iuh-utility-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  white-space: nowrap;
-}
-
-.iuh-utility-link {
-  color: #ffe293;
-  font-weight: 600;
-  transition: color 0.15s ease;
-}
-
-.iuh-utility-link:hover {
-  color: #ffffff;
-  text-decoration: underline;
-}
 
 /* ── Main Header Bar (Sticky White + Gold Bottom Border) ── */
 .iuh-site-header {
@@ -76,13 +10,13 @@
   z-index: 1000;
   background: #ffffff;
   border-bottom: 3px solid #fdb924;
-  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
 }
 
 .iuh-site-header-inner {
   max-width: 1180px;
   margin: 0 auto;
-  padding: 10px 20px;
+  padding: 12px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -106,7 +40,8 @@
 .iuh-nav {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
+  margin-left: auto;
 }
 
 .iuh-nav-link {
@@ -114,13 +49,13 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 9px 13px;
+  padding: 8px 13px;
   border-radius: 6px;
-  font-family: var(--font-display, var(--font-sans, sans-serif));
-  font-size: 14px;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  font-weight: 600;
   color: #1e293b;
-  letter-spacing: 0.01em;
+  letter-spacing: -0.005em;
   text-decoration: none;
   white-space: nowrap;
   transition: background-color 0.15s ease, color 0.15s ease;
@@ -152,29 +87,6 @@
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
-}
-
-.iuh-cta-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 38px;
-  padding: 0 15px;
-  border-radius: 6px;
-  background: #21409a;
-  color: #ffffff;
-  font-family: var(--font-display, var(--font-sans, sans-serif));
-  font-size: 13.5px;
-  font-weight: 700;
-  text-decoration: none;
-  white-space: nowrap;
-  border: 1px solid #21409a;
-  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
-}
-
-.iuh-cta-btn:hover {
-  background: #162c6e;
-  border-color: #162c6e;
 }
 
 .iuh-staff-pill {
@@ -248,14 +160,14 @@
   background: linear-gradient(180deg, #21409a 0%, #162c6e 100%);
   color: #e2e8f0;
   border-top: 4px solid #fdb924;
-  padding: 44px 20px 22px;
+  padding: 40px 20px 20px;
 }
 
 .iuh-footer-motif-bg {
   position: absolute;
   right: -20px;
   bottom: 0;
-  width: 380px;
+  width: 360px;
   max-width: 70%;
   pointer-events: none;
   z-index: 0;
@@ -272,33 +184,32 @@
   display: grid;
   grid-template-columns: 1.45fr 1fr 1fr;
   gap: 32px;
-  padding-bottom: 28px;
+  padding-bottom: 24px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .iuh-footer-logo {
-  height: 44px;
+  height: 42px;
   width: auto;
   display: block;
   object-fit: contain;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .iuh-footer-org {
   margin: 0 0 4px;
-  font-family: var(--font-display, var(--font-sans, sans-serif));
+  font-family: var(--font-display);
   font-size: 14.5px;
   font-weight: 700;
   color: #ffffff;
-  letter-spacing: 0.02em;
 }
 
 .iuh-footer-unit {
   margin: 0 0 14px;
   font-size: 12.5px;
-  font-weight: 700;
+  font-weight: 600;
   color: #fdb924;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
 }
 
 .iuh-footer-meta {
@@ -334,13 +245,13 @@
 
 .iuh-footer-col-title {
   margin: 0 0 14px;
-  font-family: var(--font-display, var(--font-sans, sans-serif));
+  font-family: var(--font-display);
   font-size: 13px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   color: #ffffff;
-  padding-bottom: 8px;
+  padding-bottom: 7px;
   border-bottom: 2px solid rgba(253, 185, 36, 0.55);
   display: inline-block;
 }
@@ -369,7 +280,7 @@
 }
 
 .iuh-footer-bottom {
-  padding-top: 18px;
+  padding-top: 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -390,8 +301,7 @@
 
 /* ── Responsive ── */
 @media (max-width: 960px) {
-  .iuh-nav,
-  .iuh-header-cta-group .iuh-cta-btn {
+  .iuh-nav {
     display: none;
   }
 
@@ -414,9 +324,9 @@
     justify-content: space-between;
     padding: 10px 12px;
     border-radius: 6px;
-    font-family: var(--font-display, var(--font-sans, sans-serif));
+    font-family: var(--font-display);
     font-size: 14px;
-    font-weight: 700;
+    font-weight: 600;
     color: #1e293b;
     background: #f8fafc;
     border: 1px solid #e2e8f0;
@@ -435,16 +345,8 @@
 }
 
 @media (max-width: 640px) {
-  .iuh-top-utility-inner {
-    padding: 6px 14px;
-  }
-
-  .iuh-utility-right {
-    display: none;
-  }
-
   .iuh-site-header-inner {
-    padding: 9px 14px;
+    padding: 10px 14px;
   }
 
   .iuh-logo-img {

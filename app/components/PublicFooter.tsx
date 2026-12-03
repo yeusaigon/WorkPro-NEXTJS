@@ -107,9 +107,7 @@ export default function PublicFooter() {
         </div>
 
         <div className="iuh-footer-bottom">
-          <span>
-            Nền tảng Chuyển đổi số Sự kiện &amp; Truyền thông ICC · Quy chuẩn QĐ 3186 &amp; QĐ 688
-          </span>
+          <span>Trạm Truyền thông &amp; Điều phối Sự kiện IUH</span>
           <span>
             &copy; {year} Trung tâm Thông tin - Truyền thông (ICC) IUH · Phát triển bởi Phan Minh Trí (
             <a href="https://www.appsviet.com/" target="_blank" rel="noopener noreferrer">

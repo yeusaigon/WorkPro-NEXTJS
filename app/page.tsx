@@ -101,7 +101,7 @@ export default function HomePage() {
     <div className="iuh-portal-root">
       <PublicHeader />
 
-      {/* ─── 1. Hero Institutional Banner ─── */}
+      {/* ─── 1. Hero & Lịch Mặt bằng Sắp tới ─── */}
       <section className="iuh-hero">
         <div
           className="iuh-hero-bg"
@@ -115,17 +115,15 @@ export default function HomePage() {
           <div className="iuh-hero-copy">
             <div className="iuh-hero-kicker">
               <span className="iuh-kicker-bar" aria-hidden="true" />
-              <span>CHUYỂN ĐỔI SỐ TRUYỀN THÔNG &amp; SỰ KIỆN · ĐỊNH HƯỚNG 2027</span>
+              <span>Trung tâm Thông tin - Truyền thông (ICC)</span>
             </div>
 
             <h1 className="iuh-hero-title">
-              Cổng Điều phối Sự kiện, Mặt bằng &amp; Tài nguyên Số ICC – IUH
+              Trạm Truyền thông &amp; Điều phối Sự kiện IUH
             </h1>
 
             <p className="iuh-hero-desc">
-              Nền tảng bổ trợ chính thức của Trung tâm Thông tin - Truyền thông (ICC) kết nối cùng{' '}
-              <strong>icc.iuh.edu.vn</strong>: tra cứu lịch hội trường theo ngày, đăng ký tổ chức sự
-              kiện doanh nghiệp theo QĐ 919/QĐ-ĐHCN và tiếp cận kho phóng sự ảnh Nhà trường.
+              Tra cứu lịch sử dụng mặt bằng theo ngày, nộp hồ sơ sự kiện doanh nghiệp (QĐ 919) và xem thư viện ảnh hoạt động Trường.
             </p>
 
             <div className="iuh-hero-actions">
@@ -136,7 +134,7 @@ export default function HomePage() {
                   <line x1="12" y1="18" x2="12" y2="12" />
                   <line x1="9" y1="15" x2="15" y2="15" />
                 </svg>
-                <span>Đăng ký tổ chức sự kiện</span>
+                <span>Đăng ký sự kiện</span>
               </Link>
 
               <Link href="/su-kien/" className="iuh-btn-outline-light">
@@ -146,20 +144,28 @@ export default function HomePage() {
                   <line x1="8" y1="2" x2="8" y2="6" />
                   <line x1="3" y1="10" x2="21" y2="10" />
                 </svg>
-                <span>Xem lịch mặt bằng tháng</span>
+                <span>Xem lịch mặt bằng</span>
               </Link>
+
+              <a
+                href={ICC_EVENT_DRIVE_FOLDER_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="iuh-btn-outline-light"
+              >
+                <span>Kho Biểu mẫu (Drive)</span>
+              </a>
             </div>
           </div>
 
-          {/* Right Widget: Upcoming Public Event Schedule */}
-          <aside className="iuh-hero-widget" aria-label="Lịch sự kiện doanh nghiệp sắp tới">
+          <aside className="iuh-hero-widget" aria-label="Lịch mặt bằng sắp diễn ra">
             <div className="iuh-widget-head">
               <div>
                 <span className="iuh-widget-tag">QĐ 919/QĐ-ĐHCN</span>
                 <h2 className="iuh-widget-title">Lịch mặt bằng sắp diễn ra</h2>
               </div>
               <Link href="/su-kien/" className="iuh-widget-more">
-                Ma trận đầy đủ
+                Xem đầy đủ
               </Link>
             </div>
 
@@ -172,7 +178,7 @@ export default function HomePage() {
                 </>
               ) : upcomingEvents.length === 0 ? (
                 <div className="iuh-widget-empty">
-                  Chưa có lịch mới từ hôm nay. Mời tra cứu toàn bộ ma trận theo tuần/tháng tại{' '}
+                  Chưa có lịch mới từ hôm nay. Mời xem toàn bộ lịch tại{' '}
                   <Link href="/su-kien/">Lịch mặt bằng</Link>.
                 </div>
               ) : (
@@ -213,119 +219,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ─── 2. Khối 4 Cổng Dịch vụ & Tài nguyên Công khai ─── */}
-      <RevealSection delayMs={40}>
-        <section className="iuh-services-section">
-          <div className="iuh-section-container">
-            <div className="iuh-section-head">
-              <div className="iuh-section-heading-group">
-                <IuhRosetteIcon size={22} />
-                <h2 className="iuh-section-title">Cổng Dịch vụ &amp; Tài nguyên Trực tuyến</h2>
-              </div>
-              <a
-                href="https://icc.iuh.edu.vn/web/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="iuh-section-link"
-              >
-                Trang tin chính thức icc.iuh.edu.vn
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-                  <path d="M5 12h14" />
-                  <path d="m12 5 7 7-7 7" />
-                </svg>
-              </a>
-            </div>
-
-            <div className="iuh-service-grid">
-              <Link href="/su-kien/dang-ky/" className="iuh-service-card">
-                <div className="iuh-service-icon">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                    <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
-                    <polyline points="14 2 14 8 20 8" />
-                    <line x1="12" y1="18" x2="12" y2="12" />
-                    <line x1="9" y1="15" x2="15" y2="15" />
-                  </svg>
-                </div>
-                <span className="iuh-service-badge">Quy trình QĐ 919</span>
-                <h3 className="iuh-service-title">Đăng ký Sự kiện Doanh nghiệp</h3>
-                <p className="iuh-service-desc">
-                  Tiếp nhận hồ sơ đặt bàn tư vấn, booth 3x3m, treo backdrop và hội trường theo quy
-                  định Nhà trường.
-                </p>
-                <span className="iuh-service-action">Nộp hồ sơ trực tuyến</span>
-              </Link>
-
-              <Link href="/su-kien/" className="iuh-service-card">
-                <div className="iuh-service-icon">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                    <rect x="3" y="4" width="18" height="18" rx="2" />
-                    <line x1="16" y1="2" x2="16" y2="6" />
-                    <line x1="8" y1="2" x2="8" y2="6" />
-                    <line x1="3" y1="10" x2="21" y2="10" />
-                    <line x1="9" y1="14" x2="9" y2="20" />
-                    <line x1="15" y1="14" x2="15" y2="20" />
-                  </svg>
-                </div>
-                <span className="iuh-service-badge">Cập nhật thời gian thực</span>
-                <h3 className="iuh-service-title">Tra cứu Ma trận Lịch Mặt bằng</h3>
-                <p className="iuh-service-desc">
-                  Kiểm tra ngay tình trạng trống theo từng ngày và khu vực Nhà H, D, F, VHSV, A7, E4,
-                  Nhà E và Backdrop.
-                </p>
-                <span className="iuh-service-action">Mở bảng lịch mặt bằng</span>
-              </Link>
-
-              <a
-                href="https://icc.iuh.edu.vn/web/data/hinhanh/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="iuh-service-card"
-              >
-                <div className="iuh-service-icon">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
-                    <circle cx="12" cy="13" r="4" />
-                  </svg>
-                </div>
-                <span className="iuh-service-badge">
-                  {totalAlbums.toLocaleString('vi-VN')}+ album lưu trữ
-                </span>
-                <h3 className="iuh-service-title">Kho Ảnh Phóng sự Sự kiện IUH</h3>
-                <p className="iuh-service-desc">
-                  Thư viện hình ảnh chính thức các buổi lễ tốt nghiệp, hội thảo khoa học và hợp tác
-                  doanh nghiệp tại Trường.
-                </p>
-                <span className="iuh-service-action">Truy cập thư viện ảnh</span>
-              </a>
-
-              <a
-                href={ICC_EVENT_DRIVE_FOLDER_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="iuh-service-card"
-              >
-                <div className="iuh-service-icon">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                    <path d="M12 2L2 7l10 5 10-5-10-5z" />
-                    <path d="M2 17l10 5 10-5" />
-                    <path d="M2 12l10 5 10-5" />
-                  </svg>
-                </div>
-                <span className="iuh-service-badge">QĐ 3186 &amp; QĐ 688</span>
-                <h3 className="iuh-service-title">Hồ sơ Mẫu &amp; Nhận diện IUH</h3>
-                <p className="iuh-service-desc">
-                  Tải bộ biểu mẫu đăng ký phối hợp sự kiện (Google Drive) và quy chuẩn Sổ tay Thương
-                  hiệu IUH 2025.
-                </p>
-                <span className="iuh-service-action">Mở kho biểu mẫu chuẩn</span>
-              </a>
-            </div>
-          </div>
-        </section>
-      </RevealSection>
-
-      {/* ─── 3. Khối Phóng sự Ảnh & Hoạt động Nổi bật (Nền Sáng Chuẩn Báo chí) ─── */}
-      <RevealSection delayMs={90}>
+      {/* ─── 2. Phóng sự Ảnh & Hoạt động Mới nhất ─── */}
+      <RevealSection delayMs={60}>
         <section className="iuh-media-section">
           <div className="iuh-section-container">
             <div className="iuh-section-head">
@@ -333,22 +228,32 @@ export default function HomePage() {
                 <IuhRosetteIcon size={22} />
                 <h2 className="iuh-section-title">Phóng sự Ảnh &amp; Hoạt động Mới nhất</h2>
               </div>
-              <a
-                href="https://icc.iuh.edu.vn/web/tin-tuc-hoat-dong/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="iuh-section-link"
-              >
-                Xem chuyên mục tin tức ICC
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-                  <path d="M5 12h14" />
-                  <path d="m12 5 7 7-7 7" />
-                </svg>
-              </a>
+
+              <div className="iuh-section-actions">
+                <a
+                  href="https://icc.iuh.edu.vn/web/data/hinhanh/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="iuh-section-pill-link"
+                >
+                  Kho ảnh ({totalAlbums.toLocaleString('vi-VN')}+ album)
+                </a>
+                <a
+                  href="https://icc.iuh.edu.vn/web/tin-tuc-hoat-dong/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="iuh-section-link"
+                >
+                  Tin tức ICC
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                    <path d="M5 12h14" />
+                    <path d="m12 5 7 7-7 7" />
+                  </svg>
+                </a>
+              </div>
             </div>
 
             <div className="iuh-media-grid">
-              {/* Featured Album (16:9 Clean Light Editorial Card) */}
               <article className="iuh-featured-album">
                 <div className="iuh-featured-thumb-wrap">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -421,27 +326,22 @@ export default function HomePage() {
                 </div>
               </article>
 
-              {/* Recent Feed Column */}
               <aside className="iuh-recent-feed">
                 <div className="iuh-recent-head">
-                  <h3>Cập nhật gần đây từ ICC</h3>
-                  <span>Đồng bộ từ Cổng ICC</span>
+                  <h3>Hoạt động gần đây</h3>
+                  <span>Cổng ICC</span>
                 </div>
 
                 <div className="iuh-recent-list">
                   {recentAlbums.length === 0 ? (
                     <div className="iuh-recent-fallback">
-                      <p>
-                        Truy cập trực tiếp Cổng Thông tin Trung tâm Thông tin - Truyền thông (ICC)
-                        để xem toàn bộ danh sách bài viết và phóng sự ảnh theo từng năm học.
-                      </p>
                       <a
                         href="https://icc.iuh.edu.vn/web/"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="iuh-btn-secondary"
                       >
-                        Mở icc.iuh.edu.vn/web/
+                        Xem danh sách trên icc.iuh.edu.vn
                       </a>
                     </div>
                   ) : (
@@ -471,13 +371,6 @@ export default function HomePage() {
                       </a>
                     ))
                   )}
-                </div>
-
-                <div className="iuh-recent-foot">
-                  <Link href="/su-kien/dang-ky/" className="iuh-recent-cta">
-                    <span>Cần truyền thông &amp; đặt mặt bằng sự kiện mới?</span>
-                    <strong>Đăng ký ngay</strong>
-                  </Link>
                 </div>
               </aside>
             </div>

@@ -24,6 +24,16 @@ Stack: **Next.js + React + TypeScript + Firebase**
 
 ## LỊCH SỬ THAY ĐỔI & CẢI TIẾN
 
+### [2026-12-03] - TINH GIẢN TOÀN SITE: FONT `SF PRO DISPLAY`, BỎ TOPBAR & ĐỊNH DANH "TRẠM TRUYỀN THÔNG & ĐIỀU PHỐI SỰ KIỆN IUH"
+1. **Font chữ chính thức `SF Pro Display` (QĐ 3186/QĐ-ĐHCN) & Định danh Trang**:
+   - Nén tối ưu 4 trọng số `SFProDisplay-{Regular,Medium,Semibold,Bold}.otf` sang `.woff2` (tổng 79 KB) vào `public/fonts/`, khai báo `@font-face` tại [globals.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/globals.css) và gỡ bỏ `Bai Jamjuree` khỏi [layout.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/layout.tsx).
+   - Cập nhật tên gọi chính thức **Trạm Truyền thông & Điều phối Sự kiện IUH** tại Metadata & Hero Trang chủ.
+2. **Loại bỏ Topbar, Trùng lặp Điều hướng & Mô tả Sáo rỗng Toàn site**:
+   - Xóa bỏ thanh topbar `.iuh-top-utility` và nút CTA lặp khỏi [PublicHeader.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/components/PublicHeader.tsx) / [public-shell.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/components/public-shell.css), chỉ giữ Header 1 tầng (Logo ICC + 4 mục công khai).
+   - Cắt bỏ nguyên khối 4 Service Cards thừa, slogan `"Định hướng 2027"` và dải CTA trùng trên [app/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.tsx) / [app/page.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/page.css); đưa lối tắt **Kho Biểu mẫu (Drive)** & **Kho Ảnh** vào đúng ngữ cảnh.
+   - Rút gọn tiêu đề/mô tả và gỡ nút lặp trên [app/su-kien/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/su-kien/page.tsx), [app/su-kien/dang-ky/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/su-kien/dang-ky/page.tsx), [app/gate-icc/page.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/gate-icc/page.tsx), [PublicFooter.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/components/PublicFooter.tsx) và tinh gọn thanh công cụ trên cùng của [app/admin/layout.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/layout.tsx) / [sidebar.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/admin/sidebar.css).
+   - Kiểm chứng `npx eslint` (0 lỗi), `npm run build` (`25/25` trang), `npx tsc --noEmit` (Exit 0) và kiểm tra trình duyệt Desktop `1440px` + Mobile `390px` (4 file `.woff2` `200 OK`, 0 tràn ngang, 0 lỗi console/HTTP).
+
 ### [2026-12-03] - CHUYỂN ĐỔI TOÀN SITE THÀNH CỔNG DỊCH VỤ & TRUYỀN THÔNG SỐ ICC - IUH 2027 (PHƯƠNG ÁN 1)
 1. **Hệ thống Tài nguyên & Token Nhận diện IUH 2025 (QĐ 3186 & QĐ 688)**:
    - Chuẩn hóa biến thiết kế trong [globals.css](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/globals.css) và [layout.tsx](file:///Users/a8512/Documents/GitHub/WorkPro-NEXTJS/app/layout.tsx) theo bảng màu chính thức IUH (`#21409A` Navy, `#162C6E` Navy đậm, `#FDB924` Vàng nhấn, `#FFFFFF`/`#F8FAFC` nền sáng) cùng font **Bai Jamjuree** (tiêu đề, menu) + **Inter** (nội dung, bảng biểu) và phân cấp bo góc `12px / 8px / 6px / 4px / 0px`.
