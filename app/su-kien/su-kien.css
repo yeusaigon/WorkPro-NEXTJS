@@ -243,6 +243,291 @@
   border-color: #b45309;
 }
 
+/* ==========================================================================
+   GOOGLE SHEETS / WORKSPACE RIBBON & SHEET TABS ARCHITECTURE
+   ========================================================================== */
+.ev-ws-head {
+  background: #ffffff;
+  border-radius: 11px 11px 0 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.ev-ws-head.ev-ws-head-standalone {
+  border-bottom: none;
+  border-radius: 11px;
+}
+
+.ev-ws-titlebar {
+  padding: 14px 20px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.ev-ws-doc-id {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.ev-ws-doc-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: #edf2fa;
+  border: 1px solid #d7e3f4;
+  color: #21409a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ev-ws-ribbon-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 20px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ev-ws-ribbon-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.ev-ws-ribbon-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px 10px;
+  min-height: 38px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  border-radius: 6px 6px 0 0;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.ev-ws-ribbon-tab svg {
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+.ev-ws-ribbon-tab:hover {
+  background: #f4f7fb;
+  color: #0f172a;
+}
+
+.ev-ws-ribbon-tab:hover svg {
+  color: #21409a;
+}
+
+.ev-ws-ribbon-tab.is-active {
+  color: #21409a;
+  font-weight: 700;
+  border-bottom-color: #21409a;
+  background: #f8fbff;
+}
+
+.ev-ws-ribbon-tab.is-active svg {
+  color: #21409a;
+}
+
+/* Single-Line Google Sheets Command Ribbon Strip */
+.ev-ws-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  margin-bottom: 12px;
+  background: #edf2fa;
+  border: 1px solid #d7e3f4;
+  border-radius: 10px;
+  flex-wrap: nowrap;
+  min-height: 44px;
+}
+
+.ev-ws-search {
+  position: relative;
+  flex: 1 1 260px;
+  min-width: 190px;
+  display: flex;
+  align-items: center;
+}
+
+.ev-ws-search-input {
+  width: 100%;
+  height: 32px;
+  padding: 5px 10px 5px 32px;
+  font-size: 12.5px;
+  color: #0f172a;
+  background: #ffffff;
+  border: 1px solid #d8e2f0;
+  border-radius: 7px;
+  outline: none;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.ev-ws-search-input.has-value {
+  padding-right: 106px;
+}
+
+.ev-ws-search-input:focus {
+  border-color: #21409a;
+  box-shadow: 0 0 0 2px rgba(33, 64, 154, 0.12);
+}
+
+.ev-ws-divider {
+  width: 1px;
+  height: 20px;
+  background: #cbd5e1;
+  flex-shrink: 0;
+  margin: 0 2px;
+}
+
+.ev-ws-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.ev-ws-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 9px;
+  height: 32px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #334155;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.ev-ws-tool-btn svg {
+  color: #475569;
+  flex-shrink: 0;
+}
+
+.ev-ws-tool-btn:hover {
+  background: #dfe7f5;
+  color: #0f172a;
+}
+
+.ev-ws-tool-btn.is-active {
+  background: #d3e3fd;
+  color: #163a8c;
+  font-weight: 700;
+}
+
+.ev-ws-tool-btn.is-active svg {
+  color: #163a8c;
+}
+
+.ev-ws-step-btn {
+  width: 28px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #334155;
+  font-size: 16px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.ev-ws-step-btn:hover {
+  background: #dfe7f5;
+  color: #0f172a;
+}
+
+.ev-ws-period-label {
+  padding: 0 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #0f172a;
+  white-space: nowrap;
+}
+
+/* Sheet Tabs attached directly to the top border of the matrix table */
+.ev-ws-sheettabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 0 2px;
+  margin-bottom: -1px;
+  position: relative;
+  z-index: 4;
+}
+
+.ev-ws-sheettab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  min-height: 34px;
+  border: 1px solid #cbd5e1;
+  border-bottom: 1px solid #cbd5e1;
+  border-radius: 7px 7px 0 0;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.ev-ws-sheettab:hover:not(.is-active) {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.ev-ws-sheettab.is-active {
+  background: #ffffff;
+  color: #21409a;
+  font-weight: 700;
+  border-bottom-color: #ffffff;
+  box-shadow: inset 0 2px 0 #21409a;
+}
+
+.ev-ws-sheettab-count {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.ev-ws-sheettab.is-active .ev-ws-sheettab-count {
+  color: #3b82f6;
+}
+
+/* Flatten top-left corner of matrix table when docked under Sheet Tabs */
+.ev-ws-sheet-dock .evm-table-wrap {
+  border-top-left-radius: 0;
+}
+
 .ev-body {
   padding: 18px 20px;
 }
@@ -1837,6 +2122,23 @@
   gap: 8px;
 }
 
+@media (max-width: 1080px) {
+  .ev-ws-toolbar {
+    flex-wrap: wrap;
+    padding: 8px;
+    gap: 6px;
+  }
+
+  .ev-ws-search {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .ev-ws-divider {
+    display: none;
+  }
+}
+
 @media (max-width: 960px) {
   .ev-form-layout {
     grid-template-columns: 1fr;
@@ -1856,6 +2158,42 @@
   .ev-shell-header-clean,
   .ev-body {
     padding: 12px;
+  }
+
+  .ev-ws-titlebar {
+    padding: 12px 12px 8px;
+  }
+
+  .ev-ws-ribbon-tabs {
+    padding: 0 12px;
+  }
+
+  .ev-ws-toolbar {
+    border-radius: 8px;
+  }
+
+  .ev-ws-group {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 4px;
+    max-width: 100%;
+  }
+
+  .ev-ws-tool-btn {
+    min-height: 36px;
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+
+  .ev-ws-step-btn {
+    width: 34px;
+    height: 36px;
+  }
+
+  .ev-ws-titlebar .ev-cmd-cta-gold {
+    width: 100%;
+    justify-content: center;
+    min-height: 40px;
   }
 
   .ev-shell-header-clean {

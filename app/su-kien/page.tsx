@@ -353,6 +353,7 @@ function PublicEventsContent() {
   };
 
   const openCalendarView = () => {
+    setMapOpen(false);
     setActiveTab('calendar');
     if (initialRef || initialTab) {
       router.replace('/su-kien/', { scroll: false });
@@ -385,19 +386,75 @@ function PublicEventsContent() {
 
       <main className="ev-container">
         <div className="ev-shell">
-          <div className="ev-shell-header-clean">
-            <div>
-              <h1 className="ev-page-title">Lịch Mặt bằng Sự kiện</h1>
-              <p className="ev-page-sub">
-                22 vị trí đặt Bàn, Booth &amp; Backdrop tại IUH
-              </p>
+          <div className="ev-ws-head">
+            <div className="ev-ws-titlebar">
+              <div className="ev-ws-doc-id">
+                <span className="ev-ws-doc-icon" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <line x1="3" y1="9" x2="21" y2="9" />
+                    <line x1="9" y1="21" x2="9" y2="9" />
+                  </svg>
+                </span>
+                <div>
+                  <h1 className="ev-page-title">Lịch Mặt bằng Sự kiện</h1>
+                  <p className="ev-page-sub">
+                    22 vị trí đặt Bàn, Booth &amp; Backdrop tại IUH
+                  </p>
+                </div>
+              </div>
+
+              <Link href="/su-kien/dang-ky/" className="ev-cmd-cta-gold">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                <span>Đăng ký mặt bằng</span>
+              </Link>
             </div>
 
-            <div className="ev-shell-header-actions">
+            <nav className="ev-ws-ribbon-tabs" role="tablist" aria-label="Các chức năng Cổng Sự kiện">
               <button
                 type="button"
-                className={`ev-header-ghost-btn ${activeTab === 'rules' ? 'is-active' : ''}`}
-                onClick={() => setActiveTab(activeTab === 'rules' ? 'calendar' : 'rules')}
+                role="tab"
+                aria-selected={activeTab === 'calendar' && !mapOpen}
+                className={`ev-ws-ribbon-tab ${activeTab === 'calendar' && !mapOpen ? 'is-active' : ''}`}
+                onClick={openCalendarView}
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="2" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                  <line x1="9" y1="4" x2="9" y2="22" />
+                </svg>
+                <span>Lịch mặt bằng</span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'lookup' && !mapOpen}
+                className={`ev-ws-ribbon-tab ${activeTab === 'lookup' && !mapOpen ? 'is-active' : ''}`}
+                onClick={() => {
+                  setMapOpen(false);
+                  setActiveTab('lookup');
+                }}
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <span>Tra cứu hồ sơ</span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'rules' && !mapOpen}
+                className={`ev-ws-ribbon-tab ${activeTab === 'rules' && !mapOpen ? 'is-active' : ''}`}
+                onClick={() => {
+                  setMapOpen(false);
+                  setActiveTab('rules');
+                }}
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -408,7 +465,9 @@ function PublicEventsContent() {
 
               <button
                 type="button"
-                className={`ev-header-ghost-btn ${mapOpen ? 'is-active' : ''}`}
+                role="tab"
+                aria-selected={mapOpen}
+                className={`ev-ws-ribbon-tab ${mapOpen ? 'is-active' : ''}`}
                 onClick={() => setMapOpen(true)}
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
@@ -416,270 +475,218 @@ function PublicEventsContent() {
                   <line x1="8" y1="2" x2="8" y2="18" />
                   <line x1="16" y1="6" x2="16" y2="22" />
                 </svg>
-                <span>Sơ đồ vị trí</span>
+                <span>Sơ đồ 22 vị trí</span>
               </button>
-
-              <Link href="/su-kien/dang-ky/" className="ev-cmd-cta-gold">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-                  <line x1="12" y1="5" x2="12" y2="19" />
-                  <line x1="5" y1="12" x2="19" y2="12" />
-                </svg>
-                <span>Đăng ký mặt bằng</span>
-              </Link>
-            </div>
+            </nav>
           </div>
 
           <div className="ev-body">
-            {activeTab !== 'calendar' && (
-              <div className="ev-subview-bar">
-                <button
-                  type="button"
-                  className="ev-btn ev-btn-compact"
-                  onClick={openCalendarView}
-                >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-                    <path d="M19 12H5" />
-                    <path d="m12 19-7-7 7-7" />
-                  </svg>
-                  <span>Quay lại Lịch mặt bằng</span>
-                </button>
-                <span className="ev-subview-crumb">
-                  {activeTab === 'lookup' ? 'Tra cứu hồ sơ sự kiện' : 'Quy định & Biểu mẫu'}
-                </span>
-              </div>
-            )}
-
             {activeTab === 'calendar' && (
               <>
-                <div className="ev-toolbar-stack">
-                  {/* Hàng 1: Thanh Tìm kiếm hợp nhất Tra cứu theo SĐT / Tên đơn vị + Chế độ xem */}
-                  <div className="ev-toolbar-row">
-                    <div className="ev-search-lookup-group">
-                      <div className="ev-search-field">
-                        <span className="ev-search-icon" aria-hidden="true">
-                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
-                            <circle cx="11" cy="11" r="7" />
-                            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                          </svg>
-                        </span>
-                        <input
-                          type="search"
-                          className={`ev-search-input-merged ${searchText.trim() ? 'has-value' : ''}`}
-                          aria-label="Nhập SĐT người đăng ký để tra cứu hồ sơ, hoặc tìm đơn vị, vị trí"
-                          placeholder="Nhập SĐT người đăng ký để tra cứu, hoặc tìm đơn vị, vị trí..."
-                          value={searchText}
-                          onChange={(e) => setSearchText(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                              e.preventDefault();
-                              runInlineLookup();
-                            }
+                <div className="ev-ws-toolbar" role="toolbar" aria-label="Thanh công cụ Lịch mặt bằng">
+                  <div className="ev-ws-search">
+                    <span className="ev-search-icon" aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
+                        <circle cx="11" cy="11" r="7" />
+                        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                      </svg>
+                    </span>
+                    <input
+                      type="search"
+                      className={`ev-ws-search-input ${searchText.trim() ? 'has-value' : ''}`}
+                      aria-label="Nhập SĐT người đăng ký để tra cứu hồ sơ, hoặc tìm đơn vị, vị trí"
+                      placeholder="Tìm SĐT tra cứu, đơn vị, vị trí..."
+                      value={searchText}
+                      onChange={(e) => setSearchText(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          runInlineLookup();
+                        }
+                      }}
+                    />
+                    {searchText.trim() && (
+                      <div className="ev-search-inline-end">
+                        <button
+                          type="button"
+                          className="ev-search-trigger-btn"
+                          disabled={inlineLookupLoading}
+                          onClick={() => runInlineLookup()}
+                        >
+                          {inlineLookupLoading ? 'Đang tra...' : 'Tra hồ sơ'}
+                        </button>
+                        <button
+                          type="button"
+                          className="ev-search-clear-btn"
+                          aria-label="Xóa từ khóa tìm kiếm"
+                          onClick={() => {
+                            setSearchText('');
+                            setInlineLookupOpen(false);
+                            setInlineLookupResults([]);
+                            setInlineLookupError(null);
                           }}
-                        />
-                        {searchText.trim() && (
-                          <div className="ev-search-inline-end">
-                            <button
-                              type="button"
-                              className="ev-search-trigger-btn"
-                              disabled={inlineLookupLoading}
-                              onClick={() => runInlineLookup()}
-                            >
-                              {inlineLookupLoading ? 'Đang tra...' : 'Tra hồ sơ'}
-                            </button>
-                            <button
-                              type="button"
-                              className="ev-search-clear-btn"
-                              aria-label="Xóa từ khóa tìm kiếm"
-                              onClick={() => {
-                                setSearchText('');
-                                setInlineLookupOpen(false);
-                                setInlineLookupResults([]);
-                                setInlineLookupError(null);
-                              }}
-                            >
-                              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
-                                <line x1="18" y1="6" x2="6" y2="18" />
-                                <line x1="6" y1="6" x2="18" y2="18" />
-                              </svg>
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="ev-view-cluster">
-                      <div className="ev-seg-soft" role="tablist" aria-label="Kiểu hiển thị">
-                        <button
-                          type="button"
-                          role="tab"
-                          aria-selected={viewType === 'matrix'}
-                          className={`ev-seg-soft-btn ${viewType === 'matrix' ? 'active' : ''}`}
-                          onClick={() => setViewType('matrix')}
                         >
-                          Bảng lịch
-                        </button>
-                        <button
-                          type="button"
-                          role="tab"
-                          aria-selected={viewType === 'list'}
-                          className={`ev-seg-soft-btn ${viewType === 'list' ? 'active' : ''}`}
-                          onClick={() => setViewType('list')}
-                        >
-                          Danh sách ({upcomingList.length})
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+                            <line x1="18" y1="6" x2="6" y2="18" />
+                            <line x1="6" y1="6" x2="18" y2="18" />
+                          </svg>
                         </button>
                       </div>
-
-                      <label
-                        className={`ev-toggle-chip ${onlyBookedDays ? 'is-active' : ''}`}
-                        title="Ẩn các ngày chưa có lịch để xem nhanh hơn"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={onlyBookedDays}
-                          onChange={(e) => setOnlyBookedDays(e.target.checked)}
-                        />
-                        <span>Chỉ hiện ngày có lịch</span>
-                      </label>
-                    </div>
+                    )}
                   </div>
 
-                  {/* Phản hồi thông minh kết hợp Tra cứu hồ sơ ngay dưới thanh tìm kiếm */}
-                  {inlineLookupOpen ? (
-                    <div className="ev-inline-lookup-panel" role="region" aria-label="Kết quả tra cứu hồ sơ">
-                      <div className="ev-inline-lookup-head">
-                        <div>
-                          <strong>Kết quả tra cứu hồ sơ</strong> cho &ldquo;{searchText.trim()}&rdquo;
-                          {inlineLookupResults.length > 0 ? ` (${inlineLookupResults.length} hồ sơ)` : ''}
-                        </div>
-                        <button
-                          type="button"
-                          className="ev-banner-dismiss"
-                          onClick={() => setInlineLookupOpen(false)}
-                        >
-                          Đóng kết quả
-                        </button>
-                      </div>
+                  <span className="ev-ws-divider" aria-hidden="true" />
 
-                      {inlineLookupLoading ? (
-                        <div style={{ fontSize: 12.5, color: '#475569' }}>Đang kiểm tra dữ liệu hồ sơ...</div>
-                      ) : inlineLookupError ? (
-                        <div className="ev-alert ev-alert-warn" style={{ marginBottom: 0 }}>
-                          {inlineLookupError}
-                        </div>
-                      ) : (
-                        <div className="ev-inline-lookup-list">
-                          {inlineLookupResults.map((rec) => (
-                            <LookupProgressCard
-                              key={rec.id}
-                              record={rec}
-                              onCopyRef={(code) => handleCopyText(code, 'Mã hồ sơ')}
-                            />
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  ) : searchText.trim().length >= 2 && localMatchedRecords.length > 0 ? (
-                    <div className="ev-inline-lookup-hint">
-                      <span>
-                        Khớp <strong>{localMatchedRecords.length} hồ sơ</strong> theo từ khóa &ldquo;{searchText.trim()}&rdquo;.
-                      </span>
-                      <button
-                        type="button"
-                        className="ev-inline-link-btn"
-                        onClick={() => runInlineLookup()}
-                      >
-                        Xem chi tiết &amp; tiến độ hồ sơ
-                      </button>
-                    </div>
-                  ) : null}
+                  <div className="ev-ws-group" aria-label="Điều hướng thời gian">
+                    <button
+                      type="button"
+                      className="ev-ws-tool-btn"
+                      onClick={() => {
+                        setAnchorDate(todayIso);
+                        setScrollToTodaySignal((n) => n + 1);
+                      }}
+                      title="Quay về hôm nay"
+                    >
+                      Hôm nay
+                    </button>
 
-                  {/* Hàng 2: Tab phân khu thanh lịch + Điều hướng Tháng / Tuần kiểu lịch hiện đại */}
-                  <div className="ev-toolbar-calbar">
-                    <div className="ev-cat-tabs" role="tablist" aria-label="Loại mặt bằng">
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={spaceCategory === 'ban_booth'}
-                        className={`ev-cat-tab ${spaceCategory === 'ban_booth' ? 'active' : ''}`}
-                        onClick={() => setSpaceCategory('ban_booth')}
-                      >
-                        <span>Bàn / Booth</span>
-                        <span className="ev-cat-count">(12)</span>
-                      </button>
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={spaceCategory === 'backdrop'}
-                        className={`ev-cat-tab ${spaceCategory === 'backdrop' ? 'active' : ''}`}
-                        onClick={() => setSpaceCategory('backdrop')}
-                      >
-                        <span>Backdrop</span>
-                        <span className="ev-cat-count">(10)</span>
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      className="ev-ws-step-btn"
+                      onClick={() =>
+                        setAnchorDate(stepMatrixAnchorDate(anchorDate, periodMode, -1))
+                      }
+                      aria-label="Kỳ trước"
+                      title="Kỳ trước"
+                    >
+                      &lsaquo;
+                    </button>
+                    <span className="ev-ws-period-label">{periodLabel}</span>
+                    <button
+                      type="button"
+                      className="ev-ws-step-btn"
+                      onClick={() =>
+                        setAnchorDate(stepMatrixAnchorDate(anchorDate, periodMode, 1))
+                      }
+                      aria-label="Kỳ sau"
+                      title="Kỳ sau"
+                    >
+                      &rsaquo;
+                    </button>
 
-                    <div className="ev-time-cluster">
-                      <button
-                        type="button"
-                        className="ev-btn ev-btn-compact"
-                        onClick={() => {
-                          setAnchorDate(todayIso);
-                          setScrollToTodaySignal((n) => n + 1);
-                        }}
-                        title="Quay về hôm nay"
-                      >
-                        Hôm nay
-                      </button>
+                    <button
+                      type="button"
+                      className={`ev-ws-tool-btn ${periodMode === 'month' ? 'is-active' : ''}`}
+                      onClick={() => setPeriodMode('month')}
+                    >
+                      Tháng
+                    </button>
+                    <button
+                      type="button"
+                      className={`ev-ws-tool-btn ${periodMode === 'week' ? 'is-active' : ''}`}
+                      onClick={() => setPeriodMode('week')}
+                    >
+                      Tuần
+                    </button>
+                  </div>
 
-                      <div className="ev-date-nav" aria-label="Điều hướng khoảng thời gian">
-                        <button
-                          type="button"
-                          className="ev-date-step-btn"
-                          onClick={() =>
-                            setAnchorDate(stepMatrixAnchorDate(anchorDate, periodMode, -1))
-                          }
-                          aria-label="Kỳ trước"
-                          title="Kỳ trước"
-                        >
-                          &lsaquo;
-                        </button>
-                        <span className="ev-date-nav-label">{periodLabel}</span>
-                        <button
-                          type="button"
-                          className="ev-date-step-btn"
-                          onClick={() =>
-                            setAnchorDate(stepMatrixAnchorDate(anchorDate, periodMode, 1))
-                          }
-                          aria-label="Kỳ sau"
-                          title="Kỳ sau"
-                        >
-                          &rsaquo;
-                        </button>
-                      </div>
+                  <span className="ev-ws-divider" aria-hidden="true" />
 
-                      <div className="ev-seg-soft" role="tablist" aria-label="Chế độ xem theo tháng hoặc tuần">
-                        <button
-                          type="button"
-                          role="tab"
-                          aria-selected={periodMode === 'month'}
-                          className={`ev-seg-soft-btn ${periodMode === 'month' ? 'active' : ''}`}
-                          onClick={() => setPeriodMode('month')}
-                        >
-                          Theo tháng
-                        </button>
-                        <button
-                          type="button"
-                          role="tab"
-                          aria-selected={periodMode === 'week'}
-                          className={`ev-seg-soft-btn ${periodMode === 'week' ? 'active' : ''}`}
-                          onClick={() => setPeriodMode('week')}
-                        >
-                          Theo tuần
-                        </button>
-                      </div>
-                    </div>
+                  <div className="ev-ws-group" aria-label="Kiểu hiển thị và lọc">
+                    <button
+                      type="button"
+                      className={`ev-ws-tool-btn ${viewType === 'matrix' ? 'is-active' : ''}`}
+                      onClick={() => setViewType('matrix')}
+                      title="Xem dạng Bảng lịch"
+                    >
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
+                        <rect x="3" y="3" width="18" height="18" rx="2" />
+                        <line x1="3" y1="9" x2="21" y2="9" />
+                        <line x1="3" y1="15" x2="21" y2="15" />
+                        <line x1="9" y1="3" x2="9" y2="21" />
+                      </svg>
+                      <span>Bảng</span>
+                    </button>
+                    <button
+                      type="button"
+                      className={`ev-ws-tool-btn ${viewType === 'list' ? 'is-active' : ''}`}
+                      onClick={() => setViewType('list')}
+                      title="Xem dạng Danh sách sự kiện"
+                    >
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
+                        <line x1="8" y1="6" x2="21" y2="6" />
+                        <line x1="8" y1="12" x2="21" y2="12" />
+                        <line x1="8" y1="18" x2="21" y2="18" />
+                        <circle cx="4" cy="6" r="1" />
+                        <circle cx="4" cy="12" r="1" />
+                        <circle cx="4" cy="18" r="1" />
+                      </svg>
+                      <span>Danh sách ({upcomingList.length})</span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={onlyBookedDays}
+                      className={`ev-ws-tool-btn ${onlyBookedDays ? 'is-active' : ''}`}
+                      onClick={() => setOnlyBookedDays((prev) => !prev)}
+                      title="Ẩn các ngày chưa có lịch để xem nhanh hơn"
+                    >
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
+                        <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+                      </svg>
+                      <span>Chỉ ngày có lịch</span>
+                    </button>
                   </div>
                 </div>
+
+                {/* Phản hồi thông minh kết hợp Tra cứu hồ sơ ngay dưới thanh công cụ */}
+                {inlineLookupOpen ? (
+                  <div className="ev-inline-lookup-panel" role="region" aria-label="Kết quả tra cứu hồ sơ" style={{ marginBottom: 12 }}>
+                    <div className="ev-inline-lookup-head">
+                      <div>
+                        <strong>Kết quả tra cứu hồ sơ</strong> cho &ldquo;{searchText.trim()}&rdquo;
+                        {inlineLookupResults.length > 0 ? ` (${inlineLookupResults.length} hồ sơ)` : ''}
+                      </div>
+                      <button
+                        type="button"
+                        className="ev-banner-dismiss"
+                        onClick={() => setInlineLookupOpen(false)}
+                      >
+                        Đóng kết quả
+                      </button>
+                    </div>
+
+                    {inlineLookupLoading ? (
+                      <div style={{ fontSize: 12.5, color: '#475569' }}>Đang kiểm tra dữ liệu hồ sơ...</div>
+                    ) : inlineLookupError ? (
+                      <div className="ev-alert ev-alert-warn" style={{ marginBottom: 0 }}>
+                        {inlineLookupError}
+                      </div>
+                    ) : (
+                      <div className="ev-inline-lookup-list">
+                        {inlineLookupResults.map((rec) => (
+                          <LookupProgressCard
+                            key={rec.id}
+                            record={rec}
+                            onCopyRef={(code) => handleCopyText(code, 'Mã hồ sơ')}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ) : searchText.trim().length >= 2 && localMatchedRecords.length > 0 ? (
+                  <div className="ev-inline-lookup-hint" style={{ marginBottom: 12 }}>
+                    <span>
+                      Khớp <strong>{localMatchedRecords.length} hồ sơ</strong> theo từ khóa &ldquo;{searchText.trim()}&rdquo;.
+                    </span>
+                    <button
+                      type="button"
+                      className="ev-inline-link-btn"
+                      onClick={() => runInlineLookup()}
+                    >
+                      Xem chi tiết &amp; tiến độ hồ sơ
+                    </button>
+                  </div>
+                ) : null}
 
                 {dataNotice && (
                   <div className="ev-alert ev-alert-info" role="status">
@@ -694,43 +701,69 @@ function PublicEventsContent() {
                     <div className="wp-skeleton" style={{ height: 42, width: '94%' }} />
                     <div className="wp-skeleton" style={{ height: 42, width: '100%' }} />
                   </div>
-                ) : viewType === 'matrix' ? (
-                  <div className="wp-tab-fade">
-                    <EventScheduleMatrix
-                      records={slots}
-                      spaceCategory={spaceCategory}
-                      onSpaceCategoryChange={setSpaceCategory}
-                      periodMode={periodMode}
-                      onPeriodModeChange={setPeriodMode}
-                      anchorDate={anchorDate}
-                      onAnchorDateChange={setAnchorDate}
-                      onlyBookedDays={onlyBookedDays}
-                      onOnlyBookedDaysChange={setOnlyBookedDays}
-                      searchQuery={searchText}
-                      hideToolbar
-                      hideBottomLegend
-                      scrollToTodaySignal={scrollToTodaySignal}
-                      onSelectRecord={(rec) => setSelectedSlot(rec)}
-                      onSelectEmptyCell={(iso, locId) =>
-                        router.push(`/su-kien/dang-ky/?date=${iso}&loc=${encodeURIComponent(locId)}`)
-                      }
-                      onSelectEmptyDay={(iso) => setQuickPickDay(iso)}
-                    />
-                  </div>
-                ) : upcomingList.length === 0 ? (
-                  <div className="ev-alert ev-alert-info">
-                    Không có sự kiện nào phù hợp từ khóa tìm kiếm.{' '}
-                    {hasActiveFilters && (
+                ) : (
+                  <>
+                    {/* Sheet Tabs kiểu Google Sheets gắn trực tiếp vào mép trên bảng */}
+                    <div className="ev-ws-sheettabs" role="tablist" aria-label="Sheet khu vực mặt bằng" style={viewType === 'list' ? { marginBottom: 12 } : undefined}>
                       <button
                         type="button"
-                        className="ev-inline-link-btn"
-                        onClick={resetFilters}
+                        role="tab"
+                        aria-selected={spaceCategory === 'ban_booth'}
+                        className={`ev-ws-sheettab ${spaceCategory === 'ban_booth' ? 'is-active' : ''}`}
+                        onClick={() => setSpaceCategory('ban_booth')}
                       >
-                        Đặt lại tìm kiếm
+                        <span>Bàn / Booth</span>
+                        <span className="ev-ws-sheettab-count">(12)</span>
                       </button>
-                    )}
-                  </div>
-                ) : (
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={spaceCategory === 'backdrop'}
+                        className={`ev-ws-sheettab ${spaceCategory === 'backdrop' ? 'is-active' : ''}`}
+                        onClick={() => setSpaceCategory('backdrop')}
+                      >
+                        <span>Backdrop</span>
+                        <span className="ev-ws-sheettab-count">(10)</span>
+                      </button>
+                    </div>
+
+                    {viewType === 'matrix' ? (
+                      <div className="wp-tab-fade ev-ws-sheet-dock">
+                        <EventScheduleMatrix
+                          records={slots}
+                          spaceCategory={spaceCategory}
+                          onSpaceCategoryChange={setSpaceCategory}
+                          periodMode={periodMode}
+                          onPeriodModeChange={setPeriodMode}
+                          anchorDate={anchorDate}
+                          onAnchorDateChange={setAnchorDate}
+                          onlyBookedDays={onlyBookedDays}
+                          onOnlyBookedDaysChange={setOnlyBookedDays}
+                          searchQuery={searchText}
+                          hideToolbar
+                          hideBottomLegend
+                          scrollToTodaySignal={scrollToTodaySignal}
+                          onSelectRecord={(rec) => setSelectedSlot(rec)}
+                          onSelectEmptyCell={(iso, locId) =>
+                            router.push(`/su-kien/dang-ky/?date=${iso}&loc=${encodeURIComponent(locId)}`)
+                          }
+                          onSelectEmptyDay={(iso) => setQuickPickDay(iso)}
+                        />
+                      </div>
+                    ) : upcomingList.length === 0 ? (
+                      <div className="ev-alert ev-alert-info">
+                        Không có sự kiện nào phù hợp từ khóa tìm kiếm.{' '}
+                        {hasActiveFilters && (
+                          <button
+                            type="button"
+                            className="ev-inline-link-btn"
+                            onClick={resetFilters}
+                          >
+                            Đặt lại tìm kiếm
+                          </button>
+                        )}
+                      </div>
+                    ) : (
                   <div className="ev-list-grid">
                     {upcomingList.map((rec) => {
                       const st = STATUS_STYLES[rec.status];
@@ -776,6 +809,8 @@ function PublicEventsContent() {
                       );
                     })}
                   </div>
+                    )}
+                  </>
                 )}
               </>
             )}
