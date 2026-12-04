@@ -2,7 +2,7 @@
 
 import './su-kien.css';
 import Link from 'next/link';
-import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import EventScheduleMatrix, {
   formatMatrixPeriodLabel,
@@ -10,7 +10,7 @@ import EventScheduleMatrix, {
   type MatrixPeriodMode,
 } from '@/app/components/EventScheduleMatrix';
 import {
-  CampusVenueMapModal,
+  CampusVenueMapPanel,
   LookupProgressCard,
   getEarliestStandardDateIso,
   type ToastNotice,
@@ -42,7 +42,7 @@ import type {
   EventSpaceCategory,
 } from '@/lib/event-booking-types';
 
-type PublicTab = 'calendar' | 'lookup' | 'rules';
+type PublicTab = 'calendar' | 'rules' | 'map';
 type ViewType = 'matrix' | 'list';
 
 function dedupeSortRecords(items: EventPublicSlotRecord[]): EventPublicSlotRecord[] {
@@ -63,11 +63,7 @@ function PublicEventsContent() {
   const todayIso = getTodayIso();
 
   const [activeTab, setActiveTab] = useState<PublicTab>(
-    initialRef || initialTab === 'lookup'
-      ? 'lookup'
-      : initialTab === 'rules'
-      ? 'rules'
-      : 'calendar'
+    initialTab === 'map' ? 'map' : initialTab === 'rules' ? 'rules' : 'calendar'
   );
   const [spaceCategory, setSpaceCategory] = useState<EventSpaceCategory>('ban_booth');
   // Mặc định hiển thị lịch theo tháng, có nút chuyển nhanh sang tuần ngay bên ngoài
@@ -75,29 +71,24 @@ function PublicEventsContent() {
   const [anchorDate, setAnchorDate] = useState<string>(todayIso);
   const [onlyBookedDays, setOnlyBookedDays] = useState(false);
   const [viewType, setViewType] = useState<ViewType>('matrix');
-  const [searchText, setSearchText] = useState('');
+  const [searchText, setSearchText] = useState(initialRef);
   const [scrollToTodaySignal, setScrollToTodaySignal] = useState(0);
 
   const [slots, setSlots] = useState<EventPublicSlotRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [dataNotice, setDataNotice] = useState<string | null>(null);
 
-  // Modals chi tiết & Sơ đồ
+  // Modals chi tiết lịch & chọn nhanh ngày Mobile
   const [selectedSlot, setSelectedSlot] = useState<EventPublicSlotRecord | null>(null);
-  const [mapOpen, setMapOpen] = useState(() => initialTab === 'map');
   const [quickPickDay, setQuickPickDay] = useState<string | null>(null);
 
   // Kết quả tra cứu kết hợp ngay trên thanh tìm kiếm
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const [lookupHighlight, setLookupHighlight] = useState(false);
   const [inlineLookupOpen, setInlineLookupOpen] = useState(false);
   const [inlineLookupLoading, setInlineLookupLoading] = useState(false);
   const [inlineLookupResults, setInlineLookupResults] = useState<EventPublicSlotRecord[]>([]);
   const [inlineLookupError, setInlineLookupError] = useState<string | null>(null);
-
-  // State cho URL ?tab=lookup hoặc ?ref=...
-  const [refInput, setRefInput] = useState(initialRef);
-  const [lookupLoading, setLookupLoading] = useState(false);
-  const [lookupResults, setLookupResults] = useState<EventPublicSlotRecord[]>([]);
-  const [lookupError, setLookupError] = useState<string | null>(null);
 
   const appNotify = useAppNotify();
 
@@ -194,59 +185,33 @@ function PublicEventsContent() {
     [slots]
   );
 
-  // Khi mở trang từ ?ref=... hoặc ?tab=lookup trong URL, chạy tra cứu và đồng bộ tab
+  // Đồng bộ URL (?tab=rules | ?tab=map | ?tab=lookup | ?ref=...)
   useEffect(() => {
     const target: PublicTab =
-      initialRef || initialTab === 'lookup'
-        ? 'lookup'
+      initialTab === 'map'
+        ? 'map'
         : initialTab === 'rules'
         ? 'rules'
         : 'calendar';
     const rafId = requestAnimationFrame(() => {
       setActiveTab(target);
-      setMapOpen(initialTab === 'map');
+      if (initialTab === 'lookup') {
+        setLookupHighlight(true);
+        searchInputRef.current?.focus();
+      }
+      if (initialRef) {
+        setSearchText(initialRef);
+      }
     });
-    return () => cancelAnimationFrame(rafId);
+    const highlightTimer =
+      initialTab === 'lookup'
+        ? window.setTimeout(() => setLookupHighlight(false), 1800)
+        : null;
+    return () => {
+      cancelAnimationFrame(rafId);
+      if (highlightTimer) window.clearTimeout(highlightTimer);
+    };
   }, [initialRef, initialTab]);
-
-  const handleLookup = useCallback(
-    async (codeOverride?: string) => {
-      const isSystemOverride = typeof codeOverride === 'string' && codeOverride.trim().length > 0;
-      const raw = (codeOverride ?? refInput).trim();
-      if (!raw) {
-        setLookupError('Vui lòng nhập Số điện thoại người đăng ký (ví dụ: 0901234567).');
-        setLookupResults([]);
-        return;
-      }
-      if (!isSystemOverride && !isPhoneLookupQuery(raw)) {
-        setLookupError('Vui lòng nhập đúng Số điện thoại người đăng ký (tối thiểu 8 chữ số).');
-        setLookupResults([]);
-        return;
-      }
-
-      setLookupLoading(true);
-      setLookupError(null);
-      const found = await executeLookupQuery(raw);
-      if (found.length > 0) {
-        setLookupResults(found);
-      } else {
-        setLookupResults([]);
-        setLookupError(
-          `Chưa tìm thấy hồ sơ khớp với SĐT "${raw}". Vui lòng kiểm tra lại số điện thoại đã dùng khi đăng ký.`
-        );
-      }
-      setLookupLoading(false);
-    },
-    [refInput, executeLookupQuery]
-  );
-
-  useEffect(() => {
-    if (!initialRef) return;
-    const t = setTimeout(() => {
-      handleLookup(initialRef);
-    }, 0);
-    return () => clearTimeout(t);
-  }, [initialRef, handleLookup]);
 
   const runInlineLookup = useCallback(
     async (queryOverride?: string) => {
@@ -352,13 +317,14 @@ function PublicEventsContent() {
     pushToast('Đã đặt lại tìm kiếm và trở về Lịch tháng mặc định.', 'info');
   };
 
-  const openCalendarView = () => {
-    setMapOpen(false);
-    setActiveTab('calendar');
-    if (initialRef || initialTab) {
-      router.replace('/su-kien/', { scroll: false });
-    }
-  };
+  const selectWorkspaceTab = useCallback(
+    (nextTab: PublicTab) => {
+      setActiveTab(nextTab);
+      const nextUrl = nextTab === 'calendar' ? '/su-kien/' : `/su-kien/?tab=${nextTab}`;
+      router.replace(nextUrl, { scroll: false });
+    },
+    [router]
+  );
 
   // Danh sách vị trí cho modal chọn nhanh theo ngày (Mobile)
   const quickPickLocations = useMemo(() => {
@@ -417,9 +383,9 @@ function PublicEventsContent() {
               <button
                 type="button"
                 role="tab"
-                aria-selected={activeTab === 'calendar' && !mapOpen}
-                className={`ev-ws-ribbon-tab ${activeTab === 'calendar' && !mapOpen ? 'is-active' : ''}`}
-                onClick={openCalendarView}
+                aria-selected={activeTab === 'calendar'}
+                className={`ev-ws-ribbon-tab ${activeTab === 'calendar' ? 'is-active' : ''}`}
+                onClick={() => selectWorkspaceTab('calendar')}
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
                   <rect x="3" y="4" width="18" height="18" rx="2" />
@@ -432,29 +398,9 @@ function PublicEventsContent() {
               <button
                 type="button"
                 role="tab"
-                aria-selected={activeTab === 'lookup' && !mapOpen}
-                className={`ev-ws-ribbon-tab ${activeTab === 'lookup' && !mapOpen ? 'is-active' : ''}`}
-                onClick={() => {
-                  setMapOpen(false);
-                  setActiveTab('lookup');
-                }}
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
-                  <circle cx="11" cy="11" r="7" />
-                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                </svg>
-                <span>Tra cứu hồ sơ</span>
-              </button>
-
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'rules' && !mapOpen}
-                className={`ev-ws-ribbon-tab ${activeTab === 'rules' && !mapOpen ? 'is-active' : ''}`}
-                onClick={() => {
-                  setMapOpen(false);
-                  setActiveTab('rules');
-                }}
+                aria-selected={activeTab === 'rules'}
+                className={`ev-ws-ribbon-tab ${activeTab === 'rules' ? 'is-active' : ''}`}
+                onClick={() => selectWorkspaceTab('rules')}
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -466,9 +412,9 @@ function PublicEventsContent() {
               <button
                 type="button"
                 role="tab"
-                aria-selected={mapOpen}
-                className={`ev-ws-ribbon-tab ${mapOpen ? 'is-active' : ''}`}
-                onClick={() => setMapOpen(true)}
+                aria-selected={activeTab === 'map'}
+                className={`ev-ws-ribbon-tab ${activeTab === 'map' ? 'is-active' : ''}`}
+                onClick={() => selectWorkspaceTab('map')}
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
                   <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
@@ -492,8 +438,11 @@ function PublicEventsContent() {
                       </svg>
                     </span>
                     <input
+                      ref={searchInputRef}
                       type="search"
-                      className={`ev-ws-search-input ${searchText.trim() ? 'has-value' : ''}`}
+                      className={`ev-ws-search-input ${searchText.trim() ? 'has-value' : ''} ${
+                        lookupHighlight ? 'is-lookup-highlight' : ''
+                      }`}
                       aria-label="Nhập SĐT người đăng ký để tra cứu hồ sơ, hoặc tìm đơn vị, vị trí"
                       placeholder="Tìm SĐT tra cứu, đơn vị, vị trí..."
                       value={searchText}
@@ -815,52 +764,21 @@ function PublicEventsContent() {
               </>
             )}
 
-            {activeTab === 'lookup' && (
-              <div style={{ maxWidth: 740 }}>
-                <div className="ev-section-card">
-                  <h2 className="ev-section-title">Tra cứu tiến độ xử lý hồ sơ sự kiện</h2>
-                  <p style={{ fontSize: 13, color: '#475569', marginTop: 0 }}>
-                    Nhập <strong>Số điện thoại người đăng ký</strong> (ví dụ: <code>0901234567</code>) đã sử dụng khi gửi hồ sơ để theo dõi tiến trình xử lý.
-                  </p>
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                    <input
-                      type="tel"
-                      inputMode="tel"
-                      className="ev-input"
-                      style={{ flex: 1, minWidth: 220 }}
-                      placeholder="Nhập số điện thoại người đăng ký (vd: 0901234567)"
-                      value={refInput}
-                      onChange={(e) => setRefInput(e.target.value)}
-                      onKeyDown={(e) => e.key === 'Enter' && handleLookup()}
-                    />
-                    <button
-                      type="button"
-                      className="ev-btn ev-btn-primary"
-                      disabled={lookupLoading}
-                      onClick={() => handleLookup()}
-                    >
-                      {lookupLoading ? 'Đang tra cứu...' : 'Tra cứu hồ sơ'}
-                    </button>
-                  </div>
-
-                  {lookupError && (
-                    <div className="ev-alert ev-alert-danger" style={{ marginTop: 12, marginBottom: 0 }}>
-                      {lookupError}
-                    </div>
-                  )}
-
-                  {lookupResults.length > 0 && (
-                    <div className="ev-inline-lookup-list" style={{ marginTop: 14 }}>
-                      {lookupResults.map((rec) => (
-                        <LookupProgressCard
-                          key={rec.id}
-                          record={rec}
-                          onCopyRef={(code) => handleCopyText(code, 'Mã hồ sơ')}
-                        />
-                      ))}
-                    </div>
-                  )}
-                </div>
+            {activeTab === 'map' && (
+              <div className="wp-tab-fade">
+                <CampusVenueMapPanel
+                  activeCategory={spaceCategory}
+                  variant="inline"
+                  onFilterByBuilding={(keyword, cat) => {
+                    setSpaceCategory(cat);
+                    setSearchText(keyword);
+                    selectWorkspaceTab('calendar');
+                    pushToast(`Đang lọc lịch khu vực ${keyword}.`, 'info');
+                  }}
+                  onBookLocation={(locId) =>
+                    router.push(`/su-kien/dang-ky/?loc=${encodeURIComponent(locId)}`)
+                  }
+                />
               </div>
             )}
 
@@ -906,7 +824,7 @@ function PublicEventsContent() {
                     <button
                       type="button"
                       className="ev-btn"
-                      onClick={() => setMapOpen(true)}
+                      onClick={() => selectWorkspaceTab('map')}
                     >
                       Xem sơ đồ 22 vị trí
                     </button>
@@ -1001,10 +919,9 @@ function PublicEventsContent() {
                 onClick={() => {
                   const target = selectedSlot;
                   setSelectedSlot(null);
-                  setRefInput(target.refCode);
-                  setLookupResults([target]);
-                  setLookupError(null);
-                  setActiveTab('lookup');
+                  setSearchText(target.refCode);
+                  selectWorkspaceTab('calendar');
+                  runInlineLookup(target.refCode);
                 }}
               >
                 Theo dõi tiến độ hồ sơ
@@ -1084,23 +1001,6 @@ function PublicEventsContent() {
           </div>
         </div>
       )}
-
-      {/* Sơ đồ 22 vị trí tương tác */}
-      <CampusVenueMapModal
-        open={mapOpen}
-        activeCategory={spaceCategory}
-        onClose={() => setMapOpen(false)}
-        onFilterByBuilding={(keyword, cat) => {
-          setActiveTab('calendar');
-          setSpaceCategory(cat);
-          setSearchText(keyword);
-          pushToast(`Đang lọc lịch khu vực ${keyword}.`, 'info');
-        }}
-        onBookLocation={(locId) => {
-          setMapOpen(false);
-          router.push(`/su-kien/dang-ky/?loc=${encodeURIComponent(locId)}`);
-        }}
-      />
 
       <PublicFooter />
     </div>

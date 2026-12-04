@@ -73,7 +73,7 @@ const ROUTE_GUIDES: Array<{ match: (path: string) => boolean; guide: RouteGuideS
         'Khu vực Khai thác hình ảnh cho phép chuyển nhanh 5 hoạt động nổi bật, mở Album Google Photos hoặc sao chép liên kết ảnh.',
         'Bên dưới hiển thị công khai Sự kiện hôm nay và Lịch mặt bằng sắp diễn ra để tra cứu nhanh.',
       ],
-      tip: 'Cán bộ ICC truy cập mục Nghiệp vụ ICC trên menu để xem các phân hệ và mở bàn làm việc nội bộ.',
+      tip: 'Cán bộ ICC bấm mục Nghiệp vụ ICC trên menu để đăng nhập cổng làm việc nội bộ.',
     },
   },
   {
@@ -113,18 +113,6 @@ const ROUTE_GUIDES: Array<{ match: (path: string) => boolean; guide: RouteGuideS
         'Kiểm tra Lịch khung giờ trống và gửi link Google Drive kèm thông tin liên hệ để ICC kiểm duyệt trình chiếu.',
       ],
       tip: 'Nên gửi hồ sơ và xin lịch chạy thử tối thiểu trước buổi lễ 1–2 ngày để kịp xử lý kỹ thuật hiển thị.',
-    },
-  },
-  {
-    match: (p) => p.startsWith('/nghiep-vu'),
-    guide: {
-      scopeLabel: 'Điều phối Nội bộ',
-      title: 'Giới thiệu Hệ thống Nghiệp vụ ICC WorkFlow',
-      steps: [
-        'Trang liệt kê toàn bộ các phân hệ nghiệp vụ: Sự kiện doanh nghiệp, Màn hình LED Nhà H, Nhiếp ảnh, Tin tức và Báo cáo tháng.',
-        'Nếu đã đăng nhập tài khoản nội bộ, bấm Mở Bảng điều khiển (/admin/) để vào thẳng không gian làm việc.',
-      ],
-      tip: 'Tài khoản công khai bên ngoài chỉ dùng trang Lịch mặt bằng và Đặt Màn hình LED.',
     },
   },
   {

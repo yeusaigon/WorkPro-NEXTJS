@@ -261,7 +261,7 @@ export default function HomePage() {
                 <span>Đăng ký sự kiện</span>
               </Link>
 
-              <Link href="/led-nha-h/?tab=register" className="iuh-btn-outline-light">
+              <Link href="/led-nha-h/dang-ky/" className="iuh-btn-outline-light">
                 <span>Đăng ký Màn hình LED</span>
               </Link>
             </div>

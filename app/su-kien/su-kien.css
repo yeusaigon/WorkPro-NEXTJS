@@ -266,6 +266,10 @@
   flex-wrap: wrap;
 }
 
+.ev-ws-titlebar:only-child {
+  padding: 16px 20px;
+}
+
 .ev-ws-doc-id {
   display: flex;
   align-items: center;
@@ -336,7 +340,6 @@
 
 .ev-ws-ribbon-tab.is-active {
   color: #21409a;
-  font-weight: 700;
   border-bottom-color: #21409a;
   background: #f8fbff;
 }
@@ -387,6 +390,11 @@
 .ev-ws-search-input:focus {
   border-color: #21409a;
   box-shadow: 0 0 0 2px rgba(33, 64, 154, 0.12);
+}
+
+.ev-ws-search-input.is-lookup-highlight {
+  border-color: #21409a;
+  box-shadow: 0 0 0 3px rgba(33, 64, 154, 0.2);
 }
 
 .ev-ws-divider {
@@ -1577,7 +1585,7 @@
 /* Sticky panel bên phải */
 .ev-side-sticky {
   position: sticky;
-  top: 16px;
+  top: 76px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1898,31 +1906,40 @@
   overflow-y: auto;
 }
 
-/* Cố định chiều cao modal Sơ đồ vị trí để không giật khung khi chuyển Bàn/Booth <-> Backdrop */
+/* Cố định chiều cao khung Sơ đồ vị trí để không giật khung khi chuyển Bàn/Booth <-> Backdrop */
 @media (min-width: 641px) {
-  .ev-modal-map .ev-map-grid {
-    height: 266px;
+  .ev-modal-map .ev-map-grid,
+  .ev-inline-map .ev-map-grid {
+    height: 280px;
     align-items: stretch;
   }
 
-  .ev-modal-map .ev-svg-map-wrap {
+  .ev-inline-map .ev-map-grid {
+    height: 340px;
+  }
+
+  .ev-modal-map .ev-svg-map-wrap,
+  .ev-inline-map .ev-svg-map-wrap {
     height: 100%;
     display: flex;
     align-items: center;
   }
 
-  .ev-modal-map .ev-svg-map {
+  .ev-modal-map .ev-svg-map,
+  .ev-inline-map .ev-svg-map {
     width: 100%;
     height: 100%;
   }
 
-  .ev-modal-map .ev-map-detail-panel {
+  .ev-modal-map .ev-map-detail-panel,
+  .ev-inline-map .ev-map-detail-panel {
     height: 100%;
     display: flex;
     flex-direction: column;
   }
 
-  .ev-modal-map .ev-map-loc-list {
+  .ev-modal-map .ev-map-loc-list,
+  .ev-inline-map .ev-map-loc-list {
     flex: 1;
     max-height: none;
     overflow-y: auto;
@@ -2160,8 +2177,9 @@
     padding: 12px;
   }
 
-  .ev-ws-titlebar {
-    padding: 12px 12px 8px;
+  .ev-ws-titlebar,
+  .ev-ws-titlebar:only-child {
+    padding: 12px;
   }
 
   .ev-ws-ribbon-tabs {
@@ -2190,7 +2208,8 @@
     height: 36px;
   }
 
-  .ev-ws-titlebar .ev-cmd-cta-gold {
+  .ev-ws-titlebar .ev-cmd-cta-gold,
+  .ev-ws-titlebar .ev-ws-back-btn {
     width: 100%;
     justify-content: center;
     min-height: 40px;
@@ -2298,13 +2317,15 @@
     grid-template-columns: 1fr;
   }
 
-  .ev-modal-map .ev-map-detail-panel {
+  .ev-modal-map .ev-map-detail-panel,
+  .ev-inline-map .ev-map-detail-panel {
     height: 210px;
     display: flex;
     flex-direction: column;
   }
 
-  .ev-modal-map .ev-map-loc-list {
+  .ev-modal-map .ev-map-loc-list,
+  .ev-inline-map .ev-map-loc-list {
     flex: 1;
     max-height: none;
     overflow-y: auto;

@@ -35,6 +35,7 @@ type MegaGroup = {
   id: string;
   label: string;
   icon: IconKey;
+  directHref?: string;
   primaryColTitle: string;
   primaryItems: MegaItem[];
   secondaryColTitle: string;
@@ -150,7 +151,7 @@ export default function PublicHeader() {
   const [renderedGroupId, setRenderedGroupId] = useState<string>('su-kien');
   const [expandedMobileGroup, setExpandedMobileGroup] = useState<string | null>(() => {
     if (currentPath.startsWith('/led-nha-h')) return 'led';
-    if (currentPath.startsWith('/nghiep-vu')) return 'nghiep-vu';
+    if (currentPath.startsWith('/gate-icc') || currentPath.startsWith('/admin')) return 'nghiep-vu';
     return 'su-kien';
   });
   const [user, setUser] = useState<User | null>(null);
@@ -302,7 +303,7 @@ export default function PublicHeader() {
         {
           label: 'Đăng ký Màn hình LED',
           desc: 'Gửi file & chọn giờ',
-          href: '/led-nha-h/?tab=register',
+          href: '/led-nha-h/dang-ky/',
           icon: 'plus',
           accent: true,
         },
@@ -312,6 +313,7 @@ export default function PublicHeader() {
       id: 'nghiep-vu',
       label: 'Nghiệp vụ ICC',
       icon: 'briefcase',
+      directHref: user ? undefined : '/gate-icc/',
       primaryColTitle: 'Điều hành',
       primaryItems: user
         ? [
@@ -323,42 +325,16 @@ export default function PublicHeader() {
               accent: true,
             },
             {
-              label: 'Tổng quan nghiệp vụ',
-              desc: 'Các phân hệ nội bộ',
-              href: '/nghiep-vu/',
-              icon: 'list',
-            },
-            {
-              label: 'Quản trị viên',
-              desc: 'Cấu hình hệ thống',
-              href: '/gate-icc-admin/',
-              icon: 'shield',
-            },
-          ]
-        : [
-            {
-              label: 'Đăng nhập cán bộ',
-              desc: 'Cổng làm việc ICC',
-              href: '/gate-icc/',
-              icon: 'briefcase',
-              accent: true,
-            },
-            {
-              label: 'Quản trị viên',
-              desc: 'Đăng nhập Google',
-              href: '/gate-icc-admin/',
-              icon: 'shield',
-            },
-          ],
-      secondaryColTitle: user ? 'Phân hệ' : 'Giới thiệu',
-      secondaryItems: user
-        ? [
-            {
               label: 'Sự kiện doanh nghiệp',
               desc: 'Quản lý hồ sơ',
               href: '/admin/business/',
               icon: 'calendar',
             },
+          ]
+        : [],
+      secondaryColTitle: 'Phân hệ',
+      secondaryItems: user
+        ? [
             {
               label: 'Màn hình LED',
               desc: 'Duyệt lịch chiếu',
@@ -372,14 +348,7 @@ export default function PublicHeader() {
               icon: 'camera',
             },
           ]
-        : [
-            {
-              label: 'Tổng quan nghiệp vụ',
-              desc: 'Các phân hệ nội bộ ICC',
-              href: '/nghiep-vu/',
-              icon: 'list',
-            },
-          ],
+        : [],
     },
   ];
 
@@ -391,11 +360,7 @@ export default function PublicHeader() {
       return currentPath === '/led-nha-h' || currentPath.startsWith('/led-nha-h/');
     }
     if (groupId === 'nghiep-vu') {
-      return (
-        currentPath === '/nghiep-vu' ||
-        currentPath.startsWith('/gate-icc') ||
-        currentPath.startsWith('/admin')
-      );
+      return currentPath.startsWith('/gate-icc') || currentPath.startsWith('/admin');
     }
     return false;
   };
@@ -486,6 +451,25 @@ export default function PublicHeader() {
         >
           {megaGroups.map((group) => {
             const active = isGroupActive(group.id);
+            if (group.directHref) {
+              return (
+                <Link
+                  key={group.id}
+                  href={group.directHref}
+                  className={`iuh-nav-trigger ${active ? 'active' : ''}`}
+                  onMouseEnter={() => {
+                    clearHoverTimers();
+                    setOpenDesktopGroup(null);
+                  }}
+                  onClick={() => setOpenDesktopGroup(null)}
+                >
+                  <span className="iuh-nav-trigger-icon">
+                    <NavIcon name={group.icon} size={15} />
+                  </span>
+                  <span>{group.label}</span>
+                </Link>
+              );
+            }
             const isOpen = openDesktopGroup === group.id;
             return (
               <button
@@ -589,8 +573,24 @@ export default function PublicHeader() {
         <div className="iuh-mobile-drawer-inner">
           <div className="iuh-mobile-drawer">
             {megaGroups.map((group) => {
-              const isExpanded = expandedMobileGroup === group.id;
               const active = isGroupActive(group.id);
+              if (group.directHref) {
+                return (
+                  <div key={group.id} className="iuh-mobile-group">
+                    <Link
+                      href={group.directHref}
+                      className={`iuh-mobile-acc-btn ${active ? 'active' : ''}`}
+                      onClick={() => setMobileOpen(false)}
+                    >
+                      <span className="iuh-mobile-acc-lead">
+                        <NavIcon name={group.icon} size={16} />
+                        <span>{group.label}</span>
+                      </span>
+                    </Link>
+                  </div>
+                );
+              }
+              const isExpanded = expandedMobileGroup === group.id;
               const allItems = [...group.primaryItems, ...group.secondaryItems];
               return (
                 <div key={group.id} className="iuh-mobile-group">

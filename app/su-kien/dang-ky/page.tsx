@@ -8,7 +8,6 @@ import MathCaptcha, { type MathCaptchaRef } from '@/app/components/MathCaptcha';
 import RevealSection from '@/app/components/RevealSection';
 import PublicHeader from '@/app/components/PublicHeader';
 import PublicFooter from '@/app/components/PublicFooter';
-import { CampusVenueMapModal } from '@/app/components/EventSupportSystem';
 import { useAppNotify } from '@/app/components/AppNotificationProvider';
 import {
   DEFAULT_EVENT_NOTIFICATION_CONFIG,
@@ -63,9 +62,7 @@ function RegistrationFormContent() {
   const [organizerType, setOrganizerType] = useState<EventOrganizerType>('business');
   const [companyName, setCompanyName] = useState('');
   const [companyAddress, setCompanyAddress] = useState('');
-  const [taxCode, setTaxCode] = useState('');
   const [contactName, setContactName] = useState('');
-  const [contactTitle, setContactTitle] = useState('');
   const [contactPhone, setContactPhone] = useState('');
   const [contactEmail, setContactEmail] = useState('');
   const [sameSupervisorAsContact, setSameSupervisorAsContact] = useState(true);
@@ -124,7 +121,6 @@ function RegistrationFormContent() {
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
-  const [showMapModal, setShowMapModal] = useState(false);
   const [restoredDraftNotice, setRestoredDraftNotice] = useState(false);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [submittedPhone, setSubmittedPhone] = useState('');
@@ -157,9 +153,7 @@ function RegistrationFormContent() {
           if (d.organizerType) setOrganizerType(d.organizerType);
           if (d.companyName) setCompanyName(d.companyName);
           if (d.companyAddress) setCompanyAddress(d.companyAddress);
-          if (d.taxCode) setTaxCode(d.taxCode);
           if (d.contactName) setContactName(d.contactName);
-          if (d.contactTitle) setContactTitle(d.contactTitle);
           if (d.contactPhone) setContactPhone(d.contactPhone);
           if (d.contactEmail) setContactEmail(d.contactEmail);
           if (typeof d.sameSupervisorAsContact === 'boolean') {
@@ -217,9 +211,7 @@ function RegistrationFormContent() {
             organizerType,
             companyName,
             companyAddress,
-            taxCode,
             contactName,
-            contactTitle,
             contactPhone,
             contactEmail,
             sameSupervisorAsContact,
@@ -251,9 +243,7 @@ function RegistrationFormContent() {
     organizerType,
     companyName,
     companyAddress,
-    taxCode,
     contactName,
-    contactTitle,
     contactPhone,
     contactEmail,
     sameSupervisorAsContact,
@@ -286,9 +276,7 @@ function RegistrationFormContent() {
     setOrganizerType('business');
     setCompanyName('');
     setCompanyAddress('');
-    setTaxCode('');
     setContactName('');
-    setContactTitle('');
     setContactPhone('');
     setContactEmail('');
     setSameSupervisorAsContact(true);
@@ -396,7 +384,6 @@ function RegistrationFormContent() {
       !companyAddress.trim() ||
       !contactName.trim() ||
       !contactPhone.trim() ||
-      !contactEmail.trim() ||
       !eventTitle.trim() ||
       !programContent.trim()
     ) {
@@ -494,7 +481,7 @@ function RegistrationFormContent() {
       const res = await createEventRegistration({
         companyName: companyName.trim(),
         companyAddress: companyAddress.trim(),
-        taxCode: taxCode.trim(),
+        taxCode: '',
         eventTitle: eventTitle.trim(),
         organizerType,
         spaceCategory,
@@ -502,7 +489,7 @@ function RegistrationFormContent() {
         locationIds: selectedLocationIds,
         timeSlots: computedTimeSlots,
         contactName: contactName.trim(),
-        contactTitle: contactTitle.trim(),
+        contactTitle: '',
         contactPhone: contactPhone.trim(),
         contactEmail: contactEmail.trim(),
         representativeCccd: sameSupervisorAsContact ? '' : supervisorCccd.trim(),
@@ -684,8 +671,8 @@ function RegistrationFormContent() {
       <PublicHeader />
 
       <main className="ev-container">
-        <div className="ev-shell" style={{ marginBottom: 16 }}>
-          <div className="ev-ws-head ev-ws-head-standalone">
+        <div className="ev-shell">
+          <div className="ev-ws-head">
             <div className="ev-ws-titlebar">
               <div className="ev-ws-doc-id">
                 <span className="ev-ws-doc-icon" aria-hidden="true">
@@ -698,50 +685,19 @@ function RegistrationFormContent() {
                 </span>
                 <h1 className="ev-page-title">Phiếu Đăng ký Đặt bàn / Booth</h1>
               </div>
+
+              <Link href="/su-kien/" className="ev-btn ev-ws-back-btn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                  <path d="M19 12H5" />
+                  <path d="m12 19-7-7 7-7" />
+                </svg>
+                <span>Quay lại Lịch mặt bằng</span>
+              </Link>
             </div>
-
-            <nav className="ev-ws-ribbon-tabs" aria-label="Điều hướng Cổng Sự kiện">
-              <Link href="/su-kien/" className="ev-ws-ribbon-tab">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
-                  <rect x="3" y="4" width="18" height="18" rx="2" />
-                  <line x1="3" y1="10" x2="21" y2="10" />
-                  <line x1="9" y1="4" x2="9" y2="22" />
-                </svg>
-                <span>Lịch mặt bằng</span>
-              </Link>
-
-              <span className="ev-ws-ribbon-tab is-active" aria-current="page">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
-                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-                </svg>
-                <span>Phiếu đăng ký</span>
-              </span>
-
-              <Link href="/su-kien/?tab=rules" className="ev-ws-ribbon-tab">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                  <polyline points="14 2 14 8 20 8" />
-                </svg>
-                <span>Quy định &amp; Biểu mẫu</span>
-              </Link>
-
-              <button
-                type="button"
-                className={`ev-ws-ribbon-tab ${showMapModal ? 'is-active' : ''}`}
-                onClick={() => setShowMapModal(true)}
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
-                  <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
-                  <line x1="8" y1="2" x2="8" y2="18" />
-                  <line x1="16" y1="6" x2="16" y2="22" />
-                </svg>
-                <span>Sơ đồ 22 vị trí</span>
-              </button>
-            </nav>
           </div>
-        </div>
-        <form onSubmit={handleReviewBeforeSubmit} noValidate>
+
+          <div className="ev-body">
+            <form onSubmit={handleReviewBeforeSubmit} noValidate>
           <input
             type="text"
             tabIndex={-1}
@@ -835,16 +791,6 @@ function RegistrationFormContent() {
                     />
                   </div>
                   <div className="ev-field">
-                    <label className="ev-label">Mã số thuế (nếu là doanh nghiệp)</label>
-                    <input
-                      type="text"
-                      className="ev-input"
-                      placeholder="VD: 031xxxxxxx"
-                      value={taxCode}
-                      onChange={(e) => setTaxCode(e.target.value)}
-                    />
-                  </div>
-                  <div className="ev-field">
                     <label className="ev-label">
                       Họ tên người liên hệ / Đại diện <span className="ev-req">*</span>
                     </label>
@@ -854,16 +800,6 @@ function RegistrationFormContent() {
                       required
                       value={contactName}
                       onChange={(e) => setContactName(e.target.value)}
-                    />
-                  </div>
-                  <div className="ev-field">
-                    <label className="ev-label">Chức vụ</label>
-                    <input
-                      type="text"
-                      className="ev-input"
-                      placeholder="VD: Chuyên viên Sự kiện / Quản lý dự án"
-                      value={contactTitle}
-                      onChange={(e) => setContactTitle(e.target.value)}
                     />
                   </div>
                   <div className="ev-field">
@@ -883,13 +819,11 @@ function RegistrationFormContent() {
                     </span>
                   </div>
                   <div className="ev-field">
-                    <label className="ev-label">
-                      Email nhận kết quả duyệt <span className="ev-req">*</span>
-                    </label>
+                    <label className="ev-label">Email liên hệ</label>
                     <input
                       type="email"
                       className="ev-input"
-                      required
+                      placeholder="VD: sukien@congty.vn (không bắt buộc)"
                       value={contactEmail}
                       onChange={(e) => setContactEmail(e.target.value)}
                     />
@@ -977,38 +911,32 @@ function RegistrationFormContent() {
                       </button>
                     </div>
                   </div>
-                  <div className="ev-field">
-                    <label className="ev-label">Hình thức lắp đặt</label>
-                    <select
-                      className="ev-select"
-                      value={setupFormat}
-                      onChange={(e) => setSetupFormat(e.target.value as EventSetupFormat)}
-                    >
-                      {Object.entries(SETUP_FORMAT_LABELS)
-                        .filter(([k]) =>
-                          spaceCategory === 'backdrop' ? k === 'backdrop' : k !== 'backdrop'
-                        )
-                        .map(([k, label]) => (
-                          <option key={k} value={k}>
-                            {label}
-                          </option>
-                        ))}
-                    </select>
-                  </div>
+                  {spaceCategory === 'ban_booth' && (
+                    <div className="ev-field">
+                      <label className="ev-label">Hình thức đặt</label>
+                      <div className="ev-seg-soft" style={{ width: 'fit-content' }}>
+                        <button
+                          type="button"
+                          className={`ev-seg-soft-btn ${setupFormat === 'ban_12x20' ? 'active' : ''}`}
+                          onClick={() => setSetupFormat('ban_12x20')}
+                        >
+                          Đặt bàn
+                        </button>
+                        <button
+                          type="button"
+                          className={`ev-seg-soft-btn ${setupFormat !== 'ban_12x20' ? 'active' : ''}`}
+                          onClick={() => setSetupFormat('booth_3x3')}
+                        >
+                          Đặt Booth
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 6 }}>
-                  <label className="ev-label" style={{ margin: 0 }}>
-                    Chọn vị trí đề xuất <span className="ev-req">*</span>
-                  </label>
-                  <button
-                    type="button"
-                    className="ev-link-btn"
-                    onClick={() => setShowMapModal(true)}
-                  >
-                    Xem sơ đồ 22 vị trí
-                  </button>
-                </div>
+                <label className="ev-label" style={{ display: 'block', marginBottom: 6 }}>
+                  Chọn vị trí đề xuất <span className="ev-req">*</span>
+                </label>
                 <div className="ev-loc-grid" style={{ marginBottom: 14 }}>
                   {filteredLocations.map((loc) => {
                     const checked = selectedLocationIds.includes(loc.id);
@@ -1645,21 +1573,13 @@ function RegistrationFormContent() {
                   >
                     Mở thư mục Hồ sơ mẫu (Drive)
                   </a>
-                  <div style={{ marginTop: 8, textAlign: 'center' }}>
-                    <Link href="/su-kien/?tab=rules" style={{ color: '#21409a', fontWeight: 600, fontSize: 12, textDecoration: 'none' }}>
-                      Xem quy trình &amp; biểu mẫu chi tiết &rarr;
-                    </Link>
-                  </div>
-                  <div style={{ marginTop: 10, paddingTop: 8, borderTop: '1px solid #f1f5f9' }}>
-                    <strong>Đầu mối hỗ trợ ICC:</strong>
-                    <div>ĐT: {config.hotlinePhone}</div>
-                    <div>Email: {config.hotlineEmail}</div>
-                  </div>
                 </div>
               </div>
             </aside>
           </div>
         </form>
+          </div>
+        </div>
       </main>
 
       {showConfirmModal && (
@@ -1675,7 +1595,7 @@ function RegistrationFormContent() {
               <p><strong>Đơn vị đề nghị:</strong> {companyName}</p>
               <p><strong>Tên sự kiện:</strong> {eventTitle}</p>
               <p><strong>Hình thức:</strong> {SETUP_FORMAT_LABELS[setupFormat]}</p>
-              <p><strong>Liên hệ:</strong> {contactName} — {contactPhone} ({contactEmail})</p>
+              <p><strong>Liên hệ:</strong> {contactName} — {contactPhone}{contactEmail.trim() ? ` (${contactEmail.trim()})` : ''}</p>
               <p><strong>Vị trí:</strong> {selectedLocationIds.map(getLocationName).join(', ')}</p>
               <p>
                 <strong>Thời gian ({computedTimeSlots.length} ngày):</strong>{' '}
@@ -1711,26 +1631,6 @@ function RegistrationFormContent() {
           </div>
         </div>
       )}
-
-      <CampusVenueMapModal
-        open={showMapModal}
-        activeCategory={spaceCategory}
-        onClose={() => setShowMapModal(false)}
-        onFilterByBuilding={() => setShowMapModal(false)}
-        onBookLocation={(locId) => {
-          const loc = EVENT_LOCATIONS.find((l) => l.id === locId);
-          if (loc) {
-            if (loc.spaceCategory !== spaceCategory) {
-              setSpaceCategory(loc.spaceCategory);
-              setSetupFormat(loc.spaceCategory === 'backdrop' ? 'backdrop' : 'ban_12x20');
-              setSelectedLocationIds([locId]);
-            } else {
-              setSelectedLocationIds((prev) => (prev.includes(locId) ? prev : [...prev, locId]));
-            }
-          }
-          setShowMapModal(false);
-        }}
-      />
 
       <PublicFooter />
     </div>

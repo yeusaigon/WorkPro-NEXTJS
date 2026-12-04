@@ -263,42 +263,23 @@ export function LookupProgressCard({
   );
 }
 
-/** Interactive Campus Blueprint Modal visualizing all 22 booth/backdrop locations for non-IUH partners. */
-export function CampusVenueMapModal({
-  open,
-  activeCategory,
-  onClose,
-  onFilterByBuilding,
-  onBookLocation,
-}: {
-  open: boolean;
+export interface CampusVenueMapPanelProps {
   activeCategory: EventSpaceCategory;
-  onClose: () => void;
   onFilterByBuilding: (keyword: string, cat: EventSpaceCategory) => void;
   onBookLocation: (locId: string) => void;
-}) {
+  variant?: 'inline' | 'modal';
+}
+
+/** Interactive Campus Blueprint panel visualizing all 22 booth/backdrop locations. */
+export function CampusVenueMapPanel({
+  activeCategory,
+  onFilterByBuilding,
+  onBookLocation,
+  variant = 'inline',
+}: CampusVenueMapPanelProps) {
   const [selectedCluster, setSelectedCluster] = useState<string>('Nhà H');
   const [catOverride, setCatOverride] = useState<EventSpaceCategory | null>(null);
   const catTab = catOverride ?? activeCategory;
-
-  const handleClose = () => {
-    setCatOverride(null);
-    onClose();
-  };
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setCatOverride(null);
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
-
-  if (!open) return null;
 
   const banBoothZones: Array<{
     cluster: string;
@@ -350,9 +331,167 @@ export function CampusVenueMapModal({
   const svgHeight = 296;
 
   return (
+    <div className={variant === 'inline' ? 'ev-inline-map ev-section-card' : undefined} style={variant === 'inline' ? { marginBottom: 0 } : undefined}>
+      {variant === 'inline' && (
+        <div className="ev-section-title" style={{ marginBottom: 12 }}>
+          <span>Sơ đồ trực quan 22 vị trí Mặt bằng Sự kiện IUH</span>
+          <span style={{ fontSize: 12, fontWeight: 500, color: '#64748b' }}>
+            Bấm vào từng khu vực để xem quy cách chi tiết, lọc lịch hoặc đặt chỗ ngay
+          </span>
+        </div>
+      )}
+
+      <div className="ev-map-controls">
+        <div className="ev-seg-soft" role="tablist" aria-label="Loại mặt bằng trên sơ đồ">
+          <button
+            type="button"
+            className={`ev-seg-soft-btn ${catTab === 'ban_booth' ? 'active' : ''}`}
+            onClick={() => setCatOverride('ban_booth')}
+          >
+            Bàn / Booth (12 vị trí)
+          </button>
+          <button
+            type="button"
+            className={`ev-seg-soft-btn ${catTab === 'backdrop' ? 'active' : ''}`}
+            onClick={() => setCatOverride('backdrop')}
+          >
+            Backdrop (10 vị trí)
+          </button>
+        </div>
+
+        <button
+          type="button"
+          className="ev-btn ev-btn-primary"
+          onClick={() => onFilterByBuilding(effectiveCluster, catTab)}
+        >
+          Lọc lịch khu {effectiveCluster}
+        </button>
+      </div>
+
+      <div className="ev-map-grid">
+        <div className="ev-svg-map-wrap">
+          <svg
+            viewBox={`0 0 600 ${svgHeight}`}
+            className="ev-svg-map"
+            role="img"
+            aria-label="Sơ đồ phân khu vị trí mặt bằng sự kiện theo dữ liệu bảng Excel"
+          >
+            <rect x="0" y="0" width="600" height={svgHeight} rx="10" fill="#f8fafc" />
+            {activeZones.map((zone) => {
+              const posCount = EVENT_LOCATIONS.filter(
+                (l) => l.spaceCategory === catTab && l.cluster === zone.cluster
+              ).length;
+              const active = effectiveCluster === zone.cluster;
+              return (
+                <g
+                  key={zone.cluster}
+                  className="ev-svg-zone"
+                  onClick={() => setSelectedCluster(zone.cluster)}
+                  style={{ cursor: 'pointer' }}
+                >
+                  <rect
+                    x={zone.x}
+                    y={zone.y}
+                    width={zone.w}
+                    height={zone.h}
+                    rx="8"
+                    fill={active ? '#21409a' : '#ffffff'}
+                    stroke={active ? '#fdb924' : '#cbd5e1'}
+                    strokeWidth={active ? '2.5' : '1.2'}
+                  />
+                  <text
+                    x={zone.x + 12}
+                    y={zone.y + 26}
+                    fontSize="12.5"
+                    fontWeight="800"
+                    fill={active ? '#ffffff' : '#1e3a8a'}
+                  >
+                    {zone.shortTitle}
+                  </text>
+                  <text
+                    x={zone.x + 12}
+                    y={zone.y + 44}
+                    fontSize="10.5"
+                    fill={active ? '#e2e8f0' : '#475569'}
+                  >
+                    {zone.subtitle}
+                  </text>
+                  <text
+                    x={zone.x + 12}
+                    y={zone.y + zone.h - 13}
+                    fontSize="10"
+                    fontWeight="700"
+                    fill={active ? '#fdb924' : '#2563eb'}
+                  >
+                    {`${posCount} điểm đặt`}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+        </div>
+
+        <div className="ev-map-detail-panel">
+          <div className="ev-map-detail-head">
+            <strong>Vị trí tại {effectiveCluster}</strong>
+          </div>
+          <div className="ev-map-loc-list">
+            {shownLocations.map((loc) => (
+              <div key={loc.id} className="ev-map-loc-card">
+                <div>
+                  <div className="ev-map-loc-name">{loc.name}</div>
+                  <div className="ev-map-loc-rule">
+                    Quy cách: {loc.capacityRule}
+                    {loc.dimensions ? ` · Kích thước: ${loc.dimensions}` : ''}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="ev-btn ev-btn-sm ev-btn-primary"
+                  onClick={() => onBookLocation(loc.id)}
+                >
+                  Đặt vị trí này
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Interactive Campus Blueprint Modal visualizing all 22 booth/backdrop locations for non-IUH partners. */
+export function CampusVenueMapModal({
+  open,
+  activeCategory,
+  onClose,
+  onFilterByBuilding,
+  onBookLocation,
+}: {
+  open: boolean;
+  activeCategory: EventSpaceCategory;
+  onClose: () => void;
+  onFilterByBuilding: (keyword: string, cat: EventSpaceCategory) => void;
+  onBookLocation: (locId: string) => void;
+}) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  return (
     <div
       className="ev-modal-backdrop"
-      onClick={(e) => e.target === e.currentTarget && handleClose()}
+      onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
         className="ev-modal ev-modal-wide ev-modal-map"
@@ -372,7 +511,7 @@ export function CampusVenueMapModal({
           <button
             type="button"
             className="ev-modal-icon-close"
-            onClick={handleClose}
+            onClick={onClose}
             aria-label="Đóng sơ đồ"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
@@ -383,125 +522,15 @@ export function CampusVenueMapModal({
         </div>
 
         <div className="ev-modal-body">
-          <div className="ev-map-controls">
-            <div className="ev-seg" role="tablist" aria-label="Loại mặt bằng trên sơ đồ">
-              <button
-                type="button"
-                className={`ev-seg-btn ${catTab === 'ban_booth' ? 'active' : ''}`}
-                onClick={() => setCatOverride('ban_booth')}
-              >
-                Bàn / Booth (12 vị trí)
-              </button>
-              <button
-                type="button"
-                className={`ev-seg-btn ${catTab === 'backdrop' ? 'active' : ''}`}
-                onClick={() => setCatOverride('backdrop')}
-              >
-                Backdrop (10 vị trí)
-              </button>
-            </div>
-
-            <button
-              type="button"
-              className="ev-btn ev-btn-primary"
-              onClick={() => {
-                onFilterByBuilding(effectiveCluster, catTab);
-                handleClose();
-              }}
-            >
-              Lọc lịch khu {effectiveCluster}
-            </button>
-          </div>
-
-          <div className="ev-map-grid">
-            <div className="ev-svg-map-wrap">
-              <svg
-                viewBox={`0 0 600 ${svgHeight}`}
-                className="ev-svg-map"
-                role="img"
-                aria-label="Sơ đồ phân khu vị trí mặt bằng sự kiện theo dữ liệu bảng Excel"
-              >
-                <rect x="0" y="0" width="600" height={svgHeight} rx="10" fill="#f8fafc" />
-                {activeZones.map((zone) => {
-                  const posCount = EVENT_LOCATIONS.filter(
-                    (l) => l.spaceCategory === catTab && l.cluster === zone.cluster
-                  ).length;
-                  const active = effectiveCluster === zone.cluster;
-                  return (
-                    <g
-                      key={zone.cluster}
-                      className="ev-svg-zone"
-                      onClick={() => setSelectedCluster(zone.cluster)}
-                      style={{ cursor: 'pointer' }}
-                    >
-                      <rect
-                        x={zone.x}
-                        y={zone.y}
-                        width={zone.w}
-                        height={zone.h}
-                        rx="8"
-                        fill={active ? '#21409a' : '#ffffff'}
-                        stroke={active ? '#fdb924' : '#cbd5e1'}
-                        strokeWidth={active ? '2.5' : '1.2'}
-                      />
-                      <text
-                        x={zone.x + 12}
-                        y={zone.y + 26}
-                        fontSize="12.5"
-                        fontWeight="800"
-                        fill={active ? '#ffffff' : '#1e3a8a'}
-                      >
-                        {zone.shortTitle}
-                      </text>
-                      <text
-                        x={zone.x + 12}
-                        y={zone.y + 44}
-                        fontSize="10.5"
-                        fill={active ? '#e2e8f0' : '#475569'}
-                      >
-                        {zone.subtitle}
-                      </text>
-                      <text
-                        x={zone.x + 12}
-                        y={zone.y + zone.h - 13}
-                        fontSize="10"
-                        fontWeight="700"
-                        fill={active ? '#fdb924' : '#2563eb'}
-                      >
-                        {`${posCount} điểm đặt`}
-                      </text>
-                    </g>
-                  );
-                })}
-              </svg>
-            </div>
-
-            <div className="ev-map-detail-panel">
-              <div className="ev-map-detail-head">
-                <strong>Vị trí tại {effectiveCluster}</strong>
-              </div>
-              <div className="ev-map-loc-list">
-                {shownLocations.map((loc) => (
-                  <div key={loc.id} className="ev-map-loc-card">
-                    <div>
-                      <div className="ev-map-loc-name">{loc.name}</div>
-                      <div className="ev-map-loc-rule">
-                        Quy cách: {loc.capacityRule}
-                        {loc.dimensions ? ` · Kích thước: ${loc.dimensions}` : ''}
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      className="ev-btn ev-btn-sm ev-btn-primary"
-                      onClick={() => onBookLocation(loc.id)}
-                    >
-                      Đặt vị trí này
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
+          <CampusVenueMapPanel
+            activeCategory={activeCategory}
+            variant="modal"
+            onFilterByBuilding={(kw, cat) => {
+              onFilterByBuilding(kw, cat);
+              onClose();
+            }}
+            onBookLocation={onBookLocation}
+          />
         </div>
       </div>
     </div>
