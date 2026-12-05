@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import {
   DEFAULT_IUH_FLASH_NEWS,
@@ -10,7 +11,15 @@ import {
 const FLASH_ROTATE_MS = 6500;
 const FLASH_SYNC_MS = 180_000;
 
-export default function TopBarFlashNews() {
+interface TopBarFlashNewsProps {
+  accountName?: string | null;
+  accountEmail?: string | null;
+}
+
+export default function TopBarFlashNews({
+  accountName,
+  accountEmail,
+}: TopBarFlashNewsProps) {
   const [items, setItems] = useState<IuhFlashNewsItem[]>(DEFAULT_IUH_FLASH_NEWS);
   const [activeIdx, setActiveIdx] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -87,20 +96,18 @@ export default function TopBarFlashNews() {
           )}
         </div>
 
-        {items.length > 1 && (
-          <div className="iuh-topbar-dots" role="tablist" aria-label="Chọn tin nổi bật IUH">
-            {items.map((item, idx) => (
-              <button
-                key={item.link}
-                type="button"
-                role="tab"
-                aria-selected={idx === safeIdx}
-                aria-label={`Tin ${idx + 1}: ${item.title}`}
-                className={`iuh-topbar-dot-btn ${idx === safeIdx ? 'is-active' : ''}`}
-                onClick={() => setActiveIdx(idx)}
-              />
-            ))}
-          </div>
+        {accountName && (
+          <Link
+            href="/admin/"
+            className="iuh-topbar-user"
+            title={
+              accountEmail
+                ? `Đã đăng nhập: ${accountEmail} · Bấm để vào hệ thống`
+                : 'Vào bảng điều khiển nội bộ'
+            }
+          >
+            Chào, {accountName}
+          </Link>
         )}
       </div>
     </div>

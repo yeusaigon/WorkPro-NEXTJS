@@ -20,7 +20,8 @@ type IconKey =
   | 'clock'
   | 'list'
   | 'shield'
-  | 'camera';
+  | 'camera'
+  | 'logout';
 
 type MegaItem = {
   label: string;
@@ -29,6 +30,8 @@ type MegaItem = {
   icon: IconKey;
   external?: boolean;
   accent?: boolean;
+  danger?: boolean;
+  onAction?: () => void;
 };
 
 type MegaGroup = {
@@ -36,6 +39,7 @@ type MegaGroup = {
   label: string;
   icon: IconKey;
   directHref?: string;
+  badgeDot?: boolean;
   primaryColTitle: string;
   primaryItems: MegaItem[];
   secondaryColTitle: string;
@@ -140,6 +144,14 @@ function NavIcon({ name, size = 16 }: { name: IconKey; size?: number }) {
           <circle cx="12" cy="13" r="4" />
         </svg>
       );
+    case 'logout':
+      return (
+        <svg {...common}>
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+          <polyline points="16 17 21 12 16 7" />
+          <line x1="21" y1="12" x2="9" y2="12" />
+        </svg>
+      );
   }
 }
 
@@ -236,6 +248,16 @@ export default function PublicHeader() {
     }
   };
 
+  const staffName = user
+    ? user.displayName?.trim() || user.email?.split('@')[0] || 'Cán bộ ICC'
+    : null;
+
+  const handleLogout = async () => {
+    setOpenDesktopGroup(null);
+    setMobileOpen(false);
+    await signOut(getFirebaseAuth());
+  };
+
   const megaGroups: MegaGroup[] = [
     {
       id: 'su-kien',
@@ -314,27 +336,36 @@ export default function PublicHeader() {
       label: 'Nghiệp vụ ICC',
       icon: 'briefcase',
       directHref: user ? undefined : '/gate-icc/',
+      badgeDot: Boolean(user),
       primaryColTitle: 'Điều hành',
       primaryItems: user
         ? [
             {
-              label: 'Mở bảng điều khiển',
-              desc: 'Cổng làm việc ICC',
+              label: 'Vào hệ thống',
+              desc: 'Mở bảng điều khiển /admin/',
               href: '/admin/',
               icon: 'briefcase',
               accent: true,
             },
             {
-              label: 'Sự kiện doanh nghiệp',
-              desc: 'Quản lý hồ sơ',
-              href: '/admin/business/',
-              icon: 'calendar',
+              label: 'Đăng xuất',
+              desc: staffName ? `Thoát tài khoản ${staffName}` : 'Kết thúc phiên làm việc',
+              href: '#logout',
+              icon: 'logout',
+              danger: true,
+              onAction: handleLogout,
             },
           ]
         : [],
       secondaryColTitle: 'Phân hệ',
       secondaryItems: user
         ? [
+            {
+              label: 'Sự kiện doanh nghiệp',
+              desc: 'Quản lý hồ sơ',
+              href: '/admin/business/',
+              icon: 'calendar',
+            },
             {
               label: 'Màn hình LED',
               desc: 'Duyệt lịch chiếu',
@@ -365,11 +396,6 @@ export default function PublicHeader() {
     return false;
   };
 
-  const handleLogout = async () => {
-    await signOut(getFirebaseAuth());
-    setMobileOpen(false);
-  };
-
   const activeMegaGroup =
     megaGroups.find((g) => g.id === renderedGroupId) || megaGroups[0];
   const isAnyMegaOpen = openDesktopGroup !== null;
@@ -396,8 +422,25 @@ export default function PublicHeader() {
       </>
     );
 
-    const cls = `iuh-nav-sublink ${item.accent ? 'is-accent' : ''}`;
+    const cls = `iuh-nav-sublink ${item.accent ? 'is-accent' : ''} ${item.danger ? 'is-danger' : ''}`;
     const closeMenu = () => setOpenDesktopGroup(null);
+
+    if (item.onAction) {
+      return (
+        <button
+          key={item.label}
+          type="button"
+          role="menuitem"
+          className={cls}
+          onClick={() => {
+            closeMenu();
+            item.onAction?.();
+          }}
+        >
+          {inner}
+        </button>
+      );
+    }
 
     if (item.external) {
       return (
@@ -430,7 +473,7 @@ export default function PublicHeader() {
 
   return (
     <>
-      <TopBarFlashNews />
+      <TopBarFlashNews accountName={staffName} accountEmail={user?.email || null} />
       <header className="iuh-site-header">
         <div className="iuh-site-header-inner">
         <Link href="/" className="iuh-logo-link" aria-label="Về trang chủ Trạm Truyền thông ICC" title="Về Trang chủ">
@@ -475,9 +518,14 @@ export default function PublicHeader() {
               <button
                 key={group.id}
                 type="button"
-                className={`iuh-nav-trigger ${active ? 'active' : ''} ${isOpen ? 'is-open' : ''}`}
+                className={`iuh-nav-trigger ${active ? 'active' : ''} ${isOpen ? 'is-open' : ''} ${group.badgeDot ? 'is-signed-in' : ''}`}
                 aria-expanded={isOpen}
                 aria-haspopup="menu"
+                title={
+                  group.badgeDot && staffName
+                    ? `Đã đăng nhập: ${staffName}`
+                    : undefined
+                }
                 onMouseEnter={() => handleGroupMouseEnter(group.id)}
                 onClick={() => handleGroupClickToggle(group.id)}
               >
@@ -485,6 +533,12 @@ export default function PublicHeader() {
                   <NavIcon name={group.icon} size={15} />
                 </span>
                 <span>{group.label}</span>
+                {group.badgeDot && (
+                  <span
+                    className="iuh-staff-dot"
+                    aria-label="Đã đăng nhập"
+                  />
+                )}
                 <svg
                   width="12"
                   height="12"
@@ -531,19 +585,6 @@ export default function PublicHeader() {
         </nav>
 
         <div className="iuh-header-cta-group">
-          {user && (
-            <div className="iuh-staff-pill">
-              <span className="iuh-staff-dot" aria-hidden="true" />
-              <Link href="/admin/" className="iuh-staff-admin-link">
-                Vào hệ thống
-              </Link>
-              <span style={{ color: '#cbd5e1' }}>|</span>
-              <button type="button" onClick={handleLogout} className="iuh-staff-signout">
-                Đăng xuất
-              </button>
-            </div>
-          )}
-
           <button
             type="button"
             className="iuh-mobile-toggle"
@@ -605,6 +646,9 @@ export default function PublicHeader() {
                     <span className="iuh-mobile-acc-lead">
                       <NavIcon name={group.icon} size={16} />
                       <span>{group.label}</span>
+                      {group.badgeDot && (
+                        <span className="iuh-staff-dot" aria-label="Đã đăng nhập" />
+                      )}
                     </span>
                     <svg
                       width="15"
@@ -631,6 +675,18 @@ export default function PublicHeader() {
                               <span>{sub.label}</span>
                             </>
                           );
+                          if (sub.onAction) {
+                            return (
+                              <button
+                                key={sub.label}
+                                type="button"
+                                className={`iuh-mobile-sublink ${sub.danger ? 'is-danger' : ''}`}
+                                onClick={sub.onAction}
+                              >
+                                {subContent}
+                              </button>
+                            );
+                          }
                           return sub.external ? (
                             <a
                               key={`${sub.href}_${sub.label}`}
