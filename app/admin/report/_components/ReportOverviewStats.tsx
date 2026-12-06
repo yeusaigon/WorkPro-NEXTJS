@@ -4,10 +4,14 @@ import "../report.css";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { collection, getDocs } from "firebase/firestore";
 import { getFirebaseDb } from "@/lib/firebase";
+import { EVENT_REGISTRATIONS_COLLECTION } from "@/lib/event-booking-constants";
+import { LED_BOOKINGS_COLLECTION } from "@/lib/led-booking-constants";
 import { fetchMonthEventsFromGoogleSheet, processPhotoEvents } from "@/lib/photo-report-exporter";
 import { fetchLiveJsonData } from "@/lib/live-data-fetcher";
 import type { IUHNewsItem } from "./NewsWebsiteReport";
 import type { UnionActivityItem, UnionMember } from "@/lib/union-report-exporter";
+
+type OverviewTargetTab = "personal" | "business" | "led" | "photo" | "news" | "union";
 
 interface ReportOverviewStatsProps {
   user: any;
@@ -15,7 +19,7 @@ interface ReportOverviewStatsProps {
   setSelMonth: (m: number) => void;
   selYear: number;
   setSelYear: (y: number) => void;
-  onNavigateTab: (tabId: "personal" | "photo" | "news" | "union") => void;
+  onNavigateTab: (tabId: OverviewTargetTab) => void;
   showToast: (message: string, type?: "success" | "error" | "warning" | "info") => void;
 }
 
@@ -44,6 +48,8 @@ export default function ReportOverviewStats({
   const [photoEventsCount, setPhotoEventsCount] = useState({ total: 0, sessions: 0 });
   const [newsCount, setNewsCount] = useState({ total: 0, news: 0, notify: 0, research: 0, coop: 0, views: 0 });
   const [unionCount, setUnionCount] = useState({ total: 0, cost: 0, members: 0 });
+  const [businessCount, setBusinessCount] = useState({ total: 0, approved: 0 });
+  const [ledCount, setLedCount] = useState({ total: 0, approved: 0 });
 
   const loadAllStats = useCallback(async () => {
     setLoading(true);
@@ -124,6 +130,51 @@ export default function ReportOverviewStats({
           console.warn("Lỗi tải union stats:", err);
         }
       }
+
+      // 5. Business Events Stats
+      try {
+        const mStr = String(mNum).padStart(2, "0");
+        const prefix = `${String(yNum)}-${mStr}`;
+        const bizSnap = await getDocs(collection(db, EVENT_REGISTRATIONS_COLLECTION));
+        let bTotal = 0;
+        let bApproved = 0;
+        bizSnap.docs.forEach((d) => {
+          const data = d.data();
+          if (data.isHolidayBlock) return;
+          const dateStr = String(data.date || "");
+          if (dateStr.startsWith(prefix)) {
+            bTotal++;
+            if (data.status === "approved" || data.status === "completed") {
+              bApproved++;
+            }
+          }
+        });
+        setBusinessCount({ total: bTotal, approved: bApproved });
+      } catch (err) {
+        console.warn("Lỗi tải business stats:", err);
+      }
+
+      // 6. LED Bookings Stats
+      try {
+        const mStr = String(mNum).padStart(2, "0");
+        const prefix = `${String(yNum)}-${mStr}`;
+        const ledSnap = await getDocs(collection(db, LED_BOOKINGS_COLLECTION));
+        let lTotal = 0;
+        let lApproved = 0;
+        ledSnap.docs.forEach((d) => {
+          const data = d.data();
+          const dateStr = String(data.date || "");
+          if (dateStr.startsWith(prefix)) {
+            lTotal++;
+            if (data.status === "approved") {
+              lApproved++;
+            }
+          }
+        });
+        setLedCount({ total: lTotal, approved: lApproved });
+      } catch (err) {
+        console.warn("Lỗi tải led stats:", err);
+      }
     } catch (err) {
       console.error("Lỗi tổng hợp số liệu:", err);
     } finally {
@@ -132,10 +183,13 @@ export default function ReportOverviewStats({
   }, [db, user, mNum, yNum]);
 
   useEffect(() => {
-    loadAllStats();
+    const rafId = requestAnimationFrame(() => {
+      void loadAllStats();
+    });
+    return () => cancelAnimationFrame(rafId);
   }, [loadAllStats]);
 
-  const handleCardKeyDown = (e: React.KeyboardEvent, tabId: "personal" | "photo" | "news" | "union") => {
+  const handleCardKeyDown = (e: React.KeyboardEvent, tabId: OverviewTargetTab) => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       onNavigateTab(tabId);
@@ -186,16 +240,14 @@ export default function ReportOverviewStats({
         </div>
 
         <div className="rp-sub-toolbar-right">
-          <div className="rp-badge-info">
-            <span>Kỳ báo cáo: <strong>Tháng {mNum}/{yNum}</strong></span>
-          </div>
+          <span style={{ fontSize: 12, color: '#64748b' }}>6 phân hệ đang hoạt động</span>
         </div>
       </div>
 
       {/* ── Main Dashboard Body ── */}
       <div className="rp-sub-body">
         {/* Top KPI Cards Grid */}
-        <div className="rp-kpi-grid">
+        <div className="rp-kpi-grid rp-kpi-grid-3col">
           {/* Card 1: Báo cáo cá nhân */}
           <div className="rp-kpi-card" onClick={() => onNavigateTab("personal")} onKeyDown={(e) => handleCardKeyDown(e, "personal")} role="button" tabIndex={0}>
             <div className="rp-kpi-header">
@@ -206,10 +258,10 @@ export default function ReportOverviewStats({
               </svg>
             </div>
             <div className="rp-kpi-value">{personalTasksCount.completed}</div>
-            <div className="rp-kpi-label">Công việc hoàn thành trong tháng</div>
+            <div className="rp-kpi-label">Công việc hoàn thành</div>
             <div className="rp-kpi-footer">
-              <span>Tổng số nhiệm vụ ghi nhận: <strong>{personalTasksCount.total}</strong></span>
-              <span className="rp-kpi-link">&rarr; Vào lập báo cáo</span>
+              <span>Tổng giao việc: <strong>{personalTasksCount.total}</strong></span>
+              <span className="rp-kpi-link">Mở báo cáo &rarr;</span>
             </div>
           </div>
 
@@ -223,10 +275,10 @@ export default function ReportOverviewStats({
               </svg>
             </div>
             <div className="rp-kpi-value">{photoEventsCount.total}</div>
-            <div className="rp-kpi-label">Sự kiện chụp hình đã gộp ngày</div>
+            <div className="rp-kpi-label">Sự kiện chụp ảnh</div>
             <div className="rp-kpi-footer">
-              <span>Tổng buổi tác nghiệp Google Sheet: <strong>{photoEventsCount.sessions}</strong></span>
-              <span className="rp-kpi-link">&rarr; Vào xuất Word</span>
+              <span>Buổi tác nghiệp sheet: <strong>{photoEventsCount.sessions}</strong></span>
+              <span className="rp-kpi-link">Mở báo cáo &rarr;</span>
             </div>
           </div>
 
@@ -240,10 +292,10 @@ export default function ReportOverviewStats({
               </svg>
             </div>
             <div className="rp-kpi-value">{newsCount.total}</div>
-            <div className="rp-kpi-label">Bài viết xuất bản trên iuh.edu.vn</div>
+            <div className="rp-kpi-label">Bài viết xuất bản</div>
             <div className="rp-kpi-footer">
-              <span>{newsCount.news} Tin &bull; {newsCount.notify} TB &bull; {newsCount.research} NCKH &bull; {newsCount.coop} Hợp tác &bull; <strong>{newsCount.views.toLocaleString("vi-VN")}</strong> lượt</span>
-              <span className="rp-kpi-link">&rarr; Xem chi tiết &amp; nạp Mục I.1</span>
+              <span>{newsCount.news} Tin &bull; {newsCount.notify} TB &bull; <strong>{newsCount.views.toLocaleString("vi-VN")}</strong> lượt</span>
+              <span className="rp-kpi-link">Mở báo cáo &rarr;</span>
             </div>
           </div>
 
@@ -259,10 +311,43 @@ export default function ReportOverviewStats({
               </svg>
             </div>
             <div className="rp-kpi-value">{unionCount.total}</div>
-            <div className="rp-kpi-label">Hoạt động Công đoàn trong tháng</div>
+            <div className="rp-kpi-label">Hoạt động Công đoàn</div>
             <div className="rp-kpi-footer">
               <span>Đoàn viên: <strong>{unionCount.members}</strong> &bull; {unionCount.cost ? `${unionCount.cost.toLocaleString("vi-VN")} đ` : "Đạt định mức"}</span>
-              <span className="rp-kpi-link">&rarr; Nạp vào Mục I.5</span>
+              <span className="rp-kpi-link">Mở báo cáo &rarr;</span>
+            </div>
+          </div>
+
+          {/* Card 5: Sự kiện Doanh nghiệp */}
+          <div className="rp-kpi-card" onClick={() => onNavigateTab("business")} onKeyDown={(e) => handleCardKeyDown(e, "business")} role="button" tabIndex={0}>
+            <div className="rp-kpi-header">
+              <span className="rp-kpi-badge kpi-teal" style={{ background: "#f0fdfa", color: "#0f766e" }}>Doanh nghiệp</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0f766e" strokeWidth="2.2">
+                <path d="M3 21h18M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16M9 9h1M9 13h1M9 17h1M14 9h1M14 13h1M14 17h1" />
+              </svg>
+            </div>
+            <div className="rp-kpi-value">{businessCount.total}</div>
+            <div className="rp-kpi-label">Hồ sơ mặt bằng</div>
+            <div className="rp-kpi-footer">
+              <span>Đã duyệt / hoàn tất: <strong>{businessCount.approved}</strong></span>
+              <span className="rp-kpi-link">Mở báo cáo &rarr;</span>
+            </div>
+          </div>
+
+          {/* Card 6: Màn hình LED */}
+          <div className="rp-kpi-card" onClick={() => onNavigateTab("led")} onKeyDown={(e) => handleCardKeyDown(e, "led")} role="button" tabIndex={0}>
+            <div className="rp-kpi-header">
+              <span className="rp-kpi-badge kpi-blue">Màn hình LED</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" strokeWidth="2.2">
+                <rect x="2" y="4" width="20" height="12" rx="2" />
+                <path d="M8 20h8M12 16v4" strokeLinecap="round" />
+              </svg>
+            </div>
+            <div className="rp-kpi-value">{ledCount.total}</div>
+            <div className="rp-kpi-label">Lịch phát Màn hình LED</div>
+            <div className="rp-kpi-footer">
+              <span>Đã duyệt phát: <strong>{ledCount.approved}</strong></span>
+              <span className="rp-kpi-link">Mở báo cáo &rarr;</span>
             </div>
           </div>
         </div>

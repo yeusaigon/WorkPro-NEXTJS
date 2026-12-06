@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { IUHNewsItem } from "./NewsWebsiteReport";
+import { sanitizePublicHttpUrl } from "@/lib/event-booking-constants";
 import { exportDirectorSpecializedReportDocx } from "@/lib/news-specialized-report-docx";
 import { exportDirectorExecutiveExcel, NewsItemExcel } from "@/lib/news-excel-export";
 
@@ -428,7 +429,7 @@ Nguồn: Trung tâm Thông tin và Truyền thông (ICC IUH) - iuh.edu.vn`;
             {avgViews.toLocaleString("vi-VN")} <span className="rp-kpi-unit">lượt/bài</span>
           </div>
           <div className="rp-director-kpi-footer">
-            Mức độ quan tâm ổn định của độc giả toàn trường
+            Tháng {currentMonth}/{currentYear}: {totalArticles} bài
           </div>
         </div>
 
@@ -647,7 +648,7 @@ Nguồn: Trung tâm Thông tin và Truyền thông (ICC IUH) - iuh.edu.vn`;
                   <span className="rp-meta-category">{story.category || "Chung"}</span>
                 </div>
                 <h4 className="rp-top-story-title">
-                  <a href={story.link} target="_blank" rel="noopener noreferrer">
+                  <a href={sanitizePublicHttpUrl(story.link) || "#"} target="_blank" rel="noopener noreferrer">
                     {story.title}
                   </a>
                 </h4>
@@ -660,7 +661,7 @@ Nguồn: Trung tâm Thông tin và Truyền thông (ICC IUH) - iuh.edu.vn`;
                     <span>{(story.views || 0).toLocaleString("vi-VN")} lượt xem</span>
                   </span>
                   <a
-                    href={story.link}
+                    href={sanitizePublicHttpUrl(story.link) || "#"}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="rp-story-link-btn"

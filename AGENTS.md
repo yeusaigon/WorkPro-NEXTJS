@@ -16,6 +16,12 @@
 ## 4. Quality Assurance & Build
 - Luôn kiểm tra tính toàn vẹn bằng TypeScript (`tsc --noEmit`) và Next.js production build (`npm run build`) trước khi phản hồi người dùng.
 
+## 5. URL & Routing Standard for Tabs (Mỗi Tab là một URL riêng biệt)
+- **KHÔNG dùng `useState` thuần chỉ nằm trong bộ nhớ** cho các giao diện chia tab (cả trang công khai lẫn trang quản trị `/admin/*`, `/system-admin/*`).
+- **Mỗi tab phải gắn với một URL riêng biệt** để người dùng dễ dàng sao chép chia sẻ đường dẫn, giữ nguyên tab khi tải lại trang (F5) và hỗ trợ điều hướng Back/Forward của trình duyệt:
+  - Dùng **route tĩnh riêng hoặc dynamic segment với `generateStaticParams`** (ví dụ `/system-admin/config/`, `/admin/report/photo/`) khi mỗi tab là một màn hình/module độc lập.
+  - Dùng **URL query parameter** (`?tab=<slug>`, kết hợp các tham số lọc quan trọng như `&year=...&month=...`) đồng bộ qua `useSearchParams()` + `useRouter()` (`push`/`replace` với `{ scroll: false }`) khi các tab dùng chung luồng dữ liệu thời gian thực trên một trang (ví dụ `/su-kien/?tab=map`, `/admin/business/?tab=stats`).
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 # This is NOT the Next.js you know

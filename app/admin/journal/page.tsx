@@ -3,7 +3,10 @@
 import { onAuthStateChanged } from 'firebase/auth';
 import { collection, onSnapshot, query, where } from 'firebase/firestore';
 import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase';
+import { isAuthorizedIccUser } from '@/lib/admin-auth-guard';
+import '../business/business.css';
 import './journal.css';
 
 type Task = {
@@ -19,37 +22,40 @@ type Task = {
 export default function JournalPage() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedMonth, setSelectedMonth] = useState<number | 'all'>('all');
-  const [selectedYear, setSelectedYear] = useState<number | 'all'>('all');
+  const [selectedMonth, setSelectedMonth] = useState<number | 'all'>(() => new Date().getMonth());
+  const [selectedYear, setSelectedYear] = useState<number | 'all'>(() => new Date().getFullYear());
   const [loaded, setLoaded] = useState(false);
 
   const auth = useMemo(() => getFirebaseAuth(), []);
   const db = useMemo(() => getFirebaseDb(), []);
 
   useEffect(() => {
-    const now = new Date();
-    setSelectedMonth(now.getMonth());
-    setSelectedYear(now.getFullYear());
-
     let offTasks: (() => void) | undefined;
     const offAuth = onAuthStateChanged(auth, (user) => {
       offTasks?.();
 
-      if (!user) {
-        window.location.href = '/';
+      if (!isAuthorizedIccUser(user) || !user) {
+        if (!user) window.location.href = '/';
         return;
       }
 
       const tasksCol = collection(db, 'users', user.uid, 'tasks');
       const q = query(tasksCol, where('status', '==', 'completed'));
-      offTasks = onSnapshot(q, (snapshot) => {
-        const taskMap = new Map<string, Task>();
-        for (const item of snapshot.docs) {
-          taskMap.set(item.id, { ...(item.data() as Task), id: item.id });
+      offTasks = onSnapshot(
+        q,
+        (snapshot) => {
+          const taskMap = new Map<string, Task>();
+          for (const item of snapshot.docs) {
+            taskMap.set(item.id, { ...(item.data() as Task), id: item.id });
+          }
+          setTasks(Array.from(taskMap.values()));
+          setLoaded(true);
+        },
+        (err) => {
+          console.warn('[JournalPage] Snapshot listener error:', err.code || err.message);
+          setLoaded(true);
         }
-        setTasks(Array.from(taskMap.values()));
-        setLoaded(true);
-      });
+      );
     });
 
     return () => {
@@ -142,165 +148,173 @@ export default function JournalPage() {
     ? 'Tất cả thời gian'
     : `${monthLabel}, ${yearLabel}`;
 
+  const urgentCount = filteredTasks.filter((t) => t.priority === 'Khẩn cấp').length;
+  const normalCount = filteredTasks.length - urgentCount;
+
   return (
-    <section className="journal-page">
-      {/* Page banner */}
-      <div className="journal-banner">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M7 4.5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-10a2 2 0 0 1 2-2Z" stroke="currentColor" strokeWidth="1.8" />
-          <path d="M8.5 8h7M8.5 12h7M8.5 16h4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-        </svg>
-        <h1 className="journal-banner-title">Nhật ký</h1>
-      </div>
-
-      {/* Toolbar */}
-      <div className="journal-toolbar">
-        <div className="journal-filters">
-          <select
-            className="work-control"
-            value={selectedYear}
-            onChange={(e) => {
-              setSelectedYear(e.target.value === 'all' ? 'all' : Number(e.target.value));
-            }}
-          >
-            <option value="all">Tất cả năm</option>
-            {years.map((year) => (
-              <option key={year} value={year}>
-                Năm {year}
-              </option>
-            ))}
-          </select>
-          <select
-            className="work-control"
-            value={selectedMonth}
-            onChange={(e) =>
-              setSelectedMonth(e.target.value === 'all' ? 'all' : Number(e.target.value))
-            }
-          >
-            <option value="all">Tất cả tháng</option>
-            {Array.from({ length: 12 }).map((_, i) => (
-              <option key={i} value={i}>
-                Tháng {i + 1}
-              </option>
-            ))}
-          </select>
+    <div className="biz-wrap">
+      <header className="biz-header biz-header-title-hide">
+        <div className="biz-title-group">
+          <h1>Nhật ký công việc</h1>
         </div>
+      </header>
 
-        <div className="journal-search">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16Z" />
-            <path d="M21 21l-4.2-4.2" />
-          </svg>
-          <input
-            type="search"
-            placeholder="Tìm kiếm..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            aria-label="Tìm kiếm nhật ký"
-          />
-        </div>
-      </div>
-
-      {/* Stats */}
-      <p className="journal-stats">
-        {loaded
-          ? `Tìm thấy ${filteredTasks.length} công việc hoàn thành · ${periodLabel}`
-          : 'Đang tải dữ liệu...'}
-      </p>
-
-      {/* Content */}
-      {!loaded ? (
-        <div className="journal-skeleton">
-          <div className="journal-skeleton-item" />
-          <div className="journal-skeleton-item" />
-          <div className="journal-skeleton-item" />
-        </div>
-      ) : filteredTasks.length === 0 ? (
-        <div className="journal-empty">
-          <div className="journal-empty-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2z" />
-            </svg>
+      <section className="biz-panel">
+        <div className="biz-panel-top">
+          <div className="biz-tabs" role="tablist">
+            <button type="button" className="biz-tab active">
+              Nhật ký hoàn thành ({filteredTasks.length})
+            </button>
+            <Link href="/admin/" className="biz-tab" style={{ textDecoration: 'none' }}>
+              Cập nhật công việc
+            </Link>
+            <Link href="/admin/templates/" className="biz-tab" style={{ textDecoration: 'none' }}>
+              Việc định kỳ
+            </Link>
+            <Link href="/admin/report/personal/" className="biz-tab" style={{ textDecoration: 'none' }}>
+              Báo cáo Cá nhân &rarr;
+            </Link>
           </div>
-          <h3 className="journal-empty-title">Không có nhật ký nào</h3>
+
+          <div className="biz-stat-strip" aria-label="Thống kê nhanh nhật ký">
+            <div className="biz-stat-pill">
+              <span>Tổng số:</span>
+              <strong>{loaded ? filteredTasks.length : '—'}</strong>
+            </div>
+            <div className="biz-stat-pill">
+              <span>Khẩn cấp:</span>
+              <strong style={{ color: '#b91c1c' }}>{loaded ? urgentCount : '—'}</strong>
+            </div>
+            <div className="biz-stat-pill">
+              <span>Thường:</span>
+              <strong style={{ color: '#21409a' }}>{loaded ? normalCount : '—'}</strong>
+            </div>
+            <div className="biz-stat-pill">
+              <span>Kỳ:</span>
+              <strong>{periodLabel}</strong>
+            </div>
+          </div>
         </div>
-      ) : (
-        <>
-          {/* Desktop Table View */}
-          <div className="journal-table-wrap">
-            <table className="journal-table">
-              <thead>
-                <tr>
-                  <th className="journal-col-date">Ngày hoàn thành</th>
-                  <th className="journal-col-title">Công việc</th>
-                  <th className="journal-col-desc">Mô tả</th>
-                  <th className="journal-col-priority">Ưu tiên</th>
-                  <th className="journal-col-collab">Phối hợp</th>
-                </tr>
-              </thead>
-              <tbody>
+
+        <div className="biz-panel-body">
+          <div className="biz-filters">
+            <select
+              className="biz-select"
+              value={selectedYear}
+              onChange={(e) => {
+                setSelectedYear(e.target.value === 'all' ? 'all' : Number(e.target.value));
+              }}
+              aria-label="Chọn năm"
+            >
+              <option value="all">Tất cả năm</option>
+              {years.map((year) => (
+                <option key={year} value={year}>
+                  Năm {year}
+                </option>
+              ))}
+            </select>
+            <select
+              className="biz-select"
+              value={selectedMonth}
+              onChange={(e) =>
+                setSelectedMonth(e.target.value === 'all' ? 'all' : Number(e.target.value))
+              }
+              aria-label="Chọn tháng"
+            >
+              <option value="all">Tất cả tháng</option>
+              {Array.from({ length: 12 }).map((_, i) => (
+                <option key={i} value={i}>
+                  Tháng {i + 1}
+                </option>
+              ))}
+            </select>
+
+            <input
+              type="search"
+              className="biz-input biz-search"
+              placeholder="Tìm tiêu đề, mô tả, người phối hợp..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              aria-label="Tìm kiếm nhật ký"
+            />
+          </div>
+
+          {!loaded ? (
+            <div className="journal-skeleton">
+              <div className="journal-skeleton-item" />
+              <div className="journal-skeleton-item" />
+              <div className="journal-skeleton-item" />
+            </div>
+          ) : filteredTasks.length === 0 ? (
+            <div className="journal-empty">
+              <div className="journal-empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2z" />
+                </svg>
+              </div>
+              <h3 className="journal-empty-title">Không có nhật ký nào trong {periodLabel.toLowerCase()}</h3>
+            </div>
+          ) : (
+            <>
+              <div className="biz-table-wrap journal-desktop-table">
+                <table className="biz-table journal-table">
+                  <thead>
+                    <tr>
+                      <th style={{ width: '21%' }}>Ngày hoàn thành</th>
+                      <th style={{ width: '27%' }}>Công việc</th>
+                      <th style={{ width: '30%' }}>Mô tả</th>
+                      <th style={{ width: '10%' }}>Ưu tiên</th>
+                      <th style={{ width: '12%' }}>Phối hợp</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredTasks.map((task, index) => (
+                      <tr key={task.id || `journal-${index}`}>
+                        <td className="journal-cell-date">
+                          <span className="journal-date-full">{formatDateFull(task.endDate || task.dueDate)}</span>
+                          <span className="journal-date-short">{formatDateShort(task.endDate || task.dueDate)}</span>
+                        </td>
+                        <td className="journal-cell-title">{task.title}</td>
+                        <td className="journal-cell-desc">{task.description || '—'}</td>
+                        <td>
+                          <span className={`biz-badge ${task.priority === 'Khẩn cấp' ? 'is-danger' : 'is-info'}`}>
+                            {task.priority || 'Thường'}
+                          </span>
+                        </td>
+                        <td className="journal-cell-collab">{task.collaborator || '—'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="biz-mobile-cards journal-mobile-list">
                 {filteredTasks.map((task, index) => (
-                  <tr key={task.id || `journal-${index}`}>
-                    <td className="journal-cell-date">
-                      <span className="journal-date-full">{formatDateFull(task.endDate || task.dueDate)}</span>
-                      <span className="journal-date-short">{formatDateShort(task.endDate || task.dueDate)}</span>
-                    </td>
-                    <td className="journal-cell-title">{task.title}</td>
-                    <td className="journal-cell-desc">{task.description || '-'}</td>
-                    <td className="journal-cell-priority">
-                      <span
-                        className={`journal-priority-chip ${task.priority === 'Khẩn cấp' ? 'urgent' : ''}`}
-                      >
+                  <article key={`mob-${task.id || index}`} className="biz-mcard">
+                    <div className="biz-mcard-top">
+                      <span className="journal-mobile-card-date">
+                        {formatDateFull(task.endDate || task.dueDate)}
+                      </span>
+                      <span className={`biz-badge ${task.priority === 'Khẩn cấp' ? 'is-danger' : 'is-info'}`}>
                         {task.priority || 'Thường'}
                       </span>
-                    </td>
-                    <td className="journal-cell-collab">{task.collaborator || '-'}</td>
-                  </tr>
+                    </div>
+                    <h4 className="biz-mcard-title">{task.title}</h4>
+                    {task.description && (
+                      <p className="journal-mobile-card-desc">{task.description}</p>
+                    )}
+                    {task.collaborator && (
+                      <div className="journal-mobile-card-collab">
+                        <span>Phối hợp: {task.collaborator}</span>
+                      </div>
+                    )}
+                  </article>
                 ))}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Mobile Card List View */}
-          <div className="journal-mobile-list">
-            {filteredTasks.map((task, index) => (
-              <article key={`mob-${task.id || index}`} className="journal-mobile-card">
-                <div className="journal-mobile-card-top">
-                  <span className="journal-mobile-card-date">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
-                      <line x1="16" y1="2" x2="16" y2="6"/>
-                      <line x1="8" y1="2" x2="8" y2="6"/>
-                      <line x1="3" y1="10" x2="21" y2="10"/>
-                    </svg>
-                    {formatDateFull(task.endDate || task.dueDate)}
-                  </span>
-                  {task.priority && (
-                    <span className={`journal-priority-chip ${task.priority === 'Khẩn cấp' ? 'urgent' : ''}`}>
-                      {task.priority}
-                    </span>
-                  )}
-                </div>
-                <h4 className="journal-mobile-card-title">{task.title}</h4>
-                {task.description && (
-                  <p className="journal-mobile-card-desc">{task.description}</p>
-                )}
-                {task.collaborator && (
-                  <div className="journal-mobile-card-collab">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-                      <circle cx="9" cy="7" r="4"/>
-                      <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-                      <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                    </svg>
-                    <span>Phối hợp: {task.collaborator}</span>
-                  </div>
-                )}
-              </article>
-            ))}
-          </div>
-        </>
-      )}
-    </section>
+              </div>
+            </>
+          )}
+        </div>
+      </section>
+    </div>
   );
 }

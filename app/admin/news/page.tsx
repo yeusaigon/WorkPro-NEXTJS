@@ -1,10 +1,14 @@
 'use client';
 
+import '../business/business.css';
 import './news.css';
 import Link from 'next/link';
-import { onAuthStateChanged } from 'firebase/auth';
-import { addDoc, collection, getDocs } from 'firebase/firestore';
+import { onAuthStateChanged, type User } from 'firebase/auth';
+import { addDoc, collection, doc, getDocs, writeBatch } from 'firebase/firestore';
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { isAuthorizedIccUser } from '@/lib/admin-auth-guard';
+import { sanitizePublicHttpUrl } from '@/lib/event-booking-constants';
 import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase';
 import { fetchLiveJsonData } from '@/lib/live-data-fetcher';
 
@@ -39,7 +43,8 @@ const PILLARS_LIST = [
 ];
 
 export default function NewsPage() {
-  const [user, setUser] = useState<any>(null);
+  const router = useRouter();
+  const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [allItems, setAllItems] = useState<IUHNewsItem[]>([]);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -80,13 +85,13 @@ export default function NewsPage() {
   /* ── 1. Auth & Load User ── */
   useEffect(() => {
     return onAuthStateChanged(auth, (u) => {
-      if (!u) {
-        window.location.href = '/';
+      if (!isAuthorizedIccUser(u)) {
+        router.replace('/');
         return;
       }
       setUser(u);
     });
-  }, [auth]);
+  }, [auth, router]);
 
   /* ── 2. Check existing tasks in Firebase to mark already added news ── */
   const checkExistingTasks = useCallback(
@@ -133,13 +138,18 @@ export default function NewsPage() {
   }, []);
 
   useEffect(() => {
-    loadNewsData(false);
+    const raf = requestAnimationFrame(() => {
+      void loadNewsData(false);
+    });
+    return () => cancelAnimationFrame(raf);
   }, [loadNewsData]);
 
   useEffect(() => {
-    if (user) {
-      checkExistingTasks(user.uid);
-    }
+    if (!user) return;
+    const raf = requestAnimationFrame(() => {
+      void checkExistingTasks(user.uid);
+    });
+    return () => cancelAnimationFrame(raf);
   }, [user, checkExistingTasks]);
 
   /* ── 4. Filter News by Month, Type, Pillar, Search ── */
@@ -265,7 +275,7 @@ export default function NewsPage() {
 
       setAddedTaskKeys((prev) => new Set([...prev, item.title.toLowerCase(), item.link.toLowerCase()]));
       showToast(`Đã đưa tin bài "${item.title.slice(0, 35)}..." vào Báo cáo tháng!`);
-    } catch (err: any) {
+    } catch (err) {
       console.error('Lỗi thêm tin bài:', err);
       showToast('Không thể nạp tin bài. Vui lòng thử lại!');
     } finally {
@@ -307,11 +317,13 @@ export default function NewsPage() {
     setIsBatchAdding(true);
     try {
       const tasksCol = collection(db, 'users', user.uid, 'tasks');
+      const nowIso = new Date().toISOString();
+      const batch = writeBatch(db);
       let count = 0;
 
       for (const item of selectedList) {
         if (!isItemAdded(item)) {
-          await addDoc(tasksCol, {
+          batch.set(doc(tasksCol), {
             title: item.title,
             category: 'tin_bai',
             priority: 'Quan trọng',
@@ -320,15 +332,20 @@ export default function NewsPage() {
             description: `Bài viết xuất bản trên Cổng thông tin IUH: ${item.link}${item.views ? ` (${item.views.toLocaleString('vi-VN')} lượt xem)` : ''}. Phân loại: ${item.type_label}. ${item.scenario_name ? `Kịch bản: ${item.scenario_name}` : ''}`.trim(),
             status: 'done',
             isRecurring: false,
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
+            createdAt: nowIso,
+            updatedAt: nowIso,
           });
           count++;
         }
       }
 
-      await checkExistingTasks(user.uid);
-      showToast(`Đã nạp thành công ${count} tin bài vào Báo cáo tháng!`);
+      if (count > 0) {
+        await batch.commit();
+        await checkExistingTasks(user.uid);
+        showToast(`Đã nạp thành công ${count} tin bài vào Báo cáo tháng!`);
+      } else {
+        showToast('Tất cả tin bài đã chọn đều đã có trong Báo cáo tháng.');
+      }
       setSelectedItemIds(new Set());
     } catch (err) {
       console.error('Lỗi nạp hàng loạt:', err);
@@ -365,352 +382,328 @@ export default function NewsPage() {
   };
 
   return (
-    <section className="news-container">
-      {/* Toast Notification */}
-      {toastMessage && (
-        <div className="news-toast">
-          {toastMessage}
-        </div>
-      )}
+    <div className="biz-wrap">
+      {toastMessage && <div className="biz-toast">{toastMessage}</div>}
 
-      {/* ─── 1. Header ─── */}
-      <header className="news-header">
-        <div className="news-header-title">
-          <h1>Tin tức và truyền thông</h1>
-        </div>
-
-        <div className="news-header-tools">
-          <Link
-            href="/admin/report/news/"
-            className="news-tool-btn"
-            title="Mở Trung tâm Báo cáo & Thống kê Website IUH"
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-              <polyline points="14 2 14 8 20 8" />
-              <line x1="16" y1="13" x2="8" y2="13" />
-              <line x1="16" y1="17" x2="8" y2="17" />
-            </svg>
-            <span>Báo cáo &amp; Thống kê</span>
-          </Link>
-
-          <button
-            type="button"
-            className="news-tool-btn news-tool-btn-primary"
-            onClick={() => loadNewsData(true)}
-            disabled={loading}
-            title="Tải lại dữ liệu tin tức mới nhất từ Website IUH"
-          >
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              style={{ animation: loading ? 'spin 1s linear infinite' : 'none' }}
-            >
-              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-              <path d="M3 3v5h5" />
-              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
-              <path d="M16 16h5v5" />
-            </svg>
-            <span>{loading ? 'Đang tải...' : 'Làm mới'}</span>
-          </button>
+      <header className="biz-header biz-header-title-hide">
+        <div className="biz-title-group">
+          <h1>Tin tức &amp; truyền thông</h1>
         </div>
       </header>
 
-      {/* ─── 2. Unified Control Bar ─── */}
-      <div className="news-control-bar">
-        <div className="news-control-left">
-          <select
-            className="news-select"
-            value={selectedMonth}
-            onChange={(e) => setSelectedMonth(Number(e.target.value))}
-            title="Chọn tháng"
-          >
-            {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
-              <option key={m} value={m}>
-                Tháng {m < 10 ? `0${m}` : m}
-              </option>
-            ))}
-          </select>
+      <section className="biz-panel">
+        <div className="biz-panel-top">
+          <div className="biz-tabs" role="tablist">
+            <button type="button" className="biz-tab active">
+              Tin bài Cổng IUH ({filteredItems.length})
+            </button>
+            <Link
+              href="/admin/report/news/"
+              className="biz-tab"
+              style={{ textDecoration: 'none' }}
+              title="Mở Trung tâm Báo cáo & Thống kê Website IUH"
+            >
+              Báo cáo &amp; Thống kê &rarr;
+            </Link>
+          </div>
 
-          <select
-            className="news-select"
-            value={selectedYear}
-            onChange={(e) => setSelectedYear(Number(e.target.value))}
-            title="Chọn năm"
-          >
-            {yearOptions.map((y) => (
-              <option key={y} value={y}>
-                {y}
-              </option>
-            ))}
-          </select>
-
-          <select
-            className="news-select news-select-pillar"
-            value={selectedPillar}
-            onChange={(e) => setSelectedPillar(e.target.value)}
-            title="Lọc theo Trụ cột chiến lược IUH"
-          >
-            {PILLARS_LIST.map((p) => (
-              <option key={p} value={p}>
-                {p}
-              </option>
-            ))}
-          </select>
-
-          <select
-            className="news-select news-select-sort"
-            value={sortBy}
-            onChange={(e: any) => setSortBy(e.target.value)}
-            title="Sắp xếp danh sách tin bài"
-          >
-            <option value="date_desc">Mới nhất</option>
-            <option value="date_asc">Cũ nhất</option>
-            <option value="views_desc">Xem nhiều nhất</option>
-            <option value="views_asc">Xem ít nhất</option>
-          </select>
-        </div>
-
-        <div className="news-control-right">
-          {/* Segmented Type Switcher */}
-          <div className="news-segmented">
+          <div className="biz-stat-strip" aria-label="Lọc nhanh chuyên mục">
             <button
               type="button"
-              className={`news-segmented-btn ${typeFilter === 'all' ? 'active' : ''}`}
+              className={`biz-stat-pill ${typeFilter === 'all' ? 'active' : ''}`}
               onClick={() => setTypeFilter('all')}
             >
-              Tất cả ({monthStats.total})
+              <span>Tất cả:</span>
+              <strong>{monthStats.total}</strong>
             </button>
             <button
               type="button"
-              className={`news-segmented-btn ${typeFilter === 'tin_tuc' ? 'active' : ''}`}
+              className={`biz-stat-pill ${typeFilter === 'tin_tuc' ? 'active' : ''}`}
               onClick={() => setTypeFilter('tin_tuc')}
             >
-              Tin tức ({monthStats.newsCount})
+              <span>Tin tức:</span>
+              <strong style={{ color: '#21409a' }}>{monthStats.newsCount}</strong>
             </button>
             <button
               type="button"
-              className={`news-segmented-btn ${typeFilter === 'thong_bao' ? 'active' : ''}`}
+              className={`biz-stat-pill ${typeFilter === 'thong_bao' ? 'active' : ''}`}
               onClick={() => setTypeFilter('thong_bao')}
             >
-              Thông báo ({monthStats.tbCount})
+              <span>Thông báo:</span>
+              <strong style={{ color: '#b45309' }}>{monthStats.tbCount}</strong>
             </button>
             <button
               type="button"
-              className={`news-segmented-btn ${typeFilter === 'nghien_cuu' ? 'active' : ''}`}
+              className={`biz-stat-pill ${typeFilter === 'nghien_cuu' ? 'active' : ''}`}
               onClick={() => setTypeFilter('nghien_cuu')}
             >
-              NCKH ({monthStats.ncCount})
+              <span>NCKH:</span>
+              <strong style={{ color: '#6d28d9' }}>{monthStats.ncCount}</strong>
             </button>
             <button
               type="button"
-              className={`news-segmented-btn ${typeFilter === 'hop_tac' ? 'active' : ''}`}
+              className={`biz-stat-pill ${typeFilter === 'hop_tac' ? 'active' : ''}`}
               onClick={() => setTypeFilter('hop_tac')}
             >
-              Hợp tác ({monthStats.htCount})
+              <span>Hợp tác:</span>
+              <strong style={{ color: '#15803d' }}>{monthStats.htCount}</strong>
+            </button>
+          </div>
+        </div>
+
+        <div className="biz-panel-body">
+          {/* Control & Filters Row matching Business / LED / Schedule */}
+          <div className="biz-filters">
+            <select
+              className="biz-select"
+              value={selectedMonth}
+              onChange={(e) => {
+                setSelectedMonth(Number(e.target.value));
+                setSelectedItemIds(new Set());
+              }}
+              title="Chọn tháng"
+            >
+              <option value={0}>Tất cả các tháng</option>
+              {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
+                <option key={m} value={m}>
+                  Tháng {m < 10 ? `0${m}` : m}
+                </option>
+              ))}
+            </select>
+
+            <select
+              className="biz-select"
+              value={selectedYear}
+              onChange={(e) => setSelectedYear(Number(e.target.value))}
+              title="Chọn năm"
+            >
+              {yearOptions.map((y) => (
+                <option key={y} value={y}>
+                  Năm {y}
+                </option>
+              ))}
+            </select>
+
+            <select
+              className="biz-select news-select-pillar"
+              value={selectedPillar}
+              onChange={(e) => setSelectedPillar(e.target.value)}
+              title="Lọc theo Trụ cột chiến lược IUH"
+            >
+              {PILLARS_LIST.map((p) => (
+                <option key={p} value={p}>
+                  {p}
+                </option>
+              ))}
+            </select>
+
+            <select
+              className="biz-select news-select-sort"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as 'date_desc' | 'date_asc' | 'views_desc' | 'views_asc')}
+              title="Sắp xếp danh sách tin bài"
+            >
+              <option value="date_desc">Mới nhất</option>
+              <option value="date_asc">Cũ nhất</option>
+              <option value="views_desc">Xem nhiều nhất</option>
+              <option value="views_asc">Xem ít nhất</option>
+            </select>
+
+            <input
+              type="search"
+              className="biz-input biz-search"
+              placeholder="Tìm tin bài, ngày đăng..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+
+            <button
+              type="button"
+              className="biz-btn biz-btn-primary"
+              onClick={() => loadNewsData(true)}
+              disabled={loading}
+              title="Tải lại dữ liệu tin tức mới nhất từ Website IUH"
+            >
+              {loading ? 'Đang tải...' : 'Làm mới tin bài'}
             </button>
           </div>
 
-          {/* Search Input */}
-          <input
-            type="search"
-            className="news-search-input"
-            placeholder="Tìm tin bài, ngày đăng..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-        </div>
-      </div>
+          {/* Metrics & Quick Report String Bar */}
+          <div className="biz-banner" style={{ marginBottom: 12 }}>
+            <div className="news-banner-info">
+              {monthStats.totalViews > 0 ? (
+                <span className="news-banner-views-pill">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  <b>{monthStats.totalViews.toLocaleString('vi-VN')}</b> lượt xem
+                  <span className="news-banner-avg">(TB: {monthStats.avgViews.toLocaleString('vi-VN')}/bài)</span>
+                </span>
+              ) : (
+                <span className="news-banner-avg">
+                  {monthStats.total} bài viết trong kỳ
+                </span>
+              )}
+              {monthStats.topItem && monthStats.topItem.views ? (
+                <span className="news-banner-top" title={monthStats.topItem.title}>
+                  Nổi bật: <b>{monthStats.topItem.title}</b> ({monthStats.topItem.views.toLocaleString('vi-VN')} lượt)
+                </span>
+              ) : null}
+            </div>
 
-      {/* ─── 3. Compact Metrics & Quick Actions Bar ─── */}
-      <div className="news-banner">
-        <div className="news-banner-info">
-          {monthStats.totalViews > 0 ? (
-            <span className="news-banner-views-pill">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-              </svg>
-              <b>{monthStats.totalViews.toLocaleString('vi-VN')}</b> lượt xem
-              <span className="news-banner-avg">(TB: {monthStats.avgViews.toLocaleString('vi-VN')}/bài)</span>
-            </span>
-          ) : (
-            <span className="news-banner-avg">
-              {monthStats.total} bài viết trong kỳ
-            </span>
-          )}
-          {monthStats.topItem && monthStats.topItem.views ? (
-            <span className="news-banner-top" title={monthStats.topItem.title}>
-              Nổi bật: <b>{monthStats.topItem.title}</b> ({monthStats.topItem.views.toLocaleString('vi-VN')} lượt)
-            </span>
-          ) : null}
-        </div>
-
-        <div className="news-banner-actions">
-          <label className="news-checkbox-inline">
-            <input
-              type="checkbox"
-              checked={includeViewsInReport}
-              onChange={(e) => setIncludeViewsInReport(e.target.checked)}
-            />
-            <span>Kèm lượt xem</span>
-          </label>
-          <button
-            type="button"
-            className="news-tool-btn"
-            onClick={handleCopyReportString}
-            title="Sao chép danh sách tin bài theo định dạng chuẩn Báo cáo tháng"
-          >
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-            </svg>
-            <span>Sao chép</span>
-          </button>
-
-          <button
-            type="button"
-            className="news-tool-btn"
-            onClick={handleOpenPreviewModal}
-            title="Xem trước nội dung chuỗi tin bài đưa vào Báo cáo"
-          >
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
-              <circle cx="12" cy="12" r="3" />
-            </svg>
-            <span>Xem trước</span>
-          </button>
-        </div>
-      </div>
-
-      {/* ─── 4. News Cards List ─── */}
-      {loading ? (
-        <div className="news-state-box">
-          Đang tải dữ liệu tin tức và thông báo từ Web IUH...
-        </div>
-      ) : filteredItems.length === 0 ? (
-        <div className="news-state-box">
-          Không tìm thấy bài viết nào trong Tháng {selectedMonth}/{selectedYear} phù hợp với bộ lọc hiện tại.
-        </div>
-      ) : (
-        <div className="news-cards-list">
-          <div className="news-list-selectbar">
-            <label className="news-checkbox-inline">
-              <input
-                type="checkbox"
-                checked={selectedItemIds.size > 0 && selectedItemIds.size === filteredItems.length}
-                onChange={(e) => handleSelectAll(e.target.checked)}
-              />
-              <span>Chọn tất cả ({filteredItems.length} bài)</span>
-            </label>
-            <span>
-              Đã chọn <b>{selectedItemIds.size}</b> bài viết
-            </span>
-          </div>
-
-          {filteredItems.map((item) => {
-            const isAdded = isItemAdded(item);
-            const isAdding = addingId === item.id;
-            const isSelected = selectedItemIds.has(item.id);
-
-            return (
-              <div key={item.id} className="news-card">
-                {/* Checkbox */}
+            <div className="news-banner-actions">
+              <label className="news-checkbox-inline">
                 <input
                   type="checkbox"
-                  className="news-card-checkbox"
-                  checked={isSelected}
-                  onChange={() => handleToggleSelect(item.id)}
-                  title="Chọn bài viết"
+                  checked={includeViewsInReport}
+                  onChange={(e) => setIncludeViewsInReport(e.target.checked)}
                 />
+                <span>Kèm lượt xem</span>
+              </label>
+              <button
+                type="button"
+                className="biz-btn"
+                onClick={handleCopyReportString}
+                title="Sao chép danh sách tin bài theo định dạng chuẩn Báo cáo tháng"
+              >
+                Sao chép chuỗi
+              </button>
+              <button
+                type="button"
+                className="biz-btn"
+                onClick={handleOpenPreviewModal}
+                title="Xem trước nội dung chuỗi tin bài đưa vào Báo cáo"
+              >
+                Xem trước
+              </button>
+            </div>
+          </div>
 
-                {/* Thumbnail */}
-                <div className="news-card-thumb-wrapper">
-                  <img
-                    src={item.thumbnail}
-                    alt={item.title}
-                    className="news-card-thumb"
-                    onError={(e: any) => {
-                      e.target.onerror = null;
-                      e.target.src = '/iuh-logo.svg';
-                    }}
+          {/* ─── 4. News Cards List ─── */}
+          {loading ? (
+            <div style={{ padding: 20, fontSize: 13, color: '#64748b', textAlign: 'center' }}>
+              Đang tải dữ liệu tin tức và thông báo từ Web IUH...
+            </div>
+          ) : filteredItems.length === 0 ? (
+            <div style={{ padding: 24, fontSize: 13, color: '#64748b', textAlign: 'center', border: '1px dashed #cbd5e1', borderRadius: 8 }}>
+              Không tìm thấy bài viết nào trong Tháng {selectedMonth}/{selectedYear} phù hợp với bộ lọc hiện tại.
+            </div>
+          ) : (
+            <div className="news-cards-list">
+              <div className="news-list-selectbar">
+                <label className="news-checkbox-inline">
+                  <input
+                    type="checkbox"
+                    checked={selectedItemIds.size > 0 && selectedItemIds.size === filteredItems.length}
+                    onChange={(e) => handleSelectAll(e.target.checked)}
                   />
-                </div>
-
-                {/* Content */}
-                <div className="news-card-content">
-                  <div className="news-card-meta">
-                    <span className="news-date-badge">{item.display_date}</span>
-                    <span className={`news-type-badge ${item.type}`}>
-                      {item.type_label}
-                    </span>
-                    {item.views !== undefined && (
-                      <span className="news-views-badge" title="Lượt xem trên Cổng thông tin IUH">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                          <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                        </svg>
-                        {item.views.toLocaleString('vi-VN')} lượt xem
-                      </span>
-                    )}
-                    {item.category && (
-                      <span className="news-pillar-badge">{item.category}</span>
-                    )}
-                  </div>
-
-                  <h3 className="news-card-title">
-                    <a href={item.link} target="_blank" rel="noopener noreferrer" title="Bấm để mở bài viết trên Website IUH">
-                      {item.title}
-                    </a>
-                  </h3>
-                </div>
-
-                {/* Action Buttons */}
-                <div className="news-card-actions">
-                  <a
-                    href={item.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="news-btn-open"
-                    title="Mở bài viết trên web IUH"
-                  >
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                      <polyline points="15 3 21 3 21 9" />
-                      <line x1="10" y1="14" x2="21" y2="3" />
-                    </svg>
-                  </a>
-
-                  {isAdded ? (
-                    <span className="news-badge-claimed">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M20 6 9 17l-5-5" />
-                      </svg>
-                      Đã vào báo cáo
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      className="news-btn-claim"
-                      disabled={isAdding}
-                      onClick={() => handleAddToTasks(item)}
-                      title="Nạp bài viết này vào danh sách công việc và Báo cáo tháng Mục I.1"
-                    >
-                      {isAdding ? 'Đang nạp...' : '+ Đưa vào Báo cáo'}
-                    </button>
-                  )}
-                </div>
+                  <span>Chọn tất cả ({filteredItems.length} bài)</span>
+                </label>
+                <span>
+                  Đã chọn <b>{selectedItemIds.size}</b> bài viết
+                </span>
               </div>
-            );
-          })}
+
+              {filteredItems.map((item, idx) => {
+                const isAdded = isItemAdded(item);
+                const isAdding = addingId === item.id;
+                const isSelected = selectedItemIds.has(item.id);
+
+                return (
+                  <div key={`${item.id}_${idx}`} className="news-card">
+                    {/* Checkbox */}
+                    <input
+                      type="checkbox"
+                      className="news-card-checkbox"
+                      checked={isSelected}
+                      onChange={() => handleToggleSelect(item.id)}
+                      title="Chọn bài viết"
+                    />
+
+                    {/* Thumbnail */}
+                    <div className="news-card-thumb-wrapper">
+                      <img
+                        src={item.thumbnail}
+                        alt={item.title}
+                        className="news-card-thumb"
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = '/iuh-logo.svg';
+                        }}
+                      />
+                    </div>
+
+                    {/* Content */}
+                    <div className="news-card-content">
+                      <div className="news-card-meta">
+                        <span className="news-date-badge">{item.display_date}</span>
+                        <span className={`news-type-badge ${item.type}`}>
+                          {item.type_label}
+                        </span>
+                        {item.views !== undefined && (
+                          <span className="news-views-badge" title="Lượt xem trên Cổng thông tin IUH">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                              <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                            {item.views.toLocaleString('vi-VN')} lượt xem
+                          </span>
+                        )}
+                        {item.category && (
+                          <span className="news-pillar-badge">{item.category}</span>
+                        )}
+                      </div>
+
+                      <h3 className="news-card-title">
+                        <a href={sanitizePublicHttpUrl(item.link) || '#'} target="_blank" rel="noopener noreferrer" title="Bấm để mở bài viết trên Website IUH">
+                          {item.title}
+                        </a>
+                      </h3>
+                    </div>
+
+                    {/* Action Buttons */}
+                    <div className="news-card-actions">
+                      <a
+                        href={sanitizePublicHttpUrl(item.link) || '#'}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="news-btn-open"
+                        title="Mở bài viết trên web IUH"
+                      >
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                          <polyline points="15 3 21 3 21 9" />
+                          <line x1="10" y1="14" x2="21" y2="3" />
+                        </svg>
+                      </a>
+
+                      {isAdded ? (
+                        <span className="news-badge-claimed">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M20 6 9 17l-5-5" />
+                          </svg>
+                          Đã vào báo cáo
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          className="news-btn-claim"
+                          disabled={isAdding}
+                          onClick={() => handleAddToTasks(item)}
+                          title="Nạp bài viết này vào danh sách công việc và Báo cáo tháng Mục I.1"
+                        >
+                          {isAdding ? 'Đang nạp...' : '+ Đưa vào Báo cáo'}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
-      )}
+      </section>
 
       {/* ─── 5. Floating Batch Action Bar (When items are selected) ─── */}
       {selectedItemIds.size > 0 && (
@@ -759,26 +752,25 @@ export default function NewsPage() {
 
       {/* ─── 6. Preview Modal ─── */}
       {openPreviewModal && (
-        <div className="news-modal-overlay" onClick={() => setOpenPreviewModal(false)}>
-          <div className="news-modal-card" onClick={(e) => e.stopPropagation()}>
-            <div className="news-modal-header">
+        <div className="biz-modal-backdrop" onClick={() => setOpenPreviewModal(false)}>
+          <div className="biz-modal" style={{ maxWidth: 720 }} onClick={(e) => e.stopPropagation()}>
+            <div className="biz-modal-head">
               <h3>Xem trước chuỗi Tin bài (Đưa vào Báo cáo tháng Mục I.1)</h3>
               <button
                 type="button"
-                className="news-tool-btn"
-                style={{ minHeight: 28, padding: '0 8px' }}
+                className="biz-btn"
                 onClick={() => setOpenPreviewModal(false)}
               >
                 Đóng
               </button>
             </div>
 
-            <div className="news-modal-body">
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8, flexWrap: 'wrap', gap: 6 }}>
+            <div className="biz-modal-body">
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 }}>
                 <p style={{ margin: 0, fontSize: 13, color: '#475569' }}>
                   Đoạn văn này sẽ được đưa vào Mục I.1 của Báo cáo tháng:
                 </p>
-                <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12.5, color: '#0369a1', fontWeight: 600, cursor: 'pointer' }}>
+                <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12.5, color: '#21409a', fontWeight: 600, cursor: 'pointer' }}>
                   <input
                     type="checkbox"
                     checked={includeViewsInReport}
@@ -789,7 +781,7 @@ export default function NewsPage() {
                       const targetList = selectedList.length > 0 ? selectedList : filteredItems;
                       setPreviewText(buildReportString(targetList, checked));
                     }}
-                    style={{ width: 14, height: 14, accentColor: '#0284c7' }}
+                    style={{ width: 14, height: 14, accentColor: '#21409a' }}
                   />
                   Đính kèm số lượt xem
                 </label>
@@ -802,10 +794,10 @@ export default function NewsPage() {
               />
             </div>
 
-            <div className="news-modal-footer">
+            <div className="biz-modal-foot">
               <button
                 type="button"
-                className="news-tool-btn"
+                className="biz-btn"
                 onClick={() => {
                   navigator.clipboard.writeText(previewText);
                   showToast('Đã sao chép vào bộ nhớ tạm!');
@@ -816,18 +808,18 @@ export default function NewsPage() {
 
               <button
                 type="button"
-                className="news-tool-btn news-tool-btn-primary"
+                className="biz-btn biz-btn-primary"
                 onClick={() => {
                   setOpenPreviewModal(false);
-                  window.location.href = '/admin/report/news/';
+                  router.push('/admin/report/news/');
                 }}
               >
-                Đến trang Lập Báo cáo tháng
+                Đến trang Báo cáo Website &rarr;
               </button>
             </div>
           </div>
         </div>
       )}
-    </section>
+    </div>
   );
 }

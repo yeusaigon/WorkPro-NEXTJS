@@ -1,8 +1,10 @@
 "use client";
 
 import "../report.css";
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { addDoc, collection, getDocs } from "firebase/firestore";
+import { collection, doc, getDocs, query, where, writeBatch } from "firebase/firestore";
+import { sanitizePublicHttpUrl } from "@/lib/event-booking-constants";
 import { getFirebaseDb } from "@/lib/firebase";
 import NewsComparisonView from "./NewsComparisonView";
 import NewsDirectorReportView from "./NewsDirectorReportView";
@@ -249,8 +251,21 @@ export default function NewsWebsiteReport({
     let count = 0;
     try {
       const tasksCol = collection(db, "users", user.uid, "tasks");
+      const existingSnap = await getDocs(query(tasksCol, where("status", "in", ["done", "completed"])));
+      const existingKeys = new Set(
+        existingSnap.docs.map((d) => {
+          const data = d.data();
+          return `${String(data.endDate || "").slice(0, 10)}::${String(data.title || "").trim().toLowerCase()}`;
+        })
+      );
+
+      const nowIso = new Date().toISOString();
+      const batch = writeBatch(db);
       for (const item of selectedList) {
-        await addDoc(tasksCol, {
+        const dupKey = `${String(item.date || "").slice(0, 10)}::${item.title.trim().toLowerCase()}`;
+        if (existingKeys.has(dupKey)) continue;
+        existingKeys.add(dupKey);
+        batch.set(doc(tasksCol), {
           title: item.title,
           category: "tin_bai",
           priority: "Quan trọng",
@@ -261,12 +276,17 @@ export default function NewsWebsiteReport({
           description: `Bài viết xuất bản trên Cổng thông tin IUH: ${item.link}${item.views !== undefined ? ` (${item.views.toLocaleString("vi-VN")} lượt xem)` : ""}. Phân loại: ${item.type_label}. ${item.scenario_name ? `Kịch bản: ${item.scenario_name}` : ""}`.trim(),
           status: "done",
           isRecurring: false,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
+          createdAt: nowIso,
+          updatedAt: nowIso,
         });
         count++;
       }
-      showToast(`Đã nạp thành công ${count} tin bài vào Báo cáo tháng Mục I.1!`, "success");
+      if (count > 0) {
+        await batch.commit();
+        showToast(`Đã nạp ${count} tin bài mới vào Báo cáo tháng (bỏ qua ${selectedList.length - count} tin đã có).`, "success");
+      } else {
+        showToast("Tất cả tin bài đã chọn đều đã có trong Báo cáo tháng.", "info");
+      }
     } catch (err) {
       console.error("Lỗi nạp tin bài:", err);
       showToast("Không thể nạp vào Báo cáo tháng.", "error");
@@ -280,6 +300,9 @@ export default function NewsWebsiteReport({
       {/* ── Sub Navigation Bar (Tabs & Action Buttons) ── */}
       <div className="rp-sub-nav">
         <div className="rp-sub-tabs">
+          <Link href="/admin/news/" className="rp-btn-action" style={{ textDecoration: "none", marginRight: 6 }}>
+            &larr; Tin tức &amp; Truyền thông
+          </Link>
           <button
             type="button"
             className={`rp-sub-tab ${activeTab === "list" ? "active" : ""}`}
@@ -601,7 +624,7 @@ export default function NewsWebsiteReport({
                           </td>
                           <td style={{ textAlign: "center" }}>
                             <a
-                              href={item.link}
+                              href={sanitizePublicHttpUrl(item.link) || "#"}
                               target="_blank"
                               rel="noreferrer"
                               className="rp-link-btn"

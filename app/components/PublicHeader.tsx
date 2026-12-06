@@ -6,7 +6,12 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import { getFirebaseAuth } from '@/lib/firebase';
-import { isAuthorizedIccUser } from '@/lib/admin-auth-guard';
+import { isAuthorizedIccUser, isSuperAdminUser } from '@/lib/admin-auth-guard';
+import {
+  DEFAULT_SITE_PORTAL_CONFIG,
+  subscribeSitePortalConfig,
+  type SitePortalConfig,
+} from '@/lib/site-config-service';
 import TopBarFlashNews from './TopBarFlashNews';
 
 type IconKey =
@@ -167,6 +172,7 @@ export default function PublicHeader() {
     return 'su-kien';
   });
   const [user, setUser] = useState<User | null>(null);
+  const [portalConfig, setPortalConfig] = useState<SitePortalConfig>(DEFAULT_SITE_PORTAL_CONFIG);
   const navRef = useRef<HTMLElement>(null);
   const openTimerRef = useRef<number | null>(null);
   const closeTimerRef = useRef<number | null>(null);
@@ -187,6 +193,10 @@ export default function PublicHeader() {
     return onAuthStateChanged(auth, (u) => {
       setUser(isAuthorizedIccUser(u) ? u : null);
     });
+  }, []);
+
+  useEffect(() => {
+    return subscribeSitePortalConfig(setPortalConfig);
   }, []);
 
   useEffect(() => {
@@ -251,6 +261,7 @@ export default function PublicHeader() {
   const staffName = user
     ? user.displayName?.trim() || user.email?.split('@')[0] || 'Cán bộ ICC'
     : null;
+  const isSuperAdmin = isSuperAdminUser(user);
 
   const handleLogout = async () => {
     setOpenDesktopGroup(null);
@@ -258,7 +269,7 @@ export default function PublicHeader() {
     await signOut(getFirebaseAuth());
   };
 
-  const megaGroups: MegaGroup[] = [
+  const rawMegaGroups: MegaGroup[] = [
     {
       id: 'su-kien',
       label: 'Mặt bằng sự kiện',
@@ -347,6 +358,16 @@ export default function PublicHeader() {
               icon: 'briefcase',
               accent: true,
             },
+            ...(isSuperAdmin
+              ? [
+                  {
+                    label: 'Quản trị hệ thống',
+                    desc: 'Phân hệ Super Admin',
+                    href: '/system-admin/',
+                    icon: 'shield' as const,
+                  },
+                ]
+              : []),
             {
               label: 'Đăng xuất',
               desc: staffName ? `Thoát tài khoản ${staffName}` : 'Kết thúc phiên làm việc',
@@ -383,6 +404,12 @@ export default function PublicHeader() {
     },
   ];
 
+  const megaGroups = rawMegaGroups.filter((g) => {
+    if (g.id === 'su-kien' && !portalConfig.general.enableEventMenu) return false;
+    if (g.id === 'led' && !portalConfig.general.enableLedMenu) return false;
+    return true;
+  });
+
   const isGroupActive = (groupId: string) => {
     if (groupId === 'su-kien') {
       return currentPath === '/su-kien' || currentPath.startsWith('/su-kien/');
@@ -391,7 +418,11 @@ export default function PublicHeader() {
       return currentPath === '/led-nha-h' || currentPath.startsWith('/led-nha-h/');
     }
     if (groupId === 'nghiep-vu') {
-      return currentPath.startsWith('/gate-icc') || currentPath.startsWith('/admin');
+      return (
+        currentPath.startsWith('/gate-icc') ||
+        currentPath.startsWith('/admin') ||
+        currentPath.startsWith('/system-admin')
+      );
     }
     return false;
   };
@@ -471,9 +502,50 @@ export default function PublicHeader() {
     );
   };
 
+  const notice = portalConfig.general;
+  const noticeStyles =
+    notice.portalNoticeLevel === 'danger'
+      ? { bg: '#fef2f2', border: '#fecaca', text: '#991b1b' }
+      : notice.portalNoticeLevel === 'warn'
+        ? { bg: '#fffbeb', border: '#fde68a', text: '#92400e' }
+        : { bg: '#eff6ff', border: '#bfdbfe', text: '#1e3a8a' };
+
   return (
     <>
-      <TopBarFlashNews accountName={staffName} accountEmail={user?.email || null} />
+      <TopBarFlashNews
+        accountName={staffName}
+        accountEmail={user?.email || null}
+        isSuperAdmin={isSuperAdmin}
+      />
+      {notice.portalNoticeEnabled && notice.portalNoticeText.trim() && (
+        <div
+          role="status"
+          style={{
+            background: noticeStyles.bg,
+            borderBottom: `1px solid ${noticeStyles.border}`,
+            color: noticeStyles.text,
+            fontSize: 13,
+            fontWeight: 600,
+            padding: '8px 16px',
+            textAlign: 'center',
+          }}
+        >
+          <span>{notice.portalNoticeText}</span>
+          {notice.portalNoticeLink && (
+            <Link
+              href={notice.portalNoticeLink}
+              style={{
+                marginLeft: 10,
+                textDecoration: 'underline',
+                fontWeight: 700,
+                color: 'inherit',
+              }}
+            >
+              {notice.portalNoticeLinkLabel || 'Xem chi tiết'} &rarr;
+            </Link>
+          )}
+        </div>
+      )}
       <header className="iuh-site-header">
         <div className="iuh-site-header-inner">
         <Link href="/" className="iuh-logo-link" aria-label="Về trang chủ Trạm Truyền thông ICC" title="Về Trang chủ">

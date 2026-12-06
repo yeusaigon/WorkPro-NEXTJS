@@ -130,9 +130,8 @@
 
 .rp-btn-customize:hover {
   background: var(--primary-bg);
-  border-color: rgba(37, 99, 235, 0.3);
+  border-color: rgba(37, 99, 235, 0.35);
   color: var(--primary-dark);
-  transform: translateY(-1px);
 }
 
 .rp-customize-badge {
@@ -262,25 +261,19 @@
   gap: 7px;
   height: 34px;
   padding: 0 14px;
-  border: none;
+  border: 1px solid #1e3a8a;
   border-radius: 6px;
-  background: var(--primary);
+  background: #1e3a8a;
   color: #fff;
   font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
-  transition: all var(--duration-fast) ease;
+  transition: background 0.14s ease, border-color 0.14s ease;
 }
 
 .rp-btn-print-toolbar:hover {
-  background: var(--primary-dark);
-  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
-  transform: translateY(-1px);
-}
-
-.rp-btn-print-toolbar:active {
-  transform: translateY(0);
+  background: #1d4ed8;
+  border-color: #1d4ed8;
 }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -533,9 +526,9 @@
 }
 
 .rp-banner-icc {
-  background: linear-gradient(135deg, #eff6ff 0%, #e0e7ff 100%);
-  border: 1px solid #bfdbfe;
-  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
   padding: 14px;
   display: flex;
   flex-direction: column;
@@ -544,8 +537,8 @@
 
 .rp-banner-title {
   font-size: 13px;
-  font-weight: 800;
-  color: #1e3a8a;
+  font-weight: 700;
+  color: #0f172a;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -553,7 +546,7 @@
 
 .rp-banner-desc {
   font-size: 12px;
-  color: #3b82f6;
+  color: #475569;
   line-height: 1.45;
   margin: 0;
 }
@@ -564,22 +557,20 @@
   justify-content: center;
   gap: 8px;
   width: 100%;
-  padding: 10px 16px;
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  padding: 9px 14px;
+  background: #1e3a8a;
   color: #ffffff;
-  border: none;
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 800;
+  border: 1px solid #1e3a8a;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
-  transition: all var(--duration-fast) ease;
+  transition: background 0.14s ease, border-color 0.14s ease;
 }
 
 .rp-btn-preset-primary:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
-  background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+  background: #1d4ed8;
+  border-color: #1d4ed8;
 }
 
 .rp-btn-secondary {
@@ -587,10 +578,10 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 8px 12px;
+  padding: 7px 12px;
   background: #ffffff;
-  border: 1px solid rgba(148, 163, 184, 0.3);
-  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
   color: #334155;
   font-size: 12.5px;
   font-weight: 700;
@@ -1565,7 +1556,6 @@
 .rp-btn-docx-toolbar:hover {
   background: #dbeafe;
   border-color: #2563eb;
-  transform: translateY(-1px);
 }
 
 .rp-icc-narrative {
@@ -1644,69 +1634,8 @@
 }
 
 /* ══════════════════════════════════════════════════════════════════════
-   REPORT HUB & SUB-MODULES EXTENSIONS (ICC REPORT MODULE)
+   REPORT SUB-MODULE COMMON SHELL & TOAST
    ══════════════════════════════════════════════════════════════════════ */
-
-.rp-hub-bar {
-  display: flex;
-  align-items: center;
-  padding: 8px 16px;
-  background: #ffffff;
-  border-bottom: 1px solid #e2e8f0;
-  border-top-left-radius: 11px;
-  border-top-right-radius: 11px;
-  position: sticky;
-  top: 0;
-  z-index: 25;
-}
-
-.rp-hub-nav {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  background: #f1f5f9;
-  padding: 3px;
-  border-radius: 8px;
-  border: 1px solid #e2e8f0;
-  flex-wrap: wrap;
-}
-
-.rp-hub-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: 6px;
-  border: none;
-  background: transparent;
-  color: #64748b;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  white-space: nowrap;
-  text-decoration: none;
-}
-
-.rp-hub-tab:hover {
-  color: #0f172a;
-  background: rgba(255, 255, 255, 0.65);
-}
-
-.rp-hub-tab.active {
-  background: #ffffff;
-  color: #1e3a8a;
-  font-weight: 700;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-}
-
-.rp-hub-tab.active svg {
-  stroke: #1e3a8a;
-}
-
-.rp-hub-label-short {
-  display: none;
-}
 
 /* Global Toast Notification */
 .rp-toast {
@@ -1719,11 +1648,10 @@
   color: #ffffff;
   font-size: 13px;
   font-weight: 600;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
   display: flex;
   align-items: center;
   gap: 8px;
-  animation: page-enter 0.2s ease-out;
 }
 
 .rp-toast-success { background: #059669; }
@@ -1840,26 +1768,26 @@
 }
 
 .rp-btn-docx {
-  background: #1e3a8a;
-  border-color: #1e3a8a;
+  background: #21409a;
+  border-color: #21409a;
   color: #ffffff;
 }
 
 .rp-btn-docx:hover:not(:disabled) {
-  background: #1d4ed8;
-  border-color: #1d4ed8;
+  background: #162c6e;
+  border-color: #162c6e;
   color: #ffffff;
 }
 
 .rp-btn-push {
-  background: #0284c7;
-  border-color: #0284c7;
+  background: #21409a;
+  border-color: #21409a;
   color: #ffffff;
 }
 
 .rp-btn-push:hover:not(:disabled) {
-  background: #0369a1;
-  border-color: #0369a1;
+  background: #162c6e;
+  border-color: #162c6e;
   color: #ffffff;
 }
 
@@ -1913,7 +1841,7 @@
 
 .rp-sub-tab.active {
   background: #ffffff;
-  color: #1e3a8a;
+  color: #21409a;
   border-color: #cbd5e1;
   font-weight: 700;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
@@ -1929,8 +1857,8 @@
 }
 
 .rp-sub-tab.active .rp-sub-tab-badge {
-  background: #dbeafe;
-  color: #1d4ed8;
+  background: #eff6ff;
+  color: #21409a;
 }
 
 .rp-filter-pills {
@@ -1958,8 +1886,8 @@
 }
 
 .rp-filter-pill.active {
-  background: #1e3a8a;
-  border-color: #1e3a8a;
+  background: #21409a;
+  border-color: #21409a;
   color: #ffffff;
 }
 
@@ -2025,13 +1953,13 @@
 }
 
 .rp-btn-sm.rp-btn-primary {
-  background: #1e3a8a;
-  border-color: #1e3a8a;
+  background: #21409a;
+  border-color: #21409a;
   color: #fff;
 }
 
 .rp-btn-sm.rp-btn-primary:hover:not(:disabled) {
-  background: #1d4ed8;
+  background: #162c6e;
 }
 
 /* Tables */
@@ -2308,18 +2236,24 @@
 /* KPI Cards in Overview */
 .rp-kpi-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.rp-kpi-grid.rp-kpi-grid-3col {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 @media (max-width: 1024px) {
-  .rp-kpi-grid {
-    grid-template-columns: repeat(2, 1fr);
+  .rp-kpi-grid,
+  .rp-kpi-grid.rp-kpi-grid-3col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 640px) {
-  .rp-kpi-grid {
+  .rp-kpi-grid,
+  .rp-kpi-grid.rp-kpi-grid-3col {
     grid-template-columns: 1fr;
   }
 }
@@ -2328,19 +2262,17 @@
   background: #ffffff;
   border-radius: 8px;
   border: 1px solid #e2e8f0;
-  padding: 16px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  padding: 14px 16px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
 }
 
 .rp-kpi-card:hover {
-  transform: translateY(-2px);
-  border-color: #cbd5e1;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+  border-color: #21409a;
+  background: #f8fbff;
 }
 
 .rp-kpi-header {
@@ -4116,5 +4048,11 @@
     width: 100%;
     padding: 0;
   }
+}
+
+/* Standalone report container without transition bounce */
+.rp-root-static {
+  animation: none;
+  background: #f8fafc;
 }
 

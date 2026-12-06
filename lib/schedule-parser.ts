@@ -309,6 +309,7 @@ export function parseScheduleCSV(csvText: string, gid = DEFAULT_GID): {
 
   const dayRegex = /^(Thứ\s*[2-7]|CN|Chủ\s*nhật)\s+(\d{1,2})\s*[-/]\s*(\d{1,2})/i;
   const baseYear = startDate ? parseInt(startDate.slice(0, 4), 10) : new Date().getFullYear();
+  const baseMonth = startDate ? parseInt(startDate.slice(5, 7), 10) : 0;
 
   for (let r = headerIdx + 1; r < rows.length; r++) {
     const row = rows[r];
@@ -321,7 +322,8 @@ export function parseScheduleCSV(csvText: string, gid = DEFAULT_GID): {
         currentWeekday = rawWd.includes('cn') || rawWd.includes('chủ') ? 'Chủ nhật' : m[1].replace(/\s+/g, ' ');
         const d = parseInt(m[2], 10);
         const mon = parseInt(m[3], 10);
-        currentDayStr = `${baseYear}-${String(mon).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const rowYear = baseMonth === 12 && mon === 1 ? baseYear + 1 : baseMonth === 1 && mon === 12 ? baseYear - 1 : baseYear;
+        currentDayStr = `${rowYear}-${String(mon).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
       }
     }
 

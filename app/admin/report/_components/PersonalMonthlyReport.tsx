@@ -1,6 +1,7 @@
 "use client";
 
 import "../report.css";
+import Link from "next/link";
 import { onAuthStateChanged } from "firebase/auth";
 import {
   collection,
@@ -223,7 +224,6 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
   const [drawerTab, setDrawerTab] = useState<"content" | "info" | "signer" | "suggest">("content");
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
   const [panelOpen, setPanelOpen] = useState(false);
-  const [guideModalOpen, setGuideModalOpen] = useState(false);
   const [internalToast, setInternalToast] = useState<{ message: string; type: "success" | "error" | "warning" | "info" } | null>(null);
   const toastTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -340,7 +340,9 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
       setLoading(true);
       const tasksCol = collection(db, "users", user.uid, "tasks");
       const snap = await getDocs(tasksCol);
-      const tasks: TaskItem[] = snap.docs.map((d) => ({ ...d.data(), id: d.id } as TaskItem));
+      const tasks: TaskItem[] = snap.docs
+        .map((d) => ({ ...d.data(), id: d.id } as TaskItem & { deletedAt?: unknown }))
+        .filter((t) => !t.deletedAt);
       setAllTasks(tasks);
 
       const monthTasks = tasks.filter((t) => {
@@ -1636,6 +1638,14 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
       {/* ═══ TOP TOOLBAR ═══ */}
       <header className="rp-toolbar">
         <div className="rp-toolbar-left">
+          <Link
+            href="/admin/"
+            className="rp-btn-action-toolbar"
+            style={{ textDecoration: "none" }}
+            title="Quay lại trang Cập nhật công việc cá nhân"
+          >
+            &larr; Công việc
+          </Link>
           {/* Customize Drawer Toggle Button */}
           <button
             className="rp-btn-customize"
@@ -1652,19 +1662,19 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
             </span>
           </button>
 
-          {/* Quick Guide Button */}
-          <button
+          {/* Quick Guide Link to Unified Admin FAQ Help Center */}
+          <Link
+            href="/admin/help/?topic=personal_report"
             className="rp-btn-icon-toolbar rp-btn-guide"
-            onClick={() => setGuideModalOpen(true)}
-            type="button"
-            title="Xem hướng dẫn nhanh quy trình lập báo cáo chuẩn ICC"
+            style={{ textDecoration: "none", display: "inline-flex", alignItems: "center", justifyContent: "center" }}
+            title="Mở Trung tâm Trợ giúp & FAQ quy trình lập báo cáo ICC"
           >
             <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
               <circle cx="12" cy="12" r="10" />
               <path strokeLinecap="round" d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3" />
               <line x1="12" y1="17" x2="12.01" y2="17" strokeWidth="3" strokeLinecap="round" />
             </svg>
-          </button>
+          </Link>
 
           {/* Undo Button */}
           <button
@@ -2022,13 +2032,13 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
               <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
                 <div className="rp-banner-icc">
                   <div className="rp-banner-title">
-                    <svg width="18" height="18" fill="currentColor" viewBox="0 0 20 20">
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clipRule="evenodd" />
                     </svg>
-                    <span>Khung chuẩn ICC (1-Click)</span>
+                    <span>Khung chuẩn ICC</span>
                   </div>
                   <p className="rp-banner-desc">
-                    Tự động phân loại 100+ từ khóa công việc vào 5 nhóm chuyên môn chuẩn ICC, tự động dọn dẹp các nhóm rác và tự động gộp các lịch trình dài ngày.
+                    Phân loại công việc vào 5 nhóm chuẩn ICC và gộp sự kiện nhiều ngày liên tiếp.
                   </p>
                   <button className="rp-btn-preset-primary" onClick={applyICCPresets} type="button">
                     Áp dụng khung chuẩn ICC
@@ -2749,102 +2759,6 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
         </div>
       )}
 
-      {/* ═══ MODAL HƯỚNG DẪN NHANH QUY TRÌNH BÁO CÁO CHUẨN ICC ═══ */}
-      {guideModalOpen && (
-        <div
-          className="rp-panel-overlay rp-panel-open"
-          style={{ zIndex: 10001, display: "flex", alignItems: "center", justifyContent: "center", padding: "16px" }}
-          onClick={() => setGuideModalOpen(false)}
-        >
-          <div
-            style={{
-              background: "#ffffff",
-              borderRadius: "8px",
-              maxWidth: "640px",
-              width: "100%",
-              boxShadow: "0 10px 30px rgba(15, 23, 42, 0.18)",
-              overflow: "hidden",
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "16px 22px",
-                borderBottom: "1px solid #e2e8f0",
-                background: "#f8fafc",
-              }}
-            >
-              <h3 style={{ margin: 0, fontSize: "16px", fontWeight: "800", color: "#0f172a" }}>
-                Hướng dẫn nhanh Lập Báo cáo Tháng ICC (30 giây)
-              </h3>
-              <button
-                className="rp-panel-close-btn"
-                onClick={() => setGuideModalOpen(false)}
-                type="button"
-              >
-                ×
-              </button>
-            </div>
-
-            <div style={{ padding: "20px 22px", display: "flex", flexDirection: "column", gap: "16px", fontSize: "13.5px", color: "#334155", lineHeight: "1.6" }}>
-              <div style={{ display: "flex", gap: "12px", alignItems: "flex-start" }}>
-                <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "24px", height: "24px", borderRadius: "50%", background: "#dbeafe", color: "#1d4ed8", fontWeight: "800", flexShrink: 0 }}>
-                  1
-                </span>
-                <div>
-                  <strong style={{ color: "#0f172a" }}>Đồng bộ dữ liệu lịch cả tháng</strong>
-                  <p style={{ margin: "2px 0 0", color: "#64748b" }}>
-                    Mở trang Lịch công tác trường, dùng Tiện ích Extension chọn tháng và bấm <i>"Đẩy sang ICC WorkFlow"</i>. Dữ liệu sẽ tự động nạp vào hệ thống.
-                  </p>
-                </div>
-              </div>
-
-              <div style={{ display: "flex", gap: "12px", alignItems: "flex-start" }}>
-                <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "24px", height: "24px", borderRadius: "50%", background: "#dbeafe", color: "#1d4ed8", fontWeight: "800", flexShrink: 0 }}>
-                  2
-                </span>
-                <div>
-                  <strong style={{ color: "#0f172a" }}>Áp dụng Khung chuẩn ICC (1-Click)</strong>
-                  <p style={{ margin: "2px 0 0", color: "#64748b" }}>
-                    Bấm nút <i>"Tùy chỉnh"</i> trên thanh công cụ &rarr; Bấm <i>"Áp dụng khung chuẩn ICC"</i>. Hệ thống sẽ tự động quét 100+ từ khóa xếp vào 5 nhóm chuẩn và tự gom các sự kiện nhiều ngày liên tiếp.
-                  </p>
-                </div>
-              </div>
-
-              <div style={{ display: "flex", gap: "12px", alignItems: "flex-start" }}>
-                <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "24px", height: "24px", borderRadius: "50%", background: "#dbeafe", color: "#1d4ed8", fontWeight: "800", flexShrink: 0 }}>
-                  3
-                </span>
-                <div>
-                  <strong style={{ color: "#0f172a" }}>Kế hoạch tháng tới & Xuất văn bản</strong>
-                  <p style={{ margin: "2px 0 0", color: "#64748b" }}>
-                    Chuyển sang tab <i>"Kế hoạch & Đề xuất"</i> (Mục II) gõ các đầu việc dự kiến (hoặc bấm <i>Gợi ý chuẩn ICC</i>) &rarr; Bấm <strong>Xuất Word (.docx)</strong> hoặc <strong>In / PDF</strong> để hoàn thành.
-                  </p>
-                </div>
-              </div>
-
-              <div style={{ background: "#f1f5f9", padding: "12px 14px", borderRadius: "6px", fontSize: "12.5px", color: "#475569" }}>
-                <strong>Lưu ý in ấn:</strong> Nếu trình duyệt chặn cửa sổ In, hãy bấm vào biểu tượng Pop-up trên thanh địa chỉ URL để cho phép mở cửa sổ in A4.
-              </div>
-            </div>
-
-            <div style={{ padding: "12px 22px", borderTop: "1px solid #e2e8f0", background: "#f8fafc", textAlign: "right" }}>
-              <button
-                className="rp-btn-preset-primary"
-                style={{ width: "auto", padding: "8px 18px" }}
-                onClick={() => setGuideModalOpen(false)}
-                type="button"
-              >
-                Đã hiểu
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* ═══ MODAL LỊCH SỬ PHIÊN BẢN (24 GIỜ QUA) ═══ */}
       {historyModalOpen && (
         <div
@@ -2881,7 +2795,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
                   Lịch sử Phiên bản Báo cáo Tháng (24h qua)
                 </h3>
                 <p style={{ margin: "2px 0 0", fontSize: "12px", color: "#64748b" }}>
-                  Tự động lưu các mốc làm việc để bạn hoàn tác hoặc khôi phục khi lỡ tay nạp nhầm nội dung từ phân hệ khác.
+                  Lưu các mốc chỉnh sửa gần đây để hoàn tác khi cần.
                 </p>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>

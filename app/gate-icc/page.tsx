@@ -9,6 +9,12 @@ import {
 } from 'firebase/auth';
 import { getFirebaseAuth } from '@/lib/firebase';
 import { isAuthorizedIccUser } from '@/lib/admin-auth-guard';
+import {
+  fetchMyStaffProfile,
+  normalizeStaffEmail,
+  sendStaffPasswordReset,
+  stampStaffLogin,
+} from '@/lib/staff-management-service';
 import IccGateShell, {
   IconArrowRight,
   IconEye,
@@ -26,6 +32,10 @@ export default function IccGateLoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [resetOpen, setResetOpen] = useState(false);
+  const [resetEmail, setResetEmail] = useState('');
+  const [sendingReset, setSendingReset] = useState(false);
+  const [resetNotice, setResetNotice] = useState('');
 
   useEffect(() => {
     const auth = getFirebaseAuth();
@@ -36,7 +46,17 @@ export default function IccGateLoginPage() {
       }
 
       if (isAuthorizedIccUser(user)) {
-        router.replace('/admin/');
+        const staffState = await fetchMyStaffProfile(user).catch(() => ({
+          profile: null,
+          disabled: false,
+        }));
+        if (staffState.disabled) {
+          await signOut(auth);
+          setErrorMsg('Tài khoản này đã bị Quản trị viên ICC tạm khóa.');
+          setCheckingSession(false);
+          return;
+        }
+        router.replace('/admin/dashboard/');
         return;
       }
 
@@ -69,12 +89,44 @@ export default function IccGateLoginPage() {
         setErrorMsg('Tài khoản chưa được cấp quyền vào khu vực điều hành ICC.');
         return;
       }
-      router.replace('/admin/');
+      const staffState = await fetchMyStaffProfile(credential.user).catch(() => ({
+        profile: null,
+        disabled: false,
+      }));
+      if (staffState.disabled) {
+        await signOut(auth);
+        setErrorMsg('Tài khoản này đã bị Quản trị viên ICC tạm khóa. Vui lòng liên hệ đầu mối quản trị.');
+        return;
+      }
+      void stampStaffLogin(credential.user);
+      router.replace('/admin/dashboard/');
     } catch (err: unknown) {
       const msg = mapFirebaseAuthError(extractFirebaseErrorCode(err));
       if (msg) setErrorMsg(msg);
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleForgotPassword = async () => {
+    const targetEmail = normalizeStaffEmail(resetEmail || email);
+    if (!targetEmail || !targetEmail.includes('@')) {
+      setErrorMsg('Vui lòng nhập địa chỉ email hoten@iuh.edu.vn để nhận liên kết đặt lại mật khẩu.');
+      return;
+    }
+    setSendingReset(true);
+    setErrorMsg('');
+    setResetNotice('');
+    try {
+      await sendStaffPasswordReset(targetEmail);
+      setResetNotice(
+        `Đã gửi email đặt lại mật khẩu tới ${targetEmail} (nếu tài khoản tồn tại trong hệ thống).`
+      );
+    } catch (err: unknown) {
+      const msg = mapFirebaseAuthError(extractFirebaseErrorCode(err));
+      if (msg) setErrorMsg(msg);
+    } finally {
+      setSendingReset(false);
     }
   };
 
@@ -141,8 +193,79 @@ export default function IccGateLoginPage() {
         </button>
       </form>
 
+      <div style={{ marginTop: 12, textAlign: 'center' }}>
+        <button
+          type="button"
+          onClick={() => {
+            setResetOpen((v) => !v);
+            setResetNotice('');
+            if (!resetEmail && email) setResetEmail(email);
+          }}
+          style={{
+            background: 'none',
+            border: 0,
+            padding: 0,
+            color: '#21409a',
+            fontSize: 12.5,
+            fontWeight: 600,
+            cursor: 'pointer',
+            textDecoration: 'underline',
+          }}
+        >
+          {resetOpen ? 'Ẩn khôi phục mật khẩu' : 'Quên mật khẩu? Gửi liên kết đặt lại qua email'}
+        </button>
+      </div>
+
+      {resetOpen && (
+        <div
+          style={{
+            marginTop: 10,
+            padding: 12,
+            borderRadius: 8,
+            background: '#f8fafc',
+            border: '1px solid #cbd5e1',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 8,
+          }}
+        >
+          <label htmlFor="icc-reset-email" style={{ fontSize: 12, fontWeight: 700, color: '#334155' }}>
+            Nhập email tài khoản (@iuh.edu.vn)
+          </label>
+          <input
+            id="icc-reset-email"
+            type="email"
+            placeholder="hoten@iuh.edu.vn"
+            value={resetEmail}
+            onChange={(e) => setResetEmail(e.target.value)}
+            style={{
+              width: '100%',
+              padding: '8px 10px',
+              borderRadius: 6,
+              border: '1px solid #cbd5e1',
+              fontSize: 13,
+              background: '#ffffff',
+            }}
+          />
+          <button
+            type="button"
+            onClick={handleForgotPassword}
+            disabled={sendingReset}
+            className="gate-submit-btn"
+            style={{ minHeight: 36, fontSize: 13 }}
+          >
+            <span>{sendingReset ? 'Đang gửi email...' : 'Gửi email đặt lại mật khẩu'}</span>
+          </button>
+          {resetNotice && (
+            <p style={{ margin: 0, fontSize: 12, color: '#047857', lineHeight: 1.45 }}>
+              {resetNotice}
+            </p>
+          )}
+        </div>
+      )}
+
       <p className="gate-footnote">
-        Tài khoản do Quản trị viên ICC cấp phát nội bộ.
+        Tài khoản do Quản trị viên ICC cấp phát nội bộ. Sau khi đăng nhập có thể tự đổi mật khẩu.
       </p>
     </IccGateShell>
   );

@@ -15,6 +15,11 @@ import {
   type LedBookingStatus,
 } from '@/lib/led-booking-constants';
 import { subscribeLedPublicSlots, type LedPublicSlotRecord } from '@/lib/led-booking-service';
+import {
+  DEFAULT_SITE_PORTAL_CONFIG,
+  subscribeSitePortalConfig,
+  type SitePortalConfig,
+} from '@/lib/site-config-service';
 import { formatDisplayDate, getTodayIso } from '@/lib/event-booking-constants';
 
 type LedTab = 'specs' | 'schedule';
@@ -80,6 +85,7 @@ function LedPageContent() {
   const todayIso = getTodayIso();
 
   const [activeTab, setActiveTab] = useState<LedTab>(resolveLedTab(initialTabParam));
+  const [portalConfig, setPortalConfig] = useState<SitePortalConfig>(DEFAULT_SITE_PORTAL_CONFIG);
   const [slots, setSlots] = useState<LedPublicSlotRecord[]>([]);
   const [slotsLoading, setSlotsLoading] = useState(true);
   const [fileCheck, setFileCheck] = useState<FileCheckResult | null>(null);
@@ -106,7 +112,8 @@ function LedPageContent() {
   }, [initialTabParam, router]);
 
   useEffect(() => {
-    return subscribeLedPublicSlots(
+    const unsubCfg = subscribeSitePortalConfig(setPortalConfig);
+    const unsubSlots = subscribeLedPublicSlots(
       (items) => {
         setSlots(items);
         setSlotsLoading(false);
@@ -115,6 +122,10 @@ function LedPageContent() {
         setSlotsLoading(false);
       }
     );
+    return () => {
+      unsubCfg();
+      unsubSlots();
+    };
   }, []);
 
   const upcomingSlots = useMemo(
@@ -395,19 +406,19 @@ function LedPageContent() {
                         <div className="led-spec-row">
                           <span className="led-spec-key">Kích thước tổng</span>
                           <span className="led-spec-val">
-                            {LED_NHA_H_SPECS.combinedNotationVideo}
+                            {portalConfig.ledPortal.combinedSpecLabel || LED_NHA_H_SPECS.combinedNotationVideo}
                           </span>
                         </div>
                         <div className="led-spec-row">
                           <span className="led-spec-key">Định dạng Video</span>
                           <span className="led-spec-val">
-                            {LED_NHA_H_SPECS.recommendedFormats.videoContainer}
+                            {portalConfig.ledPortal.videoFormatHint || LED_NHA_H_SPECS.recommendedFormats.videoContainer}
                           </span>
                         </div>
                         <div className="led-spec-row">
                           <span className="led-spec-key">Định dạng Ảnh</span>
                           <span className="led-spec-val">
-                            {LED_NHA_H_SPECS.recommendedFormats.imageFormat}
+                            {portalConfig.ledPortal.imageFormatHint || LED_NHA_H_SPECS.recommendedFormats.imageFormat}
                           </span>
                         </div>
                         <div className="led-spec-row">

@@ -472,6 +472,18 @@ export const ACTIVE_LOCKING_STATUSES: EventBookingStatus[] = [
   'approved',
 ];
 
+/** Chỉ hiển thị công khai ra bảng lịch / trang chủ khi hồ sơ đã duyệt hoặc là lịch trường / nghỉ lễ. */
+export function isPubliclyVisibleSlot(rec: {
+  status: EventBookingStatus;
+  isHolidayBlock?: boolean;
+}): boolean {
+  return (
+    Boolean(rec.isHolidayBlock) ||
+    rec.status === 'approved' ||
+    rec.status === 'completed'
+  );
+}
+
 export const DEFAULT_EVENT_NOTIFICATION_CONFIG: EventNotificationConfig = {
   enabled: false,
   provider: 'emailjs',

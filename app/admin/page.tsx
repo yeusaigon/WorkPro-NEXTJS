@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+import './business/business.css';
 import './dashboard/dashboard.css';
 import { onAuthStateChanged } from 'firebase/auth';
 import {
@@ -14,6 +16,7 @@ import {
 } from 'firebase/firestore';
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase';
+import { isAuthorizedIccUser } from '@/lib/admin-auth-guard';
 import { ICC_CATEGORIES, detectICCCategory, getICCCategoryShortLabel, getICCSectionTitle, mergeMultiDayEvents, normalizeICCCategory } from '@/lib/icc';
 
 type Task = {
@@ -69,6 +72,64 @@ const priorityOrder: Record<string, number> = {
   'Khẩn cấp': 2,
   'Quan trọng': 1,
   Thường: 0,
+};
+
+const normalizeScheduleText = (text = '') =>
+  text
+    .toLowerCase()
+    .replace(/^(chụp hình|chụp ảnh|tin bài|viết bài):\s*/i, '')
+    .replace(/\s+/g, ' ')
+    .replace(/[.,;:\-]+$/g, '')
+    .trim();
+
+const parseEventDateRange = (ev: any): { start: string; end: string } => {
+  if (ev?.startDate && ev?.endDate) {
+    return {
+      start: String(ev.startDate).slice(0, 10),
+      end: String(ev.endDate).slice(0, 10),
+    };
+  }
+  if (ev?.date && typeof ev.date === 'string') {
+    const toIso = (part: string) => {
+      if (!part.includes('/')) return '';
+      const [d, m, y] = part.trim().split('/');
+      return `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+    };
+    if (ev.date.includes(' - ')) {
+      const [d1, d2] = ev.date.split(' - ');
+      const s = toIso(d1);
+      const e = toIso(d2) || s;
+      if (s) return { start: s, end: e };
+    } else if (ev.date.includes('/')) {
+      const iso = toIso(ev.date);
+      if (iso) return { start: iso, end: iso };
+    }
+  }
+  const today = toLocalDateKey();
+  return { start: today, end: today };
+};
+
+const findMatchingExistingTask = (ev: any, existingTasks: Task[]): Task | null => {
+  const normEv = normalizeScheduleText(ev?.title || '');
+  if (!normEv) return null;
+  const evRange = parseEventDateRange(ev);
+
+  for (const t of existingTasks) {
+    if (normalizeScheduleText(t.title || '') !== normEv) continue;
+    const tEnd = (t.endDate || '').slice(0, 10);
+    const tStart = (t.startDate || tEnd).slice(0, 10);
+    if (!tEnd && !tStart) return t;
+    if (
+      tEnd === evRange.end ||
+      tEnd === evRange.start ||
+      tStart === evRange.start ||
+      tStart === evRange.end ||
+      (tStart && tEnd && evRange.start <= tEnd && evRange.end >= tStart)
+    ) {
+      return t;
+    }
+  }
+  return null;
 };
 
 const CATEGORY_BADGE_STYLES: Record<string, { bg: string; text: string; border: string }> = {
@@ -162,7 +223,10 @@ const formatDateLabel = (value?: string) => {
 export default function AdminPage() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterMonth, setFilterMonth] = useState('');
+  const [filterMonth, setFilterMonth] = useState(() => {
+    const today = new Date();
+    return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+  });
   const [filterCategory, setFilterCategory] = useState('');
   const [sortBy, setSortBy] = useState('priority_desc');
   const [activeFilter, setActiveFilter] = useState<'doing' | 'overdue' | 'completed'>('doing');
@@ -185,6 +249,9 @@ export default function AdminPage() {
   const [pasteFilterCategory, setPasteFilterCategory] = useState<string>('ALL');
   const [pasteSearchQuery, setPasteSearchQuery] = useState<string>('');
   const [importStatus, setImportStatus] = useState<'completed' | 'doing'>('completed');
+  const [extImportMeta, setExtImportMeta] = useState<{ skippedByExtension?: number; totalScanned?: number } | null>(null);
+  const [autoSkipDuplicates, setAutoSkipDuplicates] = useState(true);
+  const [hideDuplicates, setHideDuplicates] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const showToast = (msg: string) => {
@@ -212,63 +279,76 @@ export default function AdminPage() {
   }, [open, deleteId]);
 
   useEffect(() => {
-    const today = new Date();
-    setFilterMonth(`${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`);
-
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       const action = params.get('action');
       const id = params.get('id');
       const date = params.get('date');
-      if (action || id || date) {
-        setRouteState({
-          action: action || undefined,
-          id: id || undefined,
-          date: date || undefined,
-        });
-      }
 
       // Handle import_icc payload or paste trigger (hỗ trợ cả URL Search Query, URL Hash và window.name để tránh lỗi HTTP 431)
       let rawImport = params.get('import_icc');
-      if (!rawImport && typeof window !== 'undefined') {
-        // Kiểm tra trong URL Hash (#import_icc=... hoặc #import_data=...)
+      if (!rawImport) {
         if (window.location.hash) {
           const hashClean = window.location.hash.replace(/^#/, '');
           const hashParams = new URLSearchParams(hashClean);
           rawImport = hashParams.get('import_icc') || hashParams.get('import_data');
         }
-        // Kiểm tra thêm trong window.name nếu có truyền
         if (!rawImport && window.name && window.name.startsWith('ICC_IMPORT:')) {
           rawImport = window.name.replace('ICC_IMPORT:', '');
-          window.name = ''; // Reset sau khi đọc
+          window.name = '';
         }
       }
-
       const openPaste = params.get('paste');
-      if (rawImport) {
-        try {
-          const parsed = JSON.parse(decodeURIComponent(rawImport));
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            const merged = mergeMultiDayEvents(parsed);
-            setParsedEvents(
-              merged.map((e) => ({
-                ...e,
-                checked: true,
-                category: normalizeICCCategory(e.category, e.title),
-              }))
-            );
-            setPasteModalOpen(true);
-            showToast(`Đã nhận ${merged.length} sự kiện từ Lịch ICC Online (Đã tự động gom các sự kiện dài ngày)!`);
-          }
-          // Dọn sạch URL, xóa query và hash để bảo mật và giữ URL gọn đẹp
-          window.history.replaceState(null, '', window.location.pathname);
-        } catch (e) {
-          console.error('Lỗi đọc dữ liệu import_icc:', e);
+
+      queueMicrotask(() => {
+        if (action || id || date) {
+          setRouteState({
+            action: action || undefined,
+            id: id || undefined,
+            date: date || undefined,
+          });
         }
-      } else if (openPaste === '1' || openPaste === 'true') {
-        setPasteModalOpen(true);
-        window.history.replaceState(null, '', window.location.pathname);
-      }
+
+        if (rawImport) {
+          try {
+            const parsed = JSON.parse(decodeURIComponent(rawImport));
+            const rawList = Array.isArray(parsed)
+              ? parsed
+              : Array.isArray(parsed?.events)
+              ? parsed.events
+              : [];
+            if (!Array.isArray(parsed) && parsed && typeof parsed === 'object') {
+              setExtImportMeta({
+                skippedByExtension: typeof parsed.skippedByExtension === 'number' ? parsed.skippedByExtension : 0,
+                totalScanned: typeof parsed.totalScanned === 'number' ? parsed.totalScanned : rawList.length,
+              });
+            } else {
+              setExtImportMeta(null);
+            }
+
+            if (rawList.length > 0) {
+              const merged = mergeMultiDayEvents(rawList);
+              setParsedEvents(
+                merged.map((e) => ({
+                  ...e,
+                  category: normalizeICCCategory(e.category, e.title),
+                }))
+              );
+              setAutoSkipDuplicates(true);
+              setPasteModalOpen(true);
+              showToast(
+                `Đã nhận ${merged.length} sự kiện từ Lịch ICC Online (hệ thống tự động đối soát tránh trùng lặp).`
+              );
+            }
+            window.history.replaceState(null, '', window.location.pathname);
+          } catch (e) {
+            console.error('Lỗi đọc dữ liệu import_icc:', e);
+          }
+        } else if (openPaste === '1' || openPaste === 'true') {
+          setPasteModalOpen(true);
+          window.history.replaceState(null, '', window.location.pathname);
+        }
+      });
     }
 
     let offTasks: (() => void) | undefined;
@@ -276,66 +356,73 @@ export default function AdminPage() {
     const offAuth = onAuthStateChanged(auth, (user) => {
       offTasks?.();
 
-      if (!user) {
-        window.location.href = '/';
+      if (!isAuthorizedIccUser(user) || !user) {
+        if (!user) window.location.href = '/';
         return;
       }
 
       const tasksCol = collection(db, 'users', user.uid, 'tasks');
       const q = query(tasksCol);
-      offTasks = onSnapshot(q, async (snapshot) => {
-        try {
-          const currentDocs = snapshot.docs;
-          const currentDocIds = new Set(currentDocs.map((d) => d.id));
+      offTasks = onSnapshot(
+        q,
+        async (snapshot) => {
+          try {
+            const currentDocs = snapshot.docs;
+            const currentDocIds = new Set(currentDocs.map((d) => d.id));
 
-          // Clean cache of removed tasks
-          for (const cachedId of subtasksCacheRef.current.keys()) {
-            if (!currentDocIds.has(cachedId)) {
-              subtasksCacheRef.current.delete(cachedId);
-            }
-          }
-
-          // Check which docs were added or modified in this snapshot
-          const changes = snapshot.docChanges();
-          const modifiedOrAddedIds = new Set(
-            changes
-              .filter((c) => c.type === 'added' || c.type === 'modified')
-              .map((c) => c.doc.id)
-          );
-
-          const loadedTasks = await Promise.all(
-            currentDocs.map(async (item) => {
-              const task = { ...(item.data() as Task), id: item.id };
-              // Use cached subtasks if unmodified and already in cache
-              if (subtasksCacheRef.current.has(item.id) && !modifiedOrAddedIds.has(item.id)) {
-                task.subtasks = subtasksCacheRef.current.get(item.id);
-              } else {
-                const subtasksCol = collection(db, 'users', user.uid, 'tasks', item.id, 'subtasks');
-                const subtasksSnap = await getDocs(subtasksCol);
-                const fetchedSubtasks = subtasksSnap.docs.map((sub) => ({ ...(sub.data() as any), id: sub.id }));
-                subtasksCacheRef.current.set(item.id, fetchedSubtasks);
-                task.subtasks = fetchedSubtasks;
-              }
-              return task;
-            }),
-          );
-
-          if (!cancelled) {
-            const taskMap = new Map<string, Task>();
-            for (const item of loadedTasks) {
-              if (item.id) {
-                taskMap.set(item.id, item);
+            // Clean cache of removed tasks
+            for (const cachedId of subtasksCacheRef.current.keys()) {
+              if (!currentDocIds.has(cachedId)) {
+                subtasksCacheRef.current.delete(cachedId);
               }
             }
-            const uniqueTasks = Array.from(taskMap.values());
-            setTasks(uniqueTasks.filter((task) => !task.isRecurring || task.endDate));
-            setLoaded(true);
+
+            // Check which docs were added or modified in this snapshot
+            const changes = snapshot.docChanges();
+            const modifiedOrAddedIds = new Set(
+              changes
+                .filter((c) => c.type === 'added' || c.type === 'modified')
+                .map((c) => c.doc.id)
+            );
+
+            const loadedTasks = await Promise.all(
+              currentDocs.map(async (item) => {
+                const task = { ...(item.data() as Task), id: item.id };
+                // Use cached subtasks if unmodified and already in cache
+                if (subtasksCacheRef.current.has(item.id) && !modifiedOrAddedIds.has(item.id)) {
+                  task.subtasks = subtasksCacheRef.current.get(item.id);
+                } else {
+                  const subtasksCol = collection(db, 'users', user.uid, 'tasks', item.id, 'subtasks');
+                  const subtasksSnap = await getDocs(subtasksCol);
+                  const fetchedSubtasks = subtasksSnap.docs.map((sub) => ({ ...(sub.data() as any), id: sub.id }));
+                  subtasksCacheRef.current.set(item.id, fetchedSubtasks);
+                  task.subtasks = fetchedSubtasks;
+                }
+                return task;
+              }),
+            );
+
+            if (!cancelled) {
+              const taskMap = new Map<string, Task>();
+              for (const item of loadedTasks) {
+                if (item.id) {
+                  taskMap.set(item.id, item);
+                }
+              }
+              const uniqueTasks = Array.from(taskMap.values());
+              setTasks(uniqueTasks.filter((task) => !task.isRecurring || task.endDate));
+              setLoaded(true);
+            }
+          } catch (err) {
+            console.error('[AdminPage] Error loading tasks:', err);
+            if (!cancelled) setLoaded(true);
           }
-        } catch (err) {
-          console.error('[AdminPage] Error loading tasks:', err);
+        },
+        (err) => {
+          console.warn('[AdminPage] Snapshot listener error:', err.code || err.message);
           if (!cancelled) setLoaded(true);
         }
-      });
+      );
     });
 
     return () => {
@@ -348,26 +435,44 @@ export default function AdminPage() {
   // Handle URL route actions once, then clear to prevent loop resets
   useEffect(() => {
     if (routeState.action === 'new') {
-      setEditingId(null);
-      setForm({ ...emptyForm, endDate: routeState.date || toLocalDateKey() });
-      setSubtasks([]);
-      setSubtaskInput('');
-      setFormError(null);
-      setOpen(true);
-      setRouteState({});
-      if (typeof window !== 'undefined') {
-        window.history.replaceState(null, '', window.location.pathname);
-      }
+      queueMicrotask(() => {
+        setEditingId(null);
+        setForm({ ...emptyForm, endDate: routeState.date || toLocalDateKey() });
+        setSubtasks([]);
+        setSubtaskInput('');
+        setFormError(null);
+        setOpen(true);
+        setRouteState({});
+        if (typeof window !== 'undefined') {
+          window.history.replaceState(null, '', window.location.pathname);
+        }
+      });
     }
 
     if (routeState.action === 'edit' && tasks.length > 0) {
       const task = tasks.find((item) => item.id === routeState.id);
       if (task) {
-        openForm(task);
-        setRouteState({});
-        if (typeof window !== 'undefined') {
-          window.history.replaceState(null, '', window.location.pathname);
-        }
+        queueMicrotask(() => {
+          setFormError(null);
+          setEditingId(task.id);
+          setForm({
+            title: task.title || '',
+            category: task.category || '',
+            priority: task.priority || 'Thường',
+            endDate: task.endDate || '',
+            description: task.description || '',
+            location: task.location || '',
+            collaborator: task.collaborator || '',
+            isRecurring: !!task.isRecurring,
+          });
+          setSubtasks(task.subtasks?.filter(Boolean).map((item) => ({ title: item.title, isCompleted: !!item.isCompleted })) || []);
+          setSubtaskInput('');
+          setOpen(true);
+          setRouteState({});
+          if (typeof window !== 'undefined') {
+            window.history.replaceState(null, '', window.location.pathname);
+          }
+        });
       }
     }
   }, [routeState, tasks]);
@@ -414,7 +519,7 @@ export default function AdminPage() {
     });
 
     return list;
-  }, [tasks, filterMonth, activeFilter, deferredSearchTerm, sortBy]);
+  }, [tasks, filterMonth, filterCategory, activeFilter, deferredSearchTerm, sortBy]);
 
   const counts = useMemo(() => {
     const todayKey = toLocalDateKey();
@@ -520,12 +625,23 @@ export default function AdminPage() {
     }
   };
 
+  const duplicateMatches = useMemo(
+    () => parsedEvents.map((ev) => findMatchingExistingTask(ev, tasks)),
+    [parsedEvents, tasks]
+  );
+
+  const isEventChecked = (ev: any, idx: number): boolean => {
+    if (typeof ev?.manualChecked === 'boolean') return ev.manualChecked;
+    if (autoSkipDuplicates && duplicateMatches[idx]) return false;
+    return ev?.checked !== false;
+  };
+
   const handleConfirmImport = async () => {
     const user = auth.currentUser;
     if (!user) return;
-    const selected = parsedEvents.filter((e) => e.checked);
+    const selected = parsedEvents.filter((ev, idx) => isEventChecked(ev, idx));
     if (!selected.length) {
-      showToast('Vui lòng chọn ít nhất 1 công việc để nhập.');
+      showToast('Vui lòng chọn ít nhất 1 công việc mới để nhập.');
       return;
     }
 
@@ -583,6 +699,8 @@ export default function AdminPage() {
       setPasteModalOpen(false);
       setParsedEvents([]);
       setPasteInputText('');
+      setExtImportMeta(null);
+      setHideDuplicates(false);
 
       if (importStatus === 'completed') {
         setActiveFilter('completed');
@@ -740,241 +858,243 @@ export default function AdminPage() {
   };
 
   return (
-    <section className="admin-page">
-      {/* Tab bar */}
-      <div className="work-tabs" aria-label="Trạng thái công việc">
-        {[
-          { key: 'doing', label: 'Đang làm', count: counts.doing },
-          { key: 'overdue', label: 'Quá hạn', count: counts.overdue },
-          { key: 'completed', label: 'Hoàn thành', count: counts.completed },
-        ].map((item) => (
-          <button
-            key={item.key}
-            type="button"
-            aria-pressed={activeFilter === item.key}
-            className={`work-tab ${activeFilter === item.key ? 'active' : ''}`}
-            onClick={() => setActiveFilter(item.key as typeof activeFilter)}
-          >
-            <span className="work-tab-label">{item.label}</span>
-            <span className="work-tab-count">{item.count}</span>
-          </button>
-        ))}
-      </div>
+    <div className="biz-wrap">
+      {toastMessage && <div className="biz-toast">{toastMessage}</div>}
 
-      {/* Filter bar */}
-      <div className="work-toolbar">
-        <div className="work-search" aria-label="Tìm kiếm công việc">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16Z" />
-            <path d="M21 21l-4.2-4.2" />
-          </svg>
-          <input
-            type="search"
-            placeholder="Tìm kiếm công việc..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            aria-label="Tìm kiếm công việc"
-          />
+      <header className="biz-header biz-header-title-hide">
+        <div className="biz-title-group">
+          <h1>Cập nhật công việc</h1>
         </div>
+      </header>
 
-        <div className="work-toolbar-filters">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 4, flex: 1, minWidth: 0 }}>
-            <input
-              className="work-control"
-              type="month"
-              value={filterMonth}
-              onChange={(e) => setFilterMonth(e.target.value)}
-              aria-label="Lọc theo tháng"
-              title="Lọc theo tháng (xóa để xem tất cả)"
-              style={{ width: '100%' }}
-            />
-            {filterMonth && (
+      <section className="biz-panel">
+        <div className="biz-panel-top">
+          <div className="biz-tabs" role="tablist" aria-label="Trạng thái công việc">
+            {[
+              { key: 'doing', label: 'Đang làm', count: counts.doing },
+              { key: 'overdue', label: 'Quá hạn', count: counts.overdue },
+              { key: 'completed', label: 'Hoàn thành', count: counts.completed },
+            ].map((item) => (
               <button
+                key={item.key}
                 type="button"
-                className="work-control"
-                style={{ padding: '0 10px', minWidth: 'auto', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
-                onClick={() => setFilterMonth('')}
-                title="Xem tất cả các tháng"
-                aria-label="Xem tất cả các tháng"
+                aria-pressed={activeFilter === item.key}
+                className={`biz-tab ${activeFilter === item.key ? 'active' : ''}`}
+                onClick={() => setActiveFilter(item.key as typeof activeFilter)}
               >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M18 6 6 18M6 6l12 12" />
-                </svg>
+                {item.label} ({item.count})
               </button>
-            )}
+            ))}
+            <Link href="/admin/journal/" className="biz-tab" style={{ textDecoration: 'none' }}>
+              Nhật ký
+            </Link>
+            <Link href="/admin/templates/" className="biz-tab" style={{ textDecoration: 'none' }}>
+              Việc định kỳ
+            </Link>
+            <Link href="/admin/report/personal/" className="biz-tab" style={{ textDecoration: 'none' }}>
+              Báo cáo Cá nhân &rarr;
+            </Link>
           </div>
 
-          <select
-            className="work-control"
-            value={filterCategory}
-            onChange={(e) => setFilterCategory(e.target.value)}
-            aria-label="Lọc theo nhóm ICC"
-            title="Lọc theo nhóm công việc chuẩn ICC"
-            style={{ flex: 1, minWidth: 0 }}
-          >
-            <option value="">Tất cả nhóm việc ICC</option>
-            {ICC_CATEGORIES.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.shortLabel}
-              </option>
-            ))}
-          </select>
-
-          <select
-            className="work-control"
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value)}
-            aria-label="Sắp xếp công việc"
-            style={{ flex: 1, minWidth: 0 }}
-          >
-            <option value="priority_desc">Ưu tiên cao nhất</option>
-            <option value="date_asc">Hạn chót gần nhất</option>
-            <option value="name_asc">Tên A-Z</option>
-          </select>
+          <div className="biz-stat-strip" aria-label="Thống kê cá nhân">
+            <div className="biz-stat-pill">
+              <span>Tổng việc:</span>
+              <strong>{stats.total}</strong>
+            </div>
+            <div className="biz-stat-pill">
+              <span>Hôm nay:</span>
+              <strong style={{ color: '#21409a' }}>{stats.today}</strong>
+            </div>
+            <div className="biz-stat-pill">
+              <span>Tuần này xong:</span>
+              <strong style={{ color: '#15803d' }}>{stats.doneWeek}</strong>
+            </div>
+            <div className="biz-stat-pill">
+              <span>Tỷ lệ:</span>
+              <strong>{stats.completionRate}%</strong>
+            </div>
+          </div>
         </div>
 
-        <button
-          type="button"
-          className="work-paste-btn"
-          onClick={() => {
-            setPasteInputText('');
-            setParsedEvents([]);
-            setPasteModalOpen(true);
-          }}
-          title="Dán lịch công tác bôi đen từ ICC Online (Ctrl+V)"
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
-            <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
-          </svg>
-          <span>Dán lịch ICC</span>
-        </button>
-      </div>
+        <div className="biz-panel-body">
+          <div className="biz-filters">
+            <input
+              type="search"
+              className="biz-input biz-search"
+              placeholder="Tìm kiếm công việc..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              aria-label="Tìm kiếm công việc"
+            />
 
-      {/* Task list */}
-      <div className="work-list">
-        {!loaded ? (
-          <div className="work-skeleton">
-            <div className="work-skeleton-card" />
-            <div className="work-skeleton-card" />
-            <div className="work-skeleton-card" />
-          </div>
-        ) : filteredTasks.length === 0 ? (
-          <div className="work-empty">
-            <div className="work-empty-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24">
-                <path d="M8 4h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" />
-                <path d="M9 9h6M9 13h6M9 17h4" />
-              </svg>
-            </div>
-            <h3 className="work-empty-title">Không có công việc phù hợp</h3>
-            <p className="work-empty-copy">Hãy đổi từ khóa, tháng hoặc trạng thái để xem kết quả khác.</p>
-            <div style={{ display: 'flex', gap: 10, justifyContent: 'center', marginTop: 12 }}>
-              {(searchTerm || filterMonth || filterCategory) && (
+            <div className="admin-month-filter">
+              <input
+                className="biz-input"
+                type="month"
+                value={filterMonth}
+                onChange={(e) => setFilterMonth(e.target.value)}
+                aria-label="Lọc theo tháng"
+                title="Lọc theo tháng (xóa để xem tất cả)"
+              />
+              {filterMonth && (
                 <button
                   type="button"
-                  className="btn btn-secondary"
-                  onClick={() => {
-                    setSearchTerm('');
-                    setFilterMonth('');
-                    setFilterCategory('');
-                  }}
+                  className="biz-btn admin-clear-month"
+                  onClick={() => setFilterMonth('')}
+                  title="Xem tất cả các tháng"
+                  aria-label="Xem tất cả các tháng"
                 >
-                  Xóa bộ lọc
+                  &times;
                 </button>
               )}
-              <button type="button" className="work-empty-action" onClick={() => openForm()}>
-                Tạo công việc
+            </div>
+
+            <select
+              className="biz-select"
+              value={filterCategory}
+              onChange={(e) => setFilterCategory(e.target.value)}
+              aria-label="Lọc theo nhóm ICC"
+              title="Lọc theo nhóm công việc chuẩn ICC"
+            >
+              <option value="">Tất cả nhóm ICC</option>
+              {ICC_CATEGORIES.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.shortLabel}
+                </option>
+              ))}
+            </select>
+
+            <select
+              className="biz-select"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              aria-label="Sắp xếp công việc"
+            >
+              <option value="priority_desc">Ưu tiên cao nhất</option>
+              <option value="date_asc">Hạn chót gần nhất</option>
+              <option value="name_asc">Tên A-Z</option>
+            </select>
+
+            <div className="admin-filter-actions">
+              <button
+                type="button"
+                className="biz-btn"
+                onClick={() => {
+                  setPasteInputText('');
+                  setParsedEvents([]);
+                  setExtImportMeta(null);
+                  setPasteModalOpen(true);
+                }}
+                title="Dán lịch công tác bôi đen từ ICC Online (Ctrl+V)"
+              >
+                Dán lịch ICC
+              </button>
+              <button
+                type="button"
+                className="biz-btn biz-btn-primary"
+                onClick={() => openForm()}
+              >
+                + Tạo việc
               </button>
             </div>
           </div>
-        ) : (
-          filteredTasks.map((task, index) => {
-            const totalSubtasks = task.subtasks?.length || 0;
-            const doneSubtasks = task.subtasks?.filter((s) => s.isCompleted).length || 0;
 
-            return (
-              <article key={task.id || `task-${index}`} className={`work-card ${cardStatusClass(task)}`}>
-                <div className="work-card-top">
-                  <div className="work-card-title-wrap">
-                    <span className="work-card-kicker">{getICCCategoryShortLabel(task.category) || 'Công việc'}</span>
-                    <h3 className="work-card-title">{task.title}</h3>
-                  </div>
+          <div className="work-list">
+            {!loaded ? (
+              <div className="work-skeleton">
+                <div className="work-skeleton-card" />
+                <div className="work-skeleton-card" />
+                <div className="work-skeleton-card" />
+              </div>
+            ) : filteredTasks.length === 0 ? (
+              <div className="work-empty">
+                <div className="work-empty-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M8 4h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" />
+                    <path d="M9 9h6M9 13h6M9 17h4" />
+                  </svg>
                 </div>
-
-                <p className="work-card-desc">{task.description || 'Chưa có mô tả'}</p>
-
-                <div className="work-card-meta">
-                  {task.category ? (
-                    <span
-                      className="work-chip"
-                      style={{
-                        fontWeight: 700,
-                        color: '#0369a1',
-                        backgroundColor: '#f0f9ff',
-                        borderColor: '#bae6fd',
+                <h3 className="work-empty-title">Không có công việc phù hợp</h3>
+                <p className="work-empty-copy">Hãy đổi từ khóa, tháng hoặc trạng thái để xem kết quả khác.</p>
+                <div style={{ display: 'flex', gap: 10, justifyContent: 'center', marginTop: 8 }}>
+                  {(searchTerm || filterMonth || filterCategory) && (
+                    <button
+                      type="button"
+                      className="biz-btn"
+                      onClick={() => {
+                        setSearchTerm('');
+                        setFilterMonth('');
+                        setFilterCategory('');
                       }}
-                      title="Nhóm công việc theo chuẩn Báo cáo ICC"
                     >
-                      {getICCCategoryShortLabel(task.category)}
-                    </span>
-                  ) : null}
-                  {task.endDate ? <span className="work-chip">{formatDateLabel(task.endDate)}</span> : null}
-                  {task.location ? <span className="work-chip">{task.location}</span> : null}
-                  {task.collaborator ? <span className="work-chip">{task.collaborator}</span> : null}
-                  {totalSubtasks > 0 ? (
-                    <span className="work-chip" title={`${doneSubtasks}/${totalSubtasks} bước đã hoàn thành`}>
-                      {doneSubtasks}/{totalSubtasks} bước con
-                    </span>
-                  ) : null}
+                      Xóa bộ lọc
+                    </button>
+                  )}
+                  <button type="button" className="biz-btn biz-btn-primary" onClick={() => openForm()}>
+                    + Tạo công việc
+                  </button>
                 </div>
+              </div>
+            ) : (
+              filteredTasks.map((task, index) => {
+                const totalSubtasks = task.subtasks?.length || 0;
+                const doneSubtasks = task.subtasks?.filter((s) => s.isCompleted).length || 0;
 
-                <div className="work-card-actions">
-                  <button type="button" className="work-action work-action-primary" onClick={() => toggleTask(task)}>
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      {task.status === 'completed' ? (
-                        <>
-                          <path d="M20 12a8 8 0 1 1-2.34-5.66" />
-                          <path d="M20 6v6h-6" />
-                        </>
-                      ) : (
-                        <path d="M20 6 9 17l-5-5" />
-                      )}
-                    </svg>
-                    <span>{task.status === 'completed' ? 'Bỏ hoàn thành' : 'Hoàn thành'}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="work-action"
-                    onClick={() => openForm(task)}
-                    aria-label="Sửa công việc"
-                    title="Sửa"
-                  >
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M4 20h4l10.5-10.5a2 2 0 0 0-4-4L4 16v4Z" />
-                      <path d="M13.5 6.5 17.5 10.5" />
-                    </svg>
-                  </button>
-                  <button
-                    type="button"
-                    className="work-action work-action-danger"
-                    onClick={() => setDeleteId(task.id)}
-                    aria-label="Xóa công việc"
-                    title="Xóa"
-                  >
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M4 7h16" />
-                      <path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7" />
-                      <path d="M7 7l1 13h8l1-13" />
-                      <path d="M10 11v5M14 11v5" />
-                    </svg>
-                  </button>
-                </div>
-              </article>
-            );
-          })
-        )}
-      </div>
+                return (
+                  <article key={task.id || `task-${index}`} className={`work-card ${cardStatusClass(task)}`}>
+                    <div className="work-card-top">
+                      <div className="work-card-title-wrap">
+                        <span className="work-card-kicker">{getICCCategoryShortLabel(task.category) || 'Công việc'}</span>
+                        <h3 className="work-card-title">{task.title}</h3>
+                      </div>
+                    </div>
+
+                    <p className="work-card-desc">{task.description || 'Chưa có mô tả'}</p>
+
+                    <div className="work-card-meta">
+                      {task.category ? (
+                        <span className="biz-badge is-info" title="Nhóm công việc theo chuẩn Báo cáo ICC">
+                          {getICCCategoryShortLabel(task.category)}
+                        </span>
+                      ) : null}
+                      {task.endDate ? <span className="work-chip">{formatDateLabel(task.endDate)}</span> : null}
+                      {task.location ? <span className="work-chip">{task.location}</span> : null}
+                      {task.collaborator ? <span className="work-chip">{task.collaborator}</span> : null}
+                      {totalSubtasks > 0 ? (
+                        <span className="work-chip" title={`${doneSubtasks}/${totalSubtasks} bước đã hoàn thành`}>
+                          {doneSubtasks}/{totalSubtasks} bước con
+                        </span>
+                      ) : null}
+                    </div>
+
+                    <div className="work-card-actions">
+                      <button type="button" className="biz-btn biz-btn-primary admin-btn-sm" onClick={() => toggleTask(task)}>
+                        {task.status === 'completed' ? 'Bỏ hoàn thành' : 'Hoàn thành'}
+                      </button>
+                      <button
+                        type="button"
+                        className="biz-btn admin-btn-sm"
+                        onClick={() => openForm(task)}
+                        aria-label="Sửa công việc"
+                      >
+                        Chỉnh sửa
+                      </button>
+                      <button
+                        type="button"
+                        className="biz-btn biz-btn-danger admin-btn-sm"
+                        onClick={() => setDeleteId(task.id)}
+                        aria-label="Xóa công việc"
+                      >
+                        Xóa
+                      </button>
+                    </div>
+                  </article>
+                );
+              })
+            )}
+          </div>
+        </div>
+      </section>
 
       {/* Dialog: Create / Edit */}
       {open ? (
@@ -1279,22 +1399,20 @@ export default function AdminPage() {
         </div>
       ) : null}
 
-      {/* Toast Notification */}
-      {toastMessage && (
-        <div style={{ position: 'fixed', top: 20, right: 20, zIndex: 9999, background: '#0284c7', color: '#fff', padding: '10px 18px', borderRadius: 10, fontWeight: 700, boxShadow: '0 4px 14px rgba(2, 132, 199, 0.4)' }}>
-          {toastMessage}
-        </div>
-      )}
+      {/* Toast Notification handled via biz-toast above */}
 
       {/* ═══ MODAL DÁN & NHẬP LỊCH ICC ONLINE ═══ */}
       {pasteModalOpen && (() => {
         const hasParsed = parsedEvents.length > 0;
-        const visibleEvents = parsedEvents.filter((ev) => {
+        const dupCount = duplicateMatches.filter(Boolean).length;
+        const newCount = parsedEvents.length - dupCount;
+        const visibleEvents = parsedEvents.filter((ev, idx) => {
           const matchCat = pasteFilterCategory === 'ALL' || (ev.category || 'khac') === pasteFilterCategory;
           const matchQuery = !pasteSearchQuery.trim() || ev.title.toLowerCase().includes(pasteSearchQuery.toLowerCase());
-          return matchCat && matchQuery;
+          const matchHideDup = !hideDuplicates || !duplicateMatches[idx];
+          return matchCat && matchQuery && matchHideDup;
         });
-        const selectedCount = parsedEvents.filter((e) => e.checked).length;
+        const selectedCount = parsedEvents.filter((ev, idx) => isEventChecked(ev, idx)).length;
 
         return (
           <div className="dialog-backdrop" onClick={(e) => e.target === e.currentTarget && setPasteModalOpen(false)}>
@@ -1352,15 +1470,72 @@ export default function AdminPage() {
 
                 {/* Danh sách xem trước chi tiết (Review Grid) */}
                 {parsedEvents.length > 0 && (
-                  <div style={{ padding: 16, background: '#ffffff', borderRadius: 12, border: '1.5px solid #cbd5e1', display: 'flex', flexDirection: 'column', gap: 12, boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+                  <div style={{ padding: 14, background: '#ffffff', borderRadius: 8, border: '1px solid #cbd5e1', display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    {/* Smart Deduplication Status Banner */}
+                    {(dupCount > 0 || (extImportMeta?.skippedByExtension ?? 0) > 0) && (
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: 10,
+                          flexWrap: 'wrap',
+                          padding: '9px 12px',
+                          borderRadius: 6,
+                          background: '#eff6ff',
+                          border: '1px solid #bfdbfe',
+                          fontSize: 12.5,
+                          color: '#1e3a8a',
+                        }}
+                      >
+                        <div>
+                          <strong>Đối soát trùng lặp tự động:</strong>{' '}
+                          {extImportMeta?.skippedByExtension ? (
+                            <span>Tiện ích đã lọc trước {extImportMeta.skippedByExtension} việc đã gửi; </span>
+                          ) : null}
+                          {dupCount > 0 ? (
+                            <span>
+                              hệ thống phát hiện <strong>{dupCount}</strong> việc đã có trên phần mềm (chỉ giữ <strong>{newCount}</strong> việc mới).
+                            </span>
+                          ) : (
+                            <span>tất cả {newCount} sự kiện nhận được đều là việc mới.</span>
+                          )}
+                        </div>
+                        {dupCount > 0 && (
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                            <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
+                              <input
+                                type="checkbox"
+                                checked={autoSkipDuplicates}
+                                onChange={(e) => {
+                                  const next = e.target.checked;
+                                  setAutoSkipDuplicates(next);
+                                  setParsedEvents((prev) => prev.map((ev) => ({ ...ev, manualChecked: undefined })));
+                                }}
+                                style={{ accentColor: '#21409a' }}
+                              />
+                              Bỏ qua mục trùng
+                            </label>
+                            <button
+                              type="button"
+                              className="biz-btn admin-btn-sm"
+                              onClick={() => setHideDuplicates((prev) => !prev)}
+                            >
+                              {hideDuplicates ? 'Hiện cả mục trùng' : `Ẩn ${dupCount} mục trùng`}
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
                     {/* Toolbar điều khiển danh sách */}
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                        <span style={{ fontWeight: 800, fontSize: 15, color: '#0f172a' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <span style={{ fontWeight: 800, fontSize: 14, color: '#0f172a' }}>
                           Đã nhận diện {parsedEvents.length} công việc
                         </span>
-                        <span style={{ fontSize: 12, color: '#64748b', background: '#f1f5f9', padding: '2px 8px', borderRadius: 999 }}>
-                          Đang hiển thị {visibleEvents.length}
+                        <span className="biz-badge is-gray">
+                          Hiển thị {visibleEvents.length}
                         </span>
                       </div>
 
@@ -1368,35 +1543,34 @@ export default function AdminPage() {
                         {/* Ô tìm kiếm nhanh */}
                         <input
                           type="text"
-                          className="input"
+                          className="biz-input"
                           placeholder="Tìm nhanh theo tên công việc..."
                           value={pasteSearchQuery}
                           onChange={(e) => setPasteSearchQuery(e.target.value)}
-                          style={{ padding: '4px 10px', fontSize: 12.5, height: 32, width: 220 }}
+                          style={{ padding: '4px 10px', fontSize: 12.5, height: 32, width: 210 }}
                         />
 
                         {/* Nút chọn/bỏ chọn */}
                         <button
                           type="button"
-                          className="btn btn-secondary"
-                          style={{ padding: '4px 10px', fontSize: 12, height: 32 }}
+                          className="biz-btn admin-btn-sm"
                           onClick={() => {
-                            const allChecked = parsedEvents.every((e) => e.checked);
-                            setParsedEvents(parsedEvents.map((e) => ({ ...e, checked: !allChecked })));
+                            const allSelected = parsedEvents.every((ev, idx) => isEventChecked(ev, idx));
+                            setParsedEvents(parsedEvents.map((e) => ({ ...e, manualChecked: !allSelected, checked: !allSelected })));
                           }}
                         >
-                          {parsedEvents.every((e) => e.checked) ? 'Bỏ chọn tất cả' : 'Chọn tất cả'}
+                          {parsedEvents.every((ev, idx) => isEventChecked(ev, idx)) ? 'Bỏ chọn tất cả' : 'Chọn tất cả'}
                         </button>
 
                         {/* Đổi nhóm hàng loạt cho các dòng đang chọn */}
                         <select
-                          className="work-control"
+                          className="biz-select"
                           defaultValue=""
                           onChange={(e) => {
                             const newCat = e.target.value;
                             if (!newCat) return;
-                            const updated = parsedEvents.map((ev) =>
-                              ev.checked ? { ...ev, category: newCat } : ev
+                            const updated = parsedEvents.map((ev, idx) =>
+                              isEventChecked(ev, idx) ? { ...ev, category: newCat } : ev
                             );
                             setParsedEvents(updated);
                             showToast(`Đã chuyển các mục đã chọn sang nhóm mới!`);
@@ -1423,10 +1597,10 @@ export default function AdminPage() {
                         type="button"
                         onClick={() => setPasteFilterCategory('ALL')}
                         style={{
-                          padding: '4px 12px',
-                          borderRadius: 999,
-                          border: pasteFilterCategory === 'ALL' ? '2px solid #2563eb' : '1px solid #cbd5e1',
-                          background: pasteFilterCategory === 'ALL' ? '#2563eb' : '#f8fafc',
+                          padding: '4px 10px',
+                          borderRadius: 6,
+                          border: pasteFilterCategory === 'ALL' ? '1px solid #21409a' : '1px solid #cbd5e1',
+                          background: pasteFilterCategory === 'ALL' ? '#21409a' : '#f8fafc',
                           color: pasteFilterCategory === 'ALL' ? '#ffffff' : '#334155',
                           fontWeight: 700,
                           fontSize: 12,
@@ -1447,15 +1621,14 @@ export default function AdminPage() {
                             key={cat.id}
                             onClick={() => setPasteFilterCategory(isAct ? 'ALL' : cat.id)}
                             style={{
-                              padding: '4px 12px',
-                              borderRadius: 999,
+                              padding: '4px 10px',
+                              borderRadius: 6,
                               border: isAct ? `2px solid ${badge.text}` : `1px solid ${badge.border}`,
                               background: isAct ? badge.text : badge.bg,
                               color: isAct ? '#ffffff' : badge.text,
                               fontWeight: 700,
                               fontSize: 12,
                               cursor: 'pointer',
-                              transition: 'all 0.15s ease',
                             }}
                             title={`Nhấp để lọc danh sách chỉ hiển thị nhóm ${cat.shortLabel}`}
                           >
@@ -1474,6 +1647,8 @@ export default function AdminPage() {
                       ) : (
                         visibleEvents.map((ev) => {
                           const realIdx = parsedEvents.indexOf(ev);
+                          const dupTask = realIdx >= 0 ? duplicateMatches[realIdx] : null;
+                          const rowChecked = realIdx >= 0 ? isEventChecked(ev, realIdx) : false;
                           const curCat = ev.category || 'khac';
                           const badgeStyle = CATEGORY_BADGE_STYLES[curCat] || { bg: '#f8fafc', text: '#475569', border: '#cbd5e1' };
 
@@ -1484,31 +1659,34 @@ export default function AdminPage() {
                                 display: 'flex',
                                 alignItems: 'center',
                                 gap: 12,
-                                padding: '10px 14px',
-                                background: ev.checked ? '#ffffff' : '#f8fafc',
-                                borderRadius: 8,
-                                border: ev.checked ? '1px solid #cbd5e1' : '1px dashed #cbd5e1',
-                                fontSize: 13.5,
-                                opacity: ev.checked ? 1 : 0.65,
-                                transition: 'all 0.15s ease',
+                                padding: '9px 12px',
+                                background: rowChecked ? '#ffffff' : '#f8fafc',
+                                borderRadius: 6,
+                                border: dupTask ? '1px dashed #cbd5e1' : rowChecked ? '1px solid #cbd5e1' : '1px dashed #cbd5e1',
+                                fontSize: 13,
+                                opacity: rowChecked ? 1 : 0.68,
                               }}
                             >
                               <input
                                 type="checkbox"
-                                checked={ev.checked}
+                                checked={rowChecked}
                                 onChange={(e) => {
                                   const updated = [...parsedEvents];
                                   if (realIdx >= 0) {
-                                    updated[realIdx].checked = e.target.checked;
+                                    updated[realIdx] = {
+                                      ...updated[realIdx],
+                                      checked: e.target.checked,
+                                      manualChecked: e.target.checked,
+                                    };
                                     setParsedEvents(updated);
                                   }
                                 }}
-                                style={{ width: 18, height: 18, cursor: 'pointer', flexShrink: 0 }}
+                                style={{ width: 17, height: 17, accentColor: '#21409a', cursor: 'pointer', flexShrink: 0 }}
                               />
 
                               {/* Ngày & Thứ */}
-                              <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 105, flexShrink: 0 }}>
-                                <span style={{ fontWeight: 700, color: '#1d4ed8', fontSize: 13, whiteSpace: 'nowrap' }}>
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 102, flexShrink: 0 }}>
+                                <span style={{ fontWeight: 700, color: '#21409a', fontSize: 12.5, whiteSpace: 'nowrap' }}>
                                   {ev.date}
                                 </span>
                                 {ev.day && (
@@ -1519,15 +1697,24 @@ export default function AdminPage() {
                               </div>
 
                               {/* Giờ */}
-                              <span style={{ padding: '3px 8px', borderRadius: 6, background: '#f1f5f9', fontWeight: 600, fontSize: 11.5, color: '#334155', whiteSpace: 'nowrap', flexShrink: 0 }}>
+                              <span style={{ padding: '2px 7px', borderRadius: 4, background: '#f1f5f9', fontWeight: 600, fontSize: 11.5, color: '#334155', whiteSpace: 'nowrap', flexShrink: 0 }}>
                                 {ev.time}
                               </span>
 
                               {/* Tên công việc đầy đủ */}
-                              <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
-                                <span style={{ color: '#0f172a', fontWeight: 500, lineHeight: 1.45, wordBreak: 'break-word' }}>
-                                  {ev.title}
-                                </span>
+                              <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                                  <span style={{ color: '#0f172a', fontWeight: 600, lineHeight: 1.4, wordBreak: 'break-word' }}>
+                                    {ev.title}
+                                  </span>
+                                  {dupTask ? (
+                                    <span className="biz-badge is-gray" title="Đã tồn tại trong danh sách công việc cá nhân">
+                                      Đã có trên phần mềm
+                                    </span>
+                                  ) : (
+                                    <span className="biz-badge is-info">Việc mới</span>
+                                  )}
+                                </div>
                                 {ev.loc && (
                                   <span style={{ fontSize: 11.5, color: '#64748b' }}>
                                     Địa điểm: <b>{ev.loc}</b>
@@ -1537,7 +1724,7 @@ export default function AdminPage() {
 
                               {/* Dropdown chọn nhóm việc */}
                               <select
-                                className="work-control"
+                                className="biz-select"
                                 value={curCat}
                                 onChange={(e) => {
                                   const updated = [...parsedEvents];
@@ -1547,15 +1734,15 @@ export default function AdminPage() {
                                   }
                                 }}
                                 style={{
-                                  padding: '4px 10px',
+                                  padding: '4px 8px',
                                   fontSize: 12,
-                                  height: 32,
-                                  width: 160,
+                                  height: 30,
+                                  width: 155,
                                   fontWeight: 700,
-                                  borderRadius: 8,
+                                  borderRadius: 6,
                                   background: badgeStyle.bg,
                                   color: badgeStyle.text,
-                                  border: `1.5px solid ${badgeStyle.border}`,
+                                  border: `1px solid ${badgeStyle.border}`,
                                   cursor: 'pointer',
                                   flexShrink: 0,
                                 }}
@@ -1651,6 +1838,6 @@ export default function AdminPage() {
           <path d="M12 5v14M5 12h14" />
         </svg>
       </button>
-    </section>
+    </div>
   );
 }

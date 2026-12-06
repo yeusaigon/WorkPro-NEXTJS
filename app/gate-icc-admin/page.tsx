@@ -9,7 +9,7 @@ import {
   signOut,
 } from 'firebase/auth';
 import { getFirebaseAuth } from '@/lib/firebase';
-import { isAuthorizedIccUser } from '@/lib/admin-auth-guard';
+import { SYSTEM_ADMIN_PATH, isSuperAdminUser } from '@/lib/admin-auth-guard';
 import IccGateShell, {
   IconKey,
   extractFirebaseErrorCode,
@@ -30,8 +30,8 @@ export default function IccGateAdminLoginPage() {
         return;
       }
 
-      if (isAuthorizedIccUser(user)) {
-        router.replace('/admin/');
+      if (isSuperAdminUser(user)) {
+        router.replace(SYSTEM_ADMIN_PATH);
         return;
       }
 
@@ -53,7 +53,7 @@ export default function IccGateAdminLoginPage() {
       provider.setCustomParameters({ prompt: 'select_account' });
       const result = await signInWithPopup(auth, provider);
 
-      if (!isAuthorizedIccUser(result.user)) {
+      if (!isSuperAdminUser(result.user)) {
         await signOut(auth);
         setErrorMsg(
           'Email Google này không nằm trong danh sách Quản trị viên hệ thống được cấp phép.'
@@ -61,7 +61,7 @@ export default function IccGateAdminLoginPage() {
         return;
       }
 
-      router.replace('/admin/');
+      router.replace(SYSTEM_ADMIN_PATH);
     } catch (err: unknown) {
       const msg = mapFirebaseAuthError(extractFirebaseErrorCode(err));
       if (msg) setErrorMsg(msg);

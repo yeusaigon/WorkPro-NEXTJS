@@ -89,6 +89,8 @@ export interface EventPublicSlotRecord {
   needsConstructionOrPower?: boolean;
   hasSamplingFood?: boolean;
   needsThreePartySign?: boolean;
+  /** Lý do từ chối hoặc hủy hiển thị công khai khi doanh nghiệp tra cứu (tách biệt với adminNote nội bộ). */
+  statusReason?: string;
   source: 'portal' | 'sheet_import' | 'admin';
   hasMergedConflictHint?: boolean;
   rawCellValue?: string;
@@ -190,4 +192,5 @@ export interface SlotConflict {
   eventTitle: string;
   refCode: string;
   status: EventBookingStatus;
+  isHolidayBlock?: boolean;
 }

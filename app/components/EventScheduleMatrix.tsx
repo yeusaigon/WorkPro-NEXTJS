@@ -13,6 +13,7 @@ import {
   formatWeekdayVi,
   getMondayIso,
   getTodayIso,
+  isPubliclyVisibleSlot,
 } from '@/lib/event-booking-constants';
 import { matchesEventQuery } from '@/lib/event-booking-service';
 import type {
@@ -159,7 +160,8 @@ export default function EventScheduleMatrix({
         continue;
       }
 
-      if (searchQuery.trim() && !matchesEventQuery(rec, searchQuery)) {
+      const isAnonymizedPending = !isAdmin && !isPubliclyVisibleSlot(rec);
+      if (searchQuery.trim() && (isAnonymizedPending || !matchesEventQuery(rec, searchQuery))) {
         continue;
       }
 
@@ -196,7 +198,7 @@ export default function EventScheduleMatrix({
       }
     }
     return map;
-  }, [records, allDates, spaceCategory, flatColumns, searchQuery, statusFilter]);
+  }, [records, allDates, spaceCategory, flatColumns, searchQuery, statusFilter, isAdmin]);
 
   const displayedDates = useMemo(() => {
     if (!onlyBookedDays) return allDates;
@@ -416,9 +418,12 @@ export default function EventScheduleMatrix({
                             {cellItems.length > 0 ? (
                               <div className="evm-cell-stack">
                                 {cellItems.map((rec) => {
+                                  const isMaskedPending = !isAdmin && !isPubliclyVisibleSlot(rec);
                                   const st = STATUS_STYLES[rec.status];
                                   const tone = rec.isHolidayBlock
                                     ? { bg: '#fef2f2', text: '#991b1b', border: '#fecaca' }
+                                    : isMaskedPending
+                                    ? { bg: '#fffbeb', text: '#92400e', border: '#fde68a' }
                                     : st;
                                   return (
                                     <button
@@ -430,15 +435,23 @@ export default function EventScheduleMatrix({
                                         color: tone.text,
                                         borderColor: tone.border,
                                       }}
-                                      title={`${rec.companyName} — ${rec.eventTitle} (${rec.timeStart}–${rec.timeEnd}) [${STATUS_LABELS[rec.status]}]`}
+                                      title={
+                                        isMaskedPending
+                                          ? `Đã có đơn vị đăng ký (${rec.timeStart}–${rec.timeEnd}) — Đang chờ duyệt`
+                                          : `${rec.companyName} — ${rec.eventTitle} (${rec.timeStart}–${rec.timeEnd}) [${STATUS_LABELS[rec.status]}]`
+                                      }
                                       onClick={() => onSelectRecord?.(rec)}
                                     >
-                                      <span className="evm-chip-name">{rec.companyName}</span>
+                                      <span className="evm-chip-name">
+                                        {isMaskedPending ? 'Đã có đơn vị đăng ký' : rec.companyName}
+                                      </span>
                                       <span className="evm-chip-meta">
                                         {rec.isHolidayBlock
                                           ? 'Nghỉ lễ'
+                                          : isMaskedPending
+                                          ? `Chờ duyệt · ${rec.timeStart}–${rec.timeEnd}`
                                           : `${rec.timeStart}–${rec.timeEnd}`}
-                                        {rec.needsThreePartySign ? ' • 3 bên' : ''}
+                                        {!isMaskedPending && rec.needsThreePartySign ? ' • 3 bên' : ''}
                                       </span>
                                     </button>
                                   );
@@ -510,6 +523,7 @@ export default function EventScheduleMatrix({
                   ) : (
                     <div className="evm-mob-list">
                       {dayBookings.map(({ colLabel, locId, rec }) => {
+                        const isMaskedPending = !isAdmin && !isPubliclyVisibleSlot(rec);
                         const st = STATUS_STYLES[rec.status];
                         return (
                           <button
@@ -519,16 +533,16 @@ export default function EventScheduleMatrix({
                             onClick={() => onSelectRecord?.(rec)}
                           >
                             <div className="evm-mob-item-top">
-                              <strong>{rec.companyName}</strong>
+                              <strong>{isMaskedPending ? 'Đã có đơn vị đăng ký' : rec.companyName}</strong>
                               <span
                                 className="evm-mob-badge"
                                 style={{
-                                  background: st.bg,
-                                  color: st.text,
-                                  borderColor: st.border,
+                                  background: isMaskedPending ? '#fffbeb' : st.bg,
+                                  color: isMaskedPending ? '#92400e' : st.text,
+                                  borderColor: isMaskedPending ? '#fde68a' : st.border,
                                 }}
                               >
-                                {STATUS_LABELS[rec.status]}
+                                {isMaskedPending ? 'Chờ duyệt' : STATUS_LABELS[rec.status]}
                               </span>
                             </div>
                             <div className="evm-mob-item-sub">
@@ -555,7 +569,7 @@ export default function EventScheduleMatrix({
           </span>
           <span className="evm-legend-item">
             <span className="evm-dot" style={{ background: '#d97706' }} />
-            Chờ duyệt / Trình BGH
+            {isAdmin ? 'Chờ duyệt / Trình BGH' : 'Đã có đơn vị đăng ký · Chờ duyệt'}
           </span>
           <span className="evm-legend-item">
             <span className="evm-dot" style={{ background: '#dc2626' }} />

@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { addDoc, collection } from "firebase/firestore";
 import { getFirebaseDb } from "@/lib/firebase";
 import { IUHNewsItem } from "./NewsWebsiteReport";
+import { sanitizePublicHttpUrl } from "@/lib/event-booking-constants";
 import { exportComparisonExcel } from "@/lib/news-excel-export";
 
 interface NewsComparisonViewProps {
@@ -897,12 +898,7 @@ export default function NewsComparisonView({
           {compareMode === "head_to_head" && h2hInsight && (
             <div className="rp-card">
               <div className="rp-card-header">
-                <div>
-                  <h3 className="rp-card-title">Bảng So sánh Đối đầu Trực quan</h3>
-                  <p className="rp-card-desc">
-                    Đối chiếu chi tiết từng chỉ số giữa {h2hInsight.metricA.label} và {h2hInsight.metricB.label}.
-                  </p>
-                </div>
+                <h3 className="rp-card-title">Bảng So sánh Đối đầu ({h2hInsight.metricA.shortLabel} vs {h2hInsight.metricB.shortLabel})</h3>
               </div>
 
               <div className="rp-table-wrapper">
@@ -1051,12 +1047,7 @@ export default function NewsComparisonView({
           {/* ── CHARTS SECTION ── */}
           <div className="rp-card">
             <div className="rp-card-header">
-              <div>
-                <h3 className="rp-card-title">Biểu đồ Trực quan hóa Diễn biến Hiệu suất</h3>
-                <p className="rp-card-desc">
-                  So sánh trực diện khối lượng bài viết và lượt xem qua các mốc thời gian đã chọn.
-                </p>
-              </div>
+              <h3 className="rp-card-title">Biểu đồ Diễn biến Hiệu suất</h3>
 
               {/* Chart Switcher */}
               <div className="rp-chart-toggle-group">
@@ -1198,12 +1189,7 @@ export default function NewsComparisonView({
           {/* ── DETAILED MATRIX TABLE ── */}
           <div className="rp-card">
             <div className="rp-card-header">
-              <div>
-                <h3 className="rp-card-title">Bảng Dữ liệu Đối chiếu Chi tiết</h3>
-                <p className="rp-card-desc">
-                  Thống kê sản lượng, tỷ lệ tăng trưởng và bài viết dẫn đầu lưu lượng qua từng tháng.
-                </p>
-              </div>
+              <h3 className="rp-card-title">Bảng Dữ liệu Đối chiếu Chi tiết</h3>
             </div>
 
             <div className="rp-table-wrapper">
@@ -1275,9 +1261,9 @@ export default function NewsComparisonView({
                         )}
                       </td>
                       <td style={{ textAlign: "center" }}>
-                        {d.topArticle?.link ? (
+                        {sanitizePublicHttpUrl(d.topArticle?.link || "") ? (
                           <a
-                            href={d.topArticle.link}
+                            href={sanitizePublicHttpUrl(d.topArticle?.link || "")}
                             target="_blank"
                             rel="noreferrer"
                             className="rp-link-btn"

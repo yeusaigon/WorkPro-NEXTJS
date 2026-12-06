@@ -7,6 +7,7 @@
   display: grid;
   grid-template-columns: 272px minmax(0, 1fr);
   background: #f4f7fb;
+  transition: grid-template-columns 180ms ease;
 }
 
 .admin-mobile-menu-button,
@@ -22,9 +23,53 @@
   top: 0;
   z-index: 50;
   height: 100vh;
-  background: linear-gradient(180deg, #21409a 0%, #162c6e 100%);
+  background-color: #162c6e;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(22, 44, 110, 0.34) 0%,
+      rgba(18, 40, 102, 0.48) 60%,
+      rgba(12, 28, 78, 0.72) 100%
+    ),
+    url('/sidebar-bg.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   border-right: 3px solid #fdb924;
   color: #ffffff;
+}
+
+/* ─── Cloudflare-style collapse rail button ─── */
+.admin-sidebar-rail-toggle {
+  position: absolute;
+  top: 22px;
+  right: -14px;
+  z-index: 65;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 140ms ease;
+}
+
+.admin-sidebar-rail-toggle:hover {
+  border-color: #21409a;
+  color: #21409a;
+  background: #eff6ff;
+  transform: scale(1.06);
+}
+
+.admin-sidebar-rail-toggle svg {
+  width: 14px;
+  height: 14px;
 }
 
 .admin-sidebar-inner {
@@ -97,6 +142,25 @@
   scrollbar-width: none;
 }
 .admin-nav::-webkit-scrollbar { display: none; }
+
+.admin-nav-standalone {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 8px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.admin-nav-standalone-label {
+  padding: 4px 12px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(224, 242, 254, 0.85);
+  user-select: none;
+}
 
 .admin-nav-group {
   display: flex;
@@ -309,6 +373,27 @@
   color: #ffffff;
 }
 
+.admin-sidebar-superadmin-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 9px;
+  border-radius: 6px;
+  background: rgba(253, 185, 36, 0.16);
+  border: 1px solid rgba(253, 185, 36, 0.36);
+  color: #ffe293;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.admin-sidebar-superadmin-link:hover {
+  background: rgba(253, 185, 36, 0.28);
+  border-color: rgba(253, 185, 36, 0.65);
+  color: #ffffff;
+}
+
 .admin-signout-icon {
   display: inline-flex;
   align-items: center;
@@ -347,11 +432,104 @@
   padding: 20px 0 28px;
 }
 
+/* ─── Collapsed Sidebar State (Desktop > 920px) ─── */
+@media (min-width: 921px) {
+  .admin-shell.is-sidebar-collapsed {
+    grid-template-columns: 68px minmax(0, 1fr);
+  }
+
+  .admin-shell.is-sidebar-collapsed .admin-main {
+    width: min(1284px, calc(100% - 48px));
+  }
+
+  .admin-shell.is-sidebar-collapsed .admin-sidebar-inner {
+    padding: 14px 8px;
+  }
+
+  .admin-shell.is-sidebar-collapsed .admin-sidebar-header {
+    justify-content: center;
+    padding: 4px 0 14px;
+  }
+
+  .admin-shell.is-sidebar-collapsed .admin-sidebar-brand {
+    padding: 4px;
+  }
+
+  .admin-shell.is-sidebar-collapsed .admin-nav-standalone-label,
+  .admin-shell.is-sidebar-collapsed .admin-sidebar-brand-copy,
+  .admin-shell.is-sidebar-collapsed .admin-nav-group-header,
+  .admin-shell.is-sidebar-collapsed .admin-nav-item-label,
+  .admin-shell.is-sidebar-collapsed .admin-brand-greeting,
+  .admin-shell.is-sidebar-collapsed .admin-sidebar-superadmin-text,
+  .admin-shell.is-sidebar-collapsed .admin-sidebar-footer-copy {
+    display: none;
+  }
+
+  .admin-shell.is-sidebar-collapsed .admin-nav-standalone {
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+  }
+
+  .admin-shell.is-sidebar-collapsed .admin-nav-group + .admin-nav-group {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  .admin-shell.is-sidebar-collapsed .admin-nav-group-items.collapsed {
+    max-height: 520px;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .admin-shell.is-sidebar-collapsed .admin-nav-item {
+    justify-content: center;
+    width: 44px;
+    height: 42px;
+    min-height: 42px;
+    padding: 0;
+    margin: 0 auto;
+    gap: 0;
+  }
+
+  .admin-shell.is-sidebar-collapsed .admin-nav-badge {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    font-size: 9.5px;
+    margin-left: 0;
+  }
+
+  .admin-shell.is-sidebar-collapsed .admin-sidebar-bottom {
+    padding: 8px 6px;
+    justify-items: center;
+    gap: 6px;
+  }
+
+  .admin-shell.is-sidebar-collapsed .admin-sidebar-bottom-row {
+    justify-content: center;
+  }
+
+  .admin-shell.is-sidebar-collapsed .admin-sidebar-superadmin-link {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+}
+
 /* ══════════════════════════════════════════════════════════════════════
    TABLET (<= 920px)
    ══════════════════════════════════════════════════════════════════════ */
 
 @media (max-width: 920px) {
+  .admin-sidebar-rail-toggle {
+    display: none;
+  }
+
   .admin-shell {
     display: block;
     background: #f8fafc;

@@ -97,3 +97,9 @@ export function doLedTimesOverlap(
   const bE = timeToMinutes(bEnd);
   return aS < bE && bS < aE;
 }
+
+export function calcLedDurationMinutes(timeStart: string, timeEnd: string): number {
+  const diff = timeToMinutes(timeEnd) - timeToMinutes(timeStart);
+  if (!Number.isFinite(diff) || diff <= 0) return 0;
+  return diff;
+}

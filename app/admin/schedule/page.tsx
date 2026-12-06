@@ -1,12 +1,16 @@
 'use client';
 
+import '../business/business.css';
 import './schedule.css';
+import Link from 'next/link';
 import { onAuthStateChanged } from 'firebase/auth';
-import { addDoc, collection, doc, getDocs, query, setDoc, where } from 'firebase/firestore';
+import { addDoc, collection, doc, getDocs, query, setDoc, where, writeBatch } from 'firebase/firestore';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { sanitizePublicHttpUrl } from '@/lib/event-booking-constants';
 import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase';
 import { clearScheduleCache, readScheduleCache, writeScheduleCache } from '@/lib/schedule-cache';
 import { fetchLiveIccAlbums, fetchLiveSheetWeeks } from '@/lib/live-data-fetcher';
+import { getSitePortalConfig } from '@/lib/site-config-service';
 import {
   DEFAULT_CURRENT_WEEK,
   ICC_WEEKS_CATALOG,
@@ -59,8 +63,7 @@ export default function SchedulePage() {
 
   // Filters
   const [searchTerm, setSearchTerm] = useState('');
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const settingsMenuRef = useRef<HTMLDivElement>(null);
+  const [scopeFilter, setScopeFilter] = useState<'all' | 'mine' | 'matched' | 'unmatched'>('all');
 
   // Task integration tracking (IDs of added events)
   const [addedEventIds, setAddedEventIds] = useState<Set<string>>(new Set());
@@ -126,21 +129,6 @@ export default function SchedulePage() {
       console.warn('Lỗi đọc icc_manual_photo_pins:', e);
     }
   }, []);
-
-  /* ── Đóng Settings dropdown khi click ra ngoài ── */
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (settingsMenuRef.current && !settingsMenuRef.current.contains(event.target as Node)) {
-        setIsSettingsOpen(false);
-      }
-    };
-    if (isSettingsOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-    }
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [isSettingsOpen]);
 
   /* ── Tự động đồng bộ Album mới nhất từ WordPress REST API (icc.iuh.edu.vn) ── */
   const syncLiveIccPhotos = useCallback(async (notify = false) => {
@@ -255,12 +243,16 @@ export default function SchedulePage() {
 
   /* ── Handler Ghim / Điều chỉnh album thủ công cho sự kiện ── */
   const handlePinAlbum = (eventId: string, link: string) => {
-    if (!link.trim()) return;
+    const safeLink = sanitizePublicHttpUrl(link);
+    if (!safeLink) {
+      showToast('Liên kết Album phải hợp lệ (bắt đầu bằng https:// hoặc http://).');
+      return;
+    }
     setManualPins((prev) => {
-      const updated = { ...prev, [eventId]: link.trim() };
+      const updated = { ...prev, [eventId]: safeLink };
       try {
         localStorage.setItem('icc_manual_photo_pins', JSON.stringify(updated));
-      } catch (e) {}
+      } catch {}
       return updated;
     });
     setActivePickerEvent(null);
@@ -333,7 +325,9 @@ export default function SchedulePage() {
       scheduleAbortRef.current = controller;
 
       try {
-        const sheetCsvUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${targetGid}${force ? `&_t=${Date.now()}` : ''}`;
+        const portalCfg = await getSitePortalConfig().catch(() => null);
+        const activeSheetId = portalCfg?.dataSources?.scheduleSheetId || SHEET_ID;
+        const sheetCsvUrl = `https://docs.google.com/spreadsheets/d/${activeSheetId}/gviz/tq?tqx=out:csv&gid=${targetGid}${force ? `&_t=${Date.now()}` : ''}`;
         const res = await fetch(sheetCsvUrl, { signal: controller.signal });
         if (!res.ok) throw new Error('Không thể tải dữ liệu từ Google Sheet.');
         const text = await res.text();
@@ -650,32 +644,76 @@ export default function SchedulePage() {
 
     try {
       const tasksCol = collection(db, 'users', user.uid, 'tasks');
+      const existingSnap = await getDocs(query(tasksCol, where('status', 'in', ['done', 'completed'])));
+      const existingKeys = new Set(
+        existingSnap.docs.map((d) => {
+          const data = d.data();
+          return `${String(data.endDate || '').slice(0, 10)}::${String(data.title || '').trim().toLowerCase()}`;
+        })
+      );
+
+      const nowIso = new Date().toISOString();
+      const batch = writeBatch(db);
       let count = 0;
       for (const it of selected) {
         const firstDate = it.dates[0] || `${photoYear}-${String(photoMonth).padStart(2, '0')}-01`;
-        await addDoc(tasksCol, {
-          title: `Chụp hình: ${it.title}`,
+        const taskTitle = `Chụp hình: ${it.title}`;
+        const dupKey = `${firstDate.slice(0, 10)}::${taskTitle.trim().toLowerCase()}`;
+        if (existingKeys.has(dupKey)) continue;
+        existingKeys.add(dupKey);
+        batch.set(doc(tasksCol), {
+          title: taskTitle,
           category: 'chup_hinh',
           priority: 'Quan trọng',
           endDate: firstDate,
           description: `Tác nghiệp chụp ảnh sự kiện theo lịch công tác ICC. Ngày: ${it.dateDisplay}. Phân công: ${it.assignedText || ''}`.trim(),
           status: 'done',
           isRecurring: false,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
+          createdAt: nowIso,
+          updatedAt: nowIso,
         });
         count++;
       }
-      showToast(`Đã nạp ${count} công việc chụp hình vào danh sách cá nhân thành công!`);
+      if (count > 0) {
+        await batch.commit();
+        showToast(`Đã nạp ${count} công việc mới (bỏ qua ${selected.length - count} việc đã có)!`);
+      } else {
+        showToast('Tất cả công việc chụp hình đã chọn đều đã có trong hệ thống.');
+      }
     } catch (err) {
       console.error('Lỗi nạp công việc:', err);
       showToast('Lỗi khi nạp công việc. Vui lòng thử lại!');
     }
   };
 
+  /* ── Khớp nối album ảnh ICC cho các sự kiện trong tuần ── */
+  const photoMatchMap = useMemo(() => {
+    return buildPhotoMatchMap(events, photoAlbums, manualPins);
+  }, [events, photoAlbums, manualPins]);
+
+  const scheduleCounts = useMemo(() => {
+    let mine = 0;
+    let matched = 0;
+    let unmatched = 0;
+    for (const ev of events) {
+      if (ev.isMyEvent) mine += 1;
+      if (photoMatchMap.has(ev.id)) matched += 1;
+      else unmatched += 1;
+    }
+    return { total: events.length, mine, matched, unmatched };
+  }, [events, photoMatchMap]);
+
   /* ── Lọc danh sách sự kiện ── */
   const filteredEvents = useMemo(() => {
     let list = [...events];
+
+    if (scopeFilter === 'mine') {
+      list = list.filter((e) => e.isMyEvent);
+    } else if (scopeFilter === 'matched') {
+      list = list.filter((e) => photoMatchMap.has(e.id));
+    } else if (scopeFilter === 'unmatched') {
+      list = list.filter((e) => !photoMatchMap.has(e.id));
+    }
 
     if (searchTerm.trim()) {
       const term = searchTerm.toLowerCase();
@@ -688,12 +726,7 @@ export default function SchedulePage() {
     }
 
     return list;
-  }, [events, searchTerm]);
-
-  /* ── Khớp nối album ảnh ICC cho các sự kiện trong tuần ── */
-  const photoMatchMap = useMemo(() => {
-    return buildPhotoMatchMap(events, photoAlbums, manualPins);
-  }, [events, photoAlbums, manualPins]);
+  }, [events, searchTerm, scopeFilter, photoMatchMap]);
 
   /* ── Lọc danh sách Kho hình ảnh ICC phục vụ tra cứu ── */
   const filteredLibraryAlbums = useMemo(() => {
@@ -778,228 +811,171 @@ export default function SchedulePage() {
   };
 
   return (
-    <section className="sched-container">
-      {/* Toast Notification */}
-      {toastMessage && (
-        <div style={{ position: 'fixed', top: 20, right: 20, zIndex: 9999, background: '#0284c7', color: '#fff', padding: '10px 18px', borderRadius: 10, fontWeight: 700, boxShadow: '0 4px 14px rgba(2, 132, 199, 0.4)' }}>
-          {toastMessage}
-        </div>
-      )}
-      {/* ─── 1. Header ─── */}
-      <header className="sched-header">
-        <div className="sched-header-title">
+    <div className="biz-wrap">
+      {toastMessage && <div className="biz-toast">{toastMessage}</div>}
+
+      <header className="biz-header biz-header-title-hide">
+        <div className="biz-title-group">
           <h1>Nhiếp ảnh sự kiện</h1>
-        </div>
-
-        <div className="sched-header-tools" ref={settingsMenuRef}>
-          {/* Settings Menu Button */}
-          <div className="sched-settings-dropdown-wrap">
-            <button
-              type="button"
-              className={`sched-tool-btn sched-settings-toggle-btn ${isSettingsOpen ? 'sched-settings-active' : ''}`}
-              onClick={() => setIsSettingsOpen((prev) => !prev)}
-              title="Cài đặt & Tác vụ đồng bộ, xuất báo cáo"
-              aria-label="Cài đặt tác vụ"
-            >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                style={{
-                  transform: isSettingsOpen ? 'rotate(45deg)' : 'none',
-                  transition: 'transform 0.2s ease',
-                  color: isSettingsOpen ? '#0284c7' : '#475569',
-                }}
-              >
-                <circle cx="12" cy="12" r="3" />
-                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
-              </svg>
-              <span>Cài đặt</span>
-            </button>
-
-            {/* Dropdown Menu */}
-            {isSettingsOpen && (
-              <div className="sched-settings-menu">
-                <button
-                  type="button"
-                  className="sched-settings-item"
-                  onClick={() => {
-                    fetchSchedule(selectedGid, true);
-                    setIsSettingsOpen(false);
-                  }}
-                  disabled={loading}
-                >
-                  <svg
-                    width="15"
-                    height="15"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    style={{ animation: loading ? 'spin 1s linear infinite' : 'none', color: '#0284c7' }}
-                  >
-                    <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                    <path d="M3 3v5h5" />
-                    <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
-                    <path d="M16 16h5v5" />
-                  </svg>
-                  <div className="sched-settings-item-text">
-                    <span className="sched-settings-item-title">Làm mới lịch</span>
-                    <span className="sched-settings-item-desc">Tải dữ liệu mới nhất từ Google Sheet</span>
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  className="sched-settings-item"
-                  onClick={() => {
-                    syncLiveIccPhotos(true);
-                    setIsSettingsOpen(false);
-                  }}
-                  disabled={isLiveSyncing}
-                >
-                  <svg
-                    width="15"
-                    height="15"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    style={{ animation: isLiveSyncing ? 'spin 1s linear infinite' : 'none', color: '#10b981' }}
-                  >
-                    <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                    <path d="M3 3v5h5" />
-                    <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
-                    <path d="M16 16h5v5" />
-                  </svg>
-                  <div className="sched-settings-item-text">
-                    <span className="sched-settings-item-title">Đồng bộ</span>
-                    <span className="sched-settings-item-desc">
-                      {isLiveSyncing ? 'Đang đồng bộ ảnh...' : lastSyncedTime ? `Đã đồng bộ lúc ${lastSyncedTime}` : 'Kiểm tra album mới từ cổng ICC'}
-                    </span>
-                  </div>
-                </button>
-
-                <div className="sched-settings-divider" />
-
-                <button
-                  type="button"
-                  className="sched-settings-item"
-                  onClick={() => {
-                    setOpenPhotoModal(true);
-                    setIsSettingsOpen(false);
-                  }}
-                >
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#4f46e5' }}>
-                    <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
-                    <polyline points="14 2 14 8 20 8" />
-                    <circle cx="12" cy="14" r="3" />
-                  </svg>
-                  <div className="sched-settings-item-text">
-                    <span className="sched-settings-item-title">Báo cáo chung</span>
-                    <span className="sched-settings-item-desc">Xuất file Word (.docx) chuyên viên Nhiếp ảnh</span>
-                  </div>
-                </button>
-              </div>
-            )}
-          </div>
         </div>
       </header>
 
-      {/* ─── 2. Google-Style Unified Control Bar ─── */}
-      <div className="sched-control-bar">
-        <div className="sched-control-left">
-          {/* Week Navigator */}
-          <div className="sched-week-nav-group">
+      <section className="biz-panel">
+        <div className="biz-panel-top">
+          <div className="biz-tabs" role="tablist">
+            <button type="button" className="biz-tab active">
+              Lịch tác nghiệp tuần ({filteredEvents.length})
+            </button>
+            <Link
+              href="/admin/report/photo/"
+              className="biz-tab"
+              style={{ textDecoration: 'none' }}
+              title="Mở Báo cáo & Thống kê Nhiếp ảnh Sự kiện"
+            >
+              Báo cáo &amp; Thống kê &rarr;
+            </Link>
+          </div>
+
+          <div className="biz-stat-strip" aria-label="Bộ lọc sự kiện tác nghiệp">
             <button
               type="button"
-              className="sched-week-nav-btn"
-              onClick={handlePrevWeek}
-              disabled={currentWeekIdx >= availableWeeks.length - 1 || loading}
-              title="Xem tuần trước"
-              aria-label="Tuần trước"
+              className={`biz-stat-pill ${scopeFilter === 'all' ? 'active' : ''}`}
+              onClick={() => setScopeFilter('all')}
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="m15 18-6-6 6-6" />
-              </svg>
+              <span>Tất cả:</span>
+              <strong>{scheduleCounts.total}</strong>
             </button>
+            <button
+              type="button"
+              className={`biz-stat-pill ${scopeFilter === 'mine' ? 'active' : ''}`}
+              onClick={() => setScopeFilter('mine')}
+            >
+              <span>Lịch của tôi:</span>
+              <strong style={{ color: '#21409a' }}>{scheduleCounts.mine}</strong>
+            </button>
+            <button
+              type="button"
+              className={`biz-stat-pill ${scopeFilter === 'matched' ? 'active' : ''}`}
+              onClick={() => setScopeFilter('matched')}
+            >
+              <span>Đã khớp album:</span>
+              <strong style={{ color: '#166534' }}>{scheduleCounts.matched}</strong>
+            </button>
+            <button
+              type="button"
+              className={`biz-stat-pill ${scopeFilter === 'unmatched' ? 'active' : ''}`}
+              onClick={() => setScopeFilter('unmatched')}
+            >
+              <span>Chưa có album:</span>
+              <strong style={{ color: '#b45309' }}>{scheduleCounts.unmatched}</strong>
+            </button>
+          </div>
+        </div>
 
-            <select
-              className="sched-week-select"
-              value={selectedGid}
+        <div className="biz-panel-body">
+          {/* Control & Filters Row matching Business / LED */}
+          <div className="biz-filters">
+            <div className="sched-week-nav-group">
+              <button
+                type="button"
+                className="sched-week-nav-btn"
+                onClick={handlePrevWeek}
+                disabled={currentWeekIdx >= availableWeeks.length - 1 || loading}
+                title="Xem tuần trước"
+                aria-label="Tuần trước"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="m15 18-6-6 6-6" />
+                </svg>
+              </button>
+
+              <select
+                className="sched-week-select"
+                value={selectedGid}
+                disabled={loading}
+                onChange={(e) => handleSelectWeek(e.target.value)}
+                title="Chọn tuần công tác ICC"
+              >
+                {availableWeeks.map((w) => (
+                  <option key={w.gid} value={w.gid}>
+                    {w.name} {w.gid === currentWeekGid ? '(Tuần này)' : ''}
+                  </option>
+                ))}
+              </select>
+
+              <button
+                type="button"
+                className="sched-week-nav-btn"
+                onClick={handleNextWeek}
+                disabled={currentWeekIdx <= 0 || loading}
+                title="Xem tuần tiếp theo"
+                aria-label="Tuần tiếp theo"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                className="sched-btn-this-week"
+                onClick={handleScrollToToday}
+                title="Cuộn ngay đến ngày hôm nay"
+              >
+                Hôm nay
+              </button>
+            </div>
+
+            <input
+              type="search"
+              className="biz-input biz-search"
+              placeholder="Tìm sự kiện, địa điểm, nhân sự..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+
+            <button
+              type="button"
+              className="biz-btn"
+              onClick={() => fetchSchedule(selectedGid, true)}
               disabled={loading}
-              onChange={(e) => handleSelectWeek(e.target.value)}
-              title="Chọn tuần công tác ICC"
+              title="Tải lại lịch công tác từ Google Sheet ICC"
             >
-              {availableWeeks.map((w) => (
-                <option key={w.gid} value={w.gid}>
-                  {w.name} {w.gid === currentWeekGid ? '(Tuần này)' : ''}
-                </option>
-              ))}
-            </select>
-
-            <button
-              type="button"
-              className="sched-week-nav-btn"
-              onClick={handleNextWeek}
-              disabled={currentWeekIdx <= 0 || loading}
-              title="Xem tuần tiếp theo"
-              aria-label="Tuần tiếp theo"
-            >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="m9 18 6-6-6-6" />
-              </svg>
+              {loading ? 'Đang tải...' : 'Làm mới lịch'}
             </button>
 
             <button
               type="button"
-              className="sched-btn-this-week"
-              onClick={handleScrollToToday}
-              title="Cuộn ngay đến ngày hôm nay"
+              className="biz-btn"
+              onClick={() => syncLiveIccPhotos(true)}
+              disabled={isLiveSyncing}
+              title={lastSyncedTime ? `Đã đồng bộ lúc ${lastSyncedTime}` : 'Kiểm tra album mới từ cổng ICC'}
             >
-              Hôm nay
+              {isLiveSyncing ? 'Đang đồng bộ ảnh...' : 'Đồng bộ ảnh ICC'}
+            </button>
+
+            <button
+              type="button"
+              className="biz-btn biz-btn-primary"
+              onClick={() => setOpenPhotoModal(true)}
+            >
+              Xuất báo cáo Word
             </button>
           </div>
 
-          <span style={{ fontSize: 12, color: '#64748b' }}>
-            {filteredEvents.length} sự kiện trong tuần
-          </span>
-        </div>
-
-        <div className="sched-control-right">
-          {/* Search box */}
-          <input
-            type="search"
-            className="sched-filter-input"
-            placeholder="Tìm sự kiện, địa điểm, nhân sự..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-        </div>
-      </div>
-
-      {/* ─── 3. Google Calendar Agenda Surface ─── */}
-      {loading ? (
-        <div style={{ textAlign: 'center', padding: '60px 0', background: '#fff', borderRadius: 14, border: '1px solid #e2e8f0', color: '#64748b', fontSize: 14 }}>
-          Đang tải dữ liệu lịch công tác từ Google Sheet ICC...
-        </div>
-      ) : groupedByDay.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '50px 20px', background: '#fff', borderRadius: 14, border: '1px solid #e2e8f0' }}>
-          <p style={{ margin: 0, color: '#64748b', fontSize: 14 }}>
-            Không tìm thấy sự kiện nào phù hợp với bộ lọc hiện tại.
-          </p>
-        </div>
-      ) : (
-        <div className="sched-agenda-card">
+          {/* ─── Agenda Surface inside unified panel ─── */}
+          {loading ? (
+            <div style={{ textAlign: 'center', padding: '48px 0', color: '#64748b', fontSize: 13 }}>
+              Đang tải dữ liệu lịch công tác từ Google Sheet ICC...
+            </div>
+          ) : groupedByDay.length === 0 ? (
+            <div style={{ textAlign: 'center', padding: '40px 20px', border: '1px dashed #cbd5e1', borderRadius: 8 }}>
+              <p style={{ margin: 0, color: '#64748b', fontSize: 13 }}>
+                Không tìm thấy sự kiện nào phù hợp với bộ lọc hiện tại.
+              </p>
+            </div>
+          ) : (
+            <div className="sched-agenda-card">
           {groupedByDay.map((group, dayIdx) => {
             const dayNum = group.date.split('-')[2] || '';
             const dayClass = `sched-day-${dayIdx % 7}`;
@@ -1298,8 +1274,10 @@ export default function SchedulePage() {
               </div>
             );
           })}
+            </div>
+          )}
         </div>
-      )}
+      </section>
       {/* ─── Photo Report Modal (Báo cáo Nhiếp ảnh đặc thù ICC) ─── */}
       {openPhotoModal && (
         <div className="photo-modal-overlay" onClick={() => setOpenPhotoModal(false)}>
@@ -2061,6 +2039,6 @@ export default function SchedulePage() {
           </div>
         </div>
       )}
-    </section>
+    </div>
   );
 }

@@ -1,20 +1,65 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isSuperAdmin() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['vietnam.tri@gmail.com'];
+    }
+
+    function staffDocPath() {
+      return /databases/$(database)/documents/icc_staff_users/$(request.auth.token.email.lower());
+    }
+
+    function isStaffAccountDisabled() {
+      return request.auth.token.email != null
+        && exists(staffDocPath())
+        && get(staffDocPath()).data.status == 'disabled';
+    }
+
     function isIccStaff() {
       return request.auth != null
         && (
-          request.auth.token.firebase.sign_in_provider == 'password'
+          isSuperAdmin()
           || (
-            request.auth.token.firebase.sign_in_provider == 'google.com'
-            && request.auth.token.email_verified == true
-            && request.auth.token.email in ['vietnam.tri@gmail.com']
+            request.auth.token.firebase.sign_in_provider == 'password'
+            && !isStaffAccountDisabled()
           )
         );
     }
 
+    // Danh bạ nhân sự nội bộ ICC (/system-admin/users/)
+    match /icc_staff_users/{staffEmail} {
+      allow read: if isSuperAdmin() || (
+        request.auth != null
+        && request.auth.token.email != null
+        && request.auth.token.email.lower() == staffEmail
+      );
+      allow create, delete: if isSuperAdmin();
+      allow update: if isSuperAdmin() || (
+        request.auth != null
+        && request.auth.token.email != null
+        && request.auth.token.email.lower() == staffEmail
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'uid', 'mustChangePassword', 'passwordChangedAt', 'lastLoginAt', 'updatedAt', 'fullName'
+        ])
+        && request.resource.data.status == resource.data.status
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.email == resource.data.email
+      );
+    }
+
     function isNonEmptyStr(val, maxLen) {
       return val is string && val.size() > 0 && val.size() <= maxLen;
+    }
+
+    function isIsoDate(val) {
+      return val is string && val.matches('^20[0-9]{2}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isHttpUrl(val, maxLen) {
+      return val is string && val.size() <= maxLen && val.matches('^https?://.*');
     }
 
     // Dữ liệu tác nghiệp riêng của từng chuyên viên ICC (/admin/)
@@ -31,6 +76,7 @@ service cloud.firestore {
         && request.resource.data.source == 'portal'
         && isNonEmptyStr(request.resource.data.companyName, 200)
         && isNonEmptyStr(request.resource.data.eventTitle, 300)
+        && isIsoDate(request.resource.data.date)
         && request.resource.data.locationIds is list
         && request.resource.data.locationIds.size() > 0
       );
@@ -44,6 +90,8 @@ service cloud.firestore {
         && request.resource.data.isHolidayBlock == false
         && request.resource.data.source == 'portal'
         && isNonEmptyStr(request.resource.data.companyName, 200)
+        && isNonEmptyStr(request.resource.data.eventTitle, 300)
+        && isIsoDate(request.resource.data.date)
         && isNonEmptyStr(request.resource.data.contactName, 120)
         && isNonEmptyStr(request.resource.data.contactPhone, 30)
         && isNonEmptyStr(request.resource.data.contactEmail, 160)
@@ -51,10 +99,10 @@ service cloud.firestore {
       allow read, update, delete: if isIccStaff();
     }
 
-    // Cấu hình EmailJS & Quy chế (/su-kien/dang-ky/ đọc cấu hình công khai không chứa secret)
+    // Cấu hình EmailJS & Quy chế: công khai chỉ đọc không chứa secret; CHỈ Quản trị viên cấp cao mới được ghi
     match /icc_event_config/{docId} {
       allow read: if true;
-      allow write: if isIccStaff();
+      allow write: if isSuperAdmin();
     }
 
     // Nhật ký xử lý nghiệp vụ sự kiện doanh nghiệp
@@ -71,7 +119,7 @@ service cloud.firestore {
         && request.resource.data.source == 'portal'
         && isNonEmptyStr(request.resource.data.unitName, 200)
         && isNonEmptyStr(request.resource.data.programTitle, 300)
-        && isNonEmptyStr(request.resource.data.date, 20)
+        && isIsoDate(request.resource.data.date)
         && isNonEmptyStr(request.resource.data.timeStart, 10)
         && isNonEmptyStr(request.resource.data.timeEnd, 10)
       );
@@ -85,10 +133,11 @@ service cloud.firestore {
         && request.resource.data.source == 'portal'
         && isNonEmptyStr(request.resource.data.unitName, 200)
         && isNonEmptyStr(request.resource.data.programTitle, 300)
+        && isIsoDate(request.resource.data.date)
         && isNonEmptyStr(request.resource.data.requesterName, 120)
         && isNonEmptyStr(request.resource.data.requesterPhone, 30)
         && isNonEmptyStr(request.resource.data.requesterEmail, 160)
-        && isNonEmptyStr(request.resource.data.driveFileUrl, 500)
+        && isHttpUrl(request.resource.data.driveFileUrl, 500)
       );
       allow read, update, delete: if isIccStaff();
     }

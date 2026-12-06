@@ -1,6 +1,7 @@
 "use client";
 
 import "../report.css";
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { addDoc, collection, getDocs } from "firebase/firestore";
 import { getFirebaseDb } from "@/lib/firebase";
@@ -278,6 +279,9 @@ export default function UnionActivityReport({
         </div>
 
         <div className="rp-sub-toolbar-right">
+          <Link href="/admin/union/" className="rp-btn-action" style={{ textDecoration: "none" }}>
+            &larr; Tổ Công đoàn
+          </Link>
           <button
             type="button"
             className="rp-btn-action"
@@ -491,9 +495,6 @@ export default function UnionActivityReport({
             </div>
 
             <div className="rp-summary-config-bar">
-              <span className="rp-text-muted" style={{ fontSize: "12.5px" }}>
-                Định dạng gạch đầu dòng chuẩn Nghị định 30 cho Mục I.5
-              </span>
               <div className="rp-summary-stats-badge">
                 <span>Đã chọn <strong>{selectedList.length}</strong> hoạt động</span>
               </div>

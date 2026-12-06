@@ -1,10 +1,22 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { IuhThreeArrowsSvg } from './IuhMotifs';
-import { ICC_EVENT_DRIVE_FOLDER_URL } from '@/lib/event-booking-constants';
+import {
+  DEFAULT_SITE_PORTAL_CONFIG,
+  subscribeSitePortalConfig,
+  type SitePortalConfig,
+} from '@/lib/site-config-service';
 
 export default function PublicFooter() {
   const year = new Date().getFullYear();
+  const [portalConfig, setPortalConfig] = useState<SitePortalConfig>(DEFAULT_SITE_PORTAL_CONFIG);
+
+  useEffect(() => {
+    return subscribeSitePortalConfig(setPortalConfig);
+  }, []);
+
+  const footer = portalConfig.footer;
 
   return (
     <footer className="iuh-site-footer">
@@ -14,8 +26,8 @@ export default function PublicFooter() {
         <div className="iuh-footer-grid">
           <div>
             <div className="iuh-footer-brand-copy">
-              <p className="iuh-footer-uni">TRƯỜNG ĐẠI HỌC CÔNG NGHIỆP TP. HỒ CHÍ MINH</p>
-              <p className="iuh-footer-unit">TRUNG TÂM THÔNG TIN - TRUYỀN THÔNG (ICC)</p>
+              <p className="iuh-footer-uni">{footer.universityName}</p>
+              <p className="iuh-footer-unit">{footer.unitName}</p>
             </div>
 
             <div className="iuh-footer-meta">
@@ -24,16 +36,14 @@ export default function PublicFooter() {
                   <path strokeLinecap="round" strokeLinejoin="round" d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                   <circle cx="12" cy="10" r="3" />
                 </svg>
-                <span>
-                  Tầng 4, Tòa nhà T · 12 Nguyễn Văn Bảo, phường Hạnh Thông, TP. Hồ Chí Minh
-                </span>
+                <span>{footer.address}</span>
               </div>
               <div className="iuh-footer-meta-row">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" />
                 </svg>
                 <span>
-                  <a href="tel:02838940390">0283.8940.390</a> (máy lẻ 829)
+                  <a href={`tel:${footer.phoneHref || '02838940390'}`}>{footer.phoneDisplay}</a>
                 </span>
               </div>
               <div className="iuh-footer-meta-row">
@@ -42,7 +52,7 @@ export default function PublicFooter() {
                   <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                 </svg>
                 <span>
-                  <a href="mailto:dhcn@iuh.edu.vn">dhcn@iuh.edu.vn</a>
+                  <a href={`mailto:${footer.email}`}>{footer.email}</a>
                 </span>
               </div>
             </div>
@@ -51,37 +61,20 @@ export default function PublicFooter() {
           <div>
             <h4 className="iuh-footer-col-title">Liên kết &amp; Tài liệu</h4>
             <ul className="iuh-footer-links">
-              <li>
-                <a href={ICC_EVENT_DRIVE_FOLDER_URL} target="_blank" rel="noopener noreferrer">
-                  Kho Biểu mẫu sự kiện
-                </a>
-              </li>
-              <li>
-                <a href="https://www.iuh.edu.vn" target="_blank" rel="noopener noreferrer">
-                  Cổng thông tin IUH
-                </a>
-              </li>
-              <li>
-                <a href="https://icc.iuh.edu.vn/web/" target="_blank" rel="noopener noreferrer">
-                  Trang tin tức ICC
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://icc.iuh.edu.vn/web/he-thong-nhan-dien-thuong-hieu/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Bộ nhận diện
-                </a>
-              </li>
+              {footer.links.map((item, idx) => (
+                <li key={`${item.href}_${idx}`}>
+                  <a href={item.href} target="_blank" rel="noopener noreferrer">
+                    {item.label}
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
         </div>
 
         <div className="iuh-footer-bottom">
-          <span>Trạm Truyền thông · Phát triển: Phan Minh Trí</span>
-          <span>&copy; {year} Trung tâm Thông tin - Truyền thông</span>
+          <span>{footer.creditText}</span>
+          <span>&copy; {year} {footer.copyrightOwner}</span>
         </div>
       </div>
     </footer>

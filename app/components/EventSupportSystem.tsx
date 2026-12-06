@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import {
+  DEFAULT_EVENT_NOTIFICATION_CONFIG,
   EVENT_LOCATIONS,
   STATUS_LABELS,
   STATUS_STYLES,
@@ -39,7 +40,10 @@ export function getEarliestStandardDateIso(fromIso: string, minWorkingDays = 10)
 }
 
 /** Return visual human guidance & SLA estimate for each registration status. */
-function getStatusGuidance(rec: EventPublicSlotRecord): {
+function getStatusGuidance(
+  rec: EventPublicSlotRecord,
+  hotlinePhone = DEFAULT_EVENT_NOTIFICATION_CONFIG.hotlinePhone
+): {
   stepIndex: number;
   toneClass: string;
   headline: string;
@@ -50,8 +54,9 @@ function getStatusGuidance(rec: EventPublicSlotRecord): {
       stepIndex: -1,
       toneClass: 'ev-alert-danger',
       headline: 'Hồ sơ chưa đủ điều kiện phê duyệt',
-      actionHint:
-        'Vui lòng liên hệ chuyên viên ICC (máy lẻ 829) để biết lý do điều chỉnh vị trí, thời gian hoặc phương án an toàn trước khi đăng ký lại.',
+      actionHint: rec.statusReason
+        ? `Lý do: ${rec.statusReason}. Liên hệ chuyên viên ICC (${hotlinePhone}) nếu cần tư vấn phương án thay thế và nộp lại.`
+        : `Vui lòng liên hệ chuyên viên ICC (${hotlinePhone}) để biết lý do điều chỉnh vị trí, thời gian hoặc phương án an toàn trước khi đăng ký lại.`,
     };
   }
   if (rec.status === 'cancelled') {
@@ -59,8 +64,9 @@ function getStatusGuidance(rec: EventPublicSlotRecord): {
       stepIndex: -1,
       toneClass: 'ev-alert-warn',
       headline: 'Lịch giữ chỗ đã được hủy',
-      actionHint:
-        'Mặt bằng này đã được giải phóng trên lịch công khai. Quý đơn vị có thể đăng ký lịch mới khi có nhu cầu.',
+      actionHint: rec.statusReason
+        ? `Lý do hủy: ${rec.statusReason}. Mặt bằng này đã được giải phóng trên lịch công khai để Quý đơn vị đăng ký lại khi có nhu cầu.`
+        : 'Mặt bằng này đã được giải phóng trên lịch công khai. Quý đơn vị có thể đăng ký lịch mới khi có nhu cầu.',
     };
   }
   if (rec.status === 'completed') {
@@ -103,9 +109,9 @@ function getStatusGuidance(rec: EventPublicSlotRecord): {
   return {
     stepIndex: 0,
     toneClass: 'ev-alert-warn',
-    headline: 'Đã khóa lịch tạm thời — Đang chờ rà soát hồ sơ (tối đa 03 ngày làm việc)',
+    headline: 'Đã khóa giữ chỗ tạm thời — Đang chờ rà soát (tối đa 03 ngày làm việc)',
     actionHint:
-      'Vị trí của Quý đơn vị đã được giữ chỗ để tránh trùng lịch. Đảm bảo đã hoàn thiện bộ hồ sơ bản cứng/mềm theo biểu mẫu trên Google Drive.',
+      'Khung giờ được đánh dấu "Đã có đơn vị đăng ký · Chờ duyệt" trên bảng để tránh đặt trùng; tên đơn vị và sự kiện sẽ hiển thị công khai sau khi được phê duyệt chính thức.',
   };
 }
 
@@ -152,12 +158,14 @@ export function ActionToastBar({
 export function LookupProgressCard({
   record,
   onCopyRef,
+  hotlinePhone,
 }: {
   record: EventPublicSlotRecord;
   onCopyRef: (code: string) => void;
+  hotlinePhone?: string;
 }) {
   const st = STATUS_STYLES[record.status];
-  const guidance = getStatusGuidance(record);
+  const guidance = getStatusGuidance(record, hotlinePhone);
   const steps: Array<{ key: EventBookingStatus; label: string }> = [
     { key: 'pending', label: '1. Tiếp nhận & Khóa lịch' },
     { key: 'coordinating', label: '2. Phối hợp đơn vị' },
@@ -169,21 +177,26 @@ export function LookupProgressCard({
     <div className="ev-lookup-result-card">
       <div className="ev-lookup-head">
         <div>
-          <div className="ev-lookup-ref-row">
-            <strong>Mã hồ sơ: {record.refCode}</strong>
+          <div style={{ fontSize: 15, fontWeight: 700, color: '#0f172a', lineHeight: 1.3 }}>
+            {record.companyName}
+          </div>
+          {record.eventTitle && record.eventTitle !== record.companyName && (
+            <div style={{ fontSize: 12.5, color: '#334155', marginTop: 2 }}>
+              {record.eventTitle}
+            </div>
+          )}
+          <div className="ev-lookup-ref-row" style={{ marginTop: 6 }}>
+            <span className="ev-lookup-sub" style={{ marginTop: 0 }}>
+              Mã phiếu: <strong>{record.refCode}</strong>
+            </span>
             <button
               type="button"
               className="ev-mini-copy-btn"
               onClick={() => onCopyRef(record.refCode)}
+              title="Sao chép mã phiếu để đối chiếu với ICC"
             >
-              Sao chép mã
+              Sao chép
             </button>
-          </div>
-          <div className="ev-lookup-sub">
-            Nguồn dữ liệu:{' '}
-            {record.source === 'sheet_import'
-              ? 'Lịch đồng bộ tổng hợp ICC'
-              : 'Đăng ký trực tuyến Cổng Sự kiện'}
           </div>
         </div>
         <span
@@ -256,6 +269,11 @@ export function LookupProgressCard({
         {record.needsThreePartySign && (
           <div style={{ marginTop: 6, color: '#92400e', fontWeight: 600 }}>
             Lưu ý hồ sơ: Có hạng mục thi công / nguồn điện — áp dụng Biên bản phối hợp 3 bên (TT TT-TT, Phòng Dịch vụ, Phòng QL KTX).
+          </div>
+        )}
+        {record.isRushRequest && (
+          <div style={{ marginTop: 4, color: '#b91c1c', fontWeight: 600 }}>
+            Ghi chú tiến độ: Hồ sơ nộp cận ngày (&lt; 10 ngày làm việc) — ICC đang xem xét ưu tiên.
           </div>
         )}
       </div>

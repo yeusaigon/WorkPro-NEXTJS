@@ -89,19 +89,19 @@
 .news-tool-btn:hover {
   background: #f8fafc;
   color: #0f172a;
-  border-color: #cbd5e1;
+  border-color: #94a3b8;
 }
 
 .news-tool-btn-primary {
-  background: #0284c7;
-  border-color: #0284c7;
+  background: #21409a;
+  border-color: #21409a;
   color: #ffffff;
   font-weight: 600;
 }
 
 .news-tool-btn-primary:hover {
-  background: #0369a1;
-  border-color: #0369a1;
+  background: #162c6e;
+  border-color: #162c6e;
   color: #ffffff;
 }
 
@@ -243,9 +243,9 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: #0369a1;
-  background: #f0f9ff;
-  border: 1px solid #bae6fd;
+  color: #1e3a8a;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
   padding: 3px 9px;
   border-radius: 4px;
   font-size: 12px;
@@ -291,7 +291,7 @@
 .news-checkbox-inline input {
   width: 15px;
   height: 15px;
-  accent-color: #0284c7;
+  accent-color: #21409a;
   cursor: pointer;
 }
 
@@ -329,27 +329,26 @@
   background: #ffffff;
   border-radius: 8px;
   border: 1px solid #e2e8f0;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.02);
-  transition: all 0.15s ease;
+  transition: border-color 0.15s ease, background 0.15s ease;
 }
 
 .news-card:hover {
   border-color: #cbd5e1;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+  background: #f8fafc;
 }
 
 .news-card-checkbox {
   margin-top: 3px;
   width: 17px;
   height: 17px;
-  accent-color: #0284c7;
+  accent-color: #21409a;
   cursor: pointer;
 }
 
 .news-card-thumb-wrapper {
-  width: 100px;
-  height: 68px;
-  border-radius: 8px;
+  width: 96px;
+  height: 64px;
+  border-radius: 6px;
   overflow: hidden;
   background: #f1f5f9;
   flex-shrink: 0;
@@ -421,9 +420,9 @@
   gap: 4px;
   font-size: 11.5px;
   font-weight: 700;
-  color: #0369a1;
-  background: #f0f9ff;
-  border: 1px solid #bae6fd;
+  color: #1e3a8a;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
   padding: 2px 8px;
   border-radius: 4px;
 }
@@ -439,7 +438,7 @@
 
 .news-card-title {
   margin: 0;
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 600;
   color: #0f172a;
   line-height: 1.45;
@@ -452,7 +451,7 @@
 }
 
 .news-card-title a:hover {
-  color: #0284c7;
+  color: #21409a;
 }
 
 .news-card-actions {
@@ -467,22 +466,22 @@
   min-height: 32px;
   padding: 0 12px;
   border-radius: 6px;
-  background: #f0f9ff;
-  border: 1px solid #bae6fd;
-  color: #0284c7;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #21409a;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  transition: all 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
   white-space: nowrap;
 }
 
 .news-btn-claim:hover:not(:disabled) {
-  background: #0284c7;
-  border-color: #0284c7;
+  background: #21409a;
+  border-color: #21409a;
   color: #ffffff;
 }
 
@@ -583,12 +582,12 @@
 }
 
 .news-batch-btn-primary {
-  background: #0284c7;
+  background: #21409a;
   color: #ffffff;
 }
 
 .news-batch-btn-primary:hover {
-  background: #0369a1;
+  background: #162c6e;
 }
 
 /* ─── 6. Modal Preview Chuỗi Báo Cáo ─── */
@@ -658,8 +657,8 @@
 }
 
 .news-modal-textarea:focus {
-  border-color: #0284c7;
-  box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.15);
+  border-color: #21409a;
+  box-shadow: 0 0 0 2px rgba(33, 64, 154, 0.15);
 }
 
 .news-modal-footer {

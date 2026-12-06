@@ -7,6 +7,7 @@ import { FormEvent, Suspense, useEffect, useMemo, useRef, useState } from 'react
 import PublicHeader from '@/app/components/PublicHeader';
 import PublicFooter from '@/app/components/PublicFooter';
 import MathCaptcha, { type MathCaptchaRef } from '@/app/components/MathCaptcha';
+import IuhUnitSelect from '@/app/components/IuhUnitSelect';
 import { useAppNotify } from '@/app/components/AppNotificationProvider';
 import {
   LED_UNIT_TYPE_LABELS,
@@ -18,12 +19,19 @@ import {
   subscribeLedPublicSlots,
   type LedPublicSlotRecord,
 } from '@/lib/led-booking-service';
+import { mapUnitCategoryToLedType } from '@/lib/iuh-units-service';
+import {
+  DEFAULT_SITE_PORTAL_CONFIG,
+  subscribeSitePortalConfig,
+  type SitePortalConfig,
+} from '@/lib/site-config-service';
 import { formatDisplayDate, getTodayIso } from '@/lib/event-booking-constants';
 
 function LedRegisterContent() {
   const todayIso = getTodayIso();
 
   const [slots, setSlots] = useState<LedPublicSlotRecord[]>([]);
+  const [portalConfig, setPortalConfig] = useState<SitePortalConfig>(DEFAULT_SITE_PORTAL_CONFIG);
   const [unitName, setUnitName] = useState('');
   const [unitType, setUnitType] = useState<LedUnitType>('khoa_vien');
   const [programTitle, setProgramTitle] = useState('');
@@ -45,10 +53,15 @@ function LedRegisterContent() {
   const appNotify = useAppNotify();
 
   useEffect(() => {
-    return subscribeLedPublicSlots(
+    const unsubCfg = subscribeSitePortalConfig(setPortalConfig);
+    const unsubSlots = subscribeLedPublicSlots(
       (items) => setSlots(items),
       () => {}
     );
+    return () => {
+      unsubCfg();
+      unsubSlots();
+    };
   }, []);
 
   const upcomingSlots = useMemo(
@@ -76,6 +89,10 @@ function LedRegisterContent() {
 
     if (honeypot.trim()) {
       setErrorMsg('Yêu cầu không hợp lệ.');
+      return;
+    }
+    if (!portalConfig.ledPortal.registrationOpen) {
+      setErrorMsg(portalConfig.ledPortal.closedNotice || 'Cổng đăng ký LED tạm ngưng tiếp nhận.');
       return;
     }
     if (
@@ -189,6 +206,18 @@ function LedRegisterContent() {
           </div>
 
           <div className="ev-body">
+            {!portalConfig.ledPortal.registrationOpen ? (
+              <div className="ev-alert ev-alert-warn">
+                <strong>Thông báo tạm ngưng tiếp nhận lịch LED:</strong>{' '}
+                {portalConfig.ledPortal.closedNotice}
+                <div style={{ marginTop: 10 }}>
+                  <Link href="/led-nha-h/?tab=schedule" className="ev-btn ev-btn-sm">
+                    Xem lịch trình chiếu hiện hành
+                  </Link>
+                </div>
+              </div>
+            ) : (
+            <>
             {submittedRef && (
               <div className="ev-alert ev-alert-success">
                 <strong>
@@ -238,15 +267,20 @@ function LedRegisterContent() {
 
                   <div className="ev-grid-2">
                     <div className="ev-field">
-                      <label className="ev-label">
+                      <label htmlFor="led-reg-unit-select" className="ev-label">
                         Tên Khoa / Viện / Đơn vị <span className="ev-req">*</span>
                       </label>
-                      <input
-                        type="text"
-                        className="ev-input"
-                        placeholder="VD: Khoa Công nghệ Thông tin / Phòng Đào tạo"
+                      <IuhUnitSelect
+                        id="led-reg-unit-select"
                         value={unitName}
-                        onChange={(e) => setUnitName(e.target.value)}
+                        placeholder="-- Chọn Khoa / Viện / Trung tâm IUH --"
+                        customPlaceholder="Nhập tên đơn vị / CLB khác..."
+                        onChangeUnit={(name, item) => {
+                          setUnitName(name);
+                          if (item) {
+                            setUnitType(mapUnitCategoryToLedType(item.category));
+                          }
+                        }}
                         required
                       />
                     </div>
@@ -503,6 +537,8 @@ function LedRegisterContent() {
                 </section>
               </aside>
             </div>
+            </>
+            )}
           </div>
         </div>
       </main>

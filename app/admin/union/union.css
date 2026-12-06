@@ -8,9 +8,9 @@
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
   padding: 6px 4px 0;
-  border-top: 3px solid #b91c1c;
+  border-top: 3px solid #21409a;
   transition: all 0.25s ease;
 }
 
@@ -42,7 +42,7 @@
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: #fef2f2;
+  background: #eff6ff;
   border: 1px solid #fecaca;
   display: flex;
   align-items: center;
@@ -79,7 +79,7 @@
   height: 42px;
   border-radius: 8px;
   border: none;
-  background: #b91c1c;
+  background: #21409a;
   color: #ffffff;
   font-size: 14px;
   font-weight: 700;
@@ -88,7 +88,7 @@
 }
 
 .union-pin-submit-btn:hover:not(:disabled) {
-  background: #991b1b;
+  background: #162c6e;
 }
 
 .union-pin-submit-btn:disabled {
@@ -348,14 +348,14 @@
 }
 
 .union-tool-btn-primary {
-  background: #b91c1c;
+  background: #21409a;
   color: #ffffff;
-  border-color: #b91c1c;
+  border-color: #21409a;
 }
 
 .union-tool-btn-primary:hover {
-  background: #991b1b;
-  border-color: #991b1b;
+  background: #162c6e;
+  border-color: #162c6e;
   color: #ffffff;
 }
 
@@ -441,7 +441,7 @@
 }
 
 .union-select:focus {
-  border-color: #b91c1c;
+  border-color: #21409a;
 }
 
 /* ─── 4. Tabs Navigation ─── */
@@ -477,9 +477,9 @@
 }
 
 .union-tab-btn.active {
-  background: #fef2f2;
-  color: #b91c1c;
-  font-weight: 600;
+  background: #eff6ff;
+  color: #21409a;
+  font-weight: 700;
 }
 
 .union-tab-badge {
@@ -492,7 +492,7 @@
 }
 
 .union-tab-btn.active .union-tab-badge {
-  background: #b91c1c;
+  background: #21409a;
   color: #ffffff;
 }
 
@@ -590,18 +590,18 @@
   border-radius: 6px;
   font-size: 12px;
   font-weight: 600;
-  background: #fef2f2;
-  color: #b91c1c;
-  border: 1px solid #fecaca;
+  background: #eff6ff;
+  color: #21409a;
+  border: 1px solid #bfdbfe;
   cursor: pointer;
   transition: all 0.15s ease;
   white-space: nowrap;
 }
 
 .union-btn-claim:hover {
-  background: #b91c1c;
+  background: #21409a;
   color: #ffffff;
-  border-color: #b91c1c;
+  border-color: #21409a;
 }
 
 .union-btn-claimed {
@@ -819,7 +819,7 @@
 }
 
 .union-modal-textarea:focus {
-  border-color: #b91c1c;
+  border-color: #21409a;
 }
 
 .union-form-group {
@@ -845,7 +845,7 @@
 }
 
 .union-input:focus {
-  border-color: #b91c1c;
+  border-color: #21409a;
 }
 
 /* ─── 9. Responsive (Tablet & Mobile) ─── */

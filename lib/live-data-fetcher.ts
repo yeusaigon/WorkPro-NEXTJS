@@ -1,3 +1,4 @@
+import { sanitizePublicHttpUrl } from "./event-booking-constants";
 import type { ICCPhotoAlbum } from "./photo-matcher";
 import {
   ICC_WEEKS_CATALOG,
@@ -6,6 +7,7 @@ import {
   parseScheduleCSV,
   type SheetWeekInfo,
 } from "./schedule-parser";
+import { getSitePortalConfig } from "./site-config-service";
 
 /**
  * Live Data Fetcher for Trạm Truyền thông ICC
@@ -80,9 +82,12 @@ export async function fetchLiveJsonData<T>(
     }
   }
 
+  const portalCfg = await getSitePortalConfig().catch(() => null);
+  const githubRawBase = portalCfg?.dataSources?.githubRawBaseUrl || GITHUB_RAW_BASE;
+
   const cacheBuster = `?_t=${Date.now()}`;
   const localUrl = `/data/${cleanName}${cacheBuster}`;
-  const liveUrl = `${GITHUB_RAW_BASE}/${cleanName}${cacheBuster}`;
+  const liveUrl = `${githubRawBase}/${cleanName}${cacheBuster}`;
 
   // Khi yêu cầu làm mới trực tiếp (forceRefresh), ưu tiên GitHub Raw mới nhất trước rồi mới fallback static local
   if (forceRefresh) {
@@ -191,7 +196,10 @@ export async function fetchLiveIccAlbums(options: { forceRefresh?: boolean } = {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8000);
     try {
-      const liveApiUrl = `${ICC_WP_PHOTO_API}&_t=${Date.now()}`;
+      const portalCfg = await getSitePortalConfig().catch(() => null);
+      const wpBaseUrl = portalCfg?.dataSources?.wpPhotoApiUrl || ICC_WP_PHOTO_API;
+      const sep = wpBaseUrl.includes("?") ? "&" : "?";
+      const liveApiUrl = `${wpBaseUrl}${sep}_t=${Date.now()}`;
       const res = await fetch(liveApiUrl, {
         signal: controller.signal,
         cache: "no-store",
@@ -235,7 +243,8 @@ export async function fetchLiveIccAlbums(options: { forceRefresh?: boolean } = {
         const cleanTitle =
           rawTitle.replace(/^\s*\[\d{1,2}[-/]\d{1,2}[-/]\d{4}\]\s*/, "").trim() || rawTitle;
 
-        const thumbnail = p._embedded?.["wp:featuredmedia"]?.[0]?.source_url || "";
+        const rawThumbnail = p._embedded?.["wp:featuredmedia"]?.[0]?.source_url || "";
+        const thumbnail = rawThumbnail ? sanitizePublicHttpUrl(rawThumbnail) : "";
 
         parsed.push({
           id: p.id,
@@ -245,7 +254,7 @@ export async function fetchLiveIccAlbums(options: { forceRefresh?: boolean } = {
           display_date: displayDate,
           category: detectPhotoCategory(cleanTitle),
           photo_link: photoLink,
-          web_link: p.link || "",
+          web_link: sanitizePublicHttpUrl(p.link || ""),
           thumbnail,
         });
       }
@@ -305,11 +314,15 @@ export async function fetchLiveIccAlbums(options: { forceRefresh?: boolean } = {
 export async function fetchLiveSheetWeeks(
   options: { forceRefresh?: boolean } = {}
 ): Promise<SheetWeekInfo[]> {
-  const weeks = await fetchLiveJsonData<SheetWeekInfo>("sheet_weeks.json", options);
-  if (Array.isArray(weeks) && weeks.length > 0) {
-    return weeks;
-  }
-  return ICC_WEEKS_CATALOG;
+  const [weeks, portalCfg] = await Promise.all([
+    fetchLiveJsonData<SheetWeekInfo>("sheet_weeks.json", options),
+    getSitePortalConfig(options.forceRefresh).catch(() => null),
+  ]);
+  const extraWeeks = portalCfg?.dataSources?.extraSheetWeeks || [];
+  const baseWeeks = Array.isArray(weeks) && weeks.length > 0 ? weeks : ICC_WEEKS_CATALOG;
+  if (extraWeeks.length === 0) return baseWeeks;
+  const seen = new Set(extraWeeks.map((w) => w.gid));
+  return [...extraWeeks, ...baseWeeks.filter((w) => !seen.has(w.gid))];
 }
 
 function getVietnamTodayIso(): string {
@@ -335,13 +348,17 @@ export async function fetchTodayPhotographyEvents(
   options: { forceRefresh?: boolean } = {}
 ): Promise<TodayPhotographyResult> {
   const todayIso = getVietnamTodayIso();
-  const weeks = await fetchLiveSheetWeeks({ forceRefresh: options.forceRefresh ?? true });
+  const [weeks, portalCfg] = await Promise.all([
+    fetchLiveSheetWeeks({ forceRefresh: options.forceRefresh ?? true }),
+    getSitePortalConfig(options.forceRefresh ?? false).catch(() => null),
+  ]);
+  const activeSheetId = portalCfg?.dataSources?.scheduleSheetId || SHEET_ID;
   const currentWeek = findWeekByDate(getVietnamNowDate(), weeks);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 8000);
 
   try {
-    const csvUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${encodeURIComponent(
+    const csvUrl = `https://docs.google.com/spreadsheets/d/${activeSheetId}/gviz/tq?tqx=out:csv&gid=${encodeURIComponent(
       currentWeek.gid
     )}&_t=${Date.now()}`;
     const res = await fetch(csvUrl, {
@@ -458,13 +475,15 @@ export async function fetchLiveIuhFlashNews(
   options: { forceRefresh?: boolean; limit?: number } = {}
 ): Promise<IuhFlashNewsItem[]> {
   const { forceRefresh = false, limit = 6 } = options;
+  const portalCfg = await getSitePortalConfig(forceRefresh).catch(() => null);
+  const githubRawBase = portalCfg?.dataSources?.githubRawBaseUrl || GITHUB_RAW_BASE;
   const cacheBuster = `?_t=${Date.now()}`;
 
   const [localList, remoteList] = await Promise.all([
     fetchJsonWithTimeout<RawIuhNewsRecord[]>(`/data/iuh_news.json${cacheBuster}`, 3000, forceRefresh),
     forceRefresh
       ? fetchJsonWithTimeout<RawIuhNewsRecord[]>(
-          `${GITHUB_RAW_BASE}/iuh_news.json${cacheBuster}`,
+          `${githubRawBase}/iuh_news.json${cacheBuster}`,
           4500,
           true
         )
@@ -485,7 +504,7 @@ export async function fetchLiveIuhFlashNews(
 
   for (const row of mergedRaw) {
     const title = decodeHtmlEntities(String(row.title || "").trim());
-    const link = String(row.link || "").trim();
+    const link = sanitizePublicHttpUrl(String(row.link || "").trim());
     if (!title || !link || seenLinks.has(link)) continue;
     seenLinks.add(link);
 

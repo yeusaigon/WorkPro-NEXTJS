@@ -10,7 +10,9 @@ import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase';
 import {
   ADMIN_GATE_PATH,
   PUBLIC_HOME_PATH,
+  SYSTEM_ADMIN_PATH,
   isAuthorizedIccUser,
+  isSuperAdminUser,
 } from '@/lib/admin-auth-guard';
 import {
   EVENT_REGISTRATIONS_COLLECTION,
@@ -18,6 +20,7 @@ import {
   getTodayIso,
 } from '@/lib/event-booking-constants';
 import { LED_BOOKINGS_COLLECTION } from '@/lib/led-booking-constants';
+import { fetchMyStaffProfile } from '@/lib/staff-management-service';
 import { useAppNotify } from '@/app/components/AppNotificationProvider';
 import './sidebar.css';
 
@@ -37,15 +40,17 @@ type NavGroup = {
 
 /* ─── Data ─── */
 
+const standaloneOverviewItems: NavItem[] = [
+  { href: '/admin/dashboard/', label: 'Bảng điều hành', icon: OverviewIcon },
+  { href: '/admin/dashboard/logs/', label: 'Nhật ký Luồng công việc', icon: JournalIcon },
+];
+
+const standaloneHelpItems: NavItem[] = [
+  { href: '/admin/dashboard/extension/', label: 'Tiện ích Chrome', icon: ExtensionIcon },
+  { href: '/admin/help/', label: 'Trung tâm Trợ giúp', icon: HelpIcon },
+];
+
 const navGroups: NavGroup[] = [
-  {
-    title: 'Cá nhân',
-    items: [
-      { href: '/admin/', label: 'Cập nhật công việc', icon: DashboardIcon, badgeKey: 'doing' },
-      { href: '/admin/journal/', label: 'Nhật ký công việc', icon: JournalIcon, badgeKey: 'completed' },
-      { href: '/admin/templates/', label: 'Việc định kỳ', icon: RepeatIcon, badgeKey: 'templates' },
-    ],
-  },
   {
     title: 'Nghiệp vụ ICC',
     items: [
@@ -53,26 +58,38 @@ const navGroups: NavGroup[] = [
       { href: '/admin/led/', label: 'Màn hình LED', icon: LedIcon, badgeKey: 'ledPending' },
       { href: '/admin/schedule/', label: 'Nhiếp ảnh sự kiện', icon: CameraIcon },
       { href: '/admin/news/', label: 'Tin tức & truyền thông', icon: NewsIcon },
+      { href: '/admin/union/', label: 'Tổ Công đoàn', icon: UnionIcon },
     ],
   },
   {
-    title: 'Báo cáo & Hệ thống',
+    title: 'Cá nhân',
     items: [
-      { href: '/admin/report/', label: 'Báo cáo tháng', icon: ReportIcon },
-      { href: '/admin/settings/', label: 'Cài đặt hệ thống', icon: SettingsIcon },
+      { href: '/admin/', label: 'Cập nhật công việc', icon: DashboardIcon, badgeKey: 'doing' },
+      { href: '/admin/journal/', label: 'Nhật ký công việc', icon: JournalIcon },
+      { href: '/admin/templates/', label: 'Việc định kỳ', icon: RepeatIcon },
     ],
   },
   {
-    title: 'Phân hệ đang phát triển',
+    title: 'Trung tâm Báo cáo',
+    items: [
+      { href: '/admin/report/personal/', label: 'Báo cáo Cá nhân', icon: ReportIcon },
+      { href: '/admin/report/business/', label: 'Sự kiện Doanh nghiệp', icon: BusinessIcon },
+      { href: '/admin/report/led/', label: 'Màn hình LED', icon: LedIcon },
+      { href: '/admin/report/photo/', label: 'Nhiếp ảnh Sự kiện', icon: CameraIcon },
+      { href: '/admin/report/news/', label: 'Website & Truyền thông', icon: NewsIcon },
+      { href: '/admin/report/union/', label: 'Hoạt động Công đoàn', icon: UnionIcon },
+    ],
+  },
+  {
+    title: 'Mở rộng (Sắp ra mắt)',
     items: [
       { href: '/admin/video/', label: 'Đa phương tiện', icon: VideoIcon },
       { href: '/admin/ctv/', label: 'Cộng tác viên', icon: UsersIcon },
-      { href: '/admin/union/', label: 'Tổ Công đoàn', icon: UnionIcon },
     ],
   },
 ];
 
-const navItems: NavItem[] = navGroups.flatMap((g) => g.items);
+const navItems: NavItem[] = [...standaloneOverviewItems, ...navGroups.flatMap((g) => g.items), ...standaloneHelpItems];
 
 /* ─── Icons ─── */
 
@@ -172,14 +189,6 @@ function RepeatIcon() {
   );
 }
 
-function SettingsIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M12 8.25A3.75 3.75 0 1 0 12 15.75A3.75 3.75 0 1 0 12 8.25Z" stroke="currentColor" strokeWidth="1.8" />
-      <path d="M19 12a7.1 7.1 0 0 0-.06-.96l1.57-1.23-1.6-2.77-1.9.64a7 7 0 0 0-1.67-.96l-.3-1.98h-3.2l-.3 1.98a7 7 0 0 0-1.67.96l-1.9-.64-1.6 2.77 1.57 1.23A7.1 7.1 0 0 0 5 12c0 .33.02.65.06.96L3.5 14.19l1.6 2.77 1.9-.64c.5.38 1.06.69 1.67.96l.3 1.98h3.2l.3-1.98c.61-.27 1.17-.58 1.67-.96l1.9.64 1.6-2.77-1.57-1.23c.04-.31.06-.63.06-.96Z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
-    </svg>
-  );
-}
 
 function ReportIcon() {
   return (
@@ -191,21 +200,55 @@ function ReportIcon() {
   );
 }
 
+function OverviewIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4 19h16M7 15v-4M12 15V7M17 15v-6" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function ExtensionIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function HelpIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M9.5 9.25a2.6 2.6 0 0 1 5 .8c0 1.7-2.5 2.2-2.5 3.45" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <circle cx="12" cy="16.75" r="0.85" fill="currentColor" />
+    </svg>
+  );
+}
+
+function getHelpTopicForPath(pathname: string): string {
+  const clean = (pathname || '').replace(/\/+$/, '');
+  if (clean.startsWith('/admin/dashboard/extension')) return 'extension';
+  if (clean.startsWith('/admin/business') || clean.startsWith('/admin/led')) return 'business_led';
+  if (clean.startsWith('/admin/schedule') || clean.startsWith('/admin/news')) return 'schedule_news';
+  if (clean.startsWith('/admin/report') || clean.startsWith('/admin/journal') || clean.startsWith('/admin/templates') || clean === '/admin') {
+    return 'personal_report';
+  }
+  if (clean.startsWith('/admin/dashboard/logs')) return 'security_troubleshoot';
+  return 'all';
+}
+
 function BellIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
       <path d="M13.73 21a2 2 0 0 1-3.46 0" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function HelpCircleIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <circle cx="12" cy="12" r="9.5" stroke="currentColor" strokeWidth="1.8" />
-      <path d="M9.6 9.5a2.4 2.4 0 0 1 4.6.8c0 1.6-2.2 2-2.2 3.4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-      <circle cx="12" cy="17" r="0.9" fill="currentColor" />
     </svg>
   );
 }
@@ -216,6 +259,8 @@ interface PendingBizNotice {
   companyName: string;
   eventTitle: string;
   date: string;
+  isRushRequest?: boolean;
+  needsThreePartySign?: boolean;
 }
 
 interface PendingLedNotice {
@@ -235,18 +280,21 @@ interface DueTaskNotice {
 /** Shared notification dropdown listing corporate events, LED requests, and due personal tasks. */
 function AdminBellDropdownContent({
   pendingEvents,
+  pendingReviews,
   pendingLeds,
   dueTasks,
   onClose,
   onOpenHistory,
 }: {
   pendingEvents: PendingBizNotice[];
+  pendingReviews: PendingBizNotice[];
   pendingLeds: PendingLedNotice[];
   dueTasks: DueTaskNotice[];
   onClose: () => void;
   onOpenHistory: () => void;
 }) {
-  const totalCount = pendingEvents.length + pendingLeds.length + dueTasks.length;
+  const totalCount =
+    pendingEvents.length + pendingReviews.length + pendingLeds.length + dueTasks.length;
   return (
     <div className="admin-bell-dropdown">
       <div className="admin-bell-drop-head">
@@ -289,10 +337,42 @@ function AdminBellDropdownContent({
                 className="admin-bell-drop-item"
                 onClick={onClose}
               >
-                <div style={{ fontWeight: 700, color: '#0f172a' }}>{ev.companyName}</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                  <span style={{ fontWeight: 700, color: '#0f172a' }}>{ev.companyName}</span>
+                  {ev.isRushRequest && (
+                    <span style={{ fontSize: 10, fontWeight: 700, padding: '1px 5px', borderRadius: 4, background: '#fef2f2', color: '#b91c1c', border: '1px solid #fecaca' }}>
+                      Gấp &lt;10n
+                    </span>
+                  )}
+                  {ev.needsThreePartySign && (
+                    <span style={{ fontSize: 10, fontWeight: 700, padding: '1px 5px', borderRadius: 4, background: '#fffbeb', color: '#92400e', border: '1px solid #fcd34d' }}>
+                      Ký 3 bên
+                    </span>
+                  )}
+                </div>
                 <div style={{ color: '#475569', marginTop: 2 }}>{ev.eventTitle}</div>
                 <div style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>
                   {ev.refCode} | {formatDisplayDate(ev.date)}
+                </div>
+              </Link>
+            ))}
+
+            {pendingReviews.length > 0 && (
+              <div style={{ padding: '6px 12px', background: '#fffbeb', fontSize: 11, fontWeight: 700, color: '#b45309', borderBottom: '1px solid #fde68a' }}>
+                CHỜ HẬU KIỂM ĐIỀU 9 ({pendingReviews.length})
+              </div>
+            )}
+            {pendingReviews.map((ev) => (
+              <Link
+                key={`rev_${ev.id}`}
+                href={`/admin/business/?ref=${encodeURIComponent(ev.refCode)}`}
+                className="admin-bell-drop-item"
+                onClick={onClose}
+              >
+                <div style={{ fontWeight: 700, color: '#0f172a' }}>{ev.companyName}</div>
+                <div style={{ color: '#475569', marginTop: 2 }}>{ev.eventTitle}</div>
+                <div style={{ fontSize: 11, color: '#b45309', marginTop: 2 }}>
+                  Đã diễn ra ngày {formatDisplayDate(ev.date)} — Cần nghiệm thu
                 </div>
               </Link>
             ))}
@@ -358,31 +438,89 @@ export default function AdminLayout({
   const currentPath = pathname.replace(/\/+$/, '') || '/';
   const [userLabel, setUserLabel] = useState('Đang tải...');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+  useEffect(() => {
+    const rafId = requestAnimationFrame(() => {
+      try {
+        if (window.localStorage.getItem('icc_admin_sidebar_collapsed') === '1') {
+          setSidebarCollapsed(true);
+        }
+      } catch {
+        // Bỏ qua nếu trình duyệt chặn storage
+      }
+    });
+    return () => cancelAnimationFrame(rafId);
+  }, []);
+
+  const toggleSidebarCollapsed = () => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem('icc_admin_sidebar_collapsed', next ? '1' : '0');
+      } catch {
+        // Bỏ qua
+      }
+      return next;
+    });
+  };
   const [bellOpen, setBellOpen] = useState(false);
   const desktopBellRef = useRef<HTMLDivElement>(null);
   const mobileBellRef = useRef<HTMLDivElement>(null);
   const bizInitRef = useRef(false);
   const ledInitRef = useRef(false);
-  const prevBizCountRef = useRef(0);
+  const seenBizIdsRef = useRef<Set<string>>(new Set());
   const prevLedCountRef = useRef(0);
+  const toastRef = useRef(toast);
+  const routerRef = useRef(router);
+
+  useEffect(() => {
+    toastRef.current = toast;
+    routerRef.current = router;
+  }, [toast, router]);
 
   /* ─── Auth guard ─── */
 
   const [authReady, setAuthReady] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isSuperAdmin, setIsSuperAdmin] = useState(false);
+  const [mustChangePassword, setMustChangePassword] = useState(false);
+  const [pwBannerDismissed, setPwBannerDismissed] = useState(false);
 
   useEffect(() => {
     const auth = getFirebaseAuth();
 
     const offAuth = onAuthStateChanged(auth, async (user) => {
       if (isAuthorizedIccUser(user)) {
+        const superAdmin = isSuperAdminUser(user);
+        if (user && !superAdmin) {
+          const staffState = await fetchMyStaffProfile(user).catch(() => ({
+            profile: null,
+            disabled: false,
+          }));
+          if (staffState.disabled) {
+            await signOut(auth);
+            setIsAuthenticated(false);
+            setIsSuperAdmin(false);
+            setMustChangePassword(false);
+            setAuthReady(true);
+            router.replace(ADMIN_GATE_PATH);
+            return;
+          }
+          setMustChangePassword(Boolean(staffState.profile?.mustChangePassword));
+        } else {
+          setMustChangePassword(false);
+        }
         setIsAuthenticated(true);
+        setIsSuperAdmin(superAdmin);
         setAuthReady(true);
       } else {
         if (user && !user.isAnonymous) {
           await signOut(auth);
         }
         setIsAuthenticated(false);
+        setIsSuperAdmin(false);
+        setMustChangePassword(false);
         setAuthReady(true);
         router.replace(PUBLIC_HOME_PATH);
       }
@@ -397,6 +535,7 @@ export default function AdminLayout({
 
   const [badgeCounts, setBadgeCounts] = useState<Record<string, number>>({});
   const [pendingEvents, setPendingEvents] = useState<PendingBizNotice[]>([]);
+  const [pendingReviews, setPendingReviews] = useState<PendingBizNotice[]>([]);
   const [pendingLeds, setPendingLeds] = useState<PendingLedNotice[]>([]);
   const [dueTasks, setDueTasks] = useState<DueTaskNotice[]>([]);
 
@@ -418,16 +557,14 @@ export default function AdminLayout({
     if (!isAuthenticated) return;
     const auth = getFirebaseAuth();
     let unsubDoing: (() => void) | undefined;
-    let unsubCompleted: (() => void) | undefined;
-    let unsubTemplates: (() => void) | undefined;
     let unsubBusinessPending: (() => void) | undefined;
+    let unsubBusinessReview: (() => void) | undefined;
     let unsubLedPending: (() => void) | undefined;
 
     const offAuth = onAuthStateChanged(auth, (user) => {
       unsubDoing?.();
-      unsubCompleted?.();
-      unsubTemplates?.();
       unsubBusinessPending?.();
+      unsubBusinessReview?.();
       unsubLedPending?.();
 
       if (!user || !isAuthorizedIccUser(user)) return;
@@ -437,36 +574,36 @@ export default function AdminLayout({
       // Doing count + due/urgent tasks
       const todayIso = getTodayIso();
       const qDoing = query(tasksCol, where('status', '==', 'doing'));
-      unsubDoing = onSnapshot(qDoing, (snap) => {
-        setBadgeCounts((prev) => ({ ...prev, doing: snap.size }));
-        const dueList: DueTaskNotice[] = [];
-        for (const docSnap of snap.docs) {
-          const data = docSnap.data() as Record<string, unknown>;
-          const dueDate = String(data.dueDate || data.endDate || '');
-          const priority = String(data.priority || '');
-          if ((dueDate && dueDate <= todayIso) || priority === 'high' || priority === 'urgent') {
-            dueList.push({
-              id: docSnap.id,
-              title: String(data.title || 'Công việc đang thực hiện'),
-              dueDate,
-            });
+      unsubDoing = onSnapshot(
+        qDoing,
+        (snap) => {
+          const activeDoingDocs = snap.docs.filter((d) => !d.data().deletedAt);
+          setBadgeCounts((prev) => ({ ...prev, doing: activeDoingDocs.length }));
+          const dueList: DueTaskNotice[] = [];
+          for (const docSnap of activeDoingDocs) {
+            const data = docSnap.data() as Record<string, unknown>;
+            const dueDate = String(data.dueDate || data.endDate || '');
+            const priority = String(data.priority || '');
+            if (
+              (dueDate && dueDate <= todayIso) ||
+              priority === 'high' ||
+              priority === 'urgent' ||
+              priority === 'Khẩn cấp' ||
+              priority === 'Quan trọng'
+            ) {
+              dueList.push({
+                id: docSnap.id,
+                title: String(data.title || 'Công việc đang thực hiện'),
+                dueDate,
+              });
+            }
           }
+          setDueTasks(dueList.slice(0, 12));
+        },
+        (err) => {
+          console.warn('[AdminLayout] qDoing listener error:', err.code || err.message);
         }
-        setDueTasks(dueList.slice(0, 12));
-      });
-
-      // Completed count (today + past)
-      const qCompleted = query(tasksCol, where('status', '==', 'completed'));
-      unsubCompleted = onSnapshot(qCompleted, (snap) => {
-        setBadgeCounts((prev) => ({ ...prev, completed: snap.size }));
-      });
-
-      // Templates count (recurring templates)
-      const qTemplates = query(tasksCol, where('isRecurring', '==', true));
-      unsubTemplates = onSnapshot(qTemplates, (snap) => {
-        const activeCount = snap.docs.filter((d) => !d.data().deletedAt).length;
-        setBadgeCounts((prev) => ({ ...prev, templates: activeCount }));
-      });
+      );
 
       // Pending corporate event bookings
       const qBizPending = query(
@@ -478,7 +615,7 @@ export default function AdminLayout({
         qBizPending,
         (snap) => {
           setBadgeCounts((prev) => ({ ...prev, businessPending: snap.size }));
-          const list = snap.docs.map((d) => {
+          const list: PendingBizNotice[] = snap.docs.map((d) => {
             const data = d.data() as Record<string, unknown>;
             return {
               id: d.id,
@@ -486,23 +623,67 @@ export default function AdminLayout({
               companyName: String(data.companyName || ''),
               eventTitle: String(data.eventTitle || ''),
               date: String(data.date || ''),
+              isRushRequest: Boolean(data.isRushRequest),
+              needsThreePartySign: Boolean(data.needsThreePartySign || data.needsConstructionOrPower),
             };
           });
-          if (bizInitRef.current && list.length > prevBizCountRef.current) {
-            toast.info(
-              `Có ${list.length - prevBizCountRef.current} hồ sơ Sự kiện doanh nghiệp mới chờ kiểm tra.`,
-              {
-                actionLabel: 'Mở duyệt',
-                onAction: () => router.push('/admin/business/'),
-              }
-            );
+          if (bizInitRef.current) {
+            const arrived = list.filter((ev) => !seenBizIdsRef.current.has(ev.id));
+            if (arrived.length > 0) {
+              const hasRush = arrived.some((x) => x.isRushRequest);
+              const firstRef = arrived[0].refCode;
+              toastRef.current[hasRush ? 'warn' : 'info'](
+                `Có ${arrived.length} hồ sơ Sự kiện doanh nghiệp mới chờ kiểm tra${hasRush ? ' (có hồ sơ GẤP < 10 ngày)' : ''}.`,
+                {
+                  actionLabel: 'Mở duyệt',
+                  onAction: () => routerRef.current.push(`/admin/business/?ref=${encodeURIComponent(firstRef)}`),
+                }
+              );
+            }
           }
           bizInitRef.current = true;
-          prevBizCountRef.current = list.length;
+          seenBizIdsRef.current = new Set(list.map((x) => x.id));
           setPendingEvents(list);
         },
         () => {
           // Bỏ qua nhẹ nhàng nếu Firestore rules chưa bật collection mới
+        }
+      );
+
+      // Past active corporate events awaiting post-event Dieu 9 review
+      const qBizReview = query(
+        collection(db, EVENT_REGISTRATIONS_COLLECTION),
+        where('postEventStatus', '==', 'pending'),
+        limit(40)
+      );
+      unsubBusinessReview = onSnapshot(
+        qBizReview,
+        (snap) => {
+          const pastNeedReview: PendingBizNotice[] = [];
+          for (const d of snap.docs) {
+            const data = d.data() as Record<string, unknown>;
+            const date = String(data.date || '');
+            const status = String(data.status || '');
+            const isHoliday = Boolean(data.isHolidayBlock);
+            if (
+              !isHoliday &&
+              date &&
+              date < todayIso &&
+              (status === 'approved' || status === 'coordinating' || status === 'submitted_bgh')
+            ) {
+              pastNeedReview.push({
+                id: d.id,
+                refCode: String(data.refCode || d.id),
+                companyName: String(data.companyName || ''),
+                eventTitle: String(data.eventTitle || ''),
+                date,
+              });
+            }
+          }
+          setPendingReviews(pastNeedReview.slice(0, 8));
+        },
+        () => {
+          // ignore
         }
       );
       const qLedPending = query(
@@ -525,11 +706,11 @@ export default function AdminLayout({
             };
           });
           if (ledInitRef.current && ledList.length > prevLedCountRef.current) {
-            toast.info(
+            toastRef.current.info(
               `Có ${ledList.length - prevLedCountRef.current} đăng ký Màn hình LED mới chờ duyệt.`,
               {
                 actionLabel: 'Kiểm duyệt',
-                onAction: () => router.push('/admin/led/'),
+                onAction: () => routerRef.current.push('/admin/led/'),
               }
             );
           }
@@ -545,20 +726,21 @@ export default function AdminLayout({
 
     return () => {
       unsubDoing?.();
-      unsubCompleted?.();
-      unsubTemplates?.();
       unsubBusinessPending?.();
+      unsubBusinessReview?.();
       unsubLedPending?.();
       offAuth();
     };
-  }, [isAuthenticated, router, toast]);
+  }, [isAuthenticated]);
 
   /* ─── Active check ─── */
 
   const isActive = useCallback(
     (href: string) => {
       const target = href.replace(/\/+$/, '') || '/';
-      if (target === '/admin') return currentPath === target;
+      if (target === '/admin' || target === '/admin/report' || target === '/admin/dashboard') {
+        return currentPath === target;
+      }
       return currentPath === target || currentPath.startsWith(`${target}/`);
     },
     [currentPath],
@@ -567,25 +749,37 @@ export default function AdminLayout({
   /* ─── Page title ─── */
 
   const pageTitle = useMemo(() => {
+    if (currentPath === '/admin/account' || currentPath.startsWith('/admin/account/')) {
+      return 'Tài khoản & Mật khẩu';
+    }
     const item = navItems.find((n) => isActive(n.href));
     return item?.label || '';
   }, [currentPath, isActive]);
 
-  /* ─── Accordion State: Mở nhóm này sẽ đóng nhóm kia ─── */
+  /* ─── Single-Accordion State: Luôn chỉ mở 1 nhóm (ưu tiên nhóm đang active; ở Tổng quan/Công cụ thì mở Nghiệp vụ ICC) ─── */
+
+  const [groupSelection, setGroupSelection] = useState<{
+    path: string;
+    group: string;
+  } | null>(null);
 
   const activeGroupTitle = useMemo(() => {
     const found = navGroups.find((g) => g.items.some((item) => isActive(item.href)));
-    return found ? found.title : navGroups[0].title;
+    return found ? found.title : 'Nghiệp vụ ICC';
   }, [isActive]);
 
-  const [openGroupTitle, setOpenGroupTitle] = useState<string>('');
+  const openGroupTitle =
+    groupSelection && groupSelection.path === currentPath
+      ? groupSelection.group
+      : activeGroupTitle;
 
-  useEffect(() => {
-    setOpenGroupTitle(activeGroupTitle);
-  }, [activeGroupTitle]);
+  const isGroupOpen = (title: string) => openGroupTitle === title;
 
   const handleToggleGroup = (title: string) => {
-    setOpenGroupTitle((prev) => (prev === title ? '' : title));
+    setGroupSelection({
+      path: currentPath,
+      group: openGroupTitle === title ? '' : title,
+    });
   };
 
   /* ─── User label ─── */
@@ -602,7 +796,7 @@ export default function AdminLayout({
   /* ─── Mobile nav ─── */
 
   useEffect(() => {
-    setMobileNavOpen(false);
+    queueMicrotask(() => setMobileNavOpen(false));
   }, [pathname]);
 
   useEffect(() => {
@@ -631,7 +825,7 @@ export default function AdminLayout({
   /* ─── Render ─── */
 
   return (
-    <div className="admin-shell">
+    <div className={`admin-shell${sidebarCollapsed ? ' is-sidebar-collapsed' : ''}`}>
       <div
         className={`admin-mobile-overlay${mobileNavOpen ? ' open' : ''}`}
         onClick={() => setMobileNavOpen(false)}
@@ -639,6 +833,22 @@ export default function AdminLayout({
       />
 
       <aside className={`admin-sidebar${mobileNavOpen ? ' open' : ''}`} aria-label="Điều hướng admin">
+        <button
+          type="button"
+          className="admin-sidebar-rail-toggle"
+          onClick={toggleSidebarCollapsed}
+          aria-expanded={!sidebarCollapsed}
+          aria-label={sidebarCollapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
+          title={sidebarCollapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            {sidebarCollapsed ? (
+              <polyline points="9 18 15 12 9 6" />
+            ) : (
+              <polyline points="15 18 9 12 15 6" />
+            )}
+          </svg>
+        </button>
         <div className="admin-sidebar-inner">
           {/* Sidebar header with Brand logo linking to Home */}
           <div className="admin-sidebar-header">
@@ -662,9 +872,32 @@ export default function AdminLayout({
           </div>
 
           <nav className="admin-nav">
+            <div className="admin-nav-standalone">
+              <div className="admin-nav-standalone-label">Tổng quan</div>
+              {standaloneOverviewItems.map((item) => {
+                const Icon = item.icon;
+                const active = isActive(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`admin-nav-item${active ? ' active' : ''}`}
+                    aria-current={active ? 'page' : undefined}
+                    title={item.label}
+                    onClick={() => setMobileNavOpen(false)}
+                  >
+                    <span className="admin-nav-item-icon">
+                      <Icon />
+                    </span>
+                    <span className="admin-nav-item-label">{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+
             {navGroups.map((group) => {
-              const isOpen = openGroupTitle === group.title;
               const hasActiveChild = group.items.some((item) => isActive(item.href));
+              const isOpen = isGroupOpen(group.title);
 
               return (
                 <div key={group.title} className={`admin-nav-group${isOpen ? ' open' : ' collapsed'}`}>
@@ -706,6 +939,7 @@ export default function AdminLayout({
                           href={item.href}
                           className={`admin-nav-item${active ? ' active' : ''}`}
                           aria-current={active ? 'page' : undefined}
+                          title={item.label}
                           onClick={() => setMobileNavOpen(false)}
                         >
                           <span className="admin-nav-item-icon">
@@ -722,12 +956,43 @@ export default function AdminLayout({
                 </div>
               );
             })}
+
+            <div className="admin-nav-standalone" style={{ marginTop: 6, paddingTop: 10, borderTop: '1px solid rgba(255, 255, 255, 0.14)' }}>
+              <div className="admin-nav-standalone-label">Công cụ &amp; Hỗ trợ</div>
+              {standaloneHelpItems.map((item) => {
+                const Icon = item.icon;
+                const active = isActive(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`admin-nav-item${active ? ' active' : ''}`}
+                    aria-current={active ? 'page' : undefined}
+                    title={item.label}
+                    onClick={() => setMobileNavOpen(false)}
+                  >
+                    <span className="admin-nav-item-icon">
+                      <Icon />
+                    </span>
+                    <span className="admin-nav-item-label">{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
           </nav>
 
           {/* Bottom block: user + logout + copyright */}
           <div className="admin-sidebar-bottom">
             <div className="admin-sidebar-bottom-row">
-              <span className="admin-brand-greeting">{userLabel}</span>
+              <Link
+                href="/admin/account/"
+                className="admin-brand-greeting"
+                style={{ textDecoration: 'none', color: 'inherit' }}
+                title="Xem thông tin tài khoản và đổi mật khẩu"
+                onClick={() => setMobileNavOpen(false)}
+              >
+                {userLabel}
+              </Link>
               <button
                 type="button"
                 className="admin-signout-icon"
@@ -745,6 +1010,16 @@ export default function AdminLayout({
                 </svg>
               </button>
             </div>
+            {isSuperAdmin && (
+              <Link
+                href={SYSTEM_ADMIN_PATH}
+                className="admin-sidebar-superadmin-link"
+                title="Mở không gian Quản trị Hệ thống cấp cao"
+              >
+                <span className="admin-sidebar-superadmin-text">Quản trị hệ thống</span>
+                <span aria-hidden="true">&rarr;</span>
+              </Link>
+            )}
             <span className="admin-sidebar-footer-copy">
               &copy; {new Date().getFullYear()} Phan Minh Trí.
             </span>
@@ -755,23 +1030,20 @@ export default function AdminLayout({
       <div className="admin-workspace">
         <div className="admin-bell-bar">
           <div className="admin-topbar-actions">
-            <Link href="/" className="admin-topbar-link">
-              Trang chủ
-            </Link>
-            <Link href="/su-kien/" className="admin-topbar-link">
-              Lịch mặt bằng
-            </Link>
-            <button
-              type="button"
+            <Link
+              href="/admin/account/"
               className="admin-topbar-link"
-              onClick={() => openHelpCenter('guide')}
-              title="Hướng dẫn thao tác nhanh và nhật ký thông báo"
+              title="Thông tin tài khoản và đổi mật khẩu đăng nhập"
             >
-              <span style={{ display: 'inline-flex', width: 15, height: 15, marginRight: 5 }}>
-                <HelpCircleIcon />
-              </span>
-              Trợ giúp
-            </button>
+              Tài khoản &middot; Đổi MK
+            </Link>
+            <Link
+              href={`/admin/help/?topic=${getHelpTopicForPath(pathname)}`}
+              className="admin-topbar-link"
+              title="Mở Trung tâm Trợ giúp & FAQ theo trang hiện tại"
+            >
+              Trợ giúp &middot; FAQ
+            </Link>
             <div className="admin-bell-wrap" ref={desktopBellRef}>
               <button
                 type="button"
@@ -782,15 +1054,16 @@ export default function AdminLayout({
               >
                 <BellIcon />
                 <span>Thông báo</span>
-                {pendingEvents.length + pendingLeds.length + dueTasks.length > 0 && (
+                {pendingEvents.length + pendingReviews.length + pendingLeds.length + dueTasks.length > 0 && (
                   <span className="admin-bell-count">
-                    {pendingEvents.length + pendingLeds.length + dueTasks.length}
+                    {pendingEvents.length + pendingReviews.length + pendingLeds.length + dueTasks.length}
                   </span>
                 )}
               </button>
               {bellOpen && (
                 <AdminBellDropdownContent
                   pendingEvents={pendingEvents}
+                  pendingReviews={pendingReviews}
                   pendingLeds={pendingLeds}
                   dueTasks={dueTasks}
                   onClose={() => setBellOpen(false)}
@@ -827,16 +1100,15 @@ export default function AdminLayout({
             {pageTitle && (
               <span className="admin-mobile-page-title">{pageTitle}</span>
             )}
-            <button
-              type="button"
+            <Link
+              href={`/admin/help/?topic=${getHelpTopicForPath(pathname)}`}
               className="admin-bell-btn"
-              style={{ minHeight: 30, padding: '0 7px' }}
-              onClick={() => openHelpCenter('guide')}
-              aria-label="Hướng dẫn thao tác"
-              title="Trợ giúp"
+              style={{ minHeight: 30, padding: '0 8px', textDecoration: 'none' }}
+              aria-label="Trung tâm Trợ giúp FAQ"
+              title="Trung tâm Trợ giúp & FAQ"
             >
-              <HelpCircleIcon />
-            </button>
+              <HelpIcon />
+            </Link>
             <div className="admin-bell-wrap admin-mobile-bell-slot" ref={mobileBellRef}>
               <button
                 type="button"
@@ -846,15 +1118,16 @@ export default function AdminLayout({
                 aria-label="Trung tâm thông báo điều hành"
               >
                 <BellIcon />
-                {pendingEvents.length + pendingLeds.length + dueTasks.length > 0 && (
+                {pendingEvents.length + pendingReviews.length + pendingLeds.length + dueTasks.length > 0 && (
                   <span className="admin-bell-count">
-                    {pendingEvents.length + pendingLeds.length + dueTasks.length}
+                    {pendingEvents.length + pendingReviews.length + pendingLeds.length + dueTasks.length}
                   </span>
                 )}
               </button>
               {bellOpen && (
                 <AdminBellDropdownContent
                   pendingEvents={pendingEvents}
+                  pendingReviews={pendingReviews}
                   pendingLeds={pendingLeds}
                   dueTasks={dueTasks}
                   onClose={() => setBellOpen(false)}
@@ -865,7 +1138,64 @@ export default function AdminLayout({
           </div>
         </header>
 
-        <main className="admin-main">{children}</main>
+        <main className="admin-main">
+          {mustChangePassword &&
+            !pwBannerDismissed &&
+            !currentPath.startsWith('/admin/account') && (
+              <div
+                style={{
+                  marginBottom: 12,
+                  padding: '10px 14px',
+                  borderRadius: 8,
+                  background: '#fffbeb',
+                  border: '1px solid #fde68a',
+                  color: '#92400e',
+                  fontSize: 12.5,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 10,
+                  flexWrap: 'wrap',
+                }}
+              >
+                <span>
+                  Bạn đang sử dụng mật khẩu cấp ban đầu từ Quản trị viên — hãy chủ động đổi sang mật khẩu
+                  riêng để bảo mật tài khoản.
+                </span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <Link
+                    href="/admin/account/"
+                    style={{
+                      padding: '4px 10px',
+                      borderRadius: 6,
+                      background: '#21409a',
+                      color: '#ffffff',
+                      fontWeight: 600,
+                      fontSize: 12,
+                      textDecoration: 'none',
+                    }}
+                  >
+                    Đổi mật khẩu ngay &rarr;
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setPwBannerDismissed(true)}
+                    style={{
+                      background: 'none',
+                      border: 0,
+                      color: '#92400e',
+                      fontSize: 12,
+                      cursor: 'pointer',
+                      textDecoration: 'underline',
+                    }}
+                  >
+                    Để sau
+                  </button>
+                </div>
+              </div>
+            )}
+          {children}
+        </main>
 
       </div>
     </div>

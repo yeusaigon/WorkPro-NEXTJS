@@ -8,7 +8,13 @@ import MathCaptcha, { type MathCaptchaRef } from '@/app/components/MathCaptcha';
 import RevealSection from '@/app/components/RevealSection';
 import PublicHeader from '@/app/components/PublicHeader';
 import PublicFooter from '@/app/components/PublicFooter';
+import IuhUnitSelect from '@/app/components/IuhUnitSelect';
 import { useAppNotify } from '@/app/components/AppNotificationProvider';
+import {
+  DEFAULT_SITE_PORTAL_CONFIG,
+  subscribeSitePortalConfig,
+  type SitePortalConfig,
+} from '@/lib/site-config-service';
 import {
   DEFAULT_EVENT_NOTIFICATION_CONFIG,
   EVENT_LOCATIONS,
@@ -22,6 +28,7 @@ import {
   getLocationName,
   getRequiredScanDocuments,
   getTodayIso,
+  isPubliclyVisibleSlot,
   sanitizePublicHttpUrl,
 } from '@/lib/event-booking-constants';
 import {
@@ -56,6 +63,7 @@ function RegistrationFormContent() {
   const prefillLoc = searchParams.get('loc') || '';
 
   const [config, setConfig] = useState<EventNotificationConfig>(DEFAULT_EVENT_NOTIFICATION_CONFIG);
+  const [portalConfig, setPortalConfig] = useState<SitePortalConfig>(DEFAULT_SITE_PORTAL_CONFIG);
   const [existingSlots, setExistingSlots] = useState<EventPublicSlotRecord[]>([]);
 
   // 1. Đơn vị & người phụ trách
@@ -129,6 +137,7 @@ function RegistrationFormContent() {
 
   useEffect(() => {
     getEventNotificationConfig().then(setConfig).catch(() => undefined);
+    const unsubPortal = subscribeSitePortalConfig(setPortalConfig);
 
     const unsub = subscribePublicEventSlotsWithFallback((items) => {
       setExistingSlots(items);
@@ -148,6 +157,9 @@ function RegistrationFormContent() {
               d.contactEmail ||
               d.eventTitle ||
               d.programContent ||
+              d.needsConstructionOrPower ||
+              d.samplingCosmetics ||
+              d.samplingFood ||
               (Array.isArray(d.selectedLocationIds) && d.selectedLocationIds.length > 0)
           );
           if (d.organizerType) setOrganizerType(d.organizerType);
@@ -171,6 +183,27 @@ function RegistrationFormContent() {
           }
           if (typeof d.scanDriveUrl === 'string') setScanDriveUrl(d.scanDriveUrl);
           if (d.notes) setNotes(d.notes);
+          if (typeof d.needsConstructionOrPower === 'boolean') {
+            setNeedsConstructionOrPower(d.needsConstructionOrPower);
+          }
+          if (typeof d.hasCommunicationPlan === 'boolean') {
+            setHasCommunicationPlan(d.hasCommunicationPlan);
+          }
+          if (typeof d.communicationDetails === 'string') {
+            setCommunicationDetails(d.communicationDetails);
+          }
+          if (typeof d.samplingDetails === 'string') {
+            setSamplingDetails(d.samplingDetails);
+          }
+          if (d.rangeFilter === 'all' || d.rangeFilter === 'weekdays' || d.rangeFilter === 'weekends') {
+            setRangeFilter(d.rangeFilter);
+          }
+          if (Array.isArray(d.staffList) && d.staffList.length > 0) {
+            setStaffList(d.staffList);
+          }
+          if (Array.isArray(d.equipmentList) && d.equipmentList.length > 0) {
+            setEquipmentList(d.equipmentList);
+          }
           if (!prefillLoc && Array.isArray(d.selectedLocationIds) && d.selectedLocationIds.length > 0) {
             if (d.spaceCategory === 'backdrop' || d.spaceCategory === 'ban_booth') {
               setSpaceCategory(d.spaceCategory);
@@ -197,6 +230,7 @@ function RegistrationFormContent() {
 
     return () => {
       clearTimeout(draftTimer);
+      unsubPortal();
       unsub();
     };
   }, [prefillDate, prefillLoc, todayIso]);
@@ -223,15 +257,22 @@ function RegistrationFormContent() {
             selectedLocationIds,
             rangeStartDate,
             rangeEndDate,
+            rangeFilter,
             timeStart,
             timeEnd,
             eventTitle,
             programContent,
+            needsConstructionOrPower,
             samplingCosmetics,
             samplingFood,
+            samplingDetails,
+            hasCommunicationPlan,
+            communicationDetails,
             scanDeliveryMethod,
             scanDriveUrl,
             notes,
+            staffList,
+            equipmentList,
           })
         );
       } catch {
@@ -255,15 +296,22 @@ function RegistrationFormContent() {
     selectedLocationIds,
     rangeStartDate,
     rangeEndDate,
+    rangeFilter,
     timeStart,
     timeEnd,
     eventTitle,
     programContent,
+    needsConstructionOrPower,
     samplingCosmetics,
     samplingFood,
+    samplingDetails,
+    hasCommunicationPlan,
+    communicationDetails,
     scanDeliveryMethod,
     scanDriveUrl,
     notes,
+    staffList,
+    equipmentList,
     submittedRef,
   ]);
 
@@ -324,6 +372,12 @@ function RegistrationFormContent() {
 
   const isBoothOrBackdrop = spaceCategory === 'backdrop' || setupFormat !== 'ban_12x20';
 
+  const isOverMaxRangeDays = useMemo(() => {
+    if (!rangeStartDate || !rangeEndDate || rangeEndDate <= rangeStartDate) return false;
+    const allDates = expandDatesBetween(rangeStartDate, rangeEndDate, rangeFilter, 60);
+    return allDates.length > 45;
+  }, [rangeStartDate, rangeEndDate, rangeFilter]);
+
   const computedTimeSlots = useMemo<EventTimeSlot[]>(() => {
     if (!rangeStartDate) return [];
     const effectiveEnd =
@@ -357,11 +411,17 @@ function RegistrationFormContent() {
     return countWorkingDaysBetween(todayIso, earliest);
   }, [computedTimeSlots, todayIso]);
 
-  const isUnderTenWorkingDays = workingDaysLead !== null && workingDaysLead < 10;
+  const minWorkingDays = portalConfig.eventPortal.minWorkingDays ?? 10;
+  const isUnderTenWorkingDays = workingDaysLead !== null && workingDaysLead < minWorkingDays;
 
   const filteredLocations = useMemo(
-    () => EVENT_LOCATIONS.filter((l) => l.spaceCategory === spaceCategory),
-    [spaceCategory]
+    () =>
+      EVENT_LOCATIONS.filter(
+        (l) =>
+          l.spaceCategory === spaceCategory &&
+          !portalConfig.eventPortal.disabledLocationIds.includes(l.id)
+      ),
+    [spaceCategory, portalConfig.eventPortal.disabledLocationIds]
   );
 
   const toggleLocation = (locId: string) => {
@@ -384,11 +444,31 @@ function RegistrationFormContent() {
       !companyAddress.trim() ||
       !contactName.trim() ||
       !contactPhone.trim() ||
+      !contactEmail.trim() ||
       !eventTitle.trim() ||
       !programContent.trim()
     ) {
-      setErrorMsg('Vui lòng điền đầy đủ các trường thông tin bắt buộc có dấu (*).');
+      setErrorMsg('Vui lòng điền đầy đủ các trường thông tin bắt buộc có dấu (*), bao gồm SĐT và Email liên hệ.');
       return;
+    }
+
+    const phoneDigits = contactPhone.replace(/\D/g, '');
+    if (phoneDigits.length < 8 || phoneDigits.length > 15) {
+      setErrorMsg('Số điện thoại liên hệ chưa hợp lệ (cần từ 8 đến 15 chữ số để hệ thống tạo mã tra cứu).');
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail.trim())) {
+      setErrorMsg('Địa chỉ Email liên hệ chưa đúng định dạng (VD: sukien@congty.vn).');
+      return;
+    }
+
+    if (!sameSupervisorAsContact) {
+      const supDigits = supervisorPhone.replace(/\D/g, '');
+      if (!supervisorName.trim() || supDigits.length < 8 || supDigits.length > 15) {
+        setErrorMsg('Vui lòng nhập đầy đủ Họ tên và SĐT hợp lệ (8–15 số) của Nhân sự giám sát tại trường.');
+        return;
+      }
     }
 
     if (selectedLocationIds.length === 0) {
@@ -411,9 +491,17 @@ function RegistrationFormContent() {
       return;
     }
 
+    if (!portalConfig.eventPortal.registrationOpen) {
+      setErrorMsg(
+        portalConfig.eventPortal.closedNotice ||
+          'Cổng đăng ký mặt bằng sự kiện đang tạm ngưng tiếp nhận hồ sơ.'
+      );
+      return;
+    }
+
     if (isUnderTenWorkingDays && config.tenDayRuleMode === 'strict') {
       setErrorMsg(
-        `Hồ sơ tổ chức sự kiện tại sân trường cần nộp trước tối thiểu 10 ngày làm việc (hiện chỉ còn ${workingDaysLead} ngày làm việc).`
+        `Hồ sơ tổ chức sự kiện tại sân trường cần nộp trước tối thiểu ${minWorkingDays} ngày làm việc (hiện chỉ còn ${workingDaysLead} ngày làm việc).`
       );
       return;
     }
@@ -449,8 +537,11 @@ function RegistrationFormContent() {
     try {
       const liveCheck = await findLiveConflictsForSlots(selectedLocationIds, computedTimeSlots);
       if (!liveCheck.checkFailed && liveCheck.conflicts.length > 0) {
+        const first = liveCheck.conflicts[0];
         setErrorMsg(
-          `Vị trí ${liveCheck.conflicts[0].locationName} ngày ${formatDisplayDate(liveCheck.conflicts[0].date)} vừa có đơn vị khác đăng ký trước. Vui lòng chọn vị trí hoặc ngày khác.`
+          isPubliclyVisibleSlot(first)
+            ? `Vị trí ${first.locationName} ngày ${formatDisplayDate(first.date)} vừa có lịch (${first.companyName}). Vui lòng chọn vị trí hoặc ngày khác.`
+            : `Vị trí ${first.locationName} ngày ${formatDisplayDate(first.date)} hiện đã có hồ sơ khác đăng ký trước (đang chờ ICC xử lý). Vui lòng chọn vị trí hoặc ngày khác.`
         );
         return;
       }
@@ -532,7 +623,9 @@ function RegistrationFormContent() {
             .join(' & ')}).`
         );
       } else {
-        setEmailStatusMsg('Hồ sơ đã lưu trực tiếp vào hệ thống quản trị ICC (/admin/business/).');
+        setEmailStatusMsg(
+          'Hồ sơ đã được ghi nhận trực tiếp trên hệ thống tiếp nhận sự kiện ICC. Vui lòng lưu SĐT hoặc mã hồ sơ bên trên để tra cứu tiến độ.'
+        );
       }
 
       try {
@@ -572,16 +665,10 @@ function RegistrationFormContent() {
             <div className="ev-body">
               <div className="ev-alert ev-alert-success">
                 <strong>Đăng ký giữ chỗ &amp; nộp hồ sơ thành công.</strong>
-                <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                  {submittedPhone && (
-                    <div>
-                      Số điện thoại tra cứu tiến độ:{' '}
-                      <strong style={{ fontSize: 15, color: '#0f172a' }}>{submittedPhone}</strong>
-                    </div>
-                  )}
-                  <div>
-                    Mã hồ sơ lưu trữ: <strong style={{ fontSize: 15 }}>{submittedRef}</strong>
-                  </div>
+                <div style={{ marginTop: 8, lineHeight: 1.55 }}>
+                  Khi cần xem lại tiến độ duyệt, Quý đơn vị chỉ cần nhập{' '}
+                  <strong>SĐT đã đăng ký{submittedPhone ? ` (${submittedPhone})` : ''}</strong> vào ô tìm kiếm tại trang Lịch mặt bằng
+                  {' '}(mã phiếu tham chiếu: <strong>{submittedRef}</strong>).
                 </div>
               </div>
 
@@ -611,11 +698,6 @@ function RegistrationFormContent() {
                     <code>[Hồ sơ mặt bằng - {companyName.trim() || submittedRef}]</code>.
                   </div>
                 )}
-                <div style={{ marginTop: 6 }}>
-                  Quý đơn vị có thể nhập{' '}
-                  <strong>Số điện thoại đã đăng ký{submittedPhone ? ` (${submittedPhone})` : ''}</strong> vào
-                  ô tìm kiếm tại Cổng Lịch mặt bằng để theo dõi tiến trình duyệt hồ sơ.
-                </div>
               </div>
 
               {emailStatusMsg && <p style={{ fontSize: 13, color: '#334155' }}>{emailStatusMsg}</p>}
@@ -626,31 +708,27 @@ function RegistrationFormContent() {
                 >
                   Theo dõi tiến độ hồ sơ ngay
                 </Link>
-                <button
-                  type="button"
-                  className="ev-btn"
-                  onClick={async () => {
-                    const copyVal =
-                      scanDeliveryMethod === 'email'
-                        ? config.hotlineEmail
-                        : submittedPhone || submittedRef;
-                    const label =
-                      scanDeliveryMethod === 'email' ? 'Email nhận hồ sơ ICC' : 'thông tin tra cứu';
-                    try {
-                      await navigator.clipboard.writeText(copyVal);
-                      appNotify.toast.success(`Đã sao chép ${label}: ${copyVal}`);
-                    } catch {
-                      appNotify.toast.info(`${label}: ${copyVal}`);
-                    }
-                  }}
-                >
-                  {scanDeliveryMethod === 'email' ? 'Sao chép Email ICC' : 'Sao chép SĐT tra cứu'}
-                </button>
+                {scanDeliveryMethod === 'email' && (
+                  <button
+                    type="button"
+                    className="ev-btn"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(config.hotlineEmail);
+                        appNotify.toast.success(`Đã sao chép Email ICC: ${config.hotlineEmail}`);
+                      } catch {
+                        appNotify.toast.info(`Email ICC: ${config.hotlineEmail}`);
+                      }
+                    }}
+                  >
+                    Sao chép Email ICC
+                  </button>
+                )}
                 <Link href="/su-kien/" className="ev-btn">
                   Xem Bảng lịch mặt bằng
                 </Link>
                 <a
-                  href={ICC_EVENT_DRIVE_FOLDER_URL}
+                  href={portalConfig.eventPortal.driveFolderUrl || ICC_EVENT_DRIVE_FOLDER_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="ev-btn"
@@ -686,22 +764,43 @@ function RegistrationFormContent() {
                 <h1 className="ev-page-title">Phiếu Đăng ký Đặt bàn / Booth</h1>
               </div>
 
-              <Link href="/su-kien/" className="ev-btn ev-ws-back-btn">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-                  <path d="M19 12H5" />
-                  <path d="m12 19-7-7 7-7" />
-                </svg>
-                <span>Quay lại Lịch mặt bằng</span>
-              </Link>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="ev-btn ev-ws-back-btn"
+                  onClick={() => appNotify.openHelpCenter('guide')}
+                >
+                  Hướng dẫn điền phiếu
+                </button>
+                <Link href="/su-kien/" className="ev-btn ev-ws-back-btn">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                    <path d="M19 12H5" />
+                    <path d="m12 19-7-7 7-7" />
+                  </svg>
+                  <span>Quay lại Lịch mặt bằng</span>
+                </Link>
+              </div>
             </div>
           </div>
 
           <div className="ev-body">
+            {!portalConfig.eventPortal.registrationOpen ? (
+              <div className="ev-alert ev-alert-warn">
+                <strong>Thông báo tạm ngưng tiếp nhận đăng ký Sự kiện:</strong>{' '}
+                {portalConfig.eventPortal.closedNotice}
+                <div style={{ marginTop: 10, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <Link href="/su-kien/" className="ev-btn ev-btn-sm">
+                    Xem Bảng lịch mặt bằng
+                  </Link>
+                </div>
+              </div>
+            ) : (
             <form onSubmit={handleReviewBeforeSubmit} noValidate>
           <input
             type="text"
+            name="icc_website_hp"
             tabIndex={-1}
-            autoComplete="off"
+            autoComplete="new-password"
             value={honeypot}
             onChange={(e) => setHoneypot(e.target.value)}
             style={{ position: 'absolute', left: '-9999px', width: 1, height: 1 }}
@@ -727,12 +826,18 @@ function RegistrationFormContent() {
 
               {localConflicts.length > 0 && (
                 <div className="ev-alert ev-alert-danger">
-                  <strong>Phát hiện trùng lịch mặt bằng (hệ thống không cho nộp trùng):</strong>
+                  <strong>Khung giờ / vị trí đã có lịch đăng ký trước:</strong>
                   <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>
                     {localConflicts.map((c) => (
                       <li key={`${c.locationId}_${c.date}_${c.refCode}`}>
-                        {c.locationName} ngày {formatDisplayDate(c.date)} ({c.timeStart}–{c.timeEnd}) đã có:{' '}
-                        <strong>{c.companyName}</strong> [{STATUS_LABELS[c.status]}]
+                        {c.locationName} ngày {formatDisplayDate(c.date)} ({c.timeStart}–{c.timeEnd}):{' '}
+                        {isPubliclyVisibleSlot(c) ? (
+                          <>
+                            <strong>{c.companyName}</strong> [{STATUS_LABELS[c.status]}]
+                          </>
+                        ) : (
+                          <span>Đã có hồ sơ khác đăng ký trước (đang chờ ICC rà soát)</span>
+                        )}
                       </li>
                     ))}
                   </ul>
@@ -741,7 +846,7 @@ function RegistrationFormContent() {
 
               {isUnderTenWorkingDays && (
                 <div className={`ev-alert ${config.tenDayRuleMode === 'strict' ? 'ev-alert-danger' : 'ev-alert-warn'}`}>
-                  <strong>Lưu ý thời hạn nộp hồ sơ:</strong> Hồ sơ sự kiện sân trường cần gửi trước tối thiểu <strong>10 ngày làm việc</strong> (hiện còn <strong>{workingDaysLead}</strong> ngày làm việc).
+                  <strong>Lưu ý thời hạn nộp hồ sơ:</strong> Hồ sơ sự kiện sân trường cần gửi trước tối thiểu <strong>{minWorkingDays} ngày làm việc</strong> (hiện còn <strong>{workingDaysLead}</strong> ngày làm việc).
                   {config.tenDayRuleMode === 'advisory' &&
                     ' Phiếu sẽ được gắn cờ xử lý gấp để ICC xem xét ưu tiên hoặc xin chủ trương đặc biệt.'}
                 </div>
@@ -754,16 +859,29 @@ function RegistrationFormContent() {
                 <div className="ev-grid-2">
                   <div className="ev-field">
                     <label className="ev-label">
-                      Tên Công ty / Đơn vị thực hiện <span className="ev-req">*</span>
+                      {organizerType === 'internal_unit' || organizerType === 'school_event'
+                        ? 'Tên Khoa / Viện / Trung tâm IUH'
+                        : 'Tên Công ty / Đơn vị thực hiện'}{' '}
+                      <span className="ev-req">*</span>
                     </label>
-                    <input
-                      type="text"
-                      className="ev-input"
-                      required
-                      placeholder="VD: Công ty TNHH ABC / Ngân hàng..."
-                      value={companyName}
-                      onChange={(e) => setCompanyName(e.target.value)}
-                    />
+                    {organizerType === 'internal_unit' || organizerType === 'school_event' ? (
+                      <IuhUnitSelect
+                        value={companyName}
+                        placeholder="-- Chọn Khoa / Viện / Trung tâm IUH --"
+                        customPlaceholder="Nhập tên đơn vị phối hợp khác..."
+                        onChangeUnit={(name) => setCompanyName(name)}
+                        required
+                      />
+                    ) : (
+                      <input
+                        type="text"
+                        className="ev-input"
+                        required
+                        placeholder="VD: Công ty TNHH ABC / Ngân hàng..."
+                        value={companyName}
+                        onChange={(e) => setCompanyName(e.target.value)}
+                      />
+                    )}
                   </div>
                   <div className="ev-field">
                     <label className="ev-label">Phân loại đơn vị</label>
@@ -819,14 +937,20 @@ function RegistrationFormContent() {
                     </span>
                   </div>
                   <div className="ev-field">
-                    <label className="ev-label">Email liên hệ</label>
+                    <label className="ev-label">
+                      Email liên hệ <span className="ev-req">*</span>
+                    </label>
                     <input
                       type="email"
                       className="ev-input"
-                      placeholder="VD: sukien@congty.vn (không bắt buộc)"
+                      required
+                      placeholder="VD: sukien@congty.vn"
                       value={contactEmail}
                       onChange={(e) => setContactEmail(e.target.value)}
                     />
+                    <span style={{ fontSize: 11.5, color: '#64748b' }}>
+                      Nhận email xác nhận tiếp nhận và thông báo kết quả duyệt từ ICC.
+                    </span>
                   </div>
                 </div>
 
@@ -1145,7 +1269,7 @@ function RegistrationFormContent() {
                       Bộ hồ sơ bản scan cần gửi ({isBoothOrBackdrop ? 'Nhóm Đặt Booth / Backdrop' : 'Nhóm Đặt bàn'})
                     </strong>
                     <a
-                      href={ICC_EVENT_DRIVE_FOLDER_URL}
+                      href={portalConfig.eventPortal.driveFolderUrl || ICC_EVENT_DRIVE_FOLDER_URL}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="ev-link-btn"
@@ -1546,7 +1670,17 @@ function RegistrationFormContent() {
                   </div>
                   {isUnderTenWorkingDays && (
                     <div style={{ marginTop: 6, color: '#b45309', fontWeight: 600 }}>
-                      Lưu ý: Nộp trước {workingDaysLead} ngày làm việc (khuyến nghị tối thiểu 10 ngày).
+                      Lưu ý: Nộp trước {workingDaysLead} ngày làm việc (khuyến nghị tối thiểu {minWorkingDays} ngày).
+                    </div>
+                  )}
+                  {(isBoothOrBackdrop || needsConstructionOrPower) && (
+                    <div style={{ marginTop: 6, color: '#1d4ed8', fontWeight: 600 }}>
+                      Hồ sơ áp dụng Biên bản phối hợp 3 bên (KTX - Dịch vụ - ICC) và cần bản scan Cam kết an toàn thi công.
+                    </div>
+                  )}
+                  {isOverMaxRangeDays && (
+                    <div style={{ marginTop: 6, color: '#b45309', fontWeight: 600 }}>
+                      Chuỗi ngày đăng ký được giới hạn tối đa 45 ngày/lần gửi. Các ngày vượt mốc 45 sẽ cần tách phiếu riêng.
                     </div>
                   )}
                 </div>
@@ -1565,7 +1699,7 @@ function RegistrationFormContent() {
                     <strong>{config.hotlineEmail}</strong>.
                   </div>
                   <a
-                    href={ICC_EVENT_DRIVE_FOLDER_URL}
+                    href={portalConfig.eventPortal.driveFolderUrl || ICC_EVENT_DRIVE_FOLDER_URL}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="ev-btn"
@@ -1578,6 +1712,7 @@ function RegistrationFormContent() {
             </aside>
           </div>
         </form>
+            )}
           </div>
         </div>
       </main>

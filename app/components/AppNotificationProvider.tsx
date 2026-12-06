@@ -13,6 +13,7 @@ import {
 } from 'react';
 import { usePathname } from 'next/navigation';
 import { DEFAULT_EVENT_NOTIFICATION_CONFIG } from '@/lib/event-booking-constants';
+import { getEventNotificationConfig } from '@/lib/event-email-service';
 
 export type AppToastTone = 'success' | 'info' | 'warn' | 'error';
 
@@ -82,22 +83,22 @@ const ROUTE_GUIDES: Array<{ match: (path: string) => boolean; guide: RouteGuideS
       scopeLabel: 'Đặt mặt bằng sự kiện',
       title: 'Hướng dẫn nộp Hồ sơ Đăng ký Sự kiện (22 vị trí)',
       steps: [
-        'Điền thông tin Đơn vị, Người phụ trách và Chọn vị trí / ngày dự kiến (những vị trí đã có người đặt sẽ tự động khóa chống trùng).',
-        'Khai báo đầy đủ Danh sách nhân sự (CCCD) và Thiết bị nếu có thi công, dùng điện hoặc đưa xe vào trường.',
-        'Hoàn tất xác thực Captcha, bấm Kiểm tra & Nộp hồ sơ; sau đó dùng SĐT người đăng ký (hoặc mã SK-...) để tra cứu tiến độ.',
+        'Điền đầy đủ đơn vị, SĐT (8–15 số), Email liên hệ (*) và chọn vị trí / ngày dự kiến (ô trùng lịch sẽ tự động báo khóa chống trùng).',
+        'Nhóm Booth/Backdrop hoặc có thi công/dùng điện tự động áp dụng Biên bản Phối hợp 3 bên (KTX - Dịch vụ - ICC) và bản scan Cam kết an toàn.',
+        'Kiểm tra xem trước hồ sơ, bấm Xác nhận gửi và giữ SĐT / mã SK-... để theo dõi 4 bước xử lý theo thời gian thực.',
       ],
-      tip: 'Hồ sơ sân trường chuẩn cần gửi tối thiểu 10 ngày làm việc trước ngày tổ chức; hệ thống tự lưu nháp trên trình duyệt phòng trường hợp mất kết nối.',
+      tip: 'Hồ sơ chuẩn cần gửi trước tối thiểu 10 ngày làm việc; hệ thống tự lưu toàn bộ biểu mẫu vào trình duyệt mỗi 0,5 giây để tránh mất dữ liệu.',
     },
   },
   {
     match: (p) => p.startsWith('/su-kien'),
     guide: {
       scopeLabel: 'Tra cứu Lịch mặt bằng',
-      title: 'Hướng dẫn khai thác Lịch Mặt bằng & Sơ đồ 22 vị trí',
+      title: 'Hướng dẫn khai thác Lịch Mặt bằng & Tra cứu hồ sơ',
       steps: [
-        'Mặc định hiển thị Theo tháng; dùng nút Theo tháng / Theo tuần ngay trên thanh công cụ và chọn Bàn/Booth hoặc Backdrop.',
-        'Nhập SĐT người đăng ký vào thanh Tìm kiếm để tra nhanh tiến trình xử lý hồ sơ, hoặc lọc theo tên đơn vị, vị trí.',
-        'Bấm Quy định & Biểu mẫu hoặc Sơ đồ vị trí ở góc phải đầu trang để xem điều kiện và bản đồ vị trí.',
+        'Mặc định hiển thị Theo tháng; chuyển nhanh Theo tuần và hai nhóm Bàn/Booth hoặc Backdrop ngay trên thanh công cụ.',
+        'Nhập SĐT người đăng ký (từ 8 chữ số) hoặc Mã hồ sơ vào thanh Tìm kiếm để xem tiến độ 4 bước, hướng dẫn xử lý và lý do (nếu có).',
+        'Bấm Quy định & Biểu mẫu hoặc Sơ đồ 22 vị trí trên thanh tab để đối chiếu kích thước và tải mẫu hồ sơ scan.',
       ],
       tip: 'Bấm trực tiếp vào ô trống (+) trên bảng lịch để mở phiếu đăng ký điền sẵn đúng ngày & vị trí vừa chọn.',
     },
@@ -131,13 +132,13 @@ const ROUTE_GUIDES: Array<{ match: (path: string) => boolean; guide: RouteGuideS
     match: (p) => p.startsWith('/admin/business'),
     guide: {
       scopeLabel: 'Admin · Sự kiện Doanh nghiệp',
-      title: 'Quy trình Thẩm định & Điều phối Sự kiện Doanh nghiệp',
+      title: 'Quy trình Thẩm định, Điều phối & Hậu kiểm Sự kiện DN',
       steps: [
-        'Mở hồ sơ chờ duyệt, kiểm tra danh sách nhân sự/CCCD, nguồn điện/thi công và dấu cảnh báo hồ sơ gấp (< 10 ngày).',
-        'Cập nhật trạng thái tuần tự: Chờ kiểm tra -> Phối hợp đơn vị -> Trình BGH -> Đã duyệt tổ chức.',
-        'Sau khi sự kiện kết thúc, cập nhật tình trạng hậu kiểm mặt bằng hoặc xuất biểu mẫu Word (.docx).',
+        'Kiểm tra cảnh báo hồ sơ gấp (< 10 ngày), cờ Ký 3 bên và cảnh báo lịch sử vi phạm Điều 9 trước khi phê duyệt hoặc trình BGH.',
+        'Khi từ chối hoặc hủy lịch, hệ thống yêu cầu nhập lý do công khai để doanh nghiệp tự xem khi tra cứu bằng SĐT.',
+        'Dùng mục Chờ hậu kiểm Điều 9 cho các sự kiện đã diễn ra để nghiệm thu mặt bằng và cập nhật trạng thái hoàn tất.',
       ],
-      tip: 'Trạng thái mới sẽ tự động đồng bộ real-time sang Lịch công khai /su-kien/.',
+      tip: 'Mọi thao tác duyệt, từ chối và xuất biểu mẫu đều được đồng bộ real-time sang Lịch công khai /su-kien/ và lưu vào Nhật ký thông báo.',
     },
   },
   {
@@ -179,14 +180,14 @@ const ROUTE_GUIDES: Array<{ match: (path: string) => boolean; guide: RouteGuideS
   {
     match: (p) => p.startsWith('/admin/report'),
     guide: {
-      scopeLabel: 'Admin · Báo cáo Tháng',
-      title: 'Biên tập & Kết xuất Báo cáo Công tác Tháng',
+      scopeLabel: 'Admin · Trung tâm Báo cáo',
+      title: 'Biên tập & Kết xuất Báo cáo Chuyên đề',
       steps: [
-        'Chọn đúng phân hệ báo cáo (Cá nhân, Nhiếp ảnh, Tin tức, Công đoàn) và kiểm tra tháng/năm.',
-        'Kéo thả sắp xếp thứ tự các mục, bật/tắt mục cần đưa vào văn bản và kiểm tra chữ ký lãnh đạo.',
-        'Xuất file Word (.docx) chuẩn thể thức hành chính để nộp tổng hợp.',
+        'Chọn trực tiếp từng loại báo cáo tại nhóm menu "Trung tâm Báo cáo" trên thanh bên trái.',
+        'Kiểm tra Tháng/Năm cần tổng hợp (tự đồng bộ giữa các báo cáo) và tùy chỉnh nội dung trước khi kết xuất.',
+        'Xuất file Word (.docx), Excel (.xlsx) hoặc sao chép theo đúng thể thức từng phân hệ.',
       ],
-      tip: 'Hệ thống lưu lịch sử phiên bản tự động trong 24h; có thể nhấn Ctrl/Cmd + Z để hoàn tác nhanh.',
+      tip: 'Mỗi phân hệ báo cáo có URL độc lập để mở nhanh hoặc ghim bookmark trình duyệt.',
     },
   },
   {
@@ -202,15 +203,15 @@ const ROUTE_GUIDES: Array<{ match: (path: string) => boolean; guide: RouteGuideS
     },
   },
   {
-    match: (p) => p.startsWith('/admin/settings'),
+    match: (p) => p.startsWith('/system-admin'),
     guide: {
-      scopeLabel: 'Admin · Cài đặt Hệ thống',
-      title: 'Cấu hình Quy chế Sự kiện & Thông báo EmailJS',
+      scopeLabel: 'Quản trị cấp cao · System Admin',
+      title: 'Cấu hình Hệ thống, Nhật ký & Phân quyền ICC',
       steps: [
-        'Kiểm tra và cập nhật số Hotline điều phối, chế độ kiểm tra 10 ngày làm việc (Cảnh báo mềm / Bắt buộc chặt).',
-        'Cấu hình EmailJS Service / Template và thử nghiệm gửi Email trước khi lưu.',
+        'Cập nhật số Hotline điều phối, chế độ kiểm tra 10 ngày làm việc (Cảnh báo mềm / Bắt buộc chặt) và EmailJS Service / Template.',
+        'Theo dõi nhật ký vận hành trực tiếp, kiểm tra quy tắc bảo mật Firestore và đặt lại dữ liệu mẫu cá nhân khi cần.',
       ],
-      tip: 'Số Hotline cấu hình tại đây sẽ tự động cập nhật sang Thanh hỗ trợ trên cổng công khai /su-kien/.',
+      tip: 'Trang này chỉ mở cho tài khoản Quản trị cấp cao (Google Allowlist); cấu hình Hotline đồng bộ trực tiếp sang /su-kien/.',
     },
   },
   {
@@ -286,6 +287,26 @@ export default function AppNotificationProvider({ children }: { children: ReactN
 
   const [helpOpen, setHelpOpen] = useState(false);
   const [helpTab, setHelpTab] = useState<'guide' | 'history'>('guide');
+  const [contactConfig, setContactConfig] = useState({
+    hotlinePhone: DEFAULT_EVENT_NOTIFICATION_CONFIG.hotlinePhone,
+    hotlineEmail: DEFAULT_EVENT_NOTIFICATION_CONFIG.hotlineEmail,
+  });
+
+  useEffect(() => {
+    let active = true;
+    getEventNotificationConfig()
+      .then((cfg) => {
+        if (!active) return;
+        setContactConfig({
+          hotlinePhone: cfg.hotlinePhone || DEFAULT_EVENT_NOTIFICATION_CONFIG.hotlinePhone,
+          hotlineEmail: cfg.hotlineEmail || DEFAULT_EVENT_NOTIFICATION_CONFIG.hotlineEmail,
+        });
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [helpOpen]);
 
   const [confirmState, setConfirmState] = useState<{
     options: ConfirmOptions;
@@ -747,8 +768,8 @@ export default function AppNotificationProvider({ children }: { children: ReactN
                   </div>
                   <div className="icc-contact-strip">
                     <div>
-                      <strong>Hỗ trợ trực tiếp ICC:</strong> {DEFAULT_EVENT_NOTIFICATION_CONFIG.hotlinePhone} ·{' '}
-                      {DEFAULT_EVENT_NOTIFICATION_CONFIG.hotlineEmail}
+                      <strong>Hỗ trợ trực tiếp ICC:</strong> {contactConfig.hotlinePhone} ·{' '}
+                      {contactConfig.hotlineEmail}
                     </div>
                     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                       <button
@@ -756,7 +777,7 @@ export default function AppNotificationProvider({ children }: { children: ReactN
                         className="icc-sys-btn"
                         onClick={() =>
                           copyQuickContact(
-                            DEFAULT_EVENT_NOTIFICATION_CONFIG.hotlinePhone,
+                            contactConfig.hotlinePhone,
                             'Hotline ICC'
                           )
                         }
@@ -768,7 +789,7 @@ export default function AppNotificationProvider({ children }: { children: ReactN
                         className="icc-sys-btn"
                         onClick={() =>
                           copyQuickContact(
-                            DEFAULT_EVENT_NOTIFICATION_CONFIG.hotlineEmail,
+                            contactConfig.hotlineEmail,
                             'Email ICC'
                           )
                         }

@@ -8,6 +8,7 @@ import {
   writeBatch,
   type Unsubscribe,
 } from 'firebase/firestore';
+import { sanitizePublicHttpUrl } from './event-booking-constants';
 import { getFirebaseDb } from './firebase';
 import {
   LED_BOOKINGS_COLLECTION,
@@ -168,7 +169,7 @@ export async function createLedBooking(
     requesterName: input.requesterName.trim(),
     requesterPhone: input.requesterPhone.trim(),
     requesterEmail: input.requesterEmail.trim(),
-    driveFileUrl: input.driveFileUrl.trim(),
+    driveFileUrl: sanitizePublicHttpUrl(input.driveFileUrl),
     fileSpecNote: (input.fileSpecNote || '').trim(),
     notes: (input.notes || '').trim(),
     adminNote: '',
@@ -203,10 +204,14 @@ export async function updateLedBookingStatus(
     ...(adminNote !== undefined ? { adminNote: adminNote.trim() } : {}),
     updatedAt: nowIso,
   });
-  batch.update(slotRef, {
-    status,
-    updatedAt: nowIso,
-  });
+  batch.set(
+    slotRef,
+    {
+      status,
+      updatedAt: nowIso,
+    },
+    { merge: true }
+  );
   await batch.commit();
 }
 

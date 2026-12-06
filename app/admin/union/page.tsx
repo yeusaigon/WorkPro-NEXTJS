@@ -691,7 +691,7 @@ export default function UnionPage() {
       <div className="union-pin-gate-wrap">
         <div className="union-pin-gate-card">
           <div className="union-pin-gate-badge">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#b91c1c" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#21409a" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
               <path d="M7 11V7a5 5 0 0 1 10 0v4" />
             </svg>
@@ -850,7 +850,7 @@ export default function UnionPage() {
           <span className="union-kpi-label">Đã nạp vào Báo cáo cá nhân</span>
           <span className="union-kpi-val">{claimedCount}/{activities.length}</span>
           <span className="union-kpi-sub">
-            <Link href="/admin/report/union/" style={{ color: '#b91c1c', textDecoration: 'underline' }}>
+            <Link href="/admin/report/union/" style={{ color: '#21409a', textDecoration: 'underline', fontWeight: 600 }}>
               Mục 5 Báo cáo tháng &rarr;
             </Link>
           </span>
@@ -1424,16 +1424,14 @@ export default function UnionPage() {
                 Sao chép văn bản
               </button>
 
-              <button
-                type="button"
+              <Link
+                href="/admin/report/union/"
                 className="union-tool-btn union-tool-btn-primary"
-                onClick={() => {
-                  setOpenPreviewModal(false);
-                  window.location.href = '/admin/report/union/';
-                }}
+                style={{ textDecoration: 'none' }}
+                onClick={() => setOpenPreviewModal(false)}
               >
                 Đến trang Lập Báo cáo tháng
-              </button>
+              </Link>
             </div>
           </div>
         </div>

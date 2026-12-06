@@ -1,10 +1,9 @@
 /**
  * ICC WorkFlow - Content Script cho trang Lịch công tác ICC Online (icc.iuh.edu.vn)
- * Phiên bản v2.2 - Siêu Tốc & Chuẩn Xác:
+ * Phiên bản v2.3.0 - Đồng bộ Thông minh & Chống trùng lặp:
  * - Modal chọn Tháng / Năm linh hoạt (cho cả 2 tính năng: Đẩy sang ICC WorkFlow & Xuất file Excel)
- * - Thuật toán duyệt tuần 1 chiều SIÊU TỐC: Lùi về tuần đầu tháng rồi tiến 1 mạch qua các tuần (chỉ mất 1 - 2 giây)
- * - Tần số thăm dò DOM cực nhanh (50ms) giúp hoàn thành quá trình trích xuất ngay khi dữ liệu vừa render
- * - Thanh tiến trình % ProgressBar, số lượng sự kiện tìm thấy theo thời gian thực và mẹo tác nghiệp
+ * - Bộ lọc chống trùng lặp 2 lớp: bỏ qua sự kiện đã đồng bộ trước đó tại extension + đối soát trực tiếp cơ sở dữ liệu trên ICC WorkFlow
+ * - Thuật toán duyệt tuần 1 chiều SIÊU TỐC: Lùi về tuần đầu tháng rồi tiến 1 mạch qua các tuần (1 - 2 giây)
  * - Khắc phục triệt để lỗi HTTP ERROR 431 bằng cơ chế URL Hash (#import_icc=...) & window.name
  * - Xuất file Excel (.xlsx) chuẩn SheetJS gọn nhẹ, rõ ràng và tải về tức thì
  */
@@ -16,6 +15,7 @@
   window.__ICC_WORKFLOW_EXTENSION_LOADED__ = true;
 
   const STORAGE_KEY_DEST = 'icc_workflow_dest_url';
+  const STORAGE_KEY_SYNC_LEDGER = 'icc_workflow_synced_ledger_v1';
 
   function getSavedDestination() {
     return localStorage.getItem(STORAGE_KEY_DEST) || 'http://localhost:3000/admin/';
@@ -23,6 +23,57 @@
 
   function setSavedDestination(url) {
     localStorage.setItem(STORAGE_KEY_DEST, url);
+  }
+
+  function loadSyncLedger() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_SYNC_LEDGER);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveSyncLedger(ledger) {
+    try {
+      localStorage.setItem(STORAGE_KEY_SYNC_LEDGER, JSON.stringify(ledger));
+    } catch {
+      // Safe ignore when storage quota is tight
+    }
+  }
+
+  function getLedgerBucketKey(destUrl, month, year) {
+    const cleanDest = (destUrl || '').trim().replace(/\/+$/, '').toLowerCase();
+    return `${cleanDest}|${year}-${String(month).padStart(2, '0')}`;
+  }
+
+  function makeEventFingerprint(ev) {
+    const dateKey = (ev.endDate || ev.startDate || ev.date || '').trim();
+    const normTitle = normalizeEventTitle(ev.title || '');
+    return `${dateKey}::${normTitle}`;
+  }
+
+  function getBucketSyncedCount(destUrl, month, year) {
+    const ledger = loadSyncLedger();
+    const list = ledger[getLedgerBucketKey(destUrl, month, year)];
+    return Array.isArray(list) ? list.length : 0;
+  }
+
+  function recordSyncedEvents(destUrl, month, year, events) {
+    if (!events || !events.length) return;
+    const ledger = loadSyncLedger();
+    const key = getLedgerBucketKey(destUrl, month, year);
+    const existing = new Set(Array.isArray(ledger[key]) ? ledger[key] : []);
+    events.forEach((ev) => existing.add(makeEventFingerprint(ev)));
+    ledger[key] = Array.from(existing).slice(-500);
+    saveSyncLedger(ledger);
+  }
+
+  function clearBucketLedger(destUrl, month, year) {
+    const ledger = loadSyncLedger();
+    delete ledger[getLedgerBucketKey(destUrl, month, year)];
+    saveSyncLedger(ledger);
   }
 
   // Bộ 150+ kịch bản từ khóa phân loại chuẩn ICC (trả về Category ID chuẩn của hệ thống)
@@ -414,18 +465,18 @@
       const actionTitle = actionType === 'sync' ? 'Đẩy sang ICC WorkFlow' : 'Xuất file Excel (.xlsx)';
 
       box.innerHTML = `
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-          <h3 style="margin:0;font-size:18px;font-weight:700;color:#0f172a;">${actionTitle}</h3>
-          <span style="font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;color:#fff;background:${actionType === 'sync' ? '#0284c7' : '#15803d'};">Chuẩn ICC</span>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <h3 style="margin:0;font-size:17px;font-weight:700;color:#0f172a;">${actionTitle}</h3>
+          <span style="font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;color:#fff;background:${actionType === 'sync' ? '#21409a' : '#15803d'};">v2.3 Thông minh</span>
         </div>
-        <p style="margin:0 0 16px 0;font-size:13px;color:#64748b;line-height:1.5;">
-          Chọn tháng/năm bạn cần trích xuất. Hệ thống sẽ tự động quét siêu tốc toàn bộ các tuần trong tháng để thu thập đầy đủ 100% công việc.
+        <p style="margin:0 0 14px 0;font-size:13px;color:#475569;line-height:1.5;">
+          Chọn tháng/năm bạn cần trích xuất. Tiện ích quét 1 chiều toàn bộ các tuần trong tháng và tự động gom sự kiện dài ngày.
         </p>
 
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
           <div>
             <label style="display:block;font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;">Tháng:</label>
-            <select id="icc-sel-month" style="width:100%;padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;font-weight:600;background:#f8fafc;outline:none;">
+            <select id="icc-sel-month" style="width:100%;padding:8px 12px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;font-weight:600;background:#f8fafc;outline:none;">
               ${Array.from({ length: 12 }, (_, i) => i + 1)
                 .map((m) => `<option value="${m}" ${m === defMonth ? 'selected' : ''}>Tháng ${m}</option>`)
                 .join('')}
@@ -433,7 +484,7 @@
           </div>
           <div>
             <label style="display:block;font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;">Năm:</label>
-            <select id="icc-sel-year" style="width:100%;padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;font-weight:600;background:#f8fafc;outline:none;">
+            <select id="icc-sel-year" style="width:100%;padding:8px 12px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;font-weight:600;background:#f8fafc;outline:none;">
               ${[defYear - 1, defYear, defYear + 1]
                 .map((y) => `<option value="${y}" ${y === defYear ? 'selected' : ''}>Năm ${y}</option>`)
                 .join('')}
@@ -444,31 +495,57 @@
         ${
           actionType === 'sync'
             ? `
-          <div style="margin-bottom:18px;">
+          <div style="margin-bottom:12px;">
             <label style="display:block;font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;">Địa chỉ phần mềm ICC WorkFlow:</label>
-            <select id="icc-sel-dest" style="width:100%;padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;background:#f8fafc;outline:none;">
+            <select id="icc-sel-dest" style="width:100%;padding:8px 12px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;background:#f8fafc;outline:none;">
               <option value="http://localhost:3000/admin/" ${currentDest.includes('localhost') ? 'selected' : ''}>Máy chủ nội bộ (http://localhost:3000/admin/)</option>
               <option value="https://job.appsviet.com/admin/" ${currentDest.includes('appsviet') ? 'selected' : ''}>Máy chủ trực tuyến (https://job.appsviet.com/admin/)</option>
             </select>
           </div>
+          <label style="display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border:1px solid #bfdbfe;background:#eff6ff;border-radius:6px;margin-bottom:12px;cursor:pointer;">
+            <input id="icc-chk-dedupe" type="checkbox" checked style="margin-top:2px;width:15px;height:15px;accent-color:#21409a;cursor:pointer;" />
+            <span style="font-size:12px;color:#1e293b;line-height:1.45;">
+              <strong>Tự động bỏ qua sự kiện đã đồng bộ</strong><br/>
+              <span id="icc-dedupe-hint" style="color:#475569;"></span>
+            </span>
+          </label>
         `
             : ''
         }
 
-        <div style="background:#f1f5f9;border-left:3px solid #0284c7;padding:10px 12px;border-radius:6px;margin-bottom:20px;">
+        <div style="background:#f8fafc;border-left:3px solid #21409a;padding:9px 12px;border-radius:6px;margin-bottom:18px;">
           <div style="font-size:12px;color:#334155;line-height:1.4;">
-            <b>Mẹo:</b> Tính năng quét 1 chiều mới giúp rút ngắn thời gian chỉ còn 1 - 2 giây và loại bỏ hoàn toàn các bước click thừa.
+            <b>An toàn &amp; Thông minh:</b> Dữ liệu xử lý trực tiếp trên trình duyệt và phần mềm sẽ tiếp tục đối soát trùng lặp với cơ sở dữ liệu khi nạp.
           </div>
         </div>
 
         <div style="display:flex;justify-content:flex-end;gap:10px;">
-          <button id="icc-btn-cancel" type="button" style="padding:9px 16px;background:#e2e8f0;color:#475569;border:none;border-radius:8px;font-weight:600;font-size:13px;cursor:pointer;">Hủy bỏ</button>
-          <button id="icc-btn-start" type="button" style="padding:9px 20px;background:#0284c7;color:#ffffff;border:none;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 2px 8px rgba(2,132,199,0.35);">Bắt đầu thực hiện</button>
+          <button id="icc-btn-cancel" type="button" style="padding:8px 16px;background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;border-radius:6px;font-weight:600;font-size:13px;cursor:pointer;">Hủy bỏ</button>
+          <button id="icc-btn-start" type="button" style="padding:8px 18px;background:#21409a;color:#ffffff;border:none;border-radius:6px;font-weight:700;font-size:13px;cursor:pointer;">Bắt đầu thực hiện</button>
         </div>
       `;
 
       overlay.appendChild(box);
       document.body.appendChild(overlay);
+
+      const updateDedupeHint = () => {
+        const hintEl = document.getElementById('icc-dedupe-hint');
+        if (!hintEl) return;
+        const m = parseInt(document.getElementById('icc-sel-month').value, 10);
+        const y = parseInt(document.getElementById('icc-sel-year').value, 10);
+        const destEl = document.getElementById('icc-sel-dest');
+        const destVal = destEl ? destEl.value : currentDest;
+        const count = getBucketSyncedCount(destVal, m, y);
+        hintEl.innerText =
+          count > 0
+            ? `Đã ghi nhận ${count} sự kiện từng đẩy trong tháng ${m}/${y}. Chỉ gửi việc mới phát sinh.`
+            : 'Chưa có lịch sử đẩy trong tháng này; phần mềm vẫn tự kiểm tra trùng lặp theo cơ sở dữ liệu.';
+      };
+      updateDedupeHint();
+      ['icc-sel-month', 'icc-sel-year', 'icc-sel-dest'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('change', updateDedupeHint);
+      });
 
       document.getElementById('icc-btn-cancel').onclick = () => {
         overlay.remove();
@@ -484,8 +561,10 @@
           dest = destSelect.value;
           setSavedDestination(dest);
         }
+        const dedupeEl = document.getElementById('icc-chk-dedupe');
+        const skipSynced = dedupeEl ? !!dedupeEl.checked : false;
         overlay.remove();
-        resolve({ month, year, dest });
+        resolve({ month, year, dest, skipSynced });
       };
     });
   }
@@ -568,7 +647,7 @@
         if (e.date && e.date.includes('/')) {
           const [, m, y] = e.date.split('/');
           if (parseInt(m, 10) === targetMonth && parseInt(y, 10) === targetYear) {
-            const key = `${e.date}_${e.time}_${e.title}`.trim();
+            const key = `${e.date}_${normalizeEventTitle(e.title)}_${(e.time || '').trim()}`;
             if (!allEventsMap.has(key)) {
               allEventsMap.set(key, e);
             }
@@ -667,28 +746,116 @@
     return finalEvents;
   }
 
-  // ─── Đẩy sang ICC WorkFlow an toàn (Tránh lỗi HTTP 431) ───
-  function transferDataToWorkFlow(destUrl, events) {
-    if (!events.length) {
-      alert('Không tìm thấy sự kiện nào trong tháng được chọn!');
-      return;
-    }
+  // ─── Hộp thoại thông báo kết quả lọc trùng trước khi đẩy ───
+  function showSyncResultPrompt({ month, year, destUrl, allEvents, newEvents, skippedCount }) {
+    const existing = document.getElementById('icc-dedupe-result-modal');
+    if (existing) existing.remove();
 
-    const jsonStr = JSON.stringify(events);
+    const overlay = document.createElement('div');
+    overlay.id = 'icc-dedupe-result-modal';
+    overlay.style.cssText =
+      'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,23,42,0.65);backdrop-filter:blur(4px);z-index:999999;display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,sans-serif;';
+
+    const box = document.createElement('div');
+    box.style.cssText =
+      'background:#ffffff;padding:22px 24px;border-radius:10px;border:1px solid #cbd5e1;box-shadow:0 20px 44px rgba(15,23,42,0.22);width:440px;max-width:92%;color:#0f172a;';
+
+    const hasNew = newEvents.length > 0;
+    box.innerHTML = `
+      <h3 style="margin:0 0 8px 0;font-size:16px;font-weight:700;color:#0f172a;">
+        ${hasNew ? `Sẵn sàng đồng bộ ${newEvents.length} sự kiện mới` : `Không có sự kiện mới trong tháng ${month}/${year}`}
+      </h3>
+      <p style="margin:0 0 14px 0;font-size:13px;color:#475569;line-height:1.5;">
+        Tiện ích đã quét <strong>${allEvents.length}</strong> sự kiện trong tháng ${month}/${year} và tự động bỏ qua <strong>${skippedCount}</strong> sự kiện đã đồng bộ trước đó.
+      </p>
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;padding:10px 12px;border-radius:6px;margin-bottom:16px;font-size:12px;color:#334155;line-height:1.45;">
+        Nếu bạn đã xóa việc trên phần mềm hoặc muốn kiểm tra lại, chọn <strong>Đẩy toàn bộ (${allEvents.length})</strong> — ICC WorkFlow sẽ tự đối soát với cơ sở dữ liệu thật để tránh trùng.
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+        <button id="icc-res-close" type="button" style="padding:7px 14px;background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;border-radius:6px;font-weight:600;font-size:12.5px;cursor:pointer;">Đóng</button>
+        <button id="icc-res-force" type="button" style="padding:7px 14px;background:#ffffff;color:#21409a;border:1px solid #21409a;border-radius:6px;font-weight:700;font-size:12.5px;cursor:pointer;">Đẩy toàn bộ (${allEvents.length})</button>
+        ${hasNew ? `<button id="icc-res-send-new" type="button" style="padding:7px 14px;background:#21409a;color:#ffffff;border:none;border-radius:6px;font-weight:700;font-size:12.5px;cursor:pointer;">Chỉ đẩy ${newEvents.length} việc mới</button>` : ''}
+      </div>
+    `;
+
+    overlay.appendChild(box);
+    document.body.appendChild(overlay);
+
+    document.getElementById('icc-res-close').onclick = () => overlay.remove();
+    document.getElementById('icc-res-force').onclick = () => {
+      overlay.remove();
+      clearBucketLedger(destUrl, month, year);
+      openWorkFlowTransfer(destUrl, month, year, allEvents, allEvents.length, 0);
+    };
+    const sendNewBtn = document.getElementById('icc-res-send-new');
+    if (sendNewBtn) {
+      sendNewBtn.onclick = () => {
+        overlay.remove();
+        openWorkFlowTransfer(destUrl, month, year, newEvents, allEvents.length, skippedCount);
+      };
+    }
+  }
+
+  function openWorkFlowTransfer(destUrl, month, year, events, totalScanned, skippedCount) {
+    if (!events.length) return;
+    recordSyncedEvents(destUrl, month, year, events);
+
+    const payloadObj = {
+      source: 'icc-extension-v2.3',
+      month,
+      year,
+      totalScanned,
+      skippedByExtension: skippedCount,
+      events,
+    };
+    const jsonStr = JSON.stringify(payloadObj);
     const encodedPayload = encodeURIComponent(jsonStr);
 
     let target = destUrl.trim();
     if (!target.endsWith('/')) target += '/';
 
-    // Sử dụng URL Hash để không gửi dữ liệu trong HTTP Header lên máy chủ
+    // Sử dụng URL Hash & window.name để không gửi dữ liệu qua HTTP Header (tránh lỗi 431)
     const finalUrl = `${target}#import_icc=${encodedPayload}`;
     const newWindow = window.open(finalUrl, '_blank');
     if (newWindow) {
       try {
         newWindow.name = `ICC_IMPORT:${encodedPayload}`;
-      } catch (e) {
+      } catch {
         // Safe ignore
       }
+    }
+  }
+
+  // ─── Đẩy sang ICC WorkFlow thông minh & chống trùng lặp ───
+  function transferDataToWorkFlow(config, events) {
+    if (!events.length) {
+      alert(`Không tìm thấy sự kiện nào trong tháng ${config.month}/${config.year}!`);
+      return;
+    }
+
+    if (!config.skipSynced) {
+      openWorkFlowTransfer(config.dest, config.month, config.year, events, events.length, 0);
+      return;
+    }
+
+    const ledger = loadSyncLedger();
+    const bucketKey = getLedgerBucketKey(config.dest, config.month, config.year);
+    const knownSet = new Set(Array.isArray(ledger[bucketKey]) ? ledger[bucketKey] : []);
+
+    const newEvents = events.filter((ev) => !knownSet.has(makeEventFingerprint(ev)));
+    const skippedCount = events.length - newEvents.length;
+
+    if (skippedCount === 0) {
+      openWorkFlowTransfer(config.dest, config.month, config.year, events, events.length, 0);
+    } else {
+      showSyncResultPrompt({
+        month: config.month,
+        year: config.year,
+        destUrl: config.dest,
+        allEvents: events,
+        newEvents,
+        skippedCount,
+      });
     }
   }
 
@@ -766,12 +933,12 @@
     // Nút 1: Đẩy sang ICC WorkFlow
     const btnSync = document.createElement('button');
     btnSync.type = 'button';
-    btnSync.title = 'Mở bảng chọn tháng và tự động cào lịch chuyển sang ICC WorkFlow';
+    btnSync.title = 'Mở bảng chọn tháng, tự động bỏ qua trùng lặp và đẩy sang ICC WorkFlow';
     btnSync.innerText = 'Đẩy sang ICC WorkFlow';
     btnSync.style.cssText =
-      'padding:8px 16px;background:#0284c7;color:#ffffff;border:none;border-radius:6px;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 2px 6px rgba(2,132,199,0.3);transition:background 0.2s;';
-    btnSync.onmouseover = () => (btnSync.style.background = '#0369a1');
-    btnSync.onmouseout = () => (btnSync.style.background = '#0284c7');
+      'padding:8px 14px;background:#21409a;color:#ffffff;border:none;border-radius:6px;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 2px 6px rgba(33,64,154,0.28);transition:background 0.2s;';
+    btnSync.onmouseover = () => (btnSync.style.background = '#162c6e');
+    btnSync.onmouseout = () => (btnSync.style.background = '#21409a');
 
     btnSync.onclick = async () => {
       const config = await showConfigModal('sync');
@@ -780,7 +947,7 @@
       btnSync.disabled = true;
       try {
         const events = await crawlFastMonthEvents(config.month, config.year);
-        transferDataToWorkFlow(config.dest, events);
+        transferDataToWorkFlow(config, events);
       } catch (err) {
         console.error(err);
         alert('Có lỗi xảy ra trong quá trình trích xuất. Vui lòng thử lại!');

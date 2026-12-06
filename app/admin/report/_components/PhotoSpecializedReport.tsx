@@ -1,8 +1,9 @@
 "use client";
 
 import "../report.css";
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { addDoc, collection } from "firebase/firestore";
+import { collection, doc, getDocs, query, where, writeBatch } from "firebase/firestore";
 import { getFirebaseDb } from "@/lib/firebase";
 import {
   fetchMonthEventsFromGoogleSheet,
@@ -209,25 +210,45 @@ export default function PhotoSpecializedReport({
     let count = 0;
     try {
       const tasksCol = collection(db, "users", user.uid, "tasks");
+      const existingSnap = await getDocs(query(tasksCol, where("status", "in", ["done", "completed"])));
+      const existingKeys = new Set(
+        existingSnap.docs.map((d) => {
+          const data = d.data();
+          return `${String(data.endDate || "").slice(0, 10)}::${String(data.title || "").trim().toLowerCase()}`;
+        })
+      );
+
+      const nowIso = new Date().toISOString();
+      const batch = writeBatch(db);
       for (const it of selectedList) {
         const firstDate = it.dates[0] || `${photoYear}-${String(photoMonth).padStart(2, "0")}-01`;
-        await addDoc(tasksCol, {
-          title: `Chụp ảnh sự kiện: ${it.title}`,
+        const endDate = it.dates[it.dates.length - 1] || firstDate;
+        const taskTitle = `Chụp ảnh sự kiện: ${it.title}`;
+        const dupKey = `${endDate.slice(0, 10)}::${taskTitle.trim().toLowerCase()}`;
+        if (existingKeys.has(dupKey)) continue;
+        existingKeys.add(dupKey);
+        batch.set(doc(tasksCol), {
+          title: taskTitle,
           category: "truyen_thong",
           priority: "Quan trọng",
           startDate: firstDate,
-          endDate: it.dates[it.dates.length - 1] || firstDate,
-          dueDate: it.dates[it.dates.length - 1] || firstDate,
+          endDate,
+          dueDate: endDate,
           location: "Hội trường / Sân trường IUH",
           description: `Tác nghiệp chụp hình sự kiện ICC (${it.dateDisplay}). ${it.photo_link ? `Kho ảnh Google Photos: ${it.photo_link}` : ""}`.trim(),
           status: "done",
           isRecurring: false,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
+          createdAt: nowIso,
+          updatedAt: nowIso,
         });
         count++;
       }
-      showToast(`Đã nạp thành công ${count} sự kiện chụp hình vào Báo cáo tháng Mục I.1!`, "success");
+      if (count > 0) {
+        await batch.commit();
+        showToast(`Đã nạp ${count} sự kiện mới vào Báo cáo tháng (tự động bỏ qua ${selectedList.length - count} mục trùng).`, "success");
+      } else {
+        showToast("Tất cả sự kiện chụp hình đã chọn đều đã có trong Báo cáo tháng.", "info");
+      }
     } catch (err) {
       console.error("Lỗi khi nạp công việc:", err);
       showToast("Không thể lưu vào công việc cá nhân.", "error");
@@ -317,6 +338,9 @@ export default function PhotoSpecializedReport({
         </div>
 
         <div className="rp-sub-toolbar-right">
+          <Link href="/admin/schedule/" className="rp-btn-action" style={{ textDecoration: "none" }}>
+            &larr; Nhiếp ảnh Sự kiện
+          </Link>
           <button
             type="button"
             className="rp-btn-action"

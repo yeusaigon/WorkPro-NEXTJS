@@ -20,7 +20,13 @@ import {
   formatDisplayDate,
   getLocationName,
   getTodayIso,
+  isPubliclyVisibleSlot,
 } from '@/lib/event-booking-constants';
+import {
+  DEFAULT_SITE_PORTAL_CONFIG,
+  subscribeSitePortalConfig,
+  type SitePortalConfig,
+} from '@/lib/site-config-service';
 import type { ICCPhotoAlbum } from '@/lib/photo-matcher';
 import type { EventPublicSlotRecord } from '@/lib/event-booking-types';
 
@@ -76,6 +82,7 @@ function AlbumImage({
 
 export default function HomePage() {
   const [copiedLink, setCopiedLink] = useState(false);
+  const [portalConfig, setPortalConfig] = useState<SitePortalConfig>(DEFAULT_SITE_PORTAL_CONFIG);
   const [albums, setAlbums] = useState<ICCPhotoAlbum[]>([DEFAULT_LATEST_ALBUM]);
   const [albumsLoading, setAlbumsLoading] = useState(true);
   const [totalAlbums, setTotalAlbums] = useState<number>(904);
@@ -163,15 +170,24 @@ export default function HomePage() {
   }, [syncAllLiveFeeds]);
 
   useEffect(() => {
+    return subscribeSitePortalConfig(setPortalConfig);
+  }, []);
+
+  useEffect(() => {
     return subscribePublicEventSlotsWithFallback((items) => {
       setPublicSlots(items);
       setSlotsLoading(false);
     });
   }, []);
 
+  const homeCfg = portalConfig.home;
+
   const slideAlbums = useMemo(
-    () => (albums.length > 0 ? albums.slice(0, 5) : [DEFAULT_LATEST_ALBUM]),
-    [albums]
+    () =>
+      albums.length > 0
+        ? albums.slice(0, homeCfg.homePhotoSlideCount || 5)
+        : [DEFAULT_LATEST_ALBUM],
+    [albums, homeCfg.homePhotoSlideCount]
   );
   const safeSlideIdx = slideAlbums.length > 0 ? activeSlideIdx % slideAlbums.length : 0;
   const activeAlbum = slideAlbums[safeSlideIdx] || DEFAULT_LATEST_ALBUM;
@@ -181,9 +197,9 @@ export default function HomePage() {
     const timer = setInterval(() => {
       setCopiedLink(false);
       setActiveSlideIdx((prev) => (prev + 1) % slideAlbums.length);
-    }, 5000);
+    }, homeCfg.homePhotoSlideMs || 5000);
     return () => clearInterval(timer);
-  }, [sliderPaused, slideAlbums.length]);
+  }, [sliderPaused, slideAlbums.length, homeCfg.homePhotoSlideMs]);
 
   const handleSelectSlide = (idx: number) => {
     if (slideAlbums.length === 0) return;
@@ -194,15 +210,10 @@ export default function HomePage() {
   const upcomingEvents = useMemo(() => {
     const today = getTodayIso();
     return [...publicSlots]
-      .filter(
-        (rec) =>
-          rec.date >= today &&
-          rec.status !== 'rejected' &&
-          rec.status !== 'cancelled'
-      )
+      .filter((rec) => rec.date >= today && isPubliclyVisibleSlot(rec))
       .sort((a, b) => a.date.localeCompare(b.date))
-      .slice(0, 5);
-  }, [publicSlots]);
+      .slice(0, homeCfg.homeUpcomingSpacesLimit || 5);
+  }, [publicSlots, homeCfg.homeUpcomingSpacesLimit]);
 
   const appNotify = useAppNotify();
 
@@ -234,7 +245,7 @@ export default function HomePage() {
       <section className="iuh-hero">
         <div
           className="iuh-hero-bg"
-          style={{ backgroundImage: "url('/brand/iuh-campus-pano.webp')" }}
+          style={{ backgroundImage: `url('${homeCfg.heroBgUrl || '/brand/iuh-campus-pano.webp'}')` }}
           aria-hidden="true"
         />
         <div className="iuh-hero-scrim" aria-hidden="true" />
@@ -244,25 +255,23 @@ export default function HomePage() {
         <div className="iuh-hero-inner">
           <div className="iuh-hero-copy">
             <div className="iuh-hero-brand-bar" aria-hidden="true" />
-            <h1 className="iuh-hero-title">Trạm Truyền thông ICC</h1>
+            <h1 className="iuh-hero-title">{homeCfg.heroTitle}</h1>
 
-            <p className="iuh-hero-desc">
-              Tra cứu lịch mặt bằng sự kiện, khai thác Màn hình LED và cập nhật phóng sự ảnh hoạt động tại IUH.
-            </p>
+            <p className="iuh-hero-desc">{homeCfg.heroDesc}</p>
 
             <div className="iuh-hero-actions">
-              <Link href="/su-kien/dang-ky/" className="iuh-btn-gold">
+              <Link href={homeCfg.heroPrimaryBtnHref || '/su-kien/dang-ky/'} className="iuh-btn-gold">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                   <polyline points="14 2 14 8 20 8" />
                   <line x1="12" y1="18" x2="12" y2="12" />
                   <line x1="9" y1="15" x2="15" y2="15" />
                 </svg>
-                <span>Đăng ký sự kiện</span>
+                <span>{homeCfg.heroPrimaryBtnLabel}</span>
               </Link>
 
-              <Link href="/led-nha-h/dang-ky/" className="iuh-btn-outline-light">
-                <span>Đăng ký Màn hình LED</span>
+              <Link href={homeCfg.heroSecondaryBtnHref || '/led-nha-h/dang-ky/'} className="iuh-btn-outline-light">
+                <span>{homeCfg.heroSecondaryBtnLabel}</span>
               </Link>
             </div>
           </div>
@@ -270,6 +279,7 @@ export default function HomePage() {
       </section>
 
       {/* ─── 2. Khai thác hình ảnh (Đồng bộ icc.iuh.edu.vn/web/data/hinhanh/) ─── */}
+      {homeCfg.showPhotosSection && (
       <RevealSection delayMs={40}>
         <section id="khai-thac-hinh-anh" className="iuh-media-section" aria-labelledby="recent-activities-heading">
           <div className="iuh-section-container">
@@ -462,7 +472,7 @@ export default function HomePage() {
             <div className="iuh-section-footer">
               <div className="iuh-section-actions">
                 <a
-                  href="https://icc.iuh.edu.vn/web/data/hinhanh/"
+                  href={homeCfg.photoArchiveUrl || 'https://icc.iuh.edu.vn/web/data/hinhanh/'}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="iuh-section-pill-link"
@@ -478,8 +488,10 @@ export default function HomePage() {
           </div>
         </section>
       </RevealSection>
+      )}
 
       {/* ─── 3. Sự kiện hôm nay (Đồng bộ Google Sheet) ─── */}
+      {homeCfg.showTodaySection && (
       <RevealSection delayMs={70}>
         <section id="su-kien-hom-nay" className="iuh-today-photo-section" aria-labelledby="today-photo-heading">
           <div className="iuh-section-container">
@@ -537,8 +549,10 @@ export default function HomePage() {
           </div>
         </section>
       </RevealSection>
+      )}
 
       {/* ─── 4. Lịch mặt bằng (Đưa vào khu vực Body công khai) ─── */}
+      {homeCfg.showSpacesSection && (
       <RevealSection delayMs={90}>
         <section
           id="lich-mat-bang"
@@ -623,6 +637,7 @@ export default function HomePage() {
           </div>
         </section>
       </RevealSection>
+      )}
 
       <PublicFooter />
     </div>

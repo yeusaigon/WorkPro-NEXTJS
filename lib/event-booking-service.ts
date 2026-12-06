@@ -114,6 +114,7 @@ function normalizeSlotDoc(id: string, data: DocumentData): EventPublicSlotRecord
     needsConstructionOrPower: Boolean(data.needsConstructionOrPower),
     hasSamplingFood: Boolean(data.hasSamplingFood),
     needsThreePartySign: Boolean(data.needsThreePartySign),
+    statusReason: data.statusReason ? cleanStr(data.statusReason, 400) : undefined,
     source: (data.source as EventPublicSlotRecord['source']) || 'portal',
     hasMergedConflictHint: Boolean(data.hasMergedConflictHint),
     rawCellValue: data.rawCellValue ? cleanStr(data.rawCellValue, 250) : undefined,
@@ -248,6 +249,7 @@ export function detectConflictsAgainstList(
           eventTitle: record.eventTitle,
           refCode: record.refCode,
           status: record.status,
+          isHolidayBlock: record.isHolidayBlock,
         });
       }
     }
@@ -259,9 +261,11 @@ export function detectConflictsAgainstList(
 export async function fetchPublicEventSlots(): Promise<EventPublicSlotRecord[]> {
   const db = getFirebaseDb();
   const snap = await getDocs(
-    query(collection(db, EVENT_SLOTS_COLLECTION), orderBy('date', 'asc'), limit(600))
+    query(collection(db, EVENT_SLOTS_COLLECTION), orderBy('date', 'desc'), limit(600))
   );
-  return snap.docs.map((d) => normalizeSlotDoc(d.id, d.data()));
+  return snap.docs
+    .map((d) => normalizeSlotDoc(d.id, d.data()))
+    .sort((a, b) => a.date.localeCompare(b.date));
 }
 
 export function subscribePublicEventSlots(
@@ -269,11 +273,14 @@ export function subscribePublicEventSlots(
   onError?: (err: Error) => void
 ): () => void {
   const db = getFirebaseDb();
-  const q = query(collection(db, EVENT_SLOTS_COLLECTION), orderBy('date', 'asc'), limit(600));
+  const q = query(collection(db, EVENT_SLOTS_COLLECTION), orderBy('date', 'desc'), limit(600));
   return onSnapshot(
     q,
     (snap) => {
-      onData(snap.docs.map((d) => normalizeSlotDoc(d.id, d.data())));
+      const sorted = snap.docs
+        .map((d) => normalizeSlotDoc(d.id, d.data()))
+        .sort((a, b) => a.date.localeCompare(b.date));
+      onData(sorted);
     },
     (err) => {
       onError?.(err);
@@ -491,6 +498,7 @@ export interface CreatePublicRegistrationInput {
   equipmentList: EventRegistrationRecord['equipmentList'];
   source?: 'portal' | 'admin';
   initialStatus?: EventBookingStatus;
+  isHolidayBlock?: boolean;
   isBghOverride?: boolean;
   actorName?: string;
 }
@@ -553,23 +561,28 @@ export async function createEventRegistration(
 ): Promise<{ id: string; refCode: string; record: EventRegistrationRecord }> {
   const db = getFirebaseDb();
 
-  // Kiểm tra trùng lịch tươi trước khi ghi batch
-  const conflictRes = await findLiveConflictsForSlots(input.locationIds, input.timeSlots);
-  if (conflictRes.checkFailed) {
-    throw new Error('Không thể kết nối kiểm tra lịch mặt bằng lúc này. Vui lòng thử lại.');
-  }
-  if (conflictRes.conflicts.length > 0) {
-    const first = conflictRes.conflicts[0];
-    throw new Error(
-      `Vị trí ${first.locationName} ngày ${first.date} (${first.timeStart} - ${first.timeEnd}) đã có đơn vị giữ chỗ (${first.companyName}). Vui lòng chọn vị trí hoặc ngày khác.`
-    );
+  const allowOverride = Boolean(input.isBghOverride && input.source === 'admin');
+  if (!allowOverride) {
+    // Kiểm tra trùng lịch tươi trước khi ghi batch
+    const conflictRes = await findLiveConflictsForSlots(input.locationIds, input.timeSlots);
+    if (conflictRes.checkFailed) {
+      throw new Error('Không thể kết nối kiểm tra lịch mặt bằng lúc này. Vui lòng thử lại.');
+    }
+    if (conflictRes.conflicts.length > 0) {
+      const first = conflictRes.conflicts[0];
+      throw new Error(
+        `Vị trí ${first.locationName} ngày ${first.date} (${first.timeStart} - ${first.timeEnd}) đã có đơn vị giữ chỗ (${first.companyName}). Vui lòng chọn vị trí hoặc ngày khác.`
+      );
+    }
   }
 
   const nowIso = new Date().toISOString();
   const sortedSlots = [...input.timeSlots].sort((a, b) => a.date.localeCompare(b.date));
   const firstSlot = sortedSlots[0];
   const workingDaysLead = countWorkingDaysBetween(getTodayIso(), firstSlot.date);
-  const isRushRequest = workingDaysLead < 10;
+  const isHolidayBlock = Boolean(input.isHolidayBlock && input.source === 'admin');
+  const isRushRequest =
+    input.source === 'admin' || isHolidayBlock ? false : workingDaysLead < 10;
 
   const newRegRef = doc(collection(db, EVENT_REGISTRATIONS_COLLECTION));
   const id = newRegRef.id;
@@ -593,7 +606,7 @@ export async function createEventRegistration(
     teardownEnd: firstSlot.teardownEnd || firstSlot.timeEnd,
     timeSlots: sortedSlots,
     status,
-    isHolidayBlock: false,
+    isHolidayBlock,
     isRushRequest,
     isBghOverride: Boolean(input.isBghOverride),
     needsConstructionOrPower: Boolean(input.needsConstructionOrPower),
@@ -640,7 +653,7 @@ export async function createEventRegistration(
     complianceChecklist: {
       ...DEFAULT_CHECKLIST,
       danhSachNhanSu: input.staffList.length > 0,
-      camKetAnToan: Boolean(input.needsConstructionOrPower),
+      camKetAnToan: false,
     },
     postEventStatus: 'pending',
     postEventNote: '',
@@ -811,6 +824,7 @@ export async function updateEventBooking(
     'needsConstructionOrPower',
     'hasSamplingFood',
     'needsThreePartySign',
+    'statusReason',
     'lookupPhoneHashes',
     'source',
   ];

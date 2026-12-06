@@ -19,6 +19,7 @@ import PublicHeader from '@/app/components/PublicHeader';
 import PublicFooter from '@/app/components/PublicFooter';
 import { useAppNotify } from '@/app/components/AppNotificationProvider';
 import {
+  DEFAULT_EVENT_NOTIFICATION_CONFIG,
   EVENT_LOCATIONS,
   ICC_EVENT_DRIVE_FOLDER_URL,
   STATUS_LABELS,
@@ -30,7 +31,14 @@ import {
   getLocationName,
   getTodayIso,
   isPhoneLookupQuery,
+  isPubliclyVisibleSlot,
 } from '@/lib/event-booking-constants';
+import { getEventNotificationConfig } from '@/lib/event-email-service';
+import {
+  DEFAULT_SITE_PORTAL_CONFIG,
+  subscribeSitePortalConfig,
+  type SitePortalConfig,
+} from '@/lib/site-config-service';
 import {
   lookupSlotByRefCode,
   lookupSlotsByPhone,
@@ -38,6 +46,7 @@ import {
   subscribePublicEventSlotsWithFallback,
 } from '@/lib/event-booking-service';
 import type {
+  EventNotificationConfig,
   EventPublicSlotRecord,
   EventSpaceCategory,
 } from '@/lib/event-booking-types';
@@ -71,22 +80,33 @@ function PublicEventsContent() {
   const [anchorDate, setAnchorDate] = useState<string>(todayIso);
   const [onlyBookedDays, setOnlyBookedDays] = useState(false);
   const [viewType, setViewType] = useState<ViewType>('matrix');
-  const [searchText, setSearchText] = useState(initialRef);
+  const [searchText, setSearchText] = useState('');
   const [scrollToTodaySignal, setScrollToTodaySignal] = useState(0);
 
   const [slots, setSlots] = useState<EventPublicSlotRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [dataNotice, setDataNotice] = useState<string | null>(null);
+  const [notifConfig, setNotifConfig] = useState<EventNotificationConfig>(
+    DEFAULT_EVENT_NOTIFICATION_CONFIG
+  );
+  const [portalConfig, setPortalConfig] = useState<SitePortalConfig>(DEFAULT_SITE_PORTAL_CONFIG);
 
   // Modals chi tiết lịch & chọn nhanh ngày Mobile
   const [selectedSlot, setSelectedSlot] = useState<EventPublicSlotRecord | null>(null);
   const [quickPickDay, setQuickPickDay] = useState<string | null>(null);
 
-  // Kết quả tra cứu kết hợp ngay trên thanh tìm kiếm
+  // Kết quả tra cứu kết hợp ngay trên thanh tìm kiếm hoặc mở thẳng từ ?ref=...
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const lastAutoRefRef = useRef('');
+  const prevSearchTrimmedRef = useRef('');
+  const slotsRef = useRef<EventPublicSlotRecord[]>([]);
+  useEffect(() => {
+    slotsRef.current = slots;
+  }, [slots]);
   const [lookupHighlight, setLookupHighlight] = useState(false);
   const [inlineLookupOpen, setInlineLookupOpen] = useState(false);
   const [inlineLookupLoading, setInlineLookupLoading] = useState(false);
+  const [inlineLookupQuery, setInlineLookupQuery] = useState('');
   const [inlineLookupResults, setInlineLookupResults] = useState<EventPublicSlotRecord[]>([]);
   const [inlineLookupError, setInlineLookupError] = useState<string | null>(null);
 
@@ -116,11 +136,17 @@ function PublicEventsContent() {
   );
 
   useEffect(() => {
-    return subscribePublicEventSlotsWithFallback((items, notice) => {
+    getEventNotificationConfig().then(setNotifConfig).catch(() => {});
+    const unsubCfg = subscribeSitePortalConfig(setPortalConfig);
+    const unsubSlots = subscribePublicEventSlotsWithFallback((items, notice) => {
       setSlots(items);
       setLoading(false);
       setDataNotice(notice);
     });
+    return () => {
+      unsubCfg();
+      unsubSlots();
+    };
   }, []);
 
   useEffect(() => {
@@ -143,11 +169,13 @@ function PublicEventsContent() {
       const upper = raw.toUpperCase();
       const compactUpper = upper.replace(/[^A-Z0-9]/g, '');
 
+      const currentSlots = slotsRef.current;
+
       // 1. Tra cứu theo Số điện thoại người đăng ký (token băm SHA-256 + truy vấn live)
       if (isPhoneLookupQuery(raw)) {
         const token = buildPhoneLookupToken(raw);
         const localPhoneMatches = token
-          ? slots.filter((s) => !s.isHolidayBlock && s.lookupPhoneHashes?.includes(token))
+          ? currentSlots.filter((s) => !s.isHolidayBlock && s.lookupPhoneHashes?.includes(token))
           : [];
         let remotePhoneMatches: EventPublicSlotRecord[] = [];
         try {
@@ -159,7 +187,7 @@ function PublicEventsContent() {
       }
 
       // 2. Ưu tiên khớp chính xác Mã hồ sơ (cả mã gọn SK-... lẫn mã cũ ICC-SK-... / GS-...)
-      const exactLocal = slots.filter(
+      const exactLocal = currentSlots.filter(
         (s) =>
           !s.isHolidayBlock &&
           (s.refCode.toUpperCase() === upper ||
@@ -173,19 +201,19 @@ function PublicEventsContent() {
       // 3. Thử truy vấn trực tiếp Firestore theo Mã hồ sơ
       try {
         const found = await lookupSlotByRefCode(upper);
-        if (found) return [found];
+        if (found && !found.isHolidayBlock) return [found];
       } catch {
         // Bỏ qua lỗi mạng tạm thời, chuyển sang tìm mờ
       }
 
       // 4. Tìm khớp mờ theo phần số mã, tên đơn vị, tên sự kiện hoặc vị trí
-      const fuzzy = slots.filter((s) => !s.isHolidayBlock && matchesEventQuery(s, raw));
+      const fuzzy = currentSlots.filter((s) => !s.isHolidayBlock && matchesEventQuery(s, raw));
       return dedupeSortRecords(fuzzy).slice(0, 8);
     },
-    [slots]
+    []
   );
 
-  // Đồng bộ URL (?tab=rules | ?tab=map | ?tab=lookup | ?ref=...)
+  // Đồng bộ URL (?tab=rules | ?tab=map | ?tab=lookup)
   useEffect(() => {
     const target: PublicTab =
       initialTab === 'map'
@@ -199,9 +227,6 @@ function PublicEventsContent() {
         setLookupHighlight(true);
         searchInputRef.current?.focus();
       }
-      if (initialRef) {
-        setSearchText(initialRef);
-      }
     });
     const highlightTimer =
       initialTab === 'lookup'
@@ -211,18 +236,20 @@ function PublicEventsContent() {
       cancelAnimationFrame(rafId);
       if (highlightTimer) window.clearTimeout(highlightTimer);
     };
-  }, [initialRef, initialTab]);
+  }, [initialTab]);
 
   const runInlineLookup = useCallback(
     async (queryOverride?: string) => {
       const raw = (queryOverride ?? searchText).trim();
       if (!raw) {
         setInlineLookupOpen(false);
+        setInlineLookupQuery('');
         setInlineLookupResults([]);
         setInlineLookupError(null);
         return;
       }
       setInlineLookupOpen(true);
+      setInlineLookupQuery(raw);
       setInlineLookupLoading(true);
       setInlineLookupError(null);
       const found = await executeLookupQuery(raw);
@@ -230,21 +257,40 @@ function PublicEventsContent() {
       if (found.length === 0) {
         setInlineLookupError(
           isPhoneLookupQuery(raw)
-            ? `Chưa tìm thấy hồ sơ khớp với SĐT "${raw}". Quý đơn vị có thể thử tìm theo Tên đơn vị hoặc liên hệ ICC (028) 38940 390.`
-            : `Không tìm thấy hồ sơ khớp với "${raw}". Hãy kiểm tra lại SĐT người đăng ký, Tên đơn vị hoặc Mã hồ sơ.`
+            ? `Chưa tìm thấy hồ sơ khớp với SĐT "${raw}". Quý đơn vị có thể thử tìm theo Tên đơn vị hoặc liên hệ ICC (${notifConfig.hotlinePhone}).`
+            : `Không tìm thấy hồ sơ khớp với "${raw}". Hãy kiểm tra lại SĐT người đăng ký, Tên đơn vị hoặc Mã phiếu.`
         );
       }
       setInlineLookupLoading(false);
     },
-    [searchText, executeLookupQuery]
+    [searchText, executeLookupQuery, notifConfig.hotlinePhone]
   );
 
-  // Tự động tra cứu mượt mà khi người dùng nhập SĐT (>= 9 số) hoặc gõ đúng mẫu mã hồ sơ ngay tại thanh tìm kiếm
+  // Khi mở qua link 1 chạm ?ref=SK-..., mở thẳng thẻ kết quả mà không lọc mất bảng lịch bên dưới
+  useEffect(() => {
+    if (!initialRef) {
+      lastAutoRefRef.current = '';
+      return;
+    }
+    if (lastAutoRefRef.current === initialRef) return;
+    const rafId = requestAnimationFrame(() => {
+      lastAutoRefRef.current = initialRef;
+      void runInlineLookup(initialRef);
+    });
+    return () => cancelAnimationFrame(rafId);
+  }, [initialRef, runInlineLookup]);
+
+  // Tự động tra cứu mượt mà khi người dùng nhập SĐT (>= 8 số) hoặc gõ đúng mẫu mã hồ sơ ngay tại thanh tìm kiếm
   useEffect(() => {
     const trimmed = searchText.trim();
+    const hadText = prevSearchTrimmedRef.current.length > 0;
+    prevSearchTrimmedRef.current = trimmed;
+
     if (!trimmed) {
+      if (!hadText) return;
       const rafId = requestAnimationFrame(() => {
         setInlineLookupOpen(false);
+        setInlineLookupQuery('');
         setInlineLookupResults([]);
         setInlineLookupError(null);
       });
@@ -257,7 +303,7 @@ function PublicEventsContent() {
       /^ICC-SK-/i.test(upper) ||
       /^GS-\d+/i.test(upper);
     const digitsCount = trimmed.replace(/\D/g, '').length;
-    const looksLikeFullPhone = isPhoneLookupQuery(trimmed) && digitsCount >= 9;
+    const looksLikeFullPhone = isPhoneLookupQuery(trimmed) && digitsCount >= 8;
 
     if (!looksLikeRefCode && !looksLikeFullPhone) return;
 
@@ -267,19 +313,32 @@ function PublicEventsContent() {
     return () => window.clearTimeout(timer);
   }, [searchText, runInlineLookup]);
 
+  // Danh sách công khai (Trang chủ / Danh sách) chỉ hiện lịch đã duyệt/hoàn tất hoặc lịch trường
+  const publicApprovedSlots = useMemo(
+    () => slots.filter((rec) => isPubliclyVisibleSlot(rec)),
+    [slots]
+  );
+
+  // Lịch trên Ma trận giữ chỗ: bao gồm cả hồ sơ chờ duyệt để khóa ô (+) và chống trùng lịch
+  const activeCalendarSlots = useMemo(
+    () => slots.filter((rec) => rec.status !== 'rejected' && rec.status !== 'cancelled'),
+    [slots]
+  );
+
   // Các hồ sơ khớp nhanh cục bộ cho dòng gợi ý gọn dưới thanh tìm kiếm
   const localMatchedRecords = useMemo(() => {
     const trimmed = searchText.trim();
     if (trimmed.length < 2) return [];
-    return dedupeSortRecords(slots.filter((rec) => !rec.isHolidayBlock && matchesEventQuery(rec, trimmed)));
-  }, [slots, searchText]);
+    return dedupeSortRecords(
+      publicApprovedSlots.filter((rec) => !rec.isHolidayBlock && matchesEventQuery(rec, trimmed))
+    );
+  }, [publicApprovedSlots, searchText]);
 
   const upcomingList = useMemo(() => {
     const q = searchText.trim();
     const minDate = addDaysIso(todayIso, -7);
-    return slots
+    return publicApprovedSlots
       .filter((rec) => {
-        if (rec.status === 'rejected' || rec.status === 'cancelled') return false;
         if (rec.spaceCategory !== spaceCategory && viewType === 'list' && !q) {
           return false;
         }
@@ -292,7 +351,7 @@ function PublicEventsContent() {
         return matchesEventQuery(rec, q);
       })
       .sort((a, b) => a.date.localeCompare(b.date));
-  }, [slots, spaceCategory, viewType, searchText, todayIso]);
+  }, [publicApprovedSlots, spaceCategory, viewType, searchText, todayIso]);
 
   const earliestStandardDate = useMemo(
     () => getEarliestStandardDateIso(todayIso, 10),
@@ -326,25 +385,32 @@ function PublicEventsContent() {
     [router]
   );
 
-  // Danh sách vị trí cho modal chọn nhanh theo ngày (Mobile)
+  // Danh sách vị trí cho modal chọn nhanh theo ngày (Mobile — giữ chỗ cả hồ sơ chờ duyệt nhưng ẩn tên)
   const quickPickLocations = useMemo(() => {
     if (!quickPickDay) return [];
-    const occupiedMap = new Map<string, string>();
-    for (const rec of slots) {
-      if (rec.status === 'rejected' || rec.status === 'cancelled') continue;
+    const occupiedMap = new Map<string, { label: string; isPendingMask: boolean }>();
+    for (const rec of activeCalendarSlots) {
       if (!rec.isHolidayBlock && rec.spaceCategory !== spaceCategory) continue;
       const datesToCheck =
         rec.timeSlots?.length > 0 ? rec.timeSlots.map((s) => s.date) : [rec.date];
       if (!datesToCheck.includes(quickPickDay)) continue;
+      const visible = isPubliclyVisibleSlot(rec);
       for (const id of rec.locationIds) {
-        occupiedMap.set(id, rec.companyName);
+        occupiedMap.set(id, {
+          label: visible ? rec.companyName : 'Đã có đơn vị đăng ký trước (chờ duyệt)',
+          isPendingMask: !visible,
+        });
       }
     }
     return EVENT_LOCATIONS.filter((l) => l.spaceCategory === spaceCategory).map((loc) => ({
       ...loc,
-      occupiedBy: occupiedMap.get(loc.id) || null,
+      occupiedInfo: occupiedMap.get(loc.id) || null,
     }));
-  }, [quickPickDay, slots, spaceCategory]);
+  }, [quickPickDay, activeCalendarSlots, spaceCategory]);
+
+  const isSelectedMaskedPending = selectedSlot
+    ? !isPubliclyVisibleSlot(selectedSlot)
+    : false;
 
   return (
     <div className="ev-page">
@@ -370,13 +436,23 @@ function PublicEventsContent() {
                 </div>
               </div>
 
-              <Link href="/su-kien/dang-ky/" className="ev-cmd-cta-gold">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-                  <line x1="12" y1="5" x2="12" y2="19" />
-                  <line x1="5" y1="12" x2="19" y2="12" />
-                </svg>
-                <span>Đăng ký mặt bằng</span>
-              </Link>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="ev-ws-tool-btn"
+                  onClick={() => appNotify.openHelpCenter('guide')}
+                  title="Mở hướng dẫn tra cứu & đặt lịch"
+                >
+                  Hướng dẫn
+                </button>
+                <Link href="/su-kien/dang-ky/" className="ev-cmd-cta-gold">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                  </svg>
+                  <span>Đăng ký mặt bằng</span>
+                </Link>
+              </div>
             </div>
 
             <nav className="ev-ws-ribbon-tabs" role="tablist" aria-label="Các chức năng Cổng Sự kiện">
@@ -443,8 +519,8 @@ function PublicEventsContent() {
                       className={`ev-ws-search-input ${searchText.trim() ? 'has-value' : ''} ${
                         lookupHighlight ? 'is-lookup-highlight' : ''
                       }`}
-                      aria-label="Nhập SĐT người đăng ký để tra cứu hồ sơ, hoặc tìm đơn vị, vị trí"
-                      placeholder="Tìm SĐT tra cứu, đơn vị, vị trí..."
+                      aria-label="Nhập SĐT, Tên đơn vị hoặc Mã phiếu để tra cứu hồ sơ"
+                      placeholder="Nhập SĐT, Tên đơn vị hoặc Mã phiếu..."
                       value={searchText}
                       onChange={(e) => setSearchText(e.target.value)}
                       onKeyDown={(e) => {
@@ -592,13 +668,19 @@ function PublicEventsContent() {
                   <div className="ev-inline-lookup-panel" role="region" aria-label="Kết quả tra cứu hồ sơ" style={{ marginBottom: 12 }}>
                     <div className="ev-inline-lookup-head">
                       <div>
-                        <strong>Kết quả tra cứu hồ sơ</strong> cho &ldquo;{searchText.trim()}&rdquo;
+                        <strong>Kết quả tra cứu hồ sơ</strong>
+                        {inlineLookupQuery ? ` cho "${inlineLookupQuery}"` : ''}
                         {inlineLookupResults.length > 0 ? ` (${inlineLookupResults.length} hồ sơ)` : ''}
                       </div>
                       <button
                         type="button"
                         className="ev-banner-dismiss"
-                        onClick={() => setInlineLookupOpen(false)}
+                        onClick={() => {
+                          setInlineLookupOpen(false);
+                          if (initialRef) {
+                            router.replace('/su-kien/', { scroll: false });
+                          }
+                        }}
                       >
                         Đóng kết quả
                       </button>
@@ -616,6 +698,7 @@ function PublicEventsContent() {
                           <LookupProgressCard
                             key={rec.id}
                             record={rec}
+                            hotlinePhone={notifConfig.hotlinePhone}
                             onCopyRef={(code) => handleCopyText(code, 'Mã hồ sơ')}
                           />
                         ))}
@@ -679,7 +762,7 @@ function PublicEventsContent() {
                     {viewType === 'matrix' ? (
                       <div className="wp-tab-fade ev-ws-sheet-dock">
                         <EventScheduleMatrix
-                          records={slots}
+                          records={activeCalendarSlots}
                           spaceCategory={spaceCategory}
                           onSpaceCategoryChange={setSpaceCategory}
                           periodMode={periodMode}
@@ -814,7 +897,7 @@ function PublicEventsContent() {
                   </ul>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
                     <a
-                      href={ICC_EVENT_DRIVE_FOLDER_URL}
+                      href={portalConfig.eventPortal.driveFolderUrl || ICC_EVENT_DRIVE_FOLDER_URL}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="ev-btn ev-btn-primary"
@@ -875,7 +958,9 @@ function PublicEventsContent() {
           >
             <div className="ev-modal-head">
               <h3 id="slot-detail-title" className="ev-modal-title">
-                Chi tiết lịch giữ chỗ mặt bằng
+                {isSelectedMaskedPending
+                  ? 'Khung giờ đã có đơn vị đăng ký trước'
+                  : 'Chi tiết lịch giữ chỗ mặt bằng'}
               </h3>
               <button
                 type="button"
@@ -889,44 +974,87 @@ function PublicEventsContent() {
                 </svg>
               </button>
             </div>
-            <div className="ev-modal-body">
-              <p><strong>Mã hồ sơ:</strong> {selectedSlot.refCode}</p>
-              <p><strong>Đơn vị:</strong> {selectedSlot.companyName}</p>
-              <p><strong>Sự kiện:</strong> {selectedSlot.eventTitle || selectedSlot.companyName}</p>
-              <p><strong>Vị trí:</strong> {selectedSlot.locationIds.map(getLocationName).join(', ')}</p>
-              <p>
-                <strong>Thời gian:</strong>{' '}
-                {(selectedSlot.timeSlots || []).map((s) => `${formatDisplayDate(s.date)} (${s.prepStart}–${s.teardownEnd})`).join('; ')}
-              </p>
-              <p><strong>Trạng thái:</strong> {STATUS_LABELS[selectedSlot.status]}</p>
-              {selectedSlot.needsThreePartySign && (
-                <div className="ev-alert ev-alert-warn" style={{ marginBottom: 0 }}>
-                  Hạng mục có thi công/nguồn điện — áp dụng Biên bản phối hợp 3 bên.
+            {isSelectedMaskedPending ? (
+              <>
+                <div className="ev-modal-body">
+                  <div className="ev-alert ev-alert-warn" style={{ marginBottom: 12 }}>
+                    <strong>Đã có đơn vị đăng ký · Đang chờ ICC xét duyệt</strong>
+                    <div style={{ marginTop: 4 }}>
+                      Khung giờ và vị trí này đã được khóa giữ chỗ tạm thời cho hồ sơ nộp trước để tránh đăng ký trùng.
+                    </div>
+                  </div>
+                  <p><strong>Vị trí:</strong> {selectedSlot.locationIds.map(getLocationName).join(', ')}</p>
+                  <p>
+                    <strong>Thời gian:</strong>{' '}
+                    {(selectedSlot.timeSlots || []).map((s) => `${formatDisplayDate(s.date)} (${s.prepStart}–${s.teardownEnd})`).join('; ')}
+                  </p>
+                  <p style={{ fontSize: 12.5, color: '#475569', marginBottom: 0 }}>
+                    Vui lòng chọn ngày hoặc vị trí trống khác (+). Nếu đây là hồ sơ của Quý đơn vị, hãy nhập SĐT đã đăng ký vào ô tìm kiếm để xem chi tiết và tiến độ xử lý.
+                  </p>
                 </div>
-              )}
-            </div>
-            <div className="ev-modal-foot">
-              <button
-                type="button"
-                className="ev-btn"
-                onClick={() => handleCopyText(selectedSlot.refCode, 'Mã hồ sơ')}
-              >
-                Sao chép mã
-              </button>
-              <button
-                type="button"
-                className="ev-btn ev-btn-primary"
-                onClick={() => {
-                  const target = selectedSlot;
-                  setSelectedSlot(null);
-                  setSearchText(target.refCode);
-                  selectWorkspaceTab('calendar');
-                  runInlineLookup(target.refCode);
-                }}
-              >
-                Theo dõi tiến độ hồ sơ
-              </button>
-            </div>
+                <div className="ev-modal-foot">
+                  <button
+                    type="button"
+                    className="ev-btn"
+                    onClick={() => setSelectedSlot(null)}
+                  >
+                    Đóng
+                  </button>
+                  <button
+                    type="button"
+                    className="ev-btn ev-btn-primary"
+                    onClick={() => {
+                      setSelectedSlot(null);
+                      selectWorkspaceTab('calendar');
+                      setLookupHighlight(true);
+                      searchInputRef.current?.focus();
+                    }}
+                  >
+                    Tra cứu bằng SĐT của tôi
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="ev-modal-body">
+                  <p><strong>Mã hồ sơ:</strong> {selectedSlot.refCode}</p>
+                  <p><strong>Đơn vị:</strong> {selectedSlot.companyName}</p>
+                  <p><strong>Sự kiện:</strong> {selectedSlot.eventTitle || selectedSlot.companyName}</p>
+                  <p><strong>Vị trí:</strong> {selectedSlot.locationIds.map(getLocationName).join(', ')}</p>
+                  <p>
+                    <strong>Thời gian:</strong>{' '}
+                    {(selectedSlot.timeSlots || []).map((s) => `${formatDisplayDate(s.date)} (${s.prepStart}–${s.teardownEnd})`).join('; ')}
+                  </p>
+                  <p><strong>Trạng thái:</strong> {STATUS_LABELS[selectedSlot.status]}</p>
+                  {selectedSlot.needsThreePartySign && (
+                    <div className="ev-alert ev-alert-warn" style={{ marginBottom: 0 }}>
+                      Hạng mục có thi công/nguồn điện — áp dụng Biên bản phối hợp 3 bên.
+                    </div>
+                  )}
+                </div>
+                <div className="ev-modal-foot">
+                  <button
+                    type="button"
+                    className="ev-btn"
+                    onClick={() => handleCopyText(selectedSlot.refCode, 'Mã phiếu')}
+                  >
+                    Sao chép mã
+                  </button>
+                  <button
+                    type="button"
+                    className="ev-btn ev-btn-primary"
+                    onClick={() => {
+                      const target = selectedSlot;
+                      setSelectedSlot(null);
+                      selectWorkspaceTab('calendar');
+                      runInlineLookup(target.refCode);
+                    }}
+                  >
+                    Theo dõi tiến độ hồ sơ
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}
@@ -970,7 +1098,7 @@ function PublicEventsContent() {
                   <button
                     key={loc.id}
                     type="button"
-                    disabled={Boolean(loc.occupiedBy)}
+                    disabled={Boolean(loc.occupiedInfo)}
                     className="ev-quick-pick-item"
                     onClick={() => {
                       const d = quickPickDay;
@@ -981,18 +1109,28 @@ function PublicEventsContent() {
                     <div>
                       <div className="ev-map-loc-name">{loc.name}</div>
                       <div className="ev-map-loc-rule">
-                        {loc.occupiedBy ? `Đã giữ chỗ: ${loc.occupiedBy}` : loc.capacityRule}
+                        {loc.occupiedInfo
+                          ? loc.occupiedInfo.isPendingMask
+                            ? loc.occupiedInfo.label
+                            : `Đã giữ chỗ: ${loc.occupiedInfo.label}`
+                          : loc.capacityRule}
                       </div>
                     </div>
                     <span
                       className="ev-badge"
                       style={
-                        loc.occupiedBy
-                          ? { background: '#fef2f2', color: '#991b1b', borderColor: '#fecaca' }
+                        loc.occupiedInfo
+                          ? loc.occupiedInfo.isPendingMask
+                            ? { background: '#fffbeb', color: '#92400e', borderColor: '#fde68a' }
+                            : { background: '#fef2f2', color: '#991b1b', borderColor: '#fecaca' }
                           : { background: '#eff6ff', color: '#1d4ed8', borderColor: '#bfdbfe' }
                       }
                     >
-                      {loc.occupiedBy ? 'Đã có lịch' : 'Đặt chỗ'}
+                      {loc.occupiedInfo
+                        ? loc.occupiedInfo.isPendingMask
+                          ? 'Chờ duyệt'
+                          : 'Đã có lịch'
+                        : 'Đặt chỗ'}
                     </span>
                   </button>
                 ))}

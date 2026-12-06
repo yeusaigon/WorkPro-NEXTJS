@@ -5,10 +5,15 @@ import {
   EVENT_CONFIG_COLLECTION,
   EVENT_CONFIG_DOC_ID,
   SETUP_FORMAT_LABELS,
+  STATUS_LABELS,
   formatDisplayDate,
   getLocationName,
 } from './event-booking-constants';
-import type { EventNotificationConfig, EventRegistrationRecord } from './event-booking-types';
+import type {
+  EventBookingStatus,
+  EventNotificationConfig,
+  EventRegistrationRecord,
+} from './event-booking-types';
 
 const CONFIG_LOCAL_CACHE_KEY = 'icc_event_notification_config_v1';
 
@@ -177,6 +182,78 @@ export async function sendEventRegistrationEmails(
   }
 
   return { staffSent, userSent };
+}
+
+/**
+ * Gửi email thông báo cho Doanh nghiệp khi cán bộ ICC cập nhật trạng thái quan trọng (Duyệt / Từ chối / Hủy).
+ */
+export async function sendEventStatusUpdateEmail(
+  record: EventRegistrationRecord,
+  nextStatus: EventBookingStatus,
+  statusReason?: string,
+  explicitConfig?: EventNotificationConfig
+): Promise<{ sent: boolean; skippedReason?: string }> {
+  const config = explicitConfig || (await getEventNotificationConfig());
+  if (!config.enabled) {
+    return { sent: false, skippedReason: 'Tính năng EmailJS đang tắt' };
+  }
+  if (!config.emailjsServiceId || !config.emailjsPublicKey || !config.emailjsTemplateUserId) {
+    return { sent: false, skippedReason: 'Chưa cấu hình Template Email người đăng ký' };
+  }
+  if (!record.contactEmail || !record.contactEmail.includes('@')) {
+    return { sent: false, skippedReason: 'Hồ sơ chưa có Email liên hệ hợp lệ' };
+  }
+
+  const locationSummary = record.locationIds.map(getLocationName).join(', ');
+  const dateSummary = (record.timeSlots?.length
+    ? record.timeSlots
+    : [{ date: record.date, prepStart: record.prepStart, timeStart: record.timeStart, timeEnd: record.timeEnd, teardownEnd: record.teardownEnd }]
+  )
+    .map((s) => `${formatDisplayDate(s.date)} (${s.prepStart || s.timeStart}–${s.teardownEnd || s.timeEnd})`)
+    .join('; ');
+
+  const statusLabel = STATUS_LABELS[nextStatus] || nextStatus;
+  const statusDetail = statusReason?.trim()
+    ? `${statusLabel} — Ghi chú/Lý do: ${statusReason.trim()}`
+    : statusLabel;
+
+  try {
+    const ok = await postEmailJs(
+      config.emailjsServiceId,
+      config.emailjsTemplateUserId,
+      config.emailjsPublicKey,
+      {
+        ref_code: record.refCode,
+        company_name: record.companyName,
+        event_title: `[${statusLabel}] ${record.eventTitle}`,
+        setup_format: SETUP_FORMAT_LABELS[record.setupFormat],
+        locations: locationSummary,
+        schedule_summary: dateSummary,
+        contact_name: record.contactName,
+        contact_phone: record.contactPhone,
+        contact_email: record.contactEmail,
+        program_content: statusDetail,
+        construction_power: record.needsThreePartySign
+          ? 'Có thi công / dùng điện (cần mang Biên bản 3 bên ký)'
+          : 'Không',
+        sampling_food: record.hasSamplingFood ? 'Có phát mẫu' : 'Không',
+        scan_delivery: statusDetail,
+        rush_flag: `Cập nhật trạng thái hồ sơ: ${statusLabel}`,
+        to_email: record.contactEmail,
+        to_name: record.contactName || record.companyName,
+        hotline_phone: config.hotlinePhone,
+        hotline_email: config.hotlineEmail,
+        tracking_url:
+          typeof window !== 'undefined'
+            ? `${window.location.origin}/su-kien/?ref=${encodeURIComponent(record.refCode)}`
+            : `/su-kien/?ref=${encodeURIComponent(record.refCode)}`,
+      }
+    );
+    return { sent: ok, skippedReason: ok ? undefined : 'Máy chủ EmailJS từ chối gửi' };
+  } catch (err) {
+    console.error('[EmailJS Status Update] Lỗi gửi email:', err);
+    return { sent: false, skippedReason: 'Lỗi kết nối EmailJS' };
+  }
 }
 
 export async function sendTestEmailViaConfig(
