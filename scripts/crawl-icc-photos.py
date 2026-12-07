@@ -17,6 +17,7 @@ import concurrent.futures
 WP_API_URL = "https://icc.iuh.edu.vn/web/wp-json/wp/v2/posts"
 CATEGORY_PHOTO_ID = 68  # Category "Hình ảnh" của ICC
 OUTPUT_FILE = os.path.join(os.path.dirname(__file__), "..", "public", "data", "icc_photos.json")
+LATEST_OUTPUT_FILE = os.path.join(os.path.dirname(__file__), "..", "public", "data", "icc_photos_latest.json")
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
@@ -222,8 +223,12 @@ if __name__ == "__main__":
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
         json.dump(items, f, ensure_ascii=False, indent=2)
 
+    # Xuất bản gọn nhẹ riêng cho Trang chủ (chỉ 15 album gần nhất + tổng số)
+    with open(LATEST_OUTPUT_FILE, "w", encoding="utf-8") as f:
+        json.dump({"totalCount": len(items), "items": items[:15]}, f, ensure_ascii=False, indent=2)
+
     valid_photo_links = sum(1 for x in items if x["photo_link"])
     with_counts = sum(1 for x in items if x.get("photo_count", 0) > 0)
-    print(f"Hoàn thành! Đã lưu {len(items)} album vào {OUTPUT_FILE}")
+    print(f"Hoàn thành! Đã lưu {len(items)} album vào {OUTPUT_FILE} và {len(items[:15])} album mới nhất vào {LATEST_OUTPUT_FILE}")
     print(f"Số album có link Google Photos: {valid_photo_links}/{len(items)}")
     print(f"Số album đã có thống kê số lượng ảnh: {with_counts}")

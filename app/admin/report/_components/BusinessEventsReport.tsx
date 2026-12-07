@@ -17,11 +17,9 @@ import type {
   EventRegistrationRecord,
   PostEventStatus,
 } from '@/lib/event-booking-types';
-import {
-  exportBusinessStatsDocx,
-  exportBusinessStatsExcel,
-  type BusinessMonthStatInput,
-  type BusinessPartnerStatInput,
+import type {
+  BusinessMonthStatInput,
+  BusinessPartnerStatInput,
 } from '@/lib/event-docx-exporter';
 
 interface BusinessEventsReportProps {
@@ -70,7 +68,8 @@ export default function BusinessEventsReport({
       (err) => {
         setLoading(false);
         showToast(`Chưa tải được dữ liệu Sự kiện Doanh nghiệp (${err.message}).`, 'error');
-      }
+      },
+      { maxItems: 450 }
     );
     return () => unsub();
   }, [showToast]);
@@ -315,6 +314,7 @@ export default function BusinessEventsReport({
   const handleExportWord = async () => {
     setExportingWord(true);
     try {
+      const { exportBusinessStatsDocx } = await import('@/lib/event-docx-exporter');
       await exportBusinessStatsDocx({
         periodLabel,
         year: yearStr,
@@ -336,6 +336,7 @@ export default function BusinessEventsReport({
   const handleExportExcel = async () => {
     setExportingExcel(true);
     try {
+      const { exportBusinessStatsExcel } = await import('@/lib/event-docx-exporter');
       await exportBusinessStatsExcel({
         periodLabel,
         year: yearStr,

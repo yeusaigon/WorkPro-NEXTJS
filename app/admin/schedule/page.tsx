@@ -695,13 +695,24 @@ export default function SchedulePage() {
     let mine = 0;
     let matched = 0;
     let unmatched = 0;
+    let tracked = 0;
     for (const ev of events) {
       if (ev.isMyEvent) mine += 1;
       if (photoMatchMap.has(ev.id)) matched += 1;
       else unmatched += 1;
+      if (addedEventIds.has(ev.id)) tracked += 1;
     }
-    return { total: events.length, mine, matched, unmatched };
-  }, [events, photoMatchMap]);
+    const total = events.length;
+    return {
+      total,
+      mine,
+      matched,
+      unmatched,
+      tracked,
+      matchedPct: total > 0 ? Math.round((matched / total) * 100) : 0,
+      trackedPct: total > 0 ? Math.round((tracked / total) * 100) : 0,
+    };
+  }, [events, photoMatchMap, addedEventIds]);
 
   /* ── Lọc danh sách sự kiện ── */
   const filteredEvents = useMemo(() => {
@@ -962,6 +973,67 @@ export default function SchedulePage() {
               Xuất báo cáo Word
             </button>
           </div>
+
+          {!loading && scheduleCounts.total > 0 && (
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 5,
+                marginBottom: 12,
+                padding: '7px 10px',
+                background: '#f8fafc',
+                border: '1px solid #e2e8f0',
+                borderRadius: 6,
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: 8,
+                  fontSize: 12,
+                  color: '#334155',
+                }}
+              >
+                <span>
+                  <strong>Tiến độ tuần:</strong> Đã khớp album ảnh{' '}
+                  <strong style={{ color: '#166534' }}>
+                    {scheduleCounts.matched}/{scheduleCounts.total}
+                  </strong>{' '}
+                  ({scheduleCounts.matchedPct}%)
+                </span>
+                <span>
+                  Đã nạp theo dõi việc:{' '}
+                  <strong style={{ color: '#21409a' }}>
+                    {scheduleCounts.tracked}/{scheduleCounts.total}
+                  </strong>{' '}
+                  ({scheduleCounts.trackedPct}%)
+                </span>
+              </div>
+              <div
+                style={{
+                  height: 5,
+                  width: '100%',
+                  borderRadius: 999,
+                  background: '#e2e8f0',
+                  overflow: 'hidden',
+                }}
+                aria-hidden="true"
+              >
+                <div
+                  style={{
+                    height: '100%',
+                    width: `${scheduleCounts.matchedPct}%`,
+                    background: scheduleCounts.matchedPct >= 80 ? '#16a34a' : '#21409a',
+                    transition: 'width 0.25s ease',
+                  }}
+                />
+              </div>
+            </div>
+          )}
 
           {/* ─── Agenda Surface inside unified panel ─── */}
           {loading ? (

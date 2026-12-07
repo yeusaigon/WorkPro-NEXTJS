@@ -29,7 +29,7 @@ import {
   subscribeSitePortalConfig,
   type SitePortalConfig,
 } from '@/lib/site-config-service';
-import { formatDisplayDate, sanitizePublicHttpUrl } from '@/lib/event-booking-constants';
+import { formatDisplayDate, getTodayIso, sanitizePublicHttpUrl } from '@/lib/event-booking-constants';
 import { useClientTodayIso } from '@/app/hooks/useClientTodayIso';
 
 const LED_DRAFT_STORAGE_KEY = 'icc_led_registration_draft_v1';
@@ -82,7 +82,8 @@ function LedRegisterContent() {
     const unsubCfg = subscribeSitePortalConfig(setPortalConfig);
     const unsubSlots = subscribeLedPublicSlots(
       (items) => setSlots(items),
-      () => {}
+      () => {},
+      { minDate: getTodayIso(), maxItems: 120 }
     );
 
     const draftTimer = setTimeout(() => {

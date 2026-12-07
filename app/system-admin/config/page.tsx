@@ -100,6 +100,12 @@ export default function SystemAdminConfigPage() {
 
       const nextPortalCfg: SitePortalConfig = {
         ...portalConfig,
+        eventPortal: {
+          ...portalConfig.eventPortal,
+          hotlinePhone: nextEventCfg.hotlinePhone,
+          hotlineEmail: nextEventCfg.hotlineEmail,
+          tenDayRuleMode: nextEventCfg.tenDayRuleMode,
+        },
         ledPortal: {
           ...portalConfig.ledPortal,
           mandatoryRules:

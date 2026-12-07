@@ -524,6 +524,17 @@ export function getTodayIso(): string {
   }).format(new Date());
 }
 
+/** Trả về chuỗi YYYY-MM-DD lệch daysOffset ngày so với hôm nay (giờ Việt Nam). */
+export function getOffsetIsoDate(daysOffset: number): string {
+  const base = new Date(Date.now() + daysOffset * 86_400_000);
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(base);
+}
+
 export function formatDisplayDate(isoDate?: string): string {
   if (!isoDate) return '';
   if (/^\d{4}-\d{2}-\d{2}/.test(isoDate)) {

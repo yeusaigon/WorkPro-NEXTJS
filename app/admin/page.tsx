@@ -44,7 +44,10 @@ type TaskStats = {
   total: number;
   doing: number;
   completed: number;
+  onTime: number;
+  late: number;
   completionRate: number;
+  onTimeRate: number;
 };
 
 const emptyForm = {
@@ -65,7 +68,10 @@ const emptyStats: TaskStats = {
   total: 0,
   doing: 0,
   completed: 0,
+  onTime: 0,
+  late: 0,
   completionRate: 0,
+  onTimeRate: 0,
 };
 
 const priorityOrder: Record<string, number> = {
@@ -182,6 +188,34 @@ export const getEffectiveTaskStatus = (task: Task, todayKey = toLocalDateKey()):
   return 'doing';
 };
 
+/**
+ * So sánh thời điểm hoàn thành thực tế với hạn chót để đánh giá đúng tiến độ hay trễ hạn.
+ */
+const getTaskCompletionTimeliness = (
+  task: Task
+): { onTime: boolean; delayDays: number } | null => {
+  if (task.status !== 'completed') return null;
+  const dueKey = task.endDate ? task.endDate.slice(0, 10) : '';
+  if (!dueKey || !task.completedAt) {
+    return { onTime: true, delayDays: 0 };
+  }
+  const doneDateObj = new Date(task.completedAt);
+  if (Number.isNaN(doneDateObj.getTime())) {
+    return { onTime: true, delayDays: 0 };
+  }
+  const doneKey = toLocalDateKey(doneDateObj);
+  if (doneKey <= dueKey) {
+    return { onTime: true, delayDays: 0 };
+  }
+  const dueParsed = parseDate(dueKey);
+  const doneParsed = parseDate(doneKey);
+  const delayDays =
+    dueParsed && doneParsed
+      ? Math.max(1, Math.round((doneParsed.getTime() - dueParsed.getTime()) / 86_400_000))
+      : 1;
+  return { onTime: false, delayDays };
+};
+
 const computeStats = (docs: Task[], todayKey: string): TaskStats => {
   const stats = { ...emptyStats };
   const today = new Date();
@@ -195,7 +229,15 @@ const computeStats = (docs: Task[], todayKey: string): TaskStats => {
 
     stats.total += 1;
     if (effectiveStatus === 'doing') stats.doing += 1;
-    if (effectiveStatus === 'completed') stats.completed += 1;
+    if (effectiveStatus === 'completed') {
+      stats.completed += 1;
+      const timeliness = getTaskCompletionTimeliness(task);
+      if (timeliness?.onTime === false) {
+        stats.late += 1;
+      } else {
+        stats.onTime += 1;
+      }
+    }
     if (effectiveStatus === 'overdue') stats.overdue += 1;
     if (dateValue.slice(0, 10) === todayKey && effectiveStatus !== 'completed') stats.today += 1;
 
@@ -205,6 +247,7 @@ const computeStats = (docs: Task[], todayKey: string): TaskStats => {
   }
 
   stats.completionRate = stats.total > 0 ? Math.round((stats.completed / stats.total) * 100) : 0;
+  stats.onTimeRate = stats.completed > 0 ? Math.round((stats.onTime / stats.completed) * 100) : 0;
 
   return stats;
 };
@@ -477,7 +520,15 @@ export default function AdminPage() {
     }
   }, [routeState, tasks]);
 
-  const stats = useMemo(() => computeStats(tasks, toLocalDateKey()), [tasks]);
+  const periodTasks = useMemo(
+    () =>
+      filterMonth
+        ? tasks.filter((task) => (task.endDate || '').startsWith(filterMonth))
+        : tasks,
+    [tasks, filterMonth]
+  );
+
+  const stats = useMemo(() => computeStats(periodTasks, toLocalDateKey()), [periodTasks]);
 
   const filteredTasks = useMemo(() => {
     const todayKey = toLocalDateKey();
@@ -910,13 +961,94 @@ export default function AdminPage() {
               <strong style={{ color: '#15803d' }}>{stats.doneWeek}</strong>
             </div>
             <div className="biz-stat-pill">
-              <span>Tỷ lệ:</span>
+              <span>Tỷ lệ xong:</span>
               <strong>{stats.completionRate}%</strong>
+            </div>
+            <div
+              className="biz-stat-pill"
+              title="Tỷ lệ công việc hoàn thành trước hoặc đúng hạn chót"
+            >
+              <span>Đúng tiến độ:</span>
+              <strong
+                style={{
+                  color:
+                    stats.completed === 0
+                      ? '#475569'
+                      : stats.onTimeRate >= 80
+                      ? '#15803d'
+                      : '#b45309',
+                }}
+              >
+                {stats.completed > 0 ? `${stats.onTimeRate}%` : '--'}
+              </strong>
             </div>
           </div>
         </div>
 
         <div className="biz-panel-body">
+          {stats.total > 0 && (
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 5,
+                marginBottom: 10,
+                padding: '7px 10px',
+                background: '#f8fafc',
+                border: '1px solid #e2e8f0',
+                borderRadius: 6,
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: 8,
+                  fontSize: 12,
+                  color: '#334155',
+                }}
+              >
+                <span>
+                  <strong>Tiến độ {filterMonth ? `tháng ${filterMonth.split('-').reverse().join('/')}` : 'tổng thể'}:</strong>{' '}
+                  Hoàn thành <strong>{stats.completed}/{stats.total}</strong> đầu việc ({stats.completionRate}%)
+                </span>
+                <span>
+                  Đúng hạn: <strong style={{ color: '#15803d' }}>{stats.onTime}</strong>
+                  {stats.late > 0 ? (
+                    <>
+                      {' '}· Trễ hạn: <strong style={{ color: '#b91c1c' }}>{stats.late}</strong>
+                    </>
+                  ) : null}
+                  {stats.overdue > 0 ? (
+                    <>
+                      {' '}· Quá hạn chưa xong: <strong style={{ color: '#dc2626' }}>{stats.overdue}</strong>
+                    </>
+                  ) : null}
+                </span>
+              </div>
+              <div
+                style={{
+                  height: 5,
+                  width: '100%',
+                  borderRadius: 999,
+                  background: '#e2e8f0',
+                  overflow: 'hidden',
+                }}
+                aria-hidden="true"
+              >
+                <div
+                  style={{
+                    height: '100%',
+                    width: `${stats.completionRate}%`,
+                    background: stats.completionRate >= 80 ? '#16a34a' : '#21409a',
+                    transition: 'width 0.25s ease',
+                  }}
+                />
+              </div>
+            </div>
+          )}
           <div className="biz-filters">
             <input
               type="search"
@@ -1039,6 +1171,7 @@ export default function AdminPage() {
               filteredTasks.map((task, index) => {
                 const totalSubtasks = task.subtasks?.length || 0;
                 const doneSubtasks = task.subtasks?.filter((s) => s.isCompleted).length || 0;
+                const timeliness = getTaskCompletionTimeliness(task);
 
                 return (
                   <article key={task.id || `task-${index}`} className={`work-card ${cardStatusClass(task)}`}>
@@ -1063,6 +1196,18 @@ export default function AdminPage() {
                       {totalSubtasks > 0 ? (
                         <span className="work-chip" title={`${doneSubtasks}/${totalSubtasks} bước đã hoàn thành`}>
                           {doneSubtasks}/{totalSubtasks} bước con
+                        </span>
+                      ) : null}
+                      {timeliness ? (
+                        <span
+                          className={`biz-badge ${timeliness.onTime ? 'biz-tag-success' : 'biz-tag-danger'}`}
+                          title={
+                            timeliness.onTime
+                              ? 'Hoàn thành trước hoặc đúng hạn chót'
+                              : `Hoàn thành sau hạn chót ${timeliness.delayDays} ngày`
+                          }
+                        >
+                          {timeliness.onTime ? 'Đúng hạn' : `Trễ ${timeliness.delayDays} ngày`}
                         </span>
                       ) : null}
                     </div>

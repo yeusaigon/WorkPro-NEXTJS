@@ -15,7 +15,7 @@ import {
   subscribeSitePortalConfig,
   type SitePortalConfig,
 } from '@/lib/site-config-service';
-import { formatDisplayDate, getLocationName, getRequiredScanDocuments, isPubliclyVisibleSlot, sanitizePublicHttpUrl, DEFAULT_EVENT_NOTIFICATION_CONFIG, EVENT_LOCATIONS, ICC_EVENT_DRIVE_FOLDER_URL, SETUP_FORMAT_LABELS, STATUS_LABELS, countWorkingDaysBetween, expandDatesBetween, formatWeekdayVi } from '@/lib/event-booking-constants';
+import { formatDisplayDate, getLocationName, getRequiredScanDocuments, getTodayIso, isPubliclyVisibleSlot, sanitizePublicHttpUrl, EVENT_LOCATIONS, ICC_EVENT_DRIVE_FOLDER_URL, SETUP_FORMAT_LABELS, STATUS_LABELS, countWorkingDaysBetween, expandDatesBetween, formatWeekdayVi } from '@/lib/event-booking-constants';
 import { useClientTodayIso } from '@/app/hooks/useClientTodayIso';
 import {
   checkClientSubmitRateLimit,
@@ -24,12 +24,7 @@ import {
   findLiveConflictsForSlots,
   subscribePublicEventSlotsWithFallback,
 } from '@/lib/event-booking-service';
-import {
-  getEventNotificationConfig,
-  sendEventRegistrationEmails,
-} from '@/lib/event-email-service';
 import type {
-  EventNotificationConfig,
   EventOrganizerType,
   EventPublicSlotRecord,
   EventSetupFormat,
@@ -47,7 +42,6 @@ function RegistrationFormContent() {
   const prefillDate = searchParams.get('date') || '';
   const prefillLoc = searchParams.get('loc') || '';
 
-  const [config, setConfig] = useState<EventNotificationConfig>(DEFAULT_EVENT_NOTIFICATION_CONFIG);
   const [portalConfig, setPortalConfig] = useState<SitePortalConfig>(DEFAULT_SITE_PORTAL_CONFIG);
   const [existingSlots, setExistingSlots] = useState<EventPublicSlotRecord[]>([]);
 
@@ -126,16 +120,17 @@ function RegistrationFormContent() {
   const [restoredDraftNotice, setRestoredDraftNotice] = useState(false);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [submittedPhone, setSubmittedPhone] = useState('');
-  const [emailStatusMsg, setEmailStatusMsg] = useState<string | null>(null);
   const appNotify = useAppNotify();
 
   useEffect(() => {
-    getEventNotificationConfig().then(setConfig).catch(() => undefined);
     const unsubPortal = subscribeSitePortalConfig(setPortalConfig);
 
-    const unsub = subscribePublicEventSlotsWithFallback((items) => {
-      setExistingSlots(items);
-    });
+    const unsub = subscribePublicEventSlotsWithFallback(
+      (items) => {
+        setExistingSlots(items);
+      },
+      { minDate: getTodayIso(), maxItems: 120 }
+    );
 
     // Khôi phục nháp (bất đồng bộ nhẹ tránh cascading render)
     const draftTimer = setTimeout(() => {
@@ -475,7 +470,7 @@ function RegistrationFormContent() {
       return;
     }
 
-    if (isUnderTenWorkingDays && config.tenDayRuleMode === 'strict') {
+    if (isUnderTenWorkingDays && portalConfig.eventPortal.tenDayRuleMode === 'strict') {
       setErrorMsg(
         `Hồ sơ tổ chức sự kiện tại sân trường cần nộp trước tối thiểu ${minWorkingDays} ngày làm việc (hiện chỉ còn ${workingDaysLead} ngày làm việc).`
       );
@@ -579,22 +574,6 @@ function RegistrationFormContent() {
         source: 'portal',
       });
 
-      const emailRes = await sendEventRegistrationEmails(res.record, config);
-      if (emailRes.staffSent || emailRes.userSent) {
-        setEmailStatusMsg(
-          `Đã gửi thông báo EmailJS (${[
-            emailRes.staffSent ? 'cán bộ ICC' : '',
-            emailRes.userSent ? 'email xác nhận đối tác' : '',
-          ]
-            .filter(Boolean)
-            .join(' & ')}).`
-        );
-      } else {
-        setEmailStatusMsg(
-          'Hồ sơ đã được ghi nhận trực tiếp trên hệ thống tiếp nhận sự kiện ICC. Vui lòng lưu SĐT hoặc mã hồ sơ bên trên để tra cứu tiến độ.'
-        );
-      }
-
       try {
         localStorage.removeItem(DRAFT_STORAGE_KEY);
       } catch {
@@ -661,7 +640,9 @@ function RegistrationFormContent() {
                 )}
               </div>
 
-              {emailStatusMsg && <p style={{ fontSize: 13, color: '#334155' }}>{emailStatusMsg}</p>}
+              <p style={{ fontSize: 13, color: '#334155' }}>
+                Hồ sơ đã được ghi nhận trực tiếp trên hệ thống tiếp nhận sự kiện ICC. Vui lòng lưu SĐT hoặc mã hồ sơ bên trên để tra cứu tiến độ.
+              </p>
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 16 }}>
                 <Link
                   href={`/su-kien/?ref=${encodeURIComponent(submittedRef)}`}
@@ -790,9 +771,9 @@ function RegistrationFormContent() {
               )}
 
               {isUnderTenWorkingDays && (
-                <div className={`ev-alert ${config.tenDayRuleMode === 'strict' ? 'ev-alert-danger' : 'ev-alert-warn'}`}>
+                <div className={`ev-alert ${portalConfig.eventPortal.tenDayRuleMode === 'strict' ? 'ev-alert-danger' : 'ev-alert-warn'}`}>
                   <strong>Lưu ý thời hạn nộp hồ sơ:</strong> Hồ sơ sự kiện sân trường cần gửi trước tối thiểu <strong>{minWorkingDays} ngày làm việc</strong> (hiện còn <strong>{workingDaysLead}</strong> ngày làm việc).
-                  {config.tenDayRuleMode === 'advisory' &&
+                  {portalConfig.eventPortal.tenDayRuleMode !== 'strict' &&
                     ' Phiếu sẽ được gắn cờ xử lý gấp để ICC xem xét ưu tiên hoặc xin chủ trương đặc biệt.'}
                 </div>
               )}

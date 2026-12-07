@@ -2,7 +2,7 @@
 
 import "../report.css";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { collection, getDocs } from "firebase/firestore";
+import { collection, getDocs, query, where } from "firebase/firestore";
 import { getFirebaseDb } from "@/lib/firebase";
 import { EVENT_REGISTRATIONS_COLLECTION } from "@/lib/event-booking-constants";
 import { LED_BOOKINGS_COLLECTION } from "@/lib/led-booking-constants";
@@ -131,11 +131,17 @@ export default function ReportOverviewStats({
         }
       }
 
-      // 5. Business Events Stats
+      // 5. Business Events Stats (chỉ đọc hồ sơ trong tháng đang chọn)
       try {
         const mStr = String(mNum).padStart(2, "0");
         const prefix = `${String(yNum)}-${mStr}`;
-        const bizSnap = await getDocs(collection(db, EVENT_REGISTRATIONS_COLLECTION));
+        const bizSnap = await getDocs(
+          query(
+            collection(db, EVENT_REGISTRATIONS_COLLECTION),
+            where("date", ">=", `${prefix}-01`),
+            where("date", "<=", `${prefix}-31`)
+          )
+        );
         let bTotal = 0;
         let bApproved = 0;
         bizSnap.docs.forEach((d) => {
@@ -154,11 +160,17 @@ export default function ReportOverviewStats({
         console.warn("Lỗi tải business stats:", err);
       }
 
-      // 6. LED Bookings Stats
+      // 6. LED Bookings Stats (chỉ đọc lượt đăng ký trong tháng đang chọn)
       try {
         const mStr = String(mNum).padStart(2, "0");
         const prefix = `${String(yNum)}-${mStr}`;
-        const ledSnap = await getDocs(collection(db, LED_BOOKINGS_COLLECTION));
+        const ledSnap = await getDocs(
+          query(
+            collection(db, LED_BOOKINGS_COLLECTION),
+            where("date", ">=", `${prefix}-01`),
+            where("date", "<=", `${prefix}-31`)
+          )
+        );
         let lTotal = 0;
         let lApproved = 0;
         ledSnap.docs.forEach((d) => {

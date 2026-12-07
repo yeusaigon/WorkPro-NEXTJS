@@ -40,11 +40,6 @@ import {
   updateEventBooking,
 } from '@/lib/event-booking-service';
 import { sendEventStatusUpdateEmail } from '@/lib/event-email-service';
-import {
-  exportCoordinationMinutesDocx,
-  exportEventPersonnelXlsx,
-  exportSafetyCommitmentDocx,
-} from '@/lib/event-docx-exporter';
 import type {
   EventBookingStatus,
   EventComplianceChecklist,
@@ -1891,6 +1886,66 @@ function BusinessAdminContent() {
             </div>
 
             <div className="biz-modal-body">
+              {/* Stepper tiến độ quy trình 4 bước */}
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+                  gap: 6,
+                  padding: '8px 10px',
+                  background: '#f8fafc',
+                  border: '1px solid #e2e8f0',
+                  borderRadius: 8,
+                }}
+                aria-label="Tiến độ xử lý hồ sơ"
+              >
+                {[
+                  { label: '1. Tiếp nhận', done: true },
+                  {
+                    label: '2. Phối hợp / BGH',
+                    done: ['coordinating', 'submitted_bgh', 'approved', 'completed'].includes(selected.status),
+                  },
+                  {
+                    label: '3. Đã duyệt',
+                    done: ['approved', 'completed'].includes(selected.status),
+                  },
+                  {
+                    label: '4. Hậu kiểm Đ9',
+                    done:
+                      selected.status === 'completed' ||
+                      Boolean(selected.postEventStatus && selected.postEventStatus !== 'pending'),
+                  },
+                ].map((step) => {
+                  const isStopped = selected.status === 'rejected' || selected.status === 'cancelled';
+                  return (
+                    <div
+                      key={step.label}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 5,
+                        fontSize: 11.5,
+                        fontWeight: step.done ? 700 : 500,
+                        color: step.done ? '#15803d' : isStopped ? '#94a3b8' : '#64748b',
+                      }}
+                    >
+                      <span
+                        style={{
+                          width: 8,
+                          height: 8,
+                          borderRadius: '50%',
+                          flexShrink: 0,
+                          background: step.done ? '#16a34a' : '#cbd5e1',
+                        }}
+                      />
+                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {step.label}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+
               {modalTab === 'info' && (
                 <>
                   {(companyRiskMap.get(selected.companyName.trim().toLowerCase())?.violations || 0) > 0 && (
@@ -2155,8 +2210,9 @@ function BusinessAdminContent() {
                       <button
                         type="button"
                         className="biz-btn biz-btn-primary"
-                        onClick={() => {
-                          exportCoordinationMinutesDocx(selected);
+                        onClick={async () => {
+                          const { exportCoordinationMinutesDocx } = await import('@/lib/event-docx-exporter');
+                          await exportCoordinationMinutesDocx(selected);
                           logEventActivity({
                             action: 'EXPORT_DOC',
                             targetId: selected.id,
@@ -2173,8 +2229,9 @@ function BusinessAdminContent() {
                       <button
                         type="button"
                         className="biz-btn"
-                        onClick={() => {
-                          exportSafetyCommitmentDocx(selected);
+                        onClick={async () => {
+                          const { exportSafetyCommitmentDocx } = await import('@/lib/event-docx-exporter');
+                          await exportSafetyCommitmentDocx(selected);
                           logEventActivity({
                             action: 'EXPORT_DOC',
                             targetId: selected.id,
@@ -2191,8 +2248,9 @@ function BusinessAdminContent() {
                       <button
                         type="button"
                         className="biz-btn"
-                        onClick={() => {
-                          exportEventPersonnelXlsx(selected);
+                        onClick={async () => {
+                          const { exportEventPersonnelXlsx } = await import('@/lib/event-docx-exporter');
+                          await exportEventPersonnelXlsx(selected);
                           logEventActivity({
                             action: 'EXPORT_DOC',
                             targetId: selected.id,

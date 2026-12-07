@@ -9,8 +9,8 @@ import RevealSection from '@/app/components/RevealSection';
 import { IuhRosetteIcon, IuhThreeArrowsSvg } from '@/app/components/IuhMotifs';
 import { useAppNotify } from '@/app/components/AppNotificationProvider';
 import {
+  fetchLatestPhotoSnapshot,
   fetchLiveIccAlbums,
-  fetchLiveJsonData,
   fetchTodayPhotographyEvents,
   type PublicTodayPhotoEvent,
 } from '@/lib/live-data-fetcher';
@@ -19,6 +19,7 @@ import {
   STATUS_LABELS,
   formatDisplayDate,
   getLocationName,
+  getTodayIso,
   isPubliclyVisibleSlot,
 } from '@/lib/event-booking-constants';
 import { useClientTodayIso } from '@/app/hooks/useClientTodayIso';
@@ -102,7 +103,7 @@ export default function HomePage() {
   const [todayHeadingDate, setTodayHeadingDate] = useState('');
 
   const syncAllLiveFeeds = useCallback((forceRefresh = false) => {
-    fetchLiveIccAlbums({ forceRefresh })
+    fetchLiveIccAlbums({ forceRefresh, latestOnly: true })
       .then(({ albums: fetched, totalCount }) => {
         if (totalCount > 0) setTotalAlbums(totalCount);
         if (fetched.length > 0) {
@@ -139,11 +140,11 @@ export default function HomePage() {
       setTodayHeadingDate(formatted.charAt(0).toUpperCase() + formatted.slice(1));
     });
 
-    fetchLiveJsonData<ICCPhotoAlbum>('icc_photos.json')
-      .then((localAlbums) => {
-        if (!mounted || localAlbums.length === 0) return;
-        setAlbums(localAlbums);
-        setTotalAlbums(localAlbums.length);
+    fetchLatestPhotoSnapshot()
+      .then((snap) => {
+        if (!mounted || snap.items.length === 0) return;
+        setAlbums(snap.items);
+        setTotalAlbums(snap.totalCount || snap.items.length);
         setAlbumsLoading(false);
       })
       .catch(() => undefined);
@@ -175,10 +176,13 @@ export default function HomePage() {
   }, []);
 
   useEffect(() => {
-    return subscribePublicEventSlotsWithFallback((items) => {
-      setPublicSlots(items);
-      setSlotsLoading(false);
-    });
+    return subscribePublicEventSlotsWithFallback(
+      (items) => {
+        setPublicSlots(items);
+        setSlotsLoading(false);
+      },
+      { minDate: getTodayIso(), maxItems: 60 }
+    );
   }, []);
 
   const homeCfg = portalConfig.home;

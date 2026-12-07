@@ -19,7 +19,6 @@ import PublicHeader from '@/app/components/PublicHeader';
 import PublicFooter from '@/app/components/PublicFooter';
 import { useAppNotify } from '@/app/components/AppNotificationProvider';
 import {
-  DEFAULT_EVENT_NOTIFICATION_CONFIG,
   EVENT_LOCATIONS,
   ICC_EVENT_DRIVE_FOLDER_URL,
   STATUS_LABELS,
@@ -33,7 +32,6 @@ import {
   isPubliclyVisibleSlot,
 } from '@/lib/event-booking-constants';
 import { useClientTodayIso } from '@/app/hooks/useClientTodayIso';
-import { getEventNotificationConfig } from '@/lib/event-email-service';
 import {
   DEFAULT_SITE_PORTAL_CONFIG,
   subscribeSitePortalConfig,
@@ -46,7 +44,6 @@ import {
   subscribePublicEventSlotsWithFallback,
 } from '@/lib/event-booking-service';
 import type {
-  EventNotificationConfig,
   EventPublicSlotRecord,
   EventSpaceCategory,
 } from '@/lib/event-booking-types';
@@ -88,10 +85,8 @@ function PublicEventsContent() {
   const [slots, setSlots] = useState<EventPublicSlotRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [dataNotice, setDataNotice] = useState<string | null>(null);
-  const [notifConfig, setNotifConfig] = useState<EventNotificationConfig>(
-    DEFAULT_EVENT_NOTIFICATION_CONFIG
-  );
   const [portalConfig, setPortalConfig] = useState<SitePortalConfig>(DEFAULT_SITE_PORTAL_CONFIG);
+  const hotlinePhone = portalConfig.eventPortal.hotlinePhone || portalConfig.footer.phoneDisplay;
 
   // Modals chi tiết lịch & chọn nhanh ngày Mobile
   const [selectedSlot, setSelectedSlot] = useState<EventPublicSlotRecord | null>(null);
@@ -138,7 +133,6 @@ function PublicEventsContent() {
   );
 
   useEffect(() => {
-    getEventNotificationConfig().then(setNotifConfig).catch(() => {});
     const unsubCfg = subscribeSitePortalConfig(setPortalConfig);
     const unsubSlots = subscribePublicEventSlotsWithFallback((items, notice) => {
       setSlots(items);
@@ -259,13 +253,13 @@ function PublicEventsContent() {
       if (found.length === 0) {
         setInlineLookupError(
           isPhoneLookupQuery(raw)
-            ? `Chưa tìm thấy hồ sơ khớp với SĐT "${raw}". Quý đơn vị có thể thử tìm theo Tên đơn vị hoặc liên hệ ICC (${notifConfig.hotlinePhone}).`
+            ? `Chưa tìm thấy hồ sơ khớp với SĐT "${raw}". Quý đơn vị có thể thử tìm theo Tên đơn vị hoặc liên hệ ICC (${hotlinePhone}).`
             : `Không tìm thấy hồ sơ khớp với "${raw}". Hãy kiểm tra lại SĐT người đăng ký, Tên đơn vị hoặc Mã phiếu.`
         );
       }
       setInlineLookupLoading(false);
     },
-    [searchText, executeLookupQuery, notifConfig.hotlinePhone]
+    [searchText, executeLookupQuery, hotlinePhone]
   );
 
   // Khi mở qua link 1 chạm ?ref=SK-..., mở thẳng thẻ kết quả mà không lọc mất bảng lịch bên dưới
@@ -703,7 +697,7 @@ function PublicEventsContent() {
                           <LookupProgressCard
                             key={rec.id}
                             record={rec}
-                            hotlinePhone={notifConfig.hotlinePhone}
+                            hotlinePhone={hotlinePhone}
                             onCopyRef={(code) => handleCopyText(code, 'Mã hồ sơ')}
                           />
                         ))}

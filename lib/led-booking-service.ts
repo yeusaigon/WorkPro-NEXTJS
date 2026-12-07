@@ -2,13 +2,15 @@ import {
   collection,
   doc,
   getDocs,
+  limit,
   onSnapshot,
+  orderBy,
   query,
   where,
   writeBatch,
   type Unsubscribe,
 } from 'firebase/firestore';
-import { sanitizePublicHttpUrl } from './event-booking-constants';
+import { getOffsetIsoDate, sanitizePublicHttpUrl } from './event-booking-constants';
 import { getFirebaseDb } from './firebase';
 import {
   LED_BOOKINGS_COLLECTION,
@@ -63,13 +65,27 @@ export interface CreateLedBookingInput {
 
 const RATE_LIMIT_KEY = 'icc_led_last_submit_at';
 
+export interface LedSlotQueryOptions {
+  minDate?: string;
+  maxItems?: number;
+}
+
 export function subscribeLedPublicSlots(
   onUpdate: (items: LedPublicSlotRecord[]) => void,
-  onError?: (err: Error) => void
+  onError?: (err: Error) => void,
+  options?: LedSlotQueryOptions
 ): Unsubscribe {
   const db = getFirebaseDb();
-  return onSnapshot(
+  const minDate = options?.minDate ?? getOffsetIsoDate(-30);
+  const maxItems = options?.maxItems ?? 150;
+  const q = query(
     collection(db, LED_SLOTS_COLLECTION),
+    where('date', '>=', minDate),
+    orderBy('date', 'asc'),
+    limit(maxItems)
+  );
+  return onSnapshot(
+    q,
     (snap) => {
       const items = snap.docs
         .map((d) => ({ ...(d.data() as LedPublicSlotRecord), id: d.id }))
@@ -84,11 +100,18 @@ export function subscribeLedPublicSlots(
 
 export function subscribeLedBookingsAdmin(
   onUpdate: (items: LedBookingRecord[]) => void,
-  onError?: (err: Error) => void
+  onError?: (err: Error) => void,
+  options?: { maxItems?: number }
 ): Unsubscribe {
   const db = getFirebaseDb();
-  return onSnapshot(
+  const maxItems = options?.maxItems ?? 200;
+  const q = query(
     collection(db, LED_BOOKINGS_COLLECTION),
+    orderBy('createdAt', 'desc'),
+    limit(maxItems)
+  );
+  return onSnapshot(
+    q,
     (snap) => {
       const items = snap.docs
         .map((d) => ({ ...(d.data() as LedBookingRecord), id: d.id }))

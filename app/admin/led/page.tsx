@@ -965,6 +965,61 @@ function AdminLedContent() {
             </div>
 
             <div className="biz-modal-body">
+              {/* Stepper tiến độ quy trình 4 bước */}
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+                  gap: 6,
+                  padding: '8px 10px',
+                  background: '#f8fafc',
+                  border: '1px solid #e2e8f0',
+                  borderRadius: 8,
+                }}
+                aria-label="Tiến độ xử lý lịch LED"
+              >
+                {[
+                  { label: '1. Tiếp nhận', done: true, warn: false },
+                  {
+                    label: selected.status === 'rejected' ? '2. Chỉnh lại file' : '2. Kiểm file 3328×832',
+                    done:
+                      selected.status === 'approved' || Boolean(sanitizePublicHttpUrl(selected.driveFileUrl)),
+                    warn: selected.status === 'rejected',
+                  },
+                  { label: '3. Đã duyệt phát', done: selected.status === 'approved', warn: false },
+                  {
+                    label: '4. Đã trình chiếu',
+                    done: selected.status === 'approved' && selected.date < todayIso,
+                    warn: false,
+                  },
+                ].map((step) => (
+                  <div
+                    key={step.label}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 5,
+                      fontSize: 11.5,
+                      fontWeight: step.done || step.warn ? 700 : 500,
+                      color: step.warn ? '#b91c1c' : step.done ? '#15803d' : '#64748b',
+                    }}
+                  >
+                    <span
+                      style={{
+                        width: 8,
+                        height: 8,
+                        borderRadius: '50%',
+                        flexShrink: 0,
+                        background: step.warn ? '#dc2626' : step.done ? '#16a34a' : '#cbd5e1',
+                      }}
+                    />
+                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {step.label}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
               {selectedConflicts.length > 0 && (
                 <div
                   className="biz-banner"

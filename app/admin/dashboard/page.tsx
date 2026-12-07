@@ -31,6 +31,8 @@ interface TaskSummaryState {
   dueHigh: number;
   monthTotal: number;
   monthCompleted: number;
+  monthOnTime: number;
+  monthOverdue: number;
 }
 
 interface AttentionQueueItem {
@@ -207,6 +209,7 @@ export default function ExecutiveDashboardPage() {
     let bizNeedsPostReview = 0;
     let bizRushPending = 0;
     let bizMonthTotal = 0;
+    let bizMonthProcessed = 0;
     let bizMonthApproved = 0;
     const bizMonthCompanies = new Set<string>();
 
@@ -230,6 +233,7 @@ export default function ExecutiveDashboardPage() {
 
       if (r.date.startsWith(periodPrefix)) {
         bizMonthTotal += 1;
+        if (r.status !== 'pending') bizMonthProcessed += 1;
         if (r.status === 'approved' || r.status === 'completed') bizMonthApproved += 1;
         const cKey = r.companyName.trim().toLowerCase();
         if (cKey) bizMonthCompanies.add(cKey);
@@ -240,6 +244,7 @@ export default function ExecutiveDashboardPage() {
     let ledRejected = 0;
     let ledTodayApproved = 0;
     let ledMonthTotal = 0;
+    let ledMonthProcessed = 0;
     let ledMonthApproved = 0;
     let ledMonthMinutes = 0;
     const ledMonthUnits = new Set<string>();
@@ -251,6 +256,7 @@ export default function ExecutiveDashboardPage() {
 
       if (b.date.startsWith(periodPrefix)) {
         ledMonthTotal += 1;
+        if (b.status !== 'pending') ledMonthProcessed += 1;
         if (b.status === 'approved') {
           ledMonthApproved += 1;
           ledMonthMinutes += calcLedDurationMinutes(b.timeStart, b.timeEnd);
@@ -265,13 +271,19 @@ export default function ExecutiveDashboardPage() {
       dueHigh: 0,
       monthTotal: 0,
       monthCompleted: 0,
+      monthOnTime: 0,
+      monthOverdue: 0,
     };
     for (const t of rawTasks) {
       const status = String(t.status || '');
-      const dateStr = String(t.endDate || t.startDate || t.dueDate || '');
+      const dateStr = String(t.endDate || t.startDate || t.dueDate || '').slice(0, 10);
       const priority = String(t.priority || '');
-      if (status === 'doing') {
+      const isDone = status === 'done' || status === 'completed';
+      if (!isDone) {
         taskStats.doing += 1;
+        if (dateStr && dateStr < todayIso) {
+          taskStats.monthOverdue += 1;
+        }
         if (
           (dateStr && dateStr <= todayIso) ||
           priority === 'high' ||
@@ -284,8 +296,23 @@ export default function ExecutiveDashboardPage() {
       }
       if (dateStr.startsWith(periodPrefix)) {
         taskStats.monthTotal += 1;
-        if (status === 'done' || status === 'completed') {
+        if (isDone) {
           taskStats.monthCompleted += 1;
+          const completedAtRaw = typeof t.completedAt === 'string' ? t.completedAt : '';
+          let doneKey = '';
+          if (completedAtRaw) {
+            const dObj = new Date(completedAtRaw);
+            if (!Number.isNaN(dObj.getTime())) {
+              doneKey = [
+                dObj.getFullYear(),
+                String(dObj.getMonth() + 1).padStart(2, '0'),
+                String(dObj.getDate()).padStart(2, '0'),
+              ].join('-');
+            }
+          }
+          if (!doneKey || !dateStr || doneKey <= dateStr) {
+            taskStats.monthOnTime += 1;
+          }
         }
       }
     }
@@ -301,6 +328,8 @@ export default function ExecutiveDashboardPage() {
         needsPostReview: bizNeedsPostReview,
         rushPending: bizRushPending,
         monthTotal: bizMonthTotal,
+        monthProcessedPct:
+          bizMonthTotal > 0 ? Math.round((bizMonthProcessed / bizMonthTotal) * 100) : 100,
         monthApproved: bizMonthApproved,
         monthCompanies: bizMonthCompanies.size,
         activeTotal: bizPending + bizCoordinating + bizApprovedUpcoming + bizNeedsPostReview,
@@ -310,6 +339,8 @@ export default function ExecutiveDashboardPage() {
         rejected: ledRejected,
         todayApproved: ledTodayApproved,
         monthTotal: ledMonthTotal,
+        monthProcessedPct:
+          ledMonthTotal > 0 ? Math.round((ledMonthProcessed / ledMonthTotal) * 100) : 100,
         monthApproved: ledMonthApproved,
         monthHours: Math.round((ledMonthMinutes / 60) * 10) / 10,
         monthUnits: ledMonthUnits.size,
@@ -491,6 +522,10 @@ export default function ExecutiveDashboardPage() {
     metrics.tasks.monthTotal > 0
       ? Math.round((metrics.tasks.monthCompleted / metrics.tasks.monthTotal) * 100)
       : 0;
+  const taskOnTimePct =
+    metrics.tasks.monthCompleted > 0
+      ? Math.round((metrics.tasks.monthOnTime / metrics.tasks.monthCompleted) * 100)
+      : 0;
 
   return (
     <div className="dash-wrap">
@@ -569,7 +604,8 @@ export default function ExecutiveDashboardPage() {
                   <div>
                     <h3 className="dash-pipe-name">Sự kiện Doanh nghiệp</h3>
                     <div className="dash-pipe-meta">
-                      Tiếp nhận &rarr; Phối hợp BGH &rarr; Hậu kiểm Điều 9
+                      Tiếp nhận &rarr; Phối hợp BGH &rarr; Hậu kiểm · Xử lý T{monthStr}:{' '}
+                      <strong>{metrics.biz.monthProcessedPct}%</strong>
                     </div>
                   </div>
                   <Link href="/admin/business/" className="dash-pipe-link">
@@ -636,7 +672,8 @@ export default function ExecutiveDashboardPage() {
                   <div>
                     <h3 className="dash-pipe-name">Màn hình LED Nhà H (3328×832)</h3>
                     <div className="dash-pipe-meta">
-                      Nhận file Drive &rarr; Kiểm chuẩn &rarr; Phát 06:30–19:00
+                      Nhận file Drive &rarr; Kiểm chuẩn &rarr; Xử lý T{monthStr}:{' '}
+                      <strong>{metrics.led.monthProcessedPct}%</strong>
                     </div>
                   </div>
                   <Link href="/admin/led/" className="dash-pipe-link">
@@ -696,7 +733,10 @@ export default function ExecutiveDashboardPage() {
                   <div>
                     <h3 className="dash-pipe-name">Tiến độ Công việc ICC</h3>
                     <div className="dash-pipe-meta">
-                      Tỉ lệ hoàn thành tháng {monthStr}/{yearStr}: {taskPct}%
+                      Hoàn thành T{monthStr}/{yearStr}: <strong>{taskPct}%</strong> · Đúng tiến độ:{' '}
+                      <strong>
+                        {metrics.tasks.monthCompleted > 0 ? `${taskOnTimePct}%` : '--'}
+                      </strong>
                     </div>
                   </div>
                   <Link href="/admin/" className="dash-pipe-link">
@@ -716,22 +756,24 @@ export default function ExecutiveDashboardPage() {
 
                 <div className="dash-pipe-stages">
                   <div className="dash-stage-pill">
-                    <span>Đang thực hiện</span>
-                    <strong style={{ color: '#1d4ed8' }}>{metrics.tasks.doing}</strong>
+                    <span>Đúng tiến độ</span>
+                    <strong style={{ color: '#15803d' }}>{metrics.tasks.monthOnTime}</strong>
                   </div>
-                  <div className={`dash-stage-pill ${metrics.tasks.dueHigh > 0 ? 'is-alert' : ''}`}>
-                    <span>Đến hạn / Ưu tiên</span>
-                    <strong style={{ color: metrics.tasks.dueHigh > 0 ? '#dc2626' : '#475569' }}>
-                      {metrics.tasks.dueHigh}
+                  <div className={`dash-stage-pill ${metrics.tasks.monthOverdue > 0 ? 'is-alert' : ''}`}>
+                    <span>Quá hạn</span>
+                    <strong style={{ color: metrics.tasks.monthOverdue > 0 ? '#dc2626' : '#475569' }}>
+                      {metrics.tasks.monthOverdue}
                     </strong>
                   </div>
                   <div className="dash-stage-pill">
-                    <span>Xong tháng {monthStr}</span>
-                    <strong style={{ color: '#15803d' }}>{metrics.tasks.monthCompleted}</strong>
+                    <span>Đang thực hiện</span>
+                    <strong style={{ color: '#1d4ed8' }}>{metrics.tasks.doing}</strong>
                   </div>
                   <div className="dash-stage-pill">
-                    <span>Tổng tháng {monthStr}</span>
-                    <strong>{metrics.tasks.monthTotal}</strong>
+                    <span>Xong / Tổng T{monthStr}</span>
+                    <strong>
+                      {metrics.tasks.monthCompleted}/{metrics.tasks.monthTotal}
+                    </strong>
                   </div>
                 </div>
               </div>

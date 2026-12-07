@@ -28,6 +28,7 @@ import {
   countWorkingDaysBetween,
   getLocationName,
   getLocationShortName,
+  getOffsetIsoDate,
   getTodayIso,
   isPhoneLookupQuery,
   normalizePhoneDigits,
@@ -258,10 +259,24 @@ export function detectConflictsAgainstList(
   return conflicts;
 }
 
-export async function fetchPublicEventSlots(): Promise<EventPublicSlotRecord[]> {
+export interface PublicSlotQueryOptions {
+  minDate?: string;
+  maxItems?: number;
+}
+
+export async function fetchPublicEventSlots(
+  options?: PublicSlotQueryOptions
+): Promise<EventPublicSlotRecord[]> {
   const db = getFirebaseDb();
+  const minDate = options?.minDate ?? getOffsetIsoDate(-30);
+  const maxItems = options?.maxItems ?? 150;
   const snap = await getDocs(
-    query(collection(db, EVENT_SLOTS_COLLECTION), orderBy('date', 'desc'), limit(600))
+    query(
+      collection(db, EVENT_SLOTS_COLLECTION),
+      where('date', '>=', minDate),
+      orderBy('date', 'asc'),
+      limit(maxItems)
+    )
   );
   return snap.docs
     .map((d) => normalizeSlotDoc(d.id, d.data()))
@@ -270,10 +285,18 @@ export async function fetchPublicEventSlots(): Promise<EventPublicSlotRecord[]> 
 
 export function subscribePublicEventSlots(
   onData: (items: EventPublicSlotRecord[]) => void,
-  onError?: (err: Error) => void
+  onError?: (err: Error) => void,
+  options?: PublicSlotQueryOptions
 ): () => void {
   const db = getFirebaseDb();
-  const q = query(collection(db, EVENT_SLOTS_COLLECTION), orderBy('date', 'desc'), limit(600));
+  const minDate = options?.minDate ?? getOffsetIsoDate(-30);
+  const maxItems = options?.maxItems ?? 150;
+  const q = query(
+    collection(db, EVENT_SLOTS_COLLECTION),
+    where('date', '>=', minDate),
+    orderBy('date', 'asc'),
+    limit(maxItems)
+  );
   return onSnapshot(
     q,
     (snap) => {
@@ -344,7 +367,8 @@ async function mergeWithLegacyFallbackIfNeeded(
 }
 
 export function subscribePublicEventSlotsWithFallback(
-  onData: (items: EventPublicSlotRecord[], notice: string | null) => void
+  onData: (items: EventPublicSlotRecord[], notice: string | null) => void,
+  options?: PublicSlotQueryOptions
 ): () => void {
   let active = true;
   const unsub = subscribePublicEventSlots(
@@ -359,7 +383,8 @@ export function subscribePublicEventSlotsWithFallback(
       const merged = await mergeWithLegacyFallbackIfNeeded([]);
       if (!active) return;
       onData(merged, 'Đang hiển thị dữ liệu đồng bộ mặt bằng trực tuyến.');
-    }
+    },
+    options
   );
   return () => {
     active = false;
@@ -369,13 +394,15 @@ export function subscribePublicEventSlotsWithFallback(
 
 export function subscribeAdminRegistrations(
   onData: (items: EventRegistrationRecord[]) => void,
-  onError?: (err: Error) => void
+  onError?: (err: Error) => void,
+  options?: { maxItems?: number }
 ): () => void {
   const db = getFirebaseDb();
+  const maxItems = options?.maxItems ?? 200;
   const q = query(
     collection(db, EVENT_REGISTRATIONS_COLLECTION),
     orderBy('createdAt', 'desc'),
-    limit(600)
+    limit(maxItems)
   );
   return onSnapshot(
     q,

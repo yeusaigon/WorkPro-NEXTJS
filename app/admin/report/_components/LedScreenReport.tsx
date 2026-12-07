@@ -18,10 +18,10 @@ import {
   buildLedEfficiencyBreakdowns,
   calcLedDurationHours,
   calcLedDurationMinutes,
-  exportLedStatsDocx,
-  exportLedStatsExcel,
-  type LedMonthStatInput,
-  type LedUnitStatInput,
+} from '@/lib/led-stats-helper';
+import type {
+  LedMonthStatInput,
+  LedUnitStatInput,
 } from '@/lib/led-report-exporter';
 
 interface LedScreenReportProps {
@@ -74,6 +74,7 @@ export default function LedScreenReport({
         setLoading(false);
         showToast(`Chưa tải được dữ liệu Màn hình LED (${err.message}).`, 'error');
       },
+      { maxItems: 450 }
     );
     return () => unsub();
   }, [showToast]);
@@ -269,6 +270,7 @@ export default function LedScreenReport({
   const handleExportWord = async () => {
     setExportingWord(true);
     try {
+      const { exportLedStatsDocx } = await import('@/lib/led-report-exporter');
       await exportLedStatsDocx({
         periodLabel,
         year: yearStr,
@@ -291,6 +293,7 @@ export default function LedScreenReport({
   const handleExportExcel = async () => {
     setExportingExcel(true);
     try {
+      const { exportLedStatsExcel } = await import('@/lib/led-report-exporter');
       await exportLedStatsExcel({
         periodLabel,
         year: yearStr,

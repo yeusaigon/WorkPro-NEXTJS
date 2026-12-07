@@ -1,6 +1,7 @@
 import { doc, getDoc, onSnapshot, setDoc } from 'firebase/firestore';
 import { getFirebaseDb } from './firebase';
 import {
+  DEFAULT_EVENT_NOTIFICATION_CONFIG,
   ICC_EVENT_DRIVE_FOLDER_URL,
   ICC_REGULATION_PDF_URL,
   sanitizePublicHttpUrl,
@@ -64,6 +65,9 @@ export interface SitePortalConfig {
     defaultTimeStart: string;
     defaultTimeEnd: string;
     disabledLocationIds: string[];
+    hotlinePhone?: string;
+    hotlineEmail?: string;
+    tenDayRuleMode?: 'advisory' | 'strict';
   };
   ledPortal: {
     registrationOpen: boolean;
@@ -141,6 +145,9 @@ export const DEFAULT_SITE_PORTAL_CONFIG: SitePortalConfig = {
     defaultTimeStart: '07:30',
     defaultTimeEnd: '17:00',
     disabledLocationIds: [],
+    hotlinePhone: DEFAULT_EVENT_NOTIFICATION_CONFIG.hotlinePhone,
+    hotlineEmail: DEFAULT_EVENT_NOTIFICATION_CONFIG.hotlineEmail,
+    tenDayRuleMode: DEFAULT_EVENT_NOTIFICATION_CONFIG.tenDayRuleMode,
   },
   ledPortal: {
     registrationOpen: true,
@@ -259,6 +266,12 @@ export function mergeSitePortalConfig(
       disabledLocationIds: Array.isArray(r.eventPortal?.disabledLocationIds)
         ? r.eventPortal.disabledLocationIds
         : [],
+      hotlinePhone:
+        (r.eventPortal?.hotlinePhone || '').trim() || def.eventPortal.hotlinePhone,
+      hotlineEmail:
+        (r.eventPortal?.hotlineEmail || '').trim() || def.eventPortal.hotlineEmail,
+      tenDayRuleMode:
+        r.eventPortal?.tenDayRuleMode === 'strict' ? 'strict' : 'advisory',
     },
     ledPortal: {
       ...def.ledPortal,

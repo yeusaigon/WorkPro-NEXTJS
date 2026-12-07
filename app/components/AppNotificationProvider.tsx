@@ -13,7 +13,7 @@ import {
 } from 'react';
 import { usePathname } from 'next/navigation';
 import { DEFAULT_EVENT_NOTIFICATION_CONFIG } from '@/lib/event-booking-constants';
-import { getEventNotificationConfig } from '@/lib/event-email-service';
+import { subscribeSitePortalConfig } from '@/lib/site-config-service';
 
 export type AppToastTone = 'success' | 'info' | 'warn' | 'error';
 
@@ -293,20 +293,22 @@ export default function AppNotificationProvider({ children }: { children: ReactN
   });
 
   useEffect(() => {
-    let active = true;
-    getEventNotificationConfig()
-      .then((cfg) => {
-        if (!active) return;
-        setContactConfig({
-          hotlinePhone: cfg.hotlinePhone || DEFAULT_EVENT_NOTIFICATION_CONFIG.hotlinePhone,
-          hotlineEmail: cfg.hotlineEmail || DEFAULT_EVENT_NOTIFICATION_CONFIG.hotlineEmail,
-        });
-      })
-      .catch(() => undefined);
+    const unsub = subscribeSitePortalConfig((cfg) => {
+      setContactConfig({
+        hotlinePhone:
+          cfg.eventPortal?.hotlinePhone ||
+          cfg.footer?.phoneDisplay ||
+          DEFAULT_EVENT_NOTIFICATION_CONFIG.hotlinePhone,
+        hotlineEmail:
+          cfg.eventPortal?.hotlineEmail ||
+          cfg.footer?.email ||
+          DEFAULT_EVENT_NOTIFICATION_CONFIG.hotlineEmail,
+      });
+    });
     return () => {
-      active = false;
+      unsub();
     };
-  }, [helpOpen]);
+  }, []);
 
   const [confirmState, setConfirmState] = useState<{
     options: ConfirmOptions;

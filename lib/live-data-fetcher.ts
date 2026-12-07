@@ -120,6 +120,53 @@ export async function fetchLiveJsonData<T>(
   return [];
 }
 
+export interface LatestPhotoSnapshot {
+  totalCount: number;
+  items: ICCPhotoAlbum[];
+}
+
+export async function fetchLatestPhotoSnapshot(
+  options: { forceRefresh?: boolean } = {}
+): Promise<LatestPhotoSnapshot> {
+  const { forceRefresh = false } = options;
+  const cacheKey = "icc_photos_latest.json";
+
+  if (!forceRefresh) {
+    const cached = memoryCache.get(cacheKey);
+    if (cached && Date.now() - cached.fetchedAt < MEMORY_TTL_MS) {
+      return cached.data as LatestPhotoSnapshot;
+    }
+  }
+
+  const portalCfg = await getSitePortalConfig().catch(() => null);
+  const githubRawBase = portalCfg?.dataSources?.githubRawBaseUrl || GITHUB_RAW_BASE;
+  const cacheBuster = `?_t=${Date.now()}`;
+  const localUrl = `/data/${cacheKey}${cacheBuster}`;
+  const liveUrl = `${githubRawBase}/${cacheKey}${cacheBuster}`;
+
+  const primary = forceRefresh
+    ? await fetchJsonWithTimeout<LatestPhotoSnapshot>(liveUrl, 4000, true)
+    : await fetchJsonWithTimeout<LatestPhotoSnapshot>(localUrl, 3000, false);
+
+  if (primary && Array.isArray(primary.items) && primary.items.length > 0) {
+    memoryCache.set(cacheKey, { data: primary, fetchedAt: Date.now() });
+    return primary;
+  }
+
+  const secondary = forceRefresh
+    ? await fetchJsonWithTimeout<LatestPhotoSnapshot>(localUrl, 3000, true)
+    : await fetchJsonWithTimeout<LatestPhotoSnapshot>(liveUrl, 3500, true);
+
+  if (secondary && Array.isArray(secondary.items) && secondary.items.length > 0) {
+    memoryCache.set(cacheKey, { data: secondary, fetchedAt: Date.now() });
+    return secondary;
+  }
+
+  // Fallback về icc_photos.json đầy đủ chỉ khi icc_photos_latest.json chưa được tạo
+  const full = await fetchLiveJsonData<ICCPhotoAlbum>("icc_photos.json", options);
+  return { totalCount: full.length, items: full.slice(0, 15) };
+}
+
 function decodeHtmlEntities(text: string): string {
   return text
     .replace(/&amp;/g, "&")
@@ -185,12 +232,22 @@ interface WpPhotoPost {
  * Fetch ICC Photo Albums combining bundled/cached JSON with real-time
  * WordPress REST API from https://icc.iuh.edu.vn/web/data/hinhanh/
  */
-export async function fetchLiveIccAlbums(options: { forceRefresh?: boolean } = {}): Promise<{
+export async function fetchLiveIccAlbums(
+  options: { forceRefresh?: boolean; latestOnly?: boolean } = {}
+): Promise<{
   albums: ICCPhotoAlbum[];
   totalCount: number;
   syncedLive: boolean;
 }> {
-  const baseAlbumsPromise = fetchLiveJsonData<ICCPhotoAlbum>("icc_photos.json", options);
+  const baseSnapshotPromise = options.latestOnly
+    ? fetchLatestPhotoSnapshot(options).then((snap) => ({
+        albums: snap.items,
+        baseTotalCount: snap.totalCount,
+      }))
+    : fetchLiveJsonData<ICCPhotoAlbum>("icc_photos.json", options).then((list) => ({
+        albums: list,
+        baseTotalCount: list.length,
+      }));
 
   const wpPromise = (async () => {
     const controller = new AbortController();
@@ -267,12 +324,13 @@ export async function fetchLiveIccAlbums(options: { forceRefresh?: boolean } = {
     }
   })();
 
-  const [baseAlbums, wpResult] = await Promise.all([baseAlbumsPromise, wpPromise]);
+  const [baseSnapshot, wpResult] = await Promise.all([baseSnapshotPromise, wpPromise]);
+  const { albums: baseAlbums, baseTotalCount } = baseSnapshot;
 
   if (!wpResult || wpResult.parsed.length === 0) {
     return {
       albums: baseAlbums,
-      totalCount: baseAlbums.length,
+      totalCount: baseTotalCount,
       syncedLive: false,
     };
   }
@@ -306,7 +364,7 @@ export async function fetchLiveIccAlbums(options: { forceRefresh?: boolean } = {
 
   return {
     albums: merged,
-    totalCount: Math.max(wpResult.wpTotal || 0, merged.length),
+    totalCount: Math.max(wpResult.wpTotal || 0, baseTotalCount, merged.length),
     syncedLive: true,
   };
 }
