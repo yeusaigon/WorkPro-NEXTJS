@@ -334,7 +334,7 @@ export default function SystemAdminLayout({
               <span aria-hidden="true">&rarr;</span>
             </Link>
             <span className="admin-sidebar-footer-copy">
-              &copy; {new Date().getFullYear()} Phan Minh Trí.
+              &copy; {new Date().getFullYear()} Trung tâm Thông tin - Truyền thông (ICC) &middot; IUH.
             </span>
           </div>
         </div>

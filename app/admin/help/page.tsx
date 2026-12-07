@@ -3,9 +3,10 @@
 import '../business/business.css';
 import './help.css';
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { DEFAULT_EVENT_NOTIFICATION_CONFIG } from '@/lib/event-booking-constants';
-import { getEventNotificationConfig } from '@/lib/event-email-service';
+import { subscribeSitePortalConfig } from '@/lib/site-config-service';
 
 type FaqTopicId =
   | 'all'
@@ -182,32 +183,40 @@ const FAQ_ITEMS: FaqItem[] = [
   },
 ];
 
-export default function AdminHelpCenterPage() {
+function AdminHelpCenterContent() {
+  const searchParams = useSearchParams();
+  const initialTopicParam = (searchParams.get('topic') || 'all') as FaqTopicId;
+  const validInitialTopic = TOPICS.some((t) => t.id === initialTopicParam) ? initialTopicParam : 'all';
+
+  const [activeTopic, setActiveTopic] = useState<FaqTopicId>(validInitialTopic);
   const [searchTerm, setSearchTerm] = useState('');
-  const [openIds, setOpenIds] = useState<Set<string>>(() => new Set());
+  const [openIds, setOpenIds] = useState<Set<string>>(() => {
+    if (validInitialTopic === 'all') return new Set();
+    const first = FAQ_ITEMS.find((f) => f.topic === validInitialTopic);
+    return first ? new Set([first.id]) : new Set();
+  });
   const [hotline, setHotline] = useState(DEFAULT_EVENT_NOTIFICATION_CONFIG.hotlinePhone);
   const [email, setEmail] = useState(DEFAULT_EVENT_NOTIFICATION_CONFIG.hotlineEmail);
   const [copied, setCopied] = useState<'phone' | 'email' | null>(null);
 
   useEffect(() => {
-    getEventNotificationConfig()
-      .then((cfg) => {
-        if (cfg.hotlinePhone) setHotline(cfg.hotlinePhone);
-        if (cfg.hotlineEmail) setEmail(cfg.hotlineEmail);
-      })
-      .catch(() => {
-        // Fallback already set to defaults
-      });
+    return subscribeSitePortalConfig((cfg) => {
+      const phone = cfg.eventPortal?.hotlinePhone || cfg.footer?.phoneDisplay;
+      const mail = cfg.eventPortal?.hotlineEmail || cfg.footer?.email;
+      if (phone) setHotline(phone);
+      if (mail) setEmail(mail);
+    });
   }, []);
 
   const filteredFaqs = useMemo(() => {
     const kw = searchTerm.trim().toLowerCase();
-    if (!kw) return FAQ_ITEMS;
     return FAQ_ITEMS.filter((item) => {
+      if (activeTopic !== 'all' && item.topic !== activeTopic) return false;
+      if (!kw) return true;
       const haystack = `${item.question} ${item.bullets.join(' ')} ${item.note || ''} ${item.keywords} ${item.topicLabel}`.toLowerCase();
       return haystack.includes(kw);
     });
-  }, [searchTerm]);
+  }, [searchTerm, activeTopic]);
 
   const toggleItem = (id: string) => {
     setOpenIds((prev) => {
@@ -310,6 +319,19 @@ export default function AdminHelpCenterPage() {
             />
           </div>
 
+          <div className="biz-tabs" style={{ marginBottom: 12 }}>
+            {TOPICS.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                className={`biz-tab ${activeTopic === t.id ? 'active' : ''}`}
+                onClick={() => setActiveTopic(t.id)}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
           {filteredFaqs.length === 0 ? (
             <div className="help-empty">
               Không tìm thấy nội dung phù hợp với từ khóa &ldquo;{searchTerm}&rdquo;.
@@ -394,5 +416,21 @@ export default function AdminHelpCenterPage() {
         </div>
       </section>
     </div>
+  );
+}
+
+export default function AdminHelpCenterPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="biz-wrap">
+          <div style={{ padding: 24, fontSize: 13, color: '#64748b' }}>
+            Đang tải Trung tâm Trợ giúp &amp; FAQ...
+          </div>
+        </div>
+      }
+    >
+      <AdminHelpCenterContent />
+    </Suspense>
   );
 }

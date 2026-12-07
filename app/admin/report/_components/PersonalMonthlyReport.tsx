@@ -120,7 +120,7 @@ const DEFAULT_CONFIG: ReportConfig = {
   approverTitle: "GIÁM ĐỐC TRUNG TÂM",
   approverName: "",
   approverSignNote: "(Ký và ghi rõ họ tên)",
-  creatorTitle: "Chuyên viên Truyền thông & Media",
+  creatorTitle: "Cán bộ / Chuyên viên ICC",
   creatorName: "",
   creatorSignLabel: "NGƯỜI BÁO CÁO",
   creatorSignNote: "(Ký và ghi rõ họ tên)",
@@ -329,6 +329,8 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
         setAccountDisplayName(accountName);
 
         const isLegacyTri = (u.email || "").trim().toLowerCase() === "vietnam.tri@gmail.com";
+        const defaultRoleTitle =
+          staffRes.profile?.role === "manager" ? "Nhà quản lý" : DEFAULT_CONFIG.creatorTitle;
 
         if (genSnap.exists()) {
           const genData = genSnap.data() as Partial<ReportConfig>;
@@ -337,11 +339,18 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
             !rawSavedName || (rawSavedName === "Phan Minh Trí" && !isLegacyTri)
               ? accountName
               : rawSavedName;
+          const rawSavedTitle = String(genData.creatorTitle || "").trim();
+          const normalizedCreatorTitle =
+            !rawSavedTitle ||
+            (rawSavedTitle === "Chuyên viên Truyền thông & Media" && !isLegacyTri)
+              ? defaultRoleTitle
+              : rawSavedTitle;
           setConfig((prev) => {
             const merged = {
               ...prev,
               ...genData,
               creatorName: normalizedCreatorName,
+              creatorTitle: normalizedCreatorTitle,
             };
             if (typeof window !== "undefined") {
               try {
@@ -357,6 +366,11 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
               prev.creatorName && (prev.creatorName !== "Phan Minh Trí" || isLegacyTri)
                 ? prev.creatorName
                 : accountName,
+            creatorTitle:
+              prev.creatorTitle &&
+              (prev.creatorTitle !== "Chuyên viên Truyền thông & Media" || isLegacyTri)
+                ? prev.creatorTitle
+                : defaultRoleTitle,
           }));
         }
       } catch (err) {

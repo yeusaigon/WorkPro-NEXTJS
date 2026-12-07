@@ -398,7 +398,7 @@ export function subscribeAdminRegistrations(
   options?: { maxItems?: number }
 ): () => void {
   const db = getFirebaseDb();
-  const maxItems = options?.maxItems ?? 200;
+  const maxItems = options?.maxItems ?? 350;
   const q = query(
     collection(db, EVENT_REGISTRATIONS_COLLECTION),
     orderBy('createdAt', 'desc'),
@@ -693,21 +693,21 @@ export async function createEventRegistration(
 
   if (input.source !== 'admin') {
     recordClientSubmitTimestamp();
-  }
-
-  try {
-    await logEventActivity({
-      action: 'CREATE_REGISTRATION',
-      targetId: id,
-      refCode,
-      actorName: input.actorName || cleanStr(input.companyName, 120),
-      details: `Tạo đăng ký sự kiện [${input.eventTitle}] tại ${input.locationIds
-        .map(getLocationName)
-        .join(', ')} (${sortedSlots.length} ngày)`,
-      timestamp: nowIso,
-    });
-  } catch {
-    // Public chưa chắc có quyền ghi log chi tiết nếu rules siết chặt
+  } else {
+    try {
+      await logEventActivity({
+        action: 'CREATE_REGISTRATION',
+        targetId: id,
+        refCode,
+        actorName: input.actorName || cleanStr(input.companyName, 120),
+        details: `Tạo đăng ký sự kiện [${input.eventTitle}] tại ${input.locationIds
+          .map(getLocationName)
+          .join(', ')} (${sortedSlots.length} ngày)`,
+        timestamp: nowIso,
+      });
+    } catch {
+      // Bỏ qua lỗi ghi log nếu chưa đồng bộ auth
+    }
   }
 
   return {

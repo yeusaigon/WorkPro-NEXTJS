@@ -111,7 +111,7 @@ const ROUTE_GUIDES: Array<{ match: (path: string) => boolean; guide: RouteGuideS
       steps: [
         'Chuẩn bị file tổng kích thước chuẩn 3328 × 832 px gồm 2 vùng: MHL lớn (3328 × 768 px) ở trên và dải MHL nhỏ (3328 × 64 px) ở dưới.',
         'Dùng công cụ Kiểm tra nhanh kích thước file ngay trên trang để xác nhận thông số trước khi tải lên Google Drive.',
-        'Kiểm tra Lịch khung giờ trống và gửi link Google Drive kèm thông tin liên hệ để ICC kiểm duyệt trình chiếu.',
+        'Kiểm tra Lịch ngày trống và gửi link Google Drive kèm thông tin liên hệ để ICC kiểm duyệt trình chiếu.',
       ],
       tip: 'Nên gửi hồ sơ và xin lịch chạy thử tối thiểu trước buổi lễ 1–2 ngày để kịp xử lý kỹ thuật hiển thị.',
     },

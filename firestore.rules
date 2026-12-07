@@ -103,9 +103,9 @@ service cloud.firestore {
       allow read, update, delete: if isIccStaff();
     }
 
-    // Cấu hình cổng: public đọc thông số portal/units; RIÊNG notification_settings (email/key nội bộ) chỉ nhân sự ICC được đọc
+    // Cấu hình cổng: public đọc thông số portal/units; RIÊNG notification / notification_settings (email/key nội bộ) chỉ nhân sự ICC được đọc
     match /icc_event_config/{docId} {
-      allow read: if docId != 'notification_settings' || isIccStaff();
+      allow read: if (docId != 'notification' && docId != 'notification_settings') || isIccStaff();
       allow write: if isSuperAdmin();
     }
 

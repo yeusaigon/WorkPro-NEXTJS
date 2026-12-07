@@ -326,7 +326,7 @@ export default function PublicHeader() {
         },
         {
           label: 'Lịch trình chiếu',
-          desc: 'Khung giờ Nhà H',
+          desc: 'Theo dõi ngày phát LED',
           href: '/led-nha-h/?tab=schedule',
           icon: 'clock',
         },
@@ -335,7 +335,7 @@ export default function PublicHeader() {
       secondaryItems: [
         {
           label: 'Đăng ký Màn hình LED',
-          desc: 'Gửi file & chọn giờ',
+          desc: 'Chọn ngày & gửi file 3328×832',
           href: '/led-nha-h/dang-ky/',
           icon: 'plus',
           accent: true,

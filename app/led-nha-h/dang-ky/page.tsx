@@ -231,6 +231,10 @@ function LedRegisterContent() {
       setErrorMsg('Vui lòng chọn ngày trình chiếu.');
       return;
     }
+    if (todayIso && effectiveDate < todayIso) {
+      setErrorMsg('Ngày trình chiếu không được nằm trong quá khứ. Vui lòng chọn lại.');
+      return;
+    }
     if (liveConflicts.length > 0) {
       setErrorMsg(
         `Ngày ${formatDisplayDate(effectiveDate)} đã có đơn vị khác đăng ký sử dụng Màn hình LED khu vực Nhà H (Phòng Truyền thống).`
@@ -447,7 +451,10 @@ function LedRegisterContent() {
                   <button
                     type="button"
                     className="ev-btn"
-                    onClick={() => setSubmittedSummary(null)}
+                    onClick={() => {
+                      setSubmittedSummary(null);
+                      setDate('');
+                    }}
                   >
                     Đăng ký thêm lượt khác
                   </button>

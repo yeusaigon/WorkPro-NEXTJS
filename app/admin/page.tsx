@@ -182,7 +182,7 @@ const getWeekBounds = (source: Date) => {
 };
 
 export const getEffectiveTaskStatus = (task: Task, todayKey = toLocalDateKey()): 'doing' | 'overdue' | 'completed' => {
-  if (task.status === 'completed') return 'completed';
+  if (task.status === 'completed' || task.status === 'done') return 'completed';
   const dateValue = task.endDate ? task.endDate.slice(0, 10) : '';
   if (dateValue && dateValue < todayKey) return 'overdue';
   return 'doing';
@@ -194,7 +194,7 @@ export const getEffectiveTaskStatus = (task: Task, todayKey = toLocalDateKey()):
 const getTaskCompletionTimeliness = (
   task: Task
 ): { onTime: boolean; delayDays: number } | null => {
-  if (task.status !== 'completed') return null;
+  if (task.status !== 'completed' && task.status !== 'done') return null;
   const dueKey = task.endDate ? task.endDate.slice(0, 10) : '';
   if (!dueKey || !task.completedAt) {
     return { onTime: true, delayDays: 0 };
@@ -648,7 +648,7 @@ export default function AdminPage() {
           time: timeStr || 'Cả ngày',
           title,
           loc,
-          assignee: 'Phan Minh Trí',
+          assignee: auth.currentUser?.displayName || 'Cán bộ ICC',
           category: normalizeICCCategory(undefined, title),
           checked: true,
         });
@@ -735,7 +735,7 @@ export default function AdminPage() {
           startDate: startFormatted,
           endDate: endFormatted,
           location: ev.loc || ev.location || '',
-          collaborator: ev.assignee || ev.collaborator || 'Phan Minh Trí',
+          collaborator: ev.assignee || ev.collaborator || user.displayName || 'Cán bộ ICC',
           description: `Trích xuất từ Lịch công tác ICC Online (${ev.time || 'Cả ngày'})`,
           status: importStatus,
           isRecurring: false,
@@ -833,7 +833,7 @@ export default function AdminPage() {
         collaborator: form.collaborator.trim(),
         isRecurring: form.isRecurring,
         updatedAt: new Date().toISOString(),
-        ...(editingId ? {} : { status: 'upcoming', createdAt: new Date().toISOString() }),
+        ...(editingId ? {} : { status: 'doing', createdAt: new Date().toISOString() }),
       };
 
       const taskRef = editingId
@@ -870,7 +870,7 @@ export default function AdminPage() {
   const toggleTask = async (task: Task) => {
     const user = auth.currentUser;
     if (!user) return;
-    const isCompleted = task.status === 'completed';
+    const isCompleted = task.status === 'completed' || task.status === 'done';
     try {
       await updateDoc(doc(db, 'users', user.uid, 'tasks', task.id), {
         status: isCompleted ? 'doing' : 'completed',
@@ -1214,7 +1214,7 @@ export default function AdminPage() {
 
                     <div className="work-card-actions">
                       <button type="button" className="biz-btn biz-btn-primary admin-btn-sm" onClick={() => toggleTask(task)}>
-                        {task.status === 'completed' ? 'Bỏ hoàn thành' : 'Hoàn thành'}
+                        {task.status === 'completed' || task.status === 'done' ? 'Bỏ hoàn thành' : 'Hoàn thành'}
                       </button>
                       <button
                         type="button"
@@ -1385,7 +1385,7 @@ export default function AdminPage() {
                 <label className="task-form-label">Người phối hợp / Đơn vị phối hợp</label>
                 <input
                   className="input"
-                  placeholder="Phan Minh Trí, CTV, Khoa/Viện..."
+                  placeholder="Đồng nghiệp, CTV, Khoa/Viện..."
                   value={form.collaborator}
                   disabled={isSaving}
                   onChange={(e) => setForm((prev) => ({ ...prev, collaborator: e.target.value }))}

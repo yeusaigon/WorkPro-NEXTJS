@@ -104,7 +104,7 @@ export function subscribeLedBookingsAdmin(
   options?: { maxItems?: number }
 ): Unsubscribe {
   const db = getFirebaseDb();
-  const maxItems = options?.maxItems ?? 200;
+  const maxItems = options?.maxItems ?? 350;
   const q = query(
     collection(db, LED_BOOKINGS_COLLECTION),
     orderBy('createdAt', 'desc'),
@@ -176,9 +176,9 @@ export async function createLedBooking(
 
   const publicSlotPayload: Omit<LedPublicSlotRecord, 'id'> = {
     refCode,
-    unitName: input.unitName.trim(),
+    unitName: input.unitName.trim().slice(0, 200),
     unitType: input.unitType,
-    programTitle: input.programTitle.trim(),
+    programTitle: input.programTitle.trim().slice(0, 300),
     date: input.date,
     timeStart: input.timeStart,
     timeEnd: input.timeEnd,
@@ -189,12 +189,12 @@ export async function createLedBooking(
 
   const bookingPayload: Omit<LedBookingRecord, 'id'> = {
     ...publicSlotPayload,
-    requesterName: input.requesterName.trim(),
-    requesterPhone: input.requesterPhone.trim(),
-    requesterEmail: input.requesterEmail.trim(),
-    driveFileUrl: sanitizePublicHttpUrl(input.driveFileUrl),
-    fileSpecNote: (input.fileSpecNote || '').trim(),
-    notes: (input.notes || '').trim(),
+    requesterName: input.requesterName.trim().slice(0, 120),
+    requesterPhone: input.requesterPhone.trim().slice(0, 30),
+    requesterEmail: input.requesterEmail.trim().slice(0, 160),
+    driveFileUrl: sanitizePublicHttpUrl(input.driveFileUrl).slice(0, 500),
+    fileSpecNote: (input.fileSpecNote || '').trim().slice(0, 300),
+    notes: (input.notes || '').trim().slice(0, 500),
     adminNote: '',
     source,
   };

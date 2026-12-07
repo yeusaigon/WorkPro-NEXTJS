@@ -20,7 +20,12 @@ import {
   getTodayIso,
 } from '@/lib/event-booking-constants';
 import { LED_BOOKINGS_COLLECTION } from '@/lib/led-booking-constants';
-import { fetchMyStaffProfile } from '@/lib/staff-management-service';
+import {
+  STAFF_ROLE_LABELS,
+  fetchMyStaffProfile,
+  type StaffModuleScope,
+  type StaffRole,
+} from '@/lib/staff-management-service';
 import { useAppNotify } from '@/app/components/AppNotificationProvider';
 import './sidebar.css';
 
@@ -31,6 +36,7 @@ type NavItem = {
   label: string;
   icon: () => React.JSX.Element;
   badgeKey?: string;
+  moduleScope?: StaffModuleScope;
 };
 
 type NavGroup = {
@@ -54,11 +60,11 @@ const navGroups: NavGroup[] = [
   {
     title: 'Nghiệp vụ ICC',
     items: [
-      { href: '/admin/business/', label: 'Sự kiện doanh nghiệp', icon: BusinessIcon, badgeKey: 'businessPending' },
-      { href: '/admin/led/', label: 'Màn hình LED', icon: LedIcon, badgeKey: 'ledPending' },
-      { href: '/admin/schedule/', label: 'Nhiếp ảnh sự kiện', icon: CameraIcon },
-      { href: '/admin/news/', label: 'Tin tức & truyền thông', icon: NewsIcon },
-      { href: '/admin/union/', label: 'Tổ Công đoàn', icon: UnionIcon },
+      { href: '/admin/business/', label: 'Sự kiện doanh nghiệp', icon: BusinessIcon, badgeKey: 'businessPending', moduleScope: 'business' },
+      { href: '/admin/led/', label: 'Màn hình LED', icon: LedIcon, badgeKey: 'ledPending', moduleScope: 'led' },
+      { href: '/admin/schedule/', label: 'Nhiếp ảnh sự kiện', icon: CameraIcon, moduleScope: 'schedule' },
+      { href: '/admin/news/', label: 'Tin tức & truyền thông', icon: NewsIcon, moduleScope: 'news' },
+      { href: '/admin/union/', label: 'Tổ Công đoàn', icon: UnionIcon, moduleScope: 'union' },
     ],
   },
   {
@@ -72,12 +78,12 @@ const navGroups: NavGroup[] = [
   {
     title: 'Trung tâm Báo cáo',
     items: [
-      { href: '/admin/report/personal/', label: 'Báo cáo Cá nhân', icon: ReportIcon },
-      { href: '/admin/report/business/', label: 'Sự kiện Doanh nghiệp', icon: BusinessIcon },
-      { href: '/admin/report/led/', label: 'Màn hình LED', icon: LedIcon },
-      { href: '/admin/report/photo/', label: 'Nhiếp ảnh Sự kiện', icon: CameraIcon },
-      { href: '/admin/report/news/', label: 'Website & Truyền thông', icon: NewsIcon },
-      { href: '/admin/report/union/', label: 'Hoạt động Công đoàn', icon: UnionIcon },
+      { href: '/admin/report/personal/', label: 'Báo cáo Cá nhân', icon: ReportIcon, moduleScope: 'reports' },
+      { href: '/admin/report/business/', label: 'Sự kiện Doanh nghiệp', icon: BusinessIcon, moduleScope: 'business' },
+      { href: '/admin/report/led/', label: 'Màn hình LED', icon: LedIcon, moduleScope: 'led' },
+      { href: '/admin/report/photo/', label: 'Nhiếp ảnh Sự kiện', icon: CameraIcon, moduleScope: 'schedule' },
+      { href: '/admin/report/news/', label: 'Website & Truyền thông', icon: NewsIcon, moduleScope: 'news' },
+      { href: '/admin/report/union/', label: 'Hoạt động Công đoàn', icon: UnionIcon, moduleScope: 'union' },
     ],
   },
   {
@@ -484,6 +490,8 @@ export default function AdminLayout({
   const [authReady, setAuthReady] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isSuperAdmin, setIsSuperAdmin] = useState(false);
+  const [staffRole, setStaffRole] = useState<StaffRole | null>(null);
+  const [allowedModules, setAllowedModules] = useState<StaffModuleScope[] | null>(null);
   const [mustChangePassword, setMustChangePassword] = useState(false);
   const [pwBannerDismissed, setPwBannerDismissed] = useState(false);
 
@@ -502,13 +510,23 @@ export default function AdminLayout({
             await signOut(auth);
             setIsAuthenticated(false);
             setIsSuperAdmin(false);
+            setStaffRole(null);
+            setAllowedModules(null);
             setMustChangePassword(false);
             setAuthReady(true);
             router.replace(ADMIN_GATE_PATH);
             return;
           }
+          setStaffRole(staffState.profile?.role || null);
+          setAllowedModules(
+            Array.isArray(staffState.profile?.modules) && staffState.profile.modules.length > 0
+              ? staffState.profile.modules
+              : null
+          );
           setMustChangePassword(Boolean(staffState.profile?.mustChangePassword));
         } else {
+          setStaffRole(null);
+          setAllowedModules(null);
           setMustChangePassword(false);
         }
         setIsAuthenticated(true);
@@ -520,14 +538,25 @@ export default function AdminLayout({
         }
         setIsAuthenticated(false);
         setIsSuperAdmin(false);
+        setStaffRole(null);
+        setAllowedModules(null);
         setMustChangePassword(false);
         setAuthReady(true);
         router.replace(PUBLIC_HOME_PATH);
       }
     });
 
+    const handleProfileUpdated = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ mustChangePassword?: boolean }>).detail;
+      if (typeof detail?.mustChangePassword === 'boolean') {
+        setMustChangePassword(detail.mustChangePassword);
+      }
+    };
+    window.addEventListener('icc:staff-profile-updated', handleProfileUpdated);
+
     return () => {
       offAuth();
+      window.removeEventListener('icc:staff-profile-updated', handleProfileUpdated);
     };
   }, [router]);
 
@@ -763,10 +792,21 @@ export default function AdminLayout({
     group: string;
   } | null>(null);
 
+  const visibleNavGroups = useMemo(() => {
+    if (isSuperAdmin || !allowedModules || allowedModules.length === 0) return navGroups;
+    const allowed = new Set<StaffModuleScope>(allowedModules);
+    return navGroups
+      .map((group) => ({
+        ...group,
+        items: group.items.filter((item) => !item.moduleScope || allowed.has(item.moduleScope)),
+      }))
+      .filter((group) => group.items.length > 0);
+  }, [isSuperAdmin, allowedModules]);
+
   const activeGroupTitle = useMemo(() => {
-    const found = navGroups.find((g) => g.items.some((item) => isActive(item.href)));
+    const found = visibleNavGroups.find((g) => g.items.some((item) => isActive(item.href)));
     return found ? found.title : 'Nghiệp vụ ICC';
-  }, [isActive]);
+  }, [isActive, visibleNavGroups]);
 
   const openGroupTitle =
     groupSelection && groupSelection.path === currentPath
@@ -895,7 +935,7 @@ export default function AdminLayout({
               })}
             </div>
 
-            {navGroups.map((group) => {
+            {visibleNavGroups.map((group) => {
               const hasActiveChild = group.items.some((item) => isActive(item.href));
               const isOpen = isGroupOpen(group.title);
 
@@ -991,7 +1031,12 @@ export default function AdminLayout({
                 title="Xem thông tin tài khoản và đổi mật khẩu"
                 onClick={() => setMobileNavOpen(false)}
               >
-                {userLabel}
+                <div>{userLabel}</div>
+                {(isSuperAdmin || staffRole) && (
+                  <div style={{ fontSize: 10.5, opacity: 0.78, fontWeight: 500, marginTop: 1 }}>
+                    {isSuperAdmin ? 'Quản trị Hệ thống' : STAFF_ROLE_LABELS[staffRole!]}
+                  </div>
+                )}
               </Link>
               <button
                 type="button"
@@ -1021,7 +1066,7 @@ export default function AdminLayout({
               </Link>
             )}
             <span className="admin-sidebar-footer-copy">
-              &copy; {new Date().getFullYear()} Phan Minh Trí.
+              &copy; {new Date().getFullYear()} Trung tâm Thông tin - Truyền thông (ICC) &middot; IUH.
             </span>
           </div>
         </div>

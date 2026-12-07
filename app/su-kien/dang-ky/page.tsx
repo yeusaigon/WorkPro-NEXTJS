@@ -60,7 +60,7 @@ function RegistrationFormContent() {
       : 'ban_booth'
   );
   const [selectedLocationIds, setSelectedLocationIds] = useState<string[]>(() =>
-    prefillLoc ? [prefillLoc] : []
+    EVENT_LOCATIONS.some((l) => l.id === prefillLoc) ? [prefillLoc] : []
   );
 
   const selectedLocationSpecs = useMemo(
@@ -179,7 +179,19 @@ function RegistrationFormContent() {
             setRangeFilter(d.rangeFilter);
           }
           if (!prefillLoc && Array.isArray(d.selectedLocationIds) && d.selectedLocationIds.length > 0) {
-            setSelectedLocationIds(d.selectedLocationIds);
+            const validIds = d.selectedLocationIds.filter((id: unknown): id is string =>
+              typeof id === 'string' && EVENT_LOCATIONS.some((l) => l.id === id)
+            );
+            if (validIds.length > 0) {
+              setSelectedLocationIds(validIds);
+              const specs = validIds
+                .map((id: string) => EVENT_LOCATIONS.find((l) => l.id === id))
+                .filter((l: (typeof EVENT_LOCATIONS)[number] | undefined): l is (typeof EVENT_LOCATIONS)[number] => Boolean(l));
+              if (specs.some((l: (typeof EVENT_LOCATIONS)[number]) => l.spaceCategory === 'backdrop') &&
+                  !specs.some((l: (typeof EVENT_LOCATIONS)[number]) => l.spaceCategory === 'ban_booth')) {
+                setActiveSpaceTab('backdrop');
+              }
+            }
           }
           if (!prefillDate && typeof d.rangeStartDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.rangeStartDate)) {
             setRangeStartDate(d.rangeStartDate);
@@ -449,6 +461,20 @@ function RegistrationFormContent() {
 
     if (computedTimeSlots.length === 0) {
       setErrorMsg('Vui lòng chọn ngày tổ chức sự kiện hợp lệ.');
+      return;
+    }
+
+    if (isOverMaxRangeDays) {
+      setErrorMsg('Một hồ sơ chỉ đăng ký tối đa 45 ngày. Vui lòng rút ngắn khoảng ngày hoặc tách thành nhiều đợt.');
+      return;
+    }
+
+    const activeIds = selectedLocationIds.filter(
+      (id) => !(portalConfig.eventPortal.disabledLocationIds || []).includes(id)
+    );
+    if (activeIds.length !== selectedLocationIds.length) {
+      setSelectedLocationIds(activeIds);
+      setErrorMsg('Một số vị trí đã chọn hiện đang tạm ngưng tiếp nhận. Vui lòng chọn lại vị trí đang mở.');
       return;
     }
 
@@ -887,7 +913,7 @@ function RegistrationFormContent() {
                       onChange={(e) => setContactEmail(e.target.value)}
                     />
                     <span style={{ fontSize: 11.5, color: '#64748b' }}>
-                      Nhận email xác nhận tiếp nhận và thông báo kết quả duyệt từ ICC.
+                      Nhận thông báo kết quả phê duyệt hồ sơ từ ICC (khuyến nghị điền).
                     </span>
                   </div>
                 </div>

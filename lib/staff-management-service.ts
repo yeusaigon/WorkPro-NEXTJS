@@ -416,6 +416,18 @@ export async function fetchMyStaffProfile(user: User): Promise<{
     return { profile: dirData, disabled: true };
   }
 
+  const latestPwChange =
+    privateData?.passwordChangedAt && dirData?.passwordChangedAt
+      ? privateData.passwordChangedAt > dirData.passwordChangedAt
+        ? privateData.passwordChangedAt
+        : dirData.passwordChangedAt
+      : privateData?.passwordChangedAt || dirData?.passwordChangedAt || '';
+
+  const mustChangePassword =
+    latestPwChange && (!dirData?.updatedAt || latestPwChange >= dirData.updatedAt)
+      ? false
+      : Boolean(dirData?.mustChangePassword ?? privateData?.mustChangePassword);
+
   const merged: Partial<IccStaffRecord> | null =
     dirData || privateData
       ? {
@@ -427,10 +439,7 @@ export async function fetchMyStaffProfile(user: User): Promise<{
             privateData?.fullName ||
             user.displayName ||
             (email ? email.split('@')[0] : ''),
-          mustChangePassword:
-            dirData?.passwordChangedAt || privateData?.passwordChangedAt
-              ? false
-              : Boolean(dirData?.mustChangePassword ?? privateData?.mustChangePassword),
+          mustChangePassword,
         }
       : null;
 

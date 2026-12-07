@@ -849,7 +849,7 @@ function AdminLedContent() {
                     Lịch vận hành Màn hình LED ngày {formatDisplayDate(selectedScheduleDate)} (
                     {formatWeekdayVi(selectedScheduleDate)})
                   </strong>{' '}
-                  — Khung tự động toàn ngày: 06:30–19:00 ({scheduleForDay.length} hồ sơ ghi nhận)
+                  — Khung tự động toàn ngày: 07:00–17:30 ({scheduleForDay.length} hồ sơ ghi nhận)
                 </div>
               </div>
 

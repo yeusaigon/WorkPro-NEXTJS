@@ -119,6 +119,11 @@ export default function AdminAccountPage() {
         mustChangePassword: false,
         passwordChangedAt: new Date().toISOString(),
       }));
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(
+          new CustomEvent('icc:staff-profile-updated', { detail: { mustChangePassword: false } })
+        );
+      }
       appNotify.toast.success('Đổi mật khẩu thành công. Lần đăng nhập sau hãy dùng mật khẩu mới.');
     } catch (err) {
       const code = extractFirebaseErrorCode(err);

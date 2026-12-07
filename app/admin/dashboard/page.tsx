@@ -329,7 +329,7 @@ export default function ExecutiveDashboardPage() {
         rushPending: bizRushPending,
         monthTotal: bizMonthTotal,
         monthProcessedPct:
-          bizMonthTotal > 0 ? Math.round((bizMonthProcessed / bizMonthTotal) * 100) : 100,
+          bizMonthTotal > 0 ? Math.round((bizMonthProcessed / bizMonthTotal) * 100) : 0,
         monthApproved: bizMonthApproved,
         monthCompanies: bizMonthCompanies.size,
         activeTotal: bizPending + bizCoordinating + bizApprovedUpcoming + bizNeedsPostReview,
@@ -340,7 +340,7 @@ export default function ExecutiveDashboardPage() {
         todayApproved: ledTodayApproved,
         monthTotal: ledMonthTotal,
         monthProcessedPct:
-          ledMonthTotal > 0 ? Math.round((ledMonthProcessed / ledMonthTotal) * 100) : 100,
+          ledMonthTotal > 0 ? Math.round((ledMonthProcessed / ledMonthTotal) * 100) : 0,
         monthApproved: ledMonthApproved,
         monthHours: Math.round((ledMonthMinutes / 60) * 10) / 10,
         monthUnits: ledMonthUnits.size,
@@ -731,7 +731,7 @@ export default function ExecutiveDashboardPage() {
               <div className="dash-pipe-card">
                 <div className="dash-pipe-top">
                   <div>
-                    <h3 className="dash-pipe-name">Tiến độ Công việc ICC</h3>
+                    <h3 className="dash-pipe-name">Tiến độ Công việc Cá nhân</h3>
                     <div className="dash-pipe-meta">
                       Hoàn thành T{monthStr}/{yearStr}: <strong>{taskPct}%</strong> · Đúng tiến độ:{' '}
                       <strong>

@@ -56,7 +56,7 @@ export default function UnionActivityReport({
   const [catFilter, setCatFilter] = useState<string>("all");
 
   // Document custom options
-  const [signName, setSignName] = useState("Phan Minh Trí");
+  const [signName, setSignName] = useState("");
   const [nextMonthPlan, setNextMonthPlan] = useState("");
   const [notes, setNotes] = useState("");
   const [docDate, setDocDate] = useState(`TP. Hồ Chí Minh, ngày 02 tháng ${String(unionMonth === 12 ? 1 : unionMonth + 1).padStart(2, "0")} năm ${unionMonth === 12 ? unionYear + 1 : unionYear}`);
@@ -67,6 +67,7 @@ export default function UnionActivityReport({
   // Load activities from Firestore
   const loadData = useCallback(async () => {
     if (!user) return;
+    setSignName((prev) => prev || user.displayName || (user.email ? user.email.split("@")[0] : ""));
     setLoading(true);
     try {
       // 1. Activities

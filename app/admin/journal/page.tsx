@@ -40,7 +40,7 @@ export default function JournalPage() {
       }
 
       const tasksCol = collection(db, 'users', user.uid, 'tasks');
-      const q = query(tasksCol, where('status', '==', 'completed'));
+      const q = query(tasksCol, where('status', 'in', ['completed', 'done']));
       offTasks = onSnapshot(
         q,
         (snapshot) => {
