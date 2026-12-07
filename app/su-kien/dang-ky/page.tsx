@@ -15,22 +15,8 @@ import {
   subscribeSitePortalConfig,
   type SitePortalConfig,
 } from '@/lib/site-config-service';
-import {
-  DEFAULT_EVENT_NOTIFICATION_CONFIG,
-  EVENT_LOCATIONS,
-  ICC_EVENT_DRIVE_FOLDER_URL,
-  SETUP_FORMAT_LABELS,
-  STATUS_LABELS,
-  countWorkingDaysBetween,
-  expandDatesBetween,
-  formatDisplayDate,
-  formatWeekdayVi,
-  getLocationName,
-  getRequiredScanDocuments,
-  getTodayIso,
-  isPubliclyVisibleSlot,
-  sanitizePublicHttpUrl,
-} from '@/lib/event-booking-constants';
+import { formatDisplayDate, getLocationName, getRequiredScanDocuments, isPubliclyVisibleSlot, sanitizePublicHttpUrl, DEFAULT_EVENT_NOTIFICATION_CONFIG, EVENT_LOCATIONS, ICC_EVENT_DRIVE_FOLDER_URL, SETUP_FORMAT_LABELS, STATUS_LABELS, countWorkingDaysBetween, expandDatesBetween, formatWeekdayVi } from '@/lib/event-booking-constants';
+import { useClientTodayIso } from '@/app/hooks/useClientTodayIso';
 import {
   checkClientSubmitRateLimit,
   createEventRegistration,
@@ -43,10 +29,8 @@ import {
   sendEventRegistrationEmails,
 } from '@/lib/event-email-service';
 import type {
-  EventEquipmentItem,
   EventNotificationConfig,
   EventOrganizerType,
-  EventPersonnelItem,
   EventPublicSlotRecord,
   EventSetupFormat,
   EventSpaceCategory,
@@ -55,10 +39,11 @@ import type {
 } from '@/lib/event-booking-types';
 
 const DRAFT_STORAGE_KEY = 'icc_event_registration_draft_v1';
+const IUH_DEFAULT_ADDRESS = 'Trường ĐH Công nghiệp TP.HCM (12 Nguyễn Văn Bảo, P. Hạnh Thông, TP.HCM)';
 
 function RegistrationFormContent() {
   const searchParams = useSearchParams();
-  const todayIso = getTodayIso();
+  const todayIso = useClientTodayIso();
   const prefillDate = searchParams.get('date') || '';
   const prefillLoc = searchParams.get('loc') || '';
 
@@ -73,27 +58,43 @@ function RegistrationFormContent() {
   const [contactName, setContactName] = useState('');
   const [contactPhone, setContactPhone] = useState('');
   const [contactEmail, setContactEmail] = useState('');
-  const [sameSupervisorAsContact, setSameSupervisorAsContact] = useState(true);
-  const [supervisorName, setSupervisorName] = useState('');
-  const [supervisorCccd, setSupervisorCccd] = useState('');
-  const [supervisorPhone, setSupervisorPhone] = useState('');
 
   // 2. Mặt bằng & thời gian (chỉ còn 1 chế độ chuỗi ngày bao hàm cả chọn 1 ngày + Bắt đầu / Kết thúc)
-  const [spaceCategory, setSpaceCategory] = useState<EventSpaceCategory>(() => {
-    const matched = EVENT_LOCATIONS.find((l) => l.id === prefillLoc);
-    return matched ? matched.spaceCategory : 'ban_booth';
-  });
-  const [setupFormat, setSetupFormat] = useState<EventSetupFormat>(() => {
-    const matched = EVENT_LOCATIONS.find((l) => l.id === prefillLoc);
-    if (matched?.spaceCategory === 'backdrop') return 'backdrop';
-    if (prefillLoc === 'nha_e_thang_cuon') return 'booth_3x3';
-    return 'ban_12x20';
-  });
+  const [activeSpaceTab, setActiveSpaceTab] = useState<EventSpaceCategory>(() =>
+    EVENT_LOCATIONS.find((l) => l.id === prefillLoc)?.spaceCategory === 'backdrop'
+      ? 'backdrop'
+      : 'ban_booth'
+  );
   const [selectedLocationIds, setSelectedLocationIds] = useState<string[]>(() =>
     prefillLoc ? [prefillLoc] : []
   );
 
-  const initialDate = prefillDate >= todayIso ? prefillDate : '';
+  const selectedLocationSpecs = useMemo(
+    () =>
+      selectedLocationIds
+        .map((id) => EVENT_LOCATIONS.find((l) => l.id === id))
+        .filter((l): l is NonNullable<typeof l> => Boolean(l)),
+    [selectedLocationIds]
+  );
+
+  const hasBackdropSelected = selectedLocationSpecs.some((l) => l.spaceCategory === 'backdrop');
+  const hasBanBoothSelected = selectedLocationSpecs.some((l) => l.spaceCategory === 'ban_booth');
+  const banBoothSelectedCount = selectedLocationSpecs.filter((l) => l.spaceCategory === 'ban_booth').length;
+  const backdropSelectedCount = selectedLocationSpecs.filter((l) => l.spaceCategory === 'backdrop').length;
+
+  const spaceCategory: EventSpaceCategory =
+    hasBackdropSelected && !hasBanBoothSelected ? 'backdrop' : 'ban_booth';
+
+  const setupFormat: EventSetupFormat = useMemo(() => {
+    if (hasBackdropSelected && hasBanBoothSelected) return 'ket_hop';
+    if (hasBackdropSelected) return 'backdrop';
+    if (selectedLocationIds.some((id) => id === 'nha_e_thang_cuon' || id === 'sk_a7' || id === 'sk_e4')) {
+      return 'booth_3x3';
+    }
+    return 'ban_12x20';
+  }, [hasBackdropSelected, hasBanBoothSelected, selectedLocationIds]);
+
+  const initialDate = /^\d{4}-\d{2}-\d{2}$/.test(prefillDate) ? prefillDate : '';
   const [rangeStartDate, setRangeStartDate] = useState(initialDate);
   const [rangeEndDate, setRangeEndDate] = useState(initialDate);
   const [rangeFilter, setRangeFilter] = useState<'all' | 'weekdays' | 'weekends'>('all');
@@ -110,15 +111,8 @@ function RegistrationFormContent() {
   const [samplingDetails, setSamplingDetails] = useState('');
   const [hasCommunicationPlan, setHasCommunicationPlan] = useState(false);
   const [communicationDetails, setCommunicationDetails] = useState('');
-  const [scanDeliveryMethod, setScanDeliveryMethod] = useState<'drive' | 'email'>('drive');
   const [scanDriveUrl, setScanDriveUrl] = useState('');
   const [notes, setNotes] = useState('');
-
-  const [staffList, setStaffList] = useState<EventPersonnelItem[]>([
-    { fullName: '', cccd: '', role: 'Nhân sự phụ trách', dutyNote: '' },
-  ]);
-  const [equipmentList, setEquipmentList] = useState<EventEquipmentItem[]>([]);
-  const [showOptionalLogistics, setShowOptionalLogistics] = useState(false);
 
   // Anti-spam & xác nhận
   const [agreedRules, setAgreedRules] = useState(false);
@@ -168,19 +162,10 @@ function RegistrationFormContent() {
           if (d.contactName) setContactName(d.contactName);
           if (d.contactPhone) setContactPhone(d.contactPhone);
           if (d.contactEmail) setContactEmail(d.contactEmail);
-          if (typeof d.sameSupervisorAsContact === 'boolean') {
-            setSameSupervisorAsContact(d.sameSupervisorAsContact);
-          }
-          if (d.supervisorName) setSupervisorName(d.supervisorName);
-          if (d.supervisorCccd) setSupervisorCccd(d.supervisorCccd);
-          if (d.supervisorPhone) setSupervisorPhone(d.supervisorPhone);
           if (d.eventTitle) setEventTitle(d.eventTitle);
           if (d.programContent) setProgramContent(d.programContent);
           if (typeof d.samplingCosmetics === 'boolean') setSamplingCosmetics(d.samplingCosmetics);
           if (typeof d.samplingFood === 'boolean') setSamplingFood(d.samplingFood);
-          if (d.scanDeliveryMethod === 'email' || d.scanDeliveryMethod === 'drive') {
-            setScanDeliveryMethod(d.scanDeliveryMethod);
-          }
           if (typeof d.scanDriveUrl === 'string') setScanDriveUrl(d.scanDriveUrl);
           if (d.notes) setNotes(d.notes);
           if (typeof d.needsConstructionOrPower === 'boolean') {
@@ -198,20 +183,10 @@ function RegistrationFormContent() {
           if (d.rangeFilter === 'all' || d.rangeFilter === 'weekdays' || d.rangeFilter === 'weekends') {
             setRangeFilter(d.rangeFilter);
           }
-          if (Array.isArray(d.staffList) && d.staffList.length > 0) {
-            setStaffList(d.staffList);
-          }
-          if (Array.isArray(d.equipmentList) && d.equipmentList.length > 0) {
-            setEquipmentList(d.equipmentList);
-          }
           if (!prefillLoc && Array.isArray(d.selectedLocationIds) && d.selectedLocationIds.length > 0) {
-            if (d.spaceCategory === 'backdrop' || d.spaceCategory === 'ban_booth') {
-              setSpaceCategory(d.spaceCategory);
-            }
-            if (d.setupFormat) setSetupFormat(d.setupFormat);
             setSelectedLocationIds(d.selectedLocationIds);
           }
-          if (!prefillDate && typeof d.rangeStartDate === 'string' && d.rangeStartDate >= todayIso) {
+          if (!prefillDate && typeof d.rangeStartDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.rangeStartDate)) {
             setRangeStartDate(d.rangeStartDate);
             setRangeEndDate(
               typeof d.rangeEndDate === 'string' && d.rangeEndDate >= d.rangeStartDate
@@ -233,7 +208,7 @@ function RegistrationFormContent() {
       unsubPortal();
       unsub();
     };
-  }, [prefillDate, prefillLoc, todayIso]);
+  }, [prefillDate, prefillLoc]);
 
   useEffect(() => {
     if (submittedRef) return;
@@ -248,10 +223,6 @@ function RegistrationFormContent() {
             contactName,
             contactPhone,
             contactEmail,
-            sameSupervisorAsContact,
-            supervisorName,
-            supervisorCccd,
-            supervisorPhone,
             spaceCategory,
             setupFormat,
             selectedLocationIds,
@@ -268,11 +239,8 @@ function RegistrationFormContent() {
             samplingDetails,
             hasCommunicationPlan,
             communicationDetails,
-            scanDeliveryMethod,
             scanDriveUrl,
             notes,
-            staffList,
-            equipmentList,
           })
         );
       } catch {
@@ -287,10 +255,6 @@ function RegistrationFormContent() {
     contactName,
     contactPhone,
     contactEmail,
-    sameSupervisorAsContact,
-    supervisorName,
-    supervisorCccd,
-    supervisorPhone,
     spaceCategory,
     setupFormat,
     selectedLocationIds,
@@ -307,11 +271,8 @@ function RegistrationFormContent() {
     samplingDetails,
     hasCommunicationPlan,
     communicationDetails,
-    scanDeliveryMethod,
     scanDriveUrl,
     notes,
-    staffList,
-    equipmentList,
     submittedRef,
   ]);
 
@@ -327,12 +288,6 @@ function RegistrationFormContent() {
     setContactName('');
     setContactPhone('');
     setContactEmail('');
-    setSameSupervisorAsContact(true);
-    setSupervisorName('');
-    setSupervisorCccd('');
-    setSupervisorPhone('');
-    setSpaceCategory('ban_booth');
-    setSetupFormat('ban_12x20');
     setSelectedLocationIds([]);
     setRangeStartDate('');
     setRangeEndDate('');
@@ -347,12 +302,8 @@ function RegistrationFormContent() {
     setSamplingDetails('');
     setHasCommunicationPlan(false);
     setCommunicationDetails('');
-    setScanDeliveryMethod('drive');
     setScanDriveUrl('');
     setNotes('');
-    setStaffList([{ fullName: '', cccd: '', role: 'Nhân sự phụ trách', dutyNote: '' }]);
-    setEquipmentList([]);
-    setShowOptionalLogistics(false);
     setAgreedRules(false);
     setErrorMsg(null);
     setRestoredDraftNotice(false);
@@ -406,7 +357,7 @@ function RegistrationFormContent() {
   }, [existingSlots, selectedLocationIds, computedTimeSlots]);
 
   const workingDaysLead = useMemo(() => {
-    if (computedTimeSlots.length === 0) return null;
+    if (!todayIso || computedTimeSlots.length === 0) return null;
     const earliest = [...computedTimeSlots].map((s) => s.date).sort()[0];
     return countWorkingDaysBetween(todayIso, earliest);
   }, [computedTimeSlots, todayIso]);
@@ -414,15 +365,48 @@ function RegistrationFormContent() {
   const minWorkingDays = portalConfig.eventPortal.minWorkingDays ?? 10;
   const isUnderTenWorkingDays = workingDaysLead !== null && workingDaysLead < minWorkingDays;
 
-  const filteredLocations = useMemo(
+  const banBoothLocations = useMemo(
     () =>
       EVENT_LOCATIONS.filter(
         (l) =>
-          l.spaceCategory === spaceCategory &&
+          l.spaceCategory === 'ban_booth' &&
           !portalConfig.eventPortal.disabledLocationIds.includes(l.id)
       ),
-    [spaceCategory, portalConfig.eventPortal.disabledLocationIds]
+    [portalConfig.eventPortal.disabledLocationIds]
   );
+
+  const backdropLocations = useMemo(
+    () =>
+      EVENT_LOCATIONS.filter(
+        (l) =>
+          l.spaceCategory === 'backdrop' &&
+          !portalConfig.eventPortal.disabledLocationIds.includes(l.id)
+      ),
+    [portalConfig.eventPortal.disabledLocationIds]
+  );
+
+  const isInternalOrganizer =
+    organizerType === 'internal_unit' || organizerType === 'school_event';
+
+  const handleOrganizerTypeChange = (nextType: EventOrganizerType) => {
+    const wasInternal =
+      organizerType === 'internal_unit' || organizerType === 'school_event';
+    const nextIsInternal =
+      nextType === 'internal_unit' || nextType === 'school_event';
+
+    setOrganizerType(nextType);
+
+    if (wasInternal !== nextIsInternal) {
+      setCompanyName('');
+      if (nextIsInternal) {
+        if (!companyAddress.trim()) {
+          setCompanyAddress(IUH_DEFAULT_ADDRESS);
+        }
+      } else if (companyAddress.trim() === IUH_DEFAULT_ADDRESS) {
+        setCompanyAddress('');
+      }
+    }
+  };
 
   const toggleLocation = (locId: string) => {
     setSelectedLocationIds((prev) =>
@@ -463,14 +447,6 @@ function RegistrationFormContent() {
       return;
     }
 
-    if (!sameSupervisorAsContact) {
-      const supDigits = supervisorPhone.replace(/\D/g, '');
-      if (!supervisorName.trim() || supDigits.length < 8 || supDigits.length > 15) {
-        setErrorMsg('Vui lòng nhập đầy đủ Họ tên và SĐT hợp lệ (8–15 số) của Nhân sự giám sát tại trường.');
-        return;
-      }
-    }
-
     if (selectedLocationIds.length === 0) {
       setErrorMsg('Vui lòng chọn ít nhất 01 vị trí mặt bằng dự kiến đặt sự kiện.');
       return;
@@ -481,7 +457,7 @@ function RegistrationFormContent() {
       return;
     }
 
-    if (computedTimeSlots.some((s) => s.date < todayIso)) {
+    if (todayIso && computedTimeSlots.some((s) => s.date < todayIso)) {
       setErrorMsg('Ngày đăng ký không được nằm trong quá khứ. Vui lòng chọn lại.');
       return;
     }
@@ -513,14 +489,12 @@ function RegistrationFormContent() {
       return;
     }
 
-    if (scanDeliveryMethod === 'drive') {
-      const normalizedDrive = sanitizePublicHttpUrl(scanDriveUrl);
-      if (!normalizedDrive) {
-        setErrorMsg(
-          'Vui lòng dán đường link Google Drive công khai hợp lệ (https://...) chứa bộ hồ sơ scan, hoặc chuyển sang hình thức Gửi bản scan qua Email ICC.'
-        );
-        return;
-      }
+    const normalizedDrive = sanitizePublicHttpUrl(scanDriveUrl);
+    if (!normalizedDrive) {
+      setErrorMsg(
+        'Vui lòng dán đường link Google Drive công khai hợp lệ (https://...) chứa bộ hồ sơ bản scan.'
+      );
+      return;
     }
 
     if (!agreedRules) {
@@ -564,10 +538,7 @@ function RegistrationFormContent() {
         return;
       }
 
-      const cleanStaff = staffList.filter((s) => s.fullName.trim());
-      const cleanEquip = equipmentList.filter((eq) => eq.name.trim());
-      const sanitizedDrive =
-        scanDeliveryMethod === 'drive' ? sanitizePublicHttpUrl(scanDriveUrl) : '';
+      const sanitizedDrive = sanitizePublicHttpUrl(scanDriveUrl);
 
       const res = await createEventRegistration({
         companyName: companyName.trim(),
@@ -583,32 +554,28 @@ function RegistrationFormContent() {
         contactTitle: '',
         contactPhone: contactPhone.trim(),
         contactEmail: contactEmail.trim(),
-        representativeCccd: sameSupervisorAsContact ? '' : supervisorCccd.trim(),
+        representativeCccd: '',
         representativePermanentAddress: '',
-        supervisorName: sameSupervisorAsContact
-          ? contactName.trim()
-          : (supervisorName || contactName).trim(),
-        supervisorCccd: sameSupervisorAsContact ? '' : supervisorCccd.trim(),
-        supervisorPhone: sameSupervisorAsContact
-          ? contactPhone.trim()
-          : (supervisorPhone || contactPhone).trim(),
+        supervisorName: contactName.trim(),
+        supervisorCccd: '',
+        supervisorPhone: contactPhone.trim(),
         programContent: programContent.trim(),
         areaSize: SETUP_FORMAT_LABELS[setupFormat],
-        staffCount: Math.max(cleanStaff.length, 1),
+        staffCount: 1,
         staffMale: 0,
         staffFemale: 0,
         needsConstructionOrPower: needsConstructionOrPower || isBoothOrBackdrop,
         hasSamplingFood: samplingFood || samplingCosmetics,
         samplingCosmetics,
         samplingFood,
-        scanDeliveryMethod,
+        scanDeliveryMethod: 'drive',
         scanDriveUrl: sanitizedDrive,
         hasCommunicationPlan,
         communicationDetails: communicationDetails.trim(),
         samplingDetails: samplingDetails.trim(),
         notes: notes.trim(),
-        staffList: cleanStaff,
-        equipmentList: cleanEquip,
+        staffList: [],
+        equipmentList: [],
         source: 'portal',
       });
 
@@ -679,7 +646,7 @@ function RegistrationFormContent() {
                     <li key={docItem.key}>{docItem.label}</li>
                   ))}
                 </ul>
-                {scanDeliveryMethod === 'drive' && scanDriveUrl.trim() ? (
+                {scanDriveUrl.trim() && (
                   <div>
                     Hệ thống đã ghi nhận link Google Drive công khai:{' '}
                     <a
@@ -690,12 +657,6 @@ function RegistrationFormContent() {
                     >
                       {sanitizePublicHttpUrl(scanDriveUrl)}
                     </a>
-                  </div>
-                ) : (
-                  <div>
-                    Vui lòng gửi toàn bộ bản scan qua Email{' '}
-                    <strong>{config.hotlineEmail}</strong> với tiêu đề{' '}
-                    <code>[Hồ sơ mặt bằng - {companyName.trim() || submittedRef}]</code>.
                   </div>
                 )}
               </div>
@@ -708,22 +669,6 @@ function RegistrationFormContent() {
                 >
                   Theo dõi tiến độ hồ sơ ngay
                 </Link>
-                {scanDeliveryMethod === 'email' && (
-                  <button
-                    type="button"
-                    className="ev-btn"
-                    onClick={async () => {
-                      try {
-                        await navigator.clipboard.writeText(config.hotlineEmail);
-                        appNotify.toast.success(`Đã sao chép Email ICC: ${config.hotlineEmail}`);
-                      } catch {
-                        appNotify.toast.info(`Email ICC: ${config.hotlineEmail}`);
-                      }
-                    }}
-                  >
-                    Sao chép Email ICC
-                  </button>
-                )}
                 <Link href="/su-kien/" className="ev-btn">
                   Xem Bảng lịch mặt bằng
                 </Link>
@@ -855,17 +800,34 @@ function RegistrationFormContent() {
               {/* PHẦN 1 */}
               <RevealSection delayMs={20}>
               <section className="ev-section-card">
-                <h2 className="ev-section-title">1. Thông tin Doanh nghiệp / Đơn vị đề nghị</h2>
+                <h2 className="ev-section-title">1. Thông tin Đơn vị / Doanh nghiệp đề nghị</h2>
                 <div className="ev-grid-2">
                   <div className="ev-field">
-                    <label className="ev-label">
-                      {organizerType === 'internal_unit' || organizerType === 'school_event'
-                        ? 'Tên Khoa / Viện / Trung tâm IUH'
-                        : 'Tên Công ty / Đơn vị thực hiện'}{' '}
+                    <label htmlFor="ev-organizer-type" className="ev-label">
+                      Phân loại đơn vị <span className="ev-req">*</span>
+                    </label>
+                    <select
+                      id="ev-organizer-type"
+                      className="ev-select"
+                      value={isInternalOrganizer ? 'internal_unit' : 'business'}
+                      onChange={(e) => handleOrganizerTypeChange(e.target.value as EventOrganizerType)}
+                    >
+                      <option value="business">Doanh nghiệp / Đối tác bên ngoài</option>
+                      <option value="internal_unit">Khoa / Viện / Phòng / Trung tâm IUH</option>
+                    </select>
+                  </div>
+
+                  <div className="ev-field">
+                    <label htmlFor="ev-company-name" className="ev-label">
+                      {isInternalOrganizer
+                        ? 'Khoa / Viện / Trung tâm IUH'
+                        : 'Tên Công ty / Đối tác thực hiện'}{' '}
                       <span className="ev-req">*</span>
                     </label>
-                    {organizerType === 'internal_unit' || organizerType === 'school_event' ? (
+                    {isInternalOrganizer ? (
                       <IuhUnitSelect
+                        key={organizerType}
+                        id="ev-company-name"
                         value={companyName}
                         placeholder="-- Chọn Khoa / Viện / Trung tâm IUH --"
                         customPlaceholder="Nhập tên đơn vị phối hợp khác..."
@@ -874,6 +836,7 @@ function RegistrationFormContent() {
                       />
                     ) : (
                       <input
+                        id="ev-company-name"
                         type="text"
                         className="ev-input"
                         required
@@ -883,27 +846,21 @@ function RegistrationFormContent() {
                       />
                     )}
                   </div>
-                  <div className="ev-field">
-                    <label className="ev-label">Phân loại đơn vị</label>
-                    <select
-                      className="ev-select"
-                      value={organizerType}
-                      onChange={(e) => setOrganizerType(e.target.value as EventOrganizerType)}
-                    >
-                      <option value="business">Doanh nghiệp / Đối tác bên ngoài</option>
-                      <option value="internal_unit">Khoa / Viện / Phòng / Đoàn thể IUH</option>
-                      <option value="school_event">Chương trình phối hợp cấp Trường</option>
-                    </select>
-                  </div>
+
                   <div className="ev-field">
                     <label className="ev-label">
-                      Địa chỉ trụ sở đơn vị <span className="ev-req">*</span>
+                      {isInternalOrganizer ? 'Địa chỉ / Cơ sở IUH' : 'Địa chỉ trụ sở đơn vị'}{' '}
+                      <span className="ev-req">*</span>
                     </label>
                     <input
                       type="text"
                       className="ev-input"
                       required
-                      placeholder="Số nhà, đường, quận/huyện, tỉnh/thành"
+                      placeholder={
+                        isInternalOrganizer
+                          ? IUH_DEFAULT_ADDRESS
+                          : 'Số nhà, đường, quận/huyện, tỉnh/thành'
+                      }
                       value={companyAddress}
                       onChange={(e) => setCompanyAddress(e.target.value)}
                     />
@@ -953,52 +910,6 @@ function RegistrationFormContent() {
                     </span>
                   </div>
                 </div>
-
-                <div style={{ marginTop: 12 }}>
-                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 12.5, color: '#334155', cursor: 'pointer', fontWeight: 500 }}>
-                    <input
-                      type="checkbox"
-                      checked={sameSupervisorAsContact}
-                      onChange={(e) => setSameSupervisorAsContact(e.target.checked)}
-                    />
-                    <span>Người giám sát hiện trường là người liên hệ ở trên</span>
-                  </label>
-                  {!sameSupervisorAsContact && (
-                    <div className="ev-subcard-box">
-                      <div className="ev-grid-3">
-                        <div className="ev-field">
-                          <label className="ev-label">Nhân sự giám sát tại trường</label>
-                          <input
-                            type="text"
-                            className="ev-input"
-                            placeholder="Nhập họ tên người trực"
-                            value={supervisorName}
-                            onChange={(e) => setSupervisorName(e.target.value)}
-                          />
-                        </div>
-                        <div className="ev-field">
-                          <label className="ev-label">Số CCCD người giám sát</label>
-                          <input
-                            type="text"
-                            className="ev-input"
-                            placeholder="Dùng xuất Biên bản vào trường"
-                            value={supervisorCccd}
-                            onChange={(e) => setSupervisorCccd(e.target.value)}
-                          />
-                        </div>
-                        <div className="ev-field">
-                          <label className="ev-label">SĐT trực tại hiện trường</label>
-                          <input
-                            type="tel"
-                            className="ev-input"
-                            value={supervisorPhone}
-                            onChange={(e) => setSupervisorPhone(e.target.value)}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
               </section>
               </RevealSection>
 
@@ -1007,88 +918,71 @@ function RegistrationFormContent() {
               <section className="ev-section-card">
                 <h2 className="ev-section-title">2. Chọn Vị trí Mặt bằng &amp; Thời gian Tổ chức</h2>
 
-                <div className="ev-grid-2" style={{ marginBottom: 12 }}>
-                  <div className="ev-field">
-                    <label className="ev-label">Nhóm vị trí</label>
-                    <div className="ev-seg-soft" style={{ width: 'fit-content' }}>
-                      <button
-                        type="button"
-                        className={`ev-seg-soft-btn ${spaceCategory === 'ban_booth' ? 'active' : ''}`}
-                        onClick={() => {
-                          setSpaceCategory('ban_booth');
-                          setSelectedLocationIds([]);
-                          setSetupFormat('ban_12x20');
-                        }}
-                      >
-                        Bàn / Booth (12)
-                      </button>
-                      <button
-                        type="button"
-                        className={`ev-seg-soft-btn ${spaceCategory === 'backdrop' ? 'active' : ''}`}
-                        onClick={() => {
-                          setSpaceCategory('backdrop');
-                          setSelectedLocationIds([]);
-                          setSetupFormat('backdrop');
-                        }}
-                      >
-                        Backdrop (10)
-                      </button>
+                <div style={{ marginBottom: 14 }}>
+                  <div className="ev-label" style={{ marginBottom: 8 }}>
+                    Chọn ít nhất 01 vị trí mặt bằng <span className="ev-req">*</span>
+                  </div>
+
+                  <div className="ev-space-tabs" role="tablist" aria-label="Phân khu vị trí mặt bằng">
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={activeSpaceTab === 'ban_booth'}
+                      className={`ev-space-tab is-ban-booth${activeSpaceTab === 'ban_booth' ? ' is-active' : ''}`}
+                      onClick={() => setActiveSpaceTab('ban_booth')}
+                    >
+                      <span>Khu vực Đặt Bàn / Booth ({banBoothLocations.length})</span>
+                      {banBoothSelectedCount > 0 && (
+                        <span className="ev-space-tab-pill">{banBoothSelectedCount} đã chọn</span>
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={activeSpaceTab === 'backdrop'}
+                      className={`ev-space-tab is-backdrop${activeSpaceTab === 'backdrop' ? ' is-active' : ''}`}
+                      onClick={() => setActiveSpaceTab('backdrop')}
+                    >
+                      <span>Khu vực Đặt Backdrop ({backdropLocations.length})</span>
+                      {backdropSelectedCount > 0 && (
+                        <span className="ev-space-tab-pill">{backdropSelectedCount} đã chọn</span>
+                      )}
+                    </button>
+                  </div>
+
+                  <div className={`ev-space-panel${activeSpaceTab === 'backdrop' ? ' is-backdrop' : ''}`}>
+                    <div className="ev-loc-grid">
+                      {(activeSpaceTab === 'ban_booth' ? banBoothLocations : backdropLocations).map((loc) => {
+                        const checked = selectedLocationIds.includes(loc.id);
+                        const hasConflict = conflictedLocationIds.has(loc.id);
+                        const displayTitle = loc.id === 'nvd' ? 'NVD' : loc.name;
+                        const isBackdrop = activeSpaceTab === 'backdrop';
+                        return (
+                          <label
+                            key={loc.id}
+                            className={`ev-loc-item${isBackdrop ? ' is-backdrop' : ''} ${checked ? 'selected' : ''} ${hasConflict ? 'has-conflict' : ''}`}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => toggleLocation(loc.id)}
+                              style={{ marginTop: 2 }}
+                            />
+                            <div className="ev-loc-item-body">
+                              <div className="ev-loc-item-head">
+                                <span className="ev-loc-item-name">{displayTitle}</span>
+                                {hasConflict && (
+                                  <span className="ev-loc-conflict-tag">Trùng lịch</span>
+                                )}
+                              </div>
+                              <div className="ev-loc-item-rule">{loc.capacityRule}</div>
+                            </div>
+                          </label>
+                        );
+                      })}
                     </div>
                   </div>
-                  {spaceCategory === 'ban_booth' && (
-                    <div className="ev-field">
-                      <label className="ev-label">Hình thức đặt</label>
-                      <div className="ev-seg-soft" style={{ width: 'fit-content' }}>
-                        <button
-                          type="button"
-                          className={`ev-seg-soft-btn ${setupFormat === 'ban_12x20' ? 'active' : ''}`}
-                          onClick={() => setSetupFormat('ban_12x20')}
-                        >
-                          Đặt bàn
-                        </button>
-                        <button
-                          type="button"
-                          className={`ev-seg-soft-btn ${setupFormat !== 'ban_12x20' ? 'active' : ''}`}
-                          onClick={() => setSetupFormat('booth_3x3')}
-                        >
-                          Đặt Booth
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                <label className="ev-label" style={{ display: 'block', marginBottom: 6 }}>
-                  Chọn vị trí đề xuất <span className="ev-req">*</span>
-                </label>
-                <div className="ev-loc-grid" style={{ marginBottom: 14 }}>
-                  {filteredLocations.map((loc) => {
-                    const checked = selectedLocationIds.includes(loc.id);
-                    const hasConflict = conflictedLocationIds.has(loc.id);
-                    const displayTitle = loc.id === 'nvd' ? 'NVD' : loc.name;
-                    return (
-                      <label
-                        key={loc.id}
-                        className={`ev-loc-item ${checked ? 'selected' : ''} ${hasConflict ? 'has-conflict' : ''}`}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() => toggleLocation(loc.id)}
-                          style={{ marginTop: 2 }}
-                        />
-                        <div className="ev-loc-item-body">
-                          <div className="ev-loc-item-head">
-                            <span className="ev-loc-item-name">{displayTitle}</span>
-                            {hasConflict && (
-                              <span className="ev-loc-conflict-tag">Trùng lịch</span>
-                            )}
-                          </div>
-                          <div className="ev-loc-item-rule">{loc.capacityRule}</div>
-                        </div>
-                      </label>
-                    );
-                  })}
                 </div>
 
                 <div className="ev-grid-3" style={{ marginBottom: 12 }}>
@@ -1098,7 +992,7 @@ function RegistrationFormContent() {
                     </label>
                     <input
                       type="date"
-                      min={todayIso}
+                      min={todayIso || undefined}
                       className="ev-input"
                       value={rangeStartDate}
                       onChange={(e) => {
@@ -1118,7 +1012,7 @@ function RegistrationFormContent() {
                     </label>
                     <input
                       type="date"
-                      min={rangeStartDate || todayIso}
+                      min={rangeStartDate || todayIso || undefined}
                       className="ev-input"
                       value={rangeEndDate}
                       onChange={(e) => setRangeEndDate(e.target.value)}
@@ -1291,297 +1185,22 @@ function RegistrationFormContent() {
 
                   <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid #e2e8f0' }}>
                     <label className="ev-label" style={{ display: 'block', marginBottom: 6 }}>
-                      Hình thức gửi bản scan <span className="ev-req">*</span>
+                      Link Google Drive công khai chứa bộ hồ sơ bản scan <span className="ev-req">*</span>
                     </label>
-                    <div className="ev-seg-soft" style={{ width: 'fit-content', marginBottom: 10 }}>
-                      <button
-                        type="button"
-                        className={`ev-seg-soft-btn ${scanDeliveryMethod === 'drive' ? 'active' : ''}`}
-                        onClick={() => setScanDeliveryMethod('drive')}
-                      >
-                        Link Google Drive công khai
-                      </button>
-                      <button
-                        type="button"
-                        className={`ev-seg-soft-btn ${scanDeliveryMethod === 'email' ? 'active' : ''}`}
-                        onClick={() => setScanDeliveryMethod('email')}
-                      >
-                        Gửi bản scan qua Email ICC
-                      </button>
+                    <div className="ev-field">
+                      <input
+                        type="url"
+                        className="ev-input"
+                        placeholder="Dán link Google Drive công khai chứa toàn bộ bản scan (https://drive.google.com/...)"
+                        value={scanDriveUrl}
+                        onChange={(e) => setScanDriveUrl(e.target.value)}
+                      />
+                      <span style={{ fontSize: 11.5, color: '#64748b' }}>
+                        Vui lòng bật quyền xem &ldquo;Bất kỳ ai có đường liên kết&rdquo; để ICC kiểm tra nhanh ngay trên phiếu.
+                      </span>
                     </div>
-
-                    {scanDeliveryMethod === 'drive' ? (
-                      <div className="ev-field">
-                        <input
-                          type="url"
-                          className="ev-input"
-                          placeholder="Dán link Google Drive công khai chứa toàn bộ bản scan (https://drive.google.com/...)"
-                          value={scanDriveUrl}
-                          onChange={(e) => setScanDriveUrl(e.target.value)}
-                        />
-                        <span style={{ fontSize: 11.5, color: '#64748b' }}>
-                          Vui lòng bật quyền xem &ldquo;Bất kỳ ai có đường liên kết&rdquo; để ICC kiểm tra nhanh ngay trên phiếu.
-                        </span>
-                      </div>
-                    ) : (
-                      <div
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          gap: 10,
-                          flexWrap: 'wrap',
-                          background: '#ffffff',
-                          border: '1px solid #cbd5e1',
-                          borderRadius: 6,
-                          padding: '9px 12px',
-                          fontSize: 12.5,
-                          color: '#334155',
-                        }}
-                      >
-                        <div>
-                          Gửi tất cả bản scan về <strong>{config.hotlineEmail}</strong> (tiêu đề gợi ý:{' '}
-                          <code>[Hồ sơ mặt bằng - {companyName.trim() || 'Tên đơn vị'}]</code>).
-                        </div>
-                        <button
-                          type="button"
-                          className="ev-link-btn"
-                          onClick={async () => {
-                            try {
-                              await navigator.clipboard.writeText(config.hotlineEmail);
-                              appNotify.toast.success(`Đã sao chép Email ICC: ${config.hotlineEmail}`);
-                            } catch {
-                              appNotify.toast.info(`Email ICC: ${config.hotlineEmail}`);
-                            }
-                          }}
-                        >
-                          Sao chép Email
-                        </button>
-                      </div>
-                    )}
                   </div>
                 </div>
-
-                {/* Nhân sự & Thiết bị nhập nhanh trực tiếp (hoàn toàn tùy chọn vì đã gửi bản scan) */}
-                {!(
-                  showOptionalLogistics ||
-                  staffList.some((s) => s.fullName.trim() || s.cccd.trim()) ||
-                  equipmentList.length > 0
-                ) ? (
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: 10,
-                      flexWrap: 'wrap',
-                      padding: '9px 12px',
-                      border: '1px dashed #cbd5e1',
-                      borderRadius: 6,
-                      background: '#ffffff',
-                      marginBottom: 12,
-                      fontSize: 12.5,
-                      color: '#475569',
-                    }}
-                  >
-                    <span>Nếu chưa kịp đính kèm file Danh sách nhân sự / thiết bị, có thể nhập nhanh trực tiếp tại đây (tùy chọn).</span>
-                    <button
-                      type="button"
-                      className="ev-link-btn"
-                      onClick={() => setShowOptionalLogistics(true)}
-                    >
-                      + Nhập nhanh nhân sự / thiết bị
-                    </button>
-                  </div>
-                ) : (
-                  <>
-                    {/* Bảng Nhân sự */}
-                    <div style={{ marginBottom: 12 }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-                        <span className="ev-label">
-                          Danh sách nhân sự vào trường {needsConstructionOrPower && <span className="ev-req">*</span>}
-                        </span>
-                        <button
-                          type="button"
-                          className="ev-link-btn"
-                          onClick={() =>
-                            setStaffList((prev) => [
-                              ...prev,
-                              { fullName: '', cccd: '', role: 'Nhân sự sự kiện', dutyNote: '' },
-                            ])
-                          }
-                        >
-                          + Thêm nhân sự
-                        </button>
-                      </div>
-                      <div className="ev-mini-table-wrap">
-                        <table className="ev-mini-table">
-                          <thead>
-                            <tr>
-                              <th>Họ và tên</th>
-                              <th>Số CCCD</th>
-                              <th>Vai trò</th>
-                              <th>Ghi chú ngày trực</th>
-                              <th />
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {staffList.map((row, idx) => (
-                              <tr key={idx}>
-                                <td data-label="Họ và tên">
-                                  <input
-                                    type="text"
-                                    className="ev-input"
-                                    value={row.fullName}
-                                    onChange={(e) => {
-                                      const next = [...staffList];
-                                      next[idx] = { ...next[idx], fullName: e.target.value };
-                                      setStaffList(next);
-                                    }}
-                                  />
-                                </td>
-                                <td data-label="Số CCCD">
-                                  <input
-                                    type="text"
-                                    className="ev-input"
-                                    value={row.cccd}
-                                    onChange={(e) => {
-                                      const next = [...staffList];
-                                      next[idx] = { ...next[idx], cccd: e.target.value };
-                                      setStaffList(next);
-                                    }}
-                                  />
-                                </td>
-                                <td data-label="Vai trò">
-                                  <input
-                                    type="text"
-                                    className="ev-input"
-                                    value={row.role}
-                                    onChange={(e) => {
-                                      const next = [...staffList];
-                                      next[idx] = { ...next[idx], role: e.target.value };
-                                      setStaffList(next);
-                                    }}
-                                  />
-                                </td>
-                                <td data-label="Ghi chú ngày trực">
-                                  <input
-                                    type="text"
-                                    className="ev-input"
-                                    value={row.dutyNote || ''}
-                                    onChange={(e) => {
-                                      const next = [...staffList];
-                                      next[idx] = { ...next[idx], dutyNote: e.target.value };
-                                      setStaffList(next);
-                                    }}
-                                  />
-                                </td>
-                                <td className="ev-mini-table-action">
-                                  {staffList.length > 1 && (
-                                    <button
-                                      type="button"
-                                      className="ev-link-btn ev-link-btn-danger"
-                                      onClick={() => setStaffList(staffList.filter((_, i) => i !== idx))}
-                                    >
-                                      Xóa
-                                    </button>
-                                  )}
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-
-                    {/* Bảng Thiết bị */}
-                    <div style={{ marginBottom: 12 }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-                        <span className="ev-label">Danh sách thiết bị / vật tư / xe mang vào trường</span>
-                        <button
-                          type="button"
-                          className="ev-link-btn"
-                          onClick={() =>
-                            setEquipmentList((prev) => [...prev, { name: '', unit: 'Cái', quantity: 1 }])
-                          }
-                        >
-                          + Thêm thiết bị
-                        </button>
-                      </div>
-                      {equipmentList.length > 0 && (
-                        <div className="ev-mini-table-wrap">
-                          <table className="ev-mini-table">
-                            <thead>
-                              <tr>
-                                <th>Tên thiết bị / Xe</th>
-                                <th>Đơn vị tính</th>
-                                <th>Số lượng</th>
-                                <th />
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {equipmentList.map((eq, idx) => (
-                                <tr key={idx}>
-                                  <td data-label="Tên thiết bị / Xe">
-                                    <input
-                                      type="text"
-                                      className="ev-input"
-                                      value={eq.name}
-                                      onChange={(e) => {
-                                        const next = [...equipmentList];
-                                        next[idx] = { ...next[idx], name: e.target.value };
-                                        setEquipmentList(next);
-                                      }}
-                                    />
-                                  </td>
-                                  <td data-label="Đơn vị tính">
-                                    <input
-                                      type="text"
-                                      className="ev-input"
-                                      value={eq.unit}
-                                      onChange={(e) => {
-                                        const next = [...equipmentList];
-                                        next[idx] = { ...next[idx], unit: e.target.value };
-                                        setEquipmentList(next);
-                                      }}
-                                    />
-                                  </td>
-                                  <td data-label="Số lượng">
-                                    <input
-                                      type="number"
-                                      min={1}
-                                      className="ev-input"
-                                      value={eq.quantity}
-                                      onChange={(e) => {
-                                        const next = [...equipmentList];
-                                        next[idx] = {
-                                          ...next[idx],
-                                          quantity: Math.max(1, Number(e.target.value) || 1),
-                                        };
-                                        setEquipmentList(next);
-                                      }}
-                                    />
-                                  </td>
-                                  <td className="ev-mini-table-action">
-                                    <button
-                                      type="button"
-                                      className="ev-link-btn ev-link-btn-danger"
-                                      onClick={() =>
-                                        setEquipmentList(equipmentList.filter((_, i) => i !== idx))
-                                      }
-                                    >
-                                      Xóa
-                                    </button>
-                                  </td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        </div>
-                      )}
-                    </div>
-                  </>
-                )}
 
                 <div className="ev-field">
                   <label className="ev-label">Yêu cầu phối hợp / Ghi chú bổ sung (nếu có)</label>
@@ -1695,8 +1314,7 @@ function RegistrationFormContent() {
                 </ul>
                 <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid #f1f5f9', fontSize: 12, color: '#475569' }}>
                   <div style={{ marginBottom: 8 }}>
-                    Nộp qua <strong>Drive công khai</strong> hoặc gửi Email{' '}
-                    <strong>{config.hotlineEmail}</strong>.
+                    Nộp bộ hồ sơ bản scan qua <strong>Link Google Drive công khai</strong>.
                   </div>
                   <a
                     href={portalConfig.eventPortal.driveFolderUrl || ICC_EVENT_DRIVE_FOLDER_URL}
@@ -1740,9 +1358,7 @@ function RegistrationFormContent() {
               </p>
               <p>
                 <strong>Gửi bộ hồ sơ scan ({requiredScanDocs.length} mục):</strong>{' '}
-                {scanDeliveryMethod === 'drive'
-                  ? `Qua Drive công khai (${sanitizePublicHttpUrl(scanDriveUrl)})`
-                  : `Qua Email ICC (${config.hotlineEmail})`}
+                Qua Drive công khai ({sanitizePublicHttpUrl(scanDriveUrl)})
               </p>
             </div>
             <div className="ev-modal-foot">

@@ -34,6 +34,7 @@ import {
   mergeMultiDayEvents,
 } from "@/lib/icc";
 import { sanitizeHtml } from "@/lib/security";
+import { fetchMyStaffProfile } from "@/lib/staff-management-service";
 import { useAppNotify } from "@/app/components/AppNotificationProvider";
 
 /* ─── Types ─── */
@@ -120,7 +121,7 @@ const DEFAULT_CONFIG: ReportConfig = {
   approverName: "",
   approverSignNote: "(Ký và ghi rõ họ tên)",
   creatorTitle: "Chuyên viên Truyền thông & Media",
-  creatorName: "Phan Minh Trí",
+  creatorName: "",
   creatorSignLabel: "NGƯỜI BÁO CÁO",
   creatorSignNote: "(Ký và ghi rõ họ tên)",
   showApprover: false,
@@ -290,7 +291,12 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
           localStorage.removeItem("aworkpro_conf");
           return DEFAULT_CONFIG;
         }
-        return { ...DEFAULT_CONFIG, ...parsed };
+        return {
+          ...DEFAULT_CONFIG,
+          ...parsed,
+          creatorName:
+            parsed.creatorName === "Phan Minh Trí" ? "" : parsed.creatorName || "",
+        };
       }
     } catch {
       /* ignore */
@@ -298,6 +304,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
     return DEFAULT_CONFIG;
   });
 
+  const [accountDisplayName, setAccountDisplayName] = useState("");
   const auth = useMemo(() => getFirebaseAuth(), []);
   const db = useMemo(() => getFirebaseDb(), []);
 
@@ -311,11 +318,31 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
       setUser(u);
       try {
         const genRef = doc(db, "users", u.uid, "report_settings", "general");
-        const genSnap = await getDoc(genRef);
+        const [genSnap, staffRes] = await Promise.all([
+          getDoc(genRef),
+          fetchMyStaffProfile(u).catch(() => ({ profile: null, disabled: false })),
+        ]);
+        const accountName =
+          staffRes.profile?.fullName?.trim() ||
+          u.displayName?.trim() ||
+          (u.email ? u.email.split("@")[0] : "");
+        setAccountDisplayName(accountName);
+
+        const isLegacyTri = (u.email || "").trim().toLowerCase() === "vietnam.tri@gmail.com";
+
         if (genSnap.exists()) {
-          const genData = genSnap.data();
+          const genData = genSnap.data() as Partial<ReportConfig>;
+          const rawSavedName = String(genData.creatorName || "").trim();
+          const normalizedCreatorName =
+            !rawSavedName || (rawSavedName === "Phan Minh Trí" && !isLegacyTri)
+              ? accountName
+              : rawSavedName;
           setConfig((prev) => {
-            const merged = { ...prev, ...genData };
+            const merged = {
+              ...prev,
+              ...genData,
+              creatorName: normalizedCreatorName,
+            };
             if (typeof window !== "undefined") {
               try {
                 localStorage.setItem("aworkpro_conf", JSON.stringify(merged));
@@ -323,15 +350,20 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
             }
             return merged;
           });
-        } else if (!config.creatorName && u.displayName) {
-          setConfig((prev) => ({ ...prev, creatorName: u.displayName || "" }));
+        } else {
+          setConfig((prev) => ({
+            ...prev,
+            creatorName:
+              prev.creatorName && (prev.creatorName !== "Phan Minh Trí" || isLegacyTri)
+                ? prev.creatorName
+                : accountName,
+          }));
         }
       } catch (err) {
         console.warn("Không thể tải cấu hình chung từ Firebase:", err);
       }
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [auth, db]);
+  }, [auth, db, setUser]);
 
   /* ── Fetch data ── */
   const fetchData = useCallback(
@@ -1213,10 +1245,6 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
           alignment: AlignmentType.CENTER,
           children: [new TextRun({ text: `VÀ KẾ HOẠCH THÁNG ${nextMonthLabel}/${nextYear}`, bold: true, font: "Times New Roman", size: 26 })],
         }),
-        new Paragraph({
-          alignment: AlignmentType.CENTER,
-          children: [new TextRun({ text: `(Người thực hiện: ${config.creatorName} - ${config.creatorTitle})`, italics: true, font: "Times New Roman", size: 23 })],
-        }),
         new Paragraph({ children: [] }),
         new Paragraph({
           children: [new TextRun({ text: `I. BÁO CÁO KẾT QUẢ HOẠT ĐỘNG THÁNG ${monthLabel}/${selYear}`, bold: true, font: "Times New Roman", size: 26 })],
@@ -1357,7 +1385,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
                   new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: config.creatorSignNote || "(Ký và ghi rõ họ tên)", italics: true, font: "Times New Roman", size: 20 })] }),
                   new Paragraph({ children: [new TextRun({ text: "" })] }),
                   new Paragraph({ children: [new TextRun({ text: "" })] }),
-                  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: config.creatorName, bold: true, font: "Times New Roman", size: 22 })] }),
+                  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: config.creatorName.trim() || accountDisplayName, bold: true, font: "Times New Roman", size: 22 })] }),
                 ],
               }),
               new TableCell({
@@ -1388,7 +1416,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
                   new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: config.creatorSignNote || "(Ký và ghi rõ họ tên)", italics: true, font: "Times New Roman", size: 22 })] }),
                   new Paragraph({ children: [new TextRun({ text: "" })] }),
                   new Paragraph({ children: [new TextRun({ text: "" })] }),
-                  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: config.creatorName, bold: true, font: "Times New Roman", size: 24 })] }),
+                  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: config.creatorName.trim() || accountDisplayName, bold: true, font: "Times New Roman", size: 24 })] }),
                 ],
               }),
             ],
@@ -1431,7 +1459,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `Bao_Cao_Thang_${monthLabel}_${selYear}_${(config.creatorName || "Phan_Minh_Tri").replace(/\s+/g, "_")}.docx`;
+      a.download = `Bao_Cao_Thang_${monthLabel}_${selYear}_${(config.creatorName.trim() || accountDisplayName || "Ca_Nhan").replace(/\s+/g, "_")}.docx`;
       a.click();
       URL.revokeObjectURL(url);
       showToast("Đã xuất file Word (.docx) chuẩn ICC thành công!", "success");
@@ -1441,7 +1469,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
     } finally {
       setIsExportingWord(false);
     }
-  }, [reportItems, selMonth, selYear, config, suggestions, planNotes, showToast]);
+  }, [reportItems, selMonth, selYear, config, accountDisplayName, suggestions, planNotes, showToast]);
 
   /* ── Print / PDF chuẩn Nghị định 30 ── */
   const handlePrint = useCallback(() => {
@@ -1458,6 +1486,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
       .filter(Boolean);
     const recipientHtml = `<b><i>Nơi nhận:</i></b><br>` + recipientLines.map((l) => `${sanitizeHtml(l)}<br>`).join("");
 
+    const resolvedCreatorName = config.creatorName.trim() || accountDisplayName;
     let sigHtml = "";
     if (config.showApprover) {
       sigHtml = `
@@ -1468,7 +1497,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
               <b>${sanitizeHtml(config.creatorSignLabel || "NGƯỜI BÁO CÁO")}</b><br>
               <i>${sanitizeHtml(config.creatorSignNote || "(Ký và ghi rõ họ tên)")}</i>
               <div style="height:55px;"></div>
-              <b>${sanitizeHtml(config.creatorName || "")}</b>
+              <b>${sanitizeHtml(resolvedCreatorName)}</b>
             </td>
             <td style="width:32%;text-align:center;border:none!important;">
               <b>${sanitizeHtml(config.approverTitle || "GIÁM ĐỐC TRUNG TÂM")}</b><br>
@@ -1488,7 +1517,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
               <b>${sanitizeHtml(config.creatorSignLabel || "NGƯỜI BÁO CÁO")}</b><br>
               <i>${sanitizeHtml(config.creatorSignNote || "(Ký và ghi rõ họ tên)")}</i>
               <div style="height:55px;"></div>
-              <b>${sanitizeHtml(config.creatorName || "")}</b>
+              <b>${sanitizeHtml(resolvedCreatorName)}</b>
             </td>
           </tr>
         </table>
@@ -1567,7 +1596,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
       bodyHtml += `<div class="sec-title">II. Đề xuất/Kiến nghị:</div><div class="suggest-text">${sanitizeHtml(suggestions || "Không có.")}</div>`;
     }
 
-    const printHtml = `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>Báo cáo tháng ${monthLabel}/${selYear}</title><style>@page{size:A4;margin:20mm 18mm 20mm 20mm}*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Times New Roman',serif;font-size:13pt;line-height:1.35;color:#000;padding:0}.header-tbl{width:100%;border-collapse:collapse;margin-bottom:16px;border:none!important;outline:none!important}.header-tbl tr, .header-tbl td{border:none!important;outline:none!important;vertical-align:top;padding:2px}.unit{font-size:11pt;text-align:center}.dept{font-size:11pt;font-weight:700;text-align:center}.country{font-size:11.5pt;font-weight:700;text-align:center}.motto{font-size:12pt;font-weight:700;text-align:center}.line{width:110px;height:1px;background:#000;margin:2px auto 4px auto}.so{font-size:11pt;font-style:italic;text-align:center}.date{font-size:11.5pt;font-style:italic;text-align:center}.title-wrap{text-align:center;margin:16px 0 10px}.title{font-size:14pt;font-weight:700}.subtitle{font-size:13pt;font-weight:700}.author{font-size:12pt;font-style:italic;margin-top:4px}.sec-title{font-weight:700;font-size:13pt;margin:12px 0 4px}.group-title{font-weight:700;font-size:13pt;margin:8px 0 2px}.item-line{margin:3px 0 3px 20px;text-align:justify;font-size:13pt;font-weight:normal}.data-tbl{width:100%;border-collapse:collapse;border:1px solid #000;margin:10px 0;font-size:11pt}.data-tbl th{border:1px solid #000;padding:6px;background:#f3f4f6;font-weight:700}.data-tbl td{border:1px solid #000;padding:6px;vertical-align:top}.col-stt{width:40px;text-align:center}.col-desc{text-align:justify}.col-date{width:96px;text-align:center}.col-note{width:112px;text-align:center}.group-cell{font-weight:700;background:#f8fafc;text-align:left}.sig-tbl{width:100%;border-collapse:collapse;margin-top:32px;page-break-inside:avoid;border:none!important;outline:none!important}.sig-tbl tr, .sig-tbl td{border:none!important;outline:none!important;vertical-align:top}</style></head><body><table class="header-tbl" style="border:none!important;outline:none!important;"><tr><td style="width:48%;border:none!important;"><div class="unit">${sanitizeHtml(config.unit || "")}</div><div class="dept">${sanitizeHtml(config.dept || "")}</div><div class="line"></div><div class="so">${sanitizeHtml(reportDocNo)}</div></td><td style="width:52%;border:none!important;"><div class="country">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div><div class="motto">Độc lập - Tự do - Hạnh phúc</div><div class="line"></div><div class="date">${sanitizeHtml(reportDateStr)}</div></td></tr></table><div class="title-wrap"><div class="title">${sanitizeHtml(config.customTitle || `BÁO CÁO HOẠT ĐỘNG THÁNG ${monthLabel}/${selYear}`)}</div><div class="subtitle">VÀ KẾ HOẠCH THÁNG ${nextMonthLabel}/${nextYear}</div><div class="author">(Người thực hiện: ${sanitizeHtml(config.creatorName || "")} - ${sanitizeHtml(config.creatorTitle || "")})</div></div><div class="body-content">${bodyHtml}</div>${sigHtml}</body></html>`;
+    const printHtml = `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>Báo cáo tháng ${monthLabel}/${selYear}</title><style>@page{size:A4;margin:20mm 18mm 20mm 20mm}*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Times New Roman',serif;font-size:13pt;line-height:1.35;color:#000;padding:0}.header-tbl{width:100%;border-collapse:collapse;margin-bottom:16px;border:none!important;outline:none!important}.header-tbl tr, .header-tbl td{border:none!important;outline:none!important;vertical-align:top;padding:2px}.unit{font-size:11pt;text-align:center}.dept{font-size:11pt;font-weight:700;text-align:center}.country{font-size:11.5pt;font-weight:700;text-align:center}.motto{font-size:12pt;font-weight:700;text-align:center}.line{width:110px;height:1px;background:#000;margin:2px auto 4px auto}.so{font-size:11pt;font-style:italic;text-align:center}.date{font-size:11.5pt;font-style:italic;text-align:center}.title-wrap{text-align:center;margin:16px 0 10px}.title{font-size:14pt;font-weight:700}.subtitle{font-size:13pt;font-weight:700}.sec-title{font-weight:700;font-size:13pt;margin:12px 0 4px}.group-title{font-weight:700;font-size:13pt;margin:8px 0 2px}.item-line{margin:3px 0 3px 20px;text-align:justify;font-size:13pt;font-weight:normal}.data-tbl{width:100%;border-collapse:collapse;border:1px solid #000;margin:10px 0;font-size:11pt}.data-tbl th{border:1px solid #000;padding:6px;background:#f3f4f6;font-weight:700}.data-tbl td{border:1px solid #000;padding:6px;vertical-align:top}.col-stt{width:40px;text-align:center}.col-desc{text-align:justify}.col-date{width:96px;text-align:center}.col-note{width:112px;text-align:center}.group-cell{font-weight:700;background:#f8fafc;text-align:left}.sig-tbl{width:100%;border-collapse:collapse;margin-top:32px;page-break-inside:avoid;border:none!important;outline:none!important}.sig-tbl tr, .sig-tbl td{border:none!important;outline:none!important;vertical-align:top}</style></head><body><table class="header-tbl" style="border:none!important;outline:none!important;"><tr><td style="width:48%;border:none!important;"><div class="unit">${sanitizeHtml(config.unit || "")}</div><div class="dept">${sanitizeHtml(config.dept || "")}</div><div class="line"></div><div class="so">${sanitizeHtml(reportDocNo)}</div></td><td style="width:52%;border:none!important;"><div class="country">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div><div class="motto">Độc lập - Tự do - Hạnh phúc</div><div class="line"></div><div class="date">${sanitizeHtml(reportDateStr)}</div></td></tr></table><div class="title-wrap"><div class="title">${sanitizeHtml(config.customTitle || `BÁO CÁO HOẠT ĐỘNG THÁNG ${monthLabel}/${selYear}`)}</div><div class="subtitle">VÀ KẾ HOẠCH THÁNG ${nextMonthLabel}/${nextYear}</div></div><div class="body-content">${bodyHtml}</div>${sigHtml}</body></html>`;
 
     const printWindow = window.open("", "_blank");
     if (printWindow) {
@@ -1581,7 +1610,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
     } else {
       showToast("Trình duyệt đang chặn Pop-up. Vui lòng cho phép Pop-up trên thanh địa chỉ URL để In!", "warning");
     }
-  }, [reportItems, selMonth, selYear, config, suggestions, layoutMode, planNotes, showToast]);
+  }, [reportItems, selMonth, selYear, config, accountDisplayName, suggestions, layoutMode, planNotes, showToast]);
 
   /* ── Computed values for preview ── */
   const now = new Date();
@@ -2254,7 +2283,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
                     <label className="rp-form-label">Họ và tên người lập</label>
                     <input
                       className="rp-input"
-                      placeholder="Phan Minh Trí"
+                      placeholder={accountDisplayName || "Tự động theo tên tài khoản"}
                       value={config.creatorName}
                       onChange={(e) => updateConfig("creatorName", e.target.value)}
                     />
@@ -2518,9 +2547,6 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
                     {config.customTitle || `BÁO CÁO HOẠT ĐỘNG THÁNG ${monthLabel}/${selYear}`}
                   </div>
                   <div style={{ fontSize: "14pt", fontWeight: "bold" }}>VÀ KẾ HOẠCH THÁNG {nextMonthLabel}/{nextYear}</div>
-                  <div style={{ fontSize: "12pt", fontStyle: "italic", marginTop: "4px" }}>
-                    (Người thực hiện: {config.creatorName} - {config.creatorTitle})
-                  </div>
                 </div>
 
                 <div className="rp-icc-sec-title">I. BÁO CÁO KẾT QUẢ HOẠT ĐỘNG THÁNG {monthLabel}/{selYear}</div>
@@ -2614,7 +2640,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
                           <b>{config.creatorSignLabel || "NGƯỜI BÁO CÁO"}</b><br />
                           <i>{config.creatorSignNote || "(Ký và ghi rõ họ tên)"}</i>
                           <div style={{ height: "55px" }} />
-                          <b>{config.creatorName}</b>
+                          <b>{config.creatorName.trim() || accountDisplayName}</b>
                         </td>
                         <td style={{ width: "32%", textAlign: "center", verticalAlign: "top" }}>
                           <b>{config.approverTitle || "GIÁM ĐỐC"}</b><br />
@@ -2643,7 +2669,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
                           <b>{config.creatorSignLabel || "NGƯỜI BÁO CÁO"}</b><br />
                           <i>{config.creatorSignNote || "(Ký và ghi rõ họ tên)"}</i>
                           <div style={{ height: "55px" }} />
-                          <b>{config.creatorName}</b>
+                          <b>{config.creatorName.trim() || accountDisplayName}</b>
                         </td>
                       </tr>
                     </tbody>
@@ -2702,7 +2728,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
                     <div className="rp-sig-block">
                       <p className="rp-sig-title">{config.creatorTitle}</p>
                       <p className="rp-sig-hint">(Ký, họ tên)</p>
-                      <p className="rp-sig-name">{config.creatorName}</p>
+                      <p className="rp-sig-name">{config.creatorName.trim() || accountDisplayName}</p>
                     </div>
                   </div>
                 </div>

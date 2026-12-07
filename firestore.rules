@@ -54,6 +54,10 @@ service cloud.firestore {
       return val is string && val.size() > 0 && val.size() <= maxLen;
     }
 
+    function isOptionalStr(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
     function isIsoDate(val) {
       return val is string && val.matches('^20[0-9]{2}-[0-9]{2}-[0-9]{2}$');
     }
@@ -136,7 +140,7 @@ service cloud.firestore {
         && isIsoDate(request.resource.data.date)
         && isNonEmptyStr(request.resource.data.requesterName, 120)
         && isNonEmptyStr(request.resource.data.requesterPhone, 30)
-        && isNonEmptyStr(request.resource.data.requesterEmail, 160)
+        && isOptionalStr(request.resource.data.requesterEmail, 160)
         && isHttpUrl(request.resource.data.driveFileUrl, 500)
       );
       allow read, update, delete: if isIccStaff();

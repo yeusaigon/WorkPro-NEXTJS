@@ -19,9 +19,9 @@ import {
   STATUS_LABELS,
   formatDisplayDate,
   getLocationName,
-  getTodayIso,
   isPubliclyVisibleSlot,
 } from '@/lib/event-booking-constants';
+import { useClientTodayIso } from '@/app/hooks/useClientTodayIso';
 import {
   DEFAULT_SITE_PORTAL_CONFIG,
   subscribeSitePortalConfig,
@@ -82,6 +82,7 @@ function AlbumImage({
 
 export default function HomePage() {
   const [copiedLink, setCopiedLink] = useState(false);
+  const todayIso = useClientTodayIso();
   const [portalConfig, setPortalConfig] = useState<SitePortalConfig>(DEFAULT_SITE_PORTAL_CONFIG);
   const [albums, setAlbums] = useState<ICCPhotoAlbum[]>([DEFAULT_LATEST_ALBUM]);
   const [albumsLoading, setAlbumsLoading] = useState(true);
@@ -208,12 +209,12 @@ export default function HomePage() {
   };
 
   const upcomingEvents = useMemo(() => {
-    const today = getTodayIso();
+    if (!todayIso) return [];
     return [...publicSlots]
-      .filter((rec) => rec.date >= today && isPubliclyVisibleSlot(rec))
+      .filter((rec) => rec.date >= todayIso && isPubliclyVisibleSlot(rec))
       .sort((a, b) => a.date.localeCompare(b.date))
       .slice(0, homeCfg.homeUpcomingSpacesLimit || 5);
-  }, [publicSlots, homeCfg.homeUpcomingSpacesLimit]);
+  }, [publicSlots, todayIso, homeCfg.homeUpcomingSpacesLimit]);
 
   const appNotify = useAppNotify();
 

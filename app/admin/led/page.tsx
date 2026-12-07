@@ -115,13 +115,9 @@ function AdminLedContent() {
   const [newUnitType, setNewUnitType] = useState<LedUnitType>('khoa_vien');
   const [newProgramTitle, setNewProgramTitle] = useState('');
   const [newDate, setNewDate] = useState(todayIso);
-  const [newTimeStart, setNewTimeStart] = useState('07:00');
-  const [newTimeEnd, setNewTimeEnd] = useState('11:30');
   const [newRequester, setNewRequester] = useState('');
   const [newPhone, setNewPhone] = useState('');
-  const [newEmail, setNewEmail] = useState('');
   const [newDriveUrl, setNewDriveUrl] = useState('');
-  const [newNotes, setNewNotes] = useState('');
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -268,8 +264,8 @@ function AdminLedContent() {
 
   const createConflicts = useMemo(() => {
     if (!createOpen) return [];
-    return findOverlappingBookings(bookings, newDate, newTimeStart, newTimeEnd);
-  }, [bookings, createOpen, newDate, newTimeStart, newTimeEnd]);
+    return findOverlappingBookings(bookings, newDate, '07:00', '17:30');
+  }, [bookings, createOpen, newDate]);
 
   const openReviewModal = (rec: LedBookingRecord) => {
     setSelected(rec);
@@ -332,11 +328,7 @@ function AdminLedContent() {
   const handleCreateSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!newUnitName.trim() || !newProgramTitle.trim()) {
-      showToast('Vui lòng nhập Tên đơn vị và Tên chương trình.');
-      return;
-    }
-    if (newTimeStart >= newTimeEnd) {
-      showToast('Giờ kết thúc phải sau giờ bắt đầu.');
+      showToast('Vui lòng chọn Khoa / Viện / Đơn vị và nhập Tên chương trình.');
       return;
     }
     setActionBusy(true);
@@ -346,13 +338,13 @@ function AdminLedContent() {
         unitType: newUnitType,
         programTitle: newProgramTitle,
         date: newDate,
-        timeStart: newTimeStart,
-        timeEnd: newTimeEnd,
+        timeStart: '07:00',
+        timeEnd: '17:30',
         requesterName: newRequester || 'Cán bộ ICC nhập lịch',
         requesterPhone: newPhone || '02838940390',
-        requesterEmail: newEmail || 'icc@iuh.edu.vn',
+        requesterEmail: '',
         driveFileUrl: sanitizePublicHttpUrl(newDriveUrl),
-        notes: newNotes,
+        notes: '',
         source: 'admin',
         initialStatus: 'approved',
       });
@@ -362,9 +354,7 @@ function AdminLedContent() {
       setNewProgramTitle('');
       setNewRequester('');
       setNewPhone('');
-      setNewEmail('');
       setNewDriveUrl('');
-      setNewNotes('');
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Lỗi tạo lịch LED.');
     } finally {
@@ -579,9 +569,11 @@ function AdminLedContent() {
                                 <div className={`biz-cal-card ${calMod}`}>
                                   <div className="biz-cal-head">{formatWeekdayVi(b.date)}</div>
                                   <div className="biz-cal-date">{formatDisplayDate(b.date)}</div>
-                                  <div className="biz-cal-time">
-                                    {b.timeStart} – {b.timeEnd}
-                                  </div>
+                                  {(b.timeStart !== '07:00' || b.timeEnd !== '17:30') && (
+                                    <div className="biz-cal-time">
+                                      {b.timeStart} – {b.timeEnd}
+                                    </div>
+                                  )}
                                 </div>
                                 {b.date === todayIso && (
                                   <span
@@ -768,7 +760,10 @@ function AdminLedContent() {
                           </div>
                           <div style={{ fontSize: 12.5, color: '#334155' }}>{b.programTitle}</div>
                           <div style={{ fontSize: 12, color: '#475569' }}>
-                            {formatDisplayDate(b.date)} · {b.timeStart}–{b.timeEnd}
+                            {formatDisplayDate(b.date)}
+                            {b.timeStart !== '07:00' || b.timeEnd !== '17:30'
+                              ? ` · ${b.timeStart}–${b.timeEnd}`
+                              : ''}
                           </div>
                           <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
                             {sanitizePublicHttpUrl(b.driveFileUrl) ? (
@@ -878,7 +873,6 @@ function AdminLedContent() {
                   <table className="biz-table">
                     <thead>
                       <tr>
-                        <th style={{ width: 130 }}>Khung giờ</th>
                         <th style={{ width: 150 }}>Mã HS</th>
                         <th>Đơn vị &amp; Chương trình</th>
                         <th style={{ width: 160 }}>File trình chiếu</th>
@@ -892,15 +886,19 @@ function AdminLedContent() {
                         const hasOverlap = conflictIdSet.has(rec.id);
                         return (
                           <tr key={rec.id}>
-                            <td style={{ fontWeight: 700, color: '#1e3a8a', whiteSpace: 'nowrap' }}>
-                              {rec.timeStart} – {rec.timeEnd}
+                            <td style={{ fontFamily: 'monospace', fontSize: 12 }}>
+                              {rec.refCode}
+                              {(rec.timeStart !== '07:00' || rec.timeEnd !== '17:30') && (
+                                <div style={{ fontSize: 11, color: '#475569', marginTop: 2 }}>
+                                  {rec.timeStart} – {rec.timeEnd}
+                                </div>
+                              )}
                               {hasOverlap && (
                                 <div style={{ marginTop: 4 }}>
-                                  <span className="biz-badge biz-tag-danger">Trùng giờ</span>
+                                  <span className="biz-badge biz-tag-danger">Trùng lịch</span>
                                 </div>
                               )}
                             </td>
-                            <td style={{ fontFamily: 'monospace', fontSize: 12 }}>{rec.refCode}</td>
                             <td>
                               <strong>{rec.unitName}</strong>
                               <div style={{ fontSize: 12, color: '#475569' }}>{rec.programTitle}</div>
@@ -992,8 +990,9 @@ function AdminLedContent() {
                   {LED_UNIT_TYPE_LABELS[selected.unitType] || selected.unitType})
                 </div>
                 <div>
-                  <strong>Thời gian phát:</strong> {formatDisplayDate(selected.date)} (
-                  {selected.timeStart}–{selected.timeEnd})
+                  <strong>Ngày phát:</strong> {formatDisplayDate(selected.date)}
+                  {(selected.timeStart !== '07:00' || selected.timeEnd !== '17:30') &&
+                    ` (${selected.timeStart}–${selected.timeEnd})`}
                 </div>
                 <div>
                   <strong>Chương trình:</strong> {selected.programTitle}
@@ -1176,13 +1175,13 @@ function AdminLedContent() {
                   </div>
                 )}
 
-                <div className="biz-grid-2">
+                <div>
                   <IuhUnitSelect
                     selectClassName="biz-select"
                     inputClassName="biz-input"
                     value={newUnitName}
+                    allowCustom={false}
                     placeholder="-- Chọn Khoa / Viện / Trung tâm IUH --"
-                    customPlaceholder="Nhập tên đơn vị khác..."
                     onChangeUnit={(name, item) => {
                       setNewUnitName(name);
                       if (item) {
@@ -1191,48 +1190,27 @@ function AdminLedContent() {
                     }}
                     required
                   />
-                  <select
-                    className="biz-select"
-                    value={newUnitType}
-                    onChange={(e) => setNewUnitType(e.target.value as LedUnitType)}
-                  >
-                    {Object.entries(LED_UNIT_TYPE_LABELS).map(([k, lbl]) => (
-                      <option key={k} value={k}>
-                        {lbl}
-                      </option>
-                    ))}
-                  </select>
+                  {newUnitName && (
+                    <div style={{ fontSize: 11.5, color: '#21409a', fontWeight: 600, marginTop: 4 }}>
+                      Khối tự nhận diện: {LED_UNIT_TYPE_LABELS[newUnitType]}
+                    </div>
+                  )}
                 </div>
 
-                <input
-                  type="text"
-                  className="biz-input"
-                  placeholder="Tên chương trình trình chiếu *"
-                  value={newProgramTitle}
-                  onChange={(e) => setNewProgramTitle(e.target.value)}
-                  required
-                />
-
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
+                <div className="biz-grid-2">
+                  <input
+                    type="text"
+                    className="biz-input"
+                    placeholder="Tên chương trình trình chiếu *"
+                    value={newProgramTitle}
+                    onChange={(e) => setNewProgramTitle(e.target.value)}
+                    required
+                  />
                   <input
                     type="date"
                     className="biz-input"
                     value={newDate}
                     onChange={(e) => setNewDate(e.target.value)}
-                    required
-                  />
-                  <input
-                    type="time"
-                    className="biz-input"
-                    value={newTimeStart}
-                    onChange={(e) => setNewTimeStart(e.target.value)}
-                    required
-                  />
-                  <input
-                    type="time"
-                    className="biz-input"
-                    value={newTimeEnd}
-                    onChange={(e) => setNewTimeEnd(e.target.value)}
                     required
                   />
                 </div>
@@ -1245,11 +1223,11 @@ function AdminLedContent() {
                   onChange={(e) => setNewDriveUrl(e.target.value)}
                 />
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
+                <div className="biz-grid-2">
                   <input
                     type="text"
                     className="biz-input"
-                    placeholder="Người phụ trách"
+                    placeholder="Cán bộ / Người phụ trách"
                     value={newRequester}
                     onChange={(e) => setNewRequester(e.target.value)}
                   />
@@ -1260,22 +1238,7 @@ function AdminLedContent() {
                     value={newPhone}
                     onChange={(e) => setNewPhone(e.target.value)}
                   />
-                  <input
-                    type="email"
-                    className="biz-input"
-                    placeholder="Email đơn vị"
-                    value={newEmail}
-                    onChange={(e) => setNewEmail(e.target.value)}
-                  />
                 </div>
-
-                <input
-                  type="text"
-                  className="biz-input"
-                  placeholder="Ghi chú vận hành (tùy chọn)"
-                  value={newNotes}
-                  onChange={(e) => setNewNotes(e.target.value)}
-                />
               </div>
 
               <div className="biz-modal-foot">

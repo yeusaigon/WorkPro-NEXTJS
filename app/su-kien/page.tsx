@@ -29,10 +29,10 @@ import {
   formatDisplayDate,
   formatWeekdayVi,
   getLocationName,
-  getTodayIso,
   isPhoneLookupQuery,
   isPubliclyVisibleSlot,
 } from '@/lib/event-booking-constants';
+import { useClientTodayIso } from '@/app/hooks/useClientTodayIso';
 import { getEventNotificationConfig } from '@/lib/event-email-service';
 import {
   DEFAULT_SITE_PORTAL_CONFIG,
@@ -69,7 +69,7 @@ function PublicEventsContent() {
   const searchParams = useSearchParams();
   const initialRef = searchParams.get('ref') || '';
   const initialTab = searchParams.get('tab');
-  const todayIso = getTodayIso();
+  const todayIso = useClientTodayIso();
 
   const [activeTab, setActiveTab] = useState<PublicTab>(
     initialTab === 'map' ? 'map' : initialTab === 'rules' ? 'rules' : 'calendar'
@@ -77,7 +77,9 @@ function PublicEventsContent() {
   const [spaceCategory, setSpaceCategory] = useState<EventSpaceCategory>('ban_booth');
   // Mặc định hiển thị lịch theo tháng, có nút chuyển nhanh sang tuần ngay bên ngoài
   const [periodMode, setPeriodMode] = useState<MatrixPeriodMode>('month');
-  const [anchorDate, setAnchorDate] = useState<string>(todayIso);
+  const [anchorOverride, setAnchorOverride] = useState<string | null>(null);
+  const anchorDate = anchorOverride || todayIso;
+  const setAnchorDate = setAnchorOverride;
   const [onlyBookedDays, setOnlyBookedDays] = useState(false);
   const [viewType, setViewType] = useState<ViewType>('matrix');
   const [searchText, setSearchText] = useState('');
@@ -335,6 +337,7 @@ function PublicEventsContent() {
   }, [publicApprovedSlots, searchText]);
 
   const upcomingList = useMemo(() => {
+    if (!todayIso) return [];
     const q = searchText.trim();
     const minDate = addDaysIso(todayIso, -7);
     return publicApprovedSlots
@@ -354,12 +357,12 @@ function PublicEventsContent() {
   }, [publicApprovedSlots, spaceCategory, viewType, searchText, todayIso]);
 
   const earliestStandardDate = useMemo(
-    () => getEarliestStandardDateIso(todayIso, 10),
+    () => (todayIso ? getEarliestStandardDateIso(todayIso, 10) : ''),
     [todayIso]
   );
 
   const periodLabel = useMemo(
-    () => formatMatrixPeriodLabel(anchorDate, periodMode),
+    () => (anchorDate ? formatMatrixPeriodLabel(anchorDate, periodMode) : 'Đang tải lịch...'),
     [anchorDate, periodMode]
   );
 
@@ -578,9 +581,10 @@ function PublicEventsContent() {
                     <button
                       type="button"
                       className="ev-ws-step-btn"
-                      onClick={() =>
-                        setAnchorDate(stepMatrixAnchorDate(anchorDate, periodMode, -1))
-                      }
+                      onClick={() => {
+                        if (!anchorDate) return;
+                        setAnchorDate(stepMatrixAnchorDate(anchorDate, periodMode, -1));
+                      }}
                       aria-label="Kỳ trước"
                       title="Kỳ trước"
                     >
@@ -590,9 +594,10 @@ function PublicEventsContent() {
                     <button
                       type="button"
                       className="ev-ws-step-btn"
-                      onClick={() =>
-                        setAnchorDate(stepMatrixAnchorDate(anchorDate, periodMode, 1))
-                      }
+                      onClick={() => {
+                        if (!anchorDate) return;
+                        setAnchorDate(stepMatrixAnchorDate(anchorDate, periodMode, 1));
+                      }}
                       aria-label="Kỳ sau"
                       title="Kỳ sau"
                     >
@@ -872,7 +877,7 @@ function PublicEventsContent() {
                   <ul className="ev-rule-list">
                     <li>
                       <strong>Bước 1 — Kiểm tra lịch trống:</strong> Tra cứu vị trí trống theo ngày trên Cổng Sự kiện trước khi gửi phiếu (khuyến nghị gửi sớm trước ngày tổ chức, lịch chuẩn từ{' '}
-                      <strong>{formatDisplayDate(earliestStandardDate)}</strong>).
+                      <strong>{earliestStandardDate ? formatDisplayDate(earliestStandardDate) : '...'}</strong>).
                     </li>
                     <li>
                       <strong>Bước 2 — Chuẩn bị hồ sơ bản scan theo loại hình:</strong>
@@ -889,7 +894,7 @@ function PublicEventsContent() {
                       </div>
                     </li>
                     <li>
-                      <strong>Bước 3 — Gửi bản scan &amp; Theo dõi duyệt:</strong> Toàn bộ hồ sơ nộp dưới dạng <strong>bản scan</strong> qua <strong>Link Google Drive công khai</strong> (dán ngay trên phiếu đăng ký) hoặc gửi qua <strong>Email dhcn@iuh.edu.vn</strong>. Hệ thống khóa giữ chỗ theo từng vị trí/khung giờ và cho phép tra cứu tiến độ bằng SĐT đã đăng ký.
+                      <strong>Bước 3 — Gửi bản scan &amp; Theo dõi duyệt:</strong> Toàn bộ hồ sơ nộp dưới dạng <strong>bản scan</strong> qua <strong>Link Google Drive công khai</strong> (dán ngay trên phiếu đăng ký). Hệ thống khóa giữ chỗ theo từng vị trí/khung giờ và cho phép tra cứu tiến độ bằng SĐT đã đăng ký.
                     </li>
                     <li>
                       <strong>Nguyên tắc tuân thủ:</strong> Không bán vé trái phép, không chuyển nhượng bên thứ ba, đảm bảo an toàn trong thời gian thực hiện và hoàn trả nguyên trạng mặt bằng sau sự kiện.

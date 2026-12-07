@@ -28,7 +28,7 @@ export const STAFF_USERS_COLLECTION = 'icc_staff_users';
 export const STAFF_DOMAIN = '@iuh.edu.vn';
 export const LOCAL_FALLBACK_STAFF_KEY = 'icc_sa_staff_local_fallback_v1';
 
-export type StaffRole = 'staff' | 'lead' | 'union_lead';
+export type StaffRole = 'staff' | 'lead' | 'manager' | 'union_lead';
 export type StaffStatus = 'active' | 'disabled';
 export type StaffModuleScope =
   | 'business'
@@ -41,6 +41,7 @@ export type StaffModuleScope =
 export const STAFF_ROLE_LABELS: Record<StaffRole, string> = {
   staff: 'Chuyên viên ICC',
   lead: 'Điều phối / Trưởng nhóm',
+  manager: 'Nhà quản lý',
   union_lead: 'Tổ trưởng Công đoàn',
 };
 

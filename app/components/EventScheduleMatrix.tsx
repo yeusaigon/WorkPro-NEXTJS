@@ -12,9 +12,9 @@ import {
   formatDisplayDate,
   formatWeekdayVi,
   getMondayIso,
-  getTodayIso,
   isPubliclyVisibleSlot,
 } from '@/lib/event-booking-constants';
+import { useClientTodayIso } from '@/app/hooks/useClientTodayIso';
 import { matchesEventQuery } from '@/lib/event-booking-service';
 import type {
   EventPublicSlotRecord,
@@ -102,7 +102,7 @@ export default function EventScheduleMatrix({
   scrollToTodaySignal = 0,
   isAdmin = false,
 }: EventScheduleMatrixProps) {
-  const todayIso = getTodayIso();
+  const todayIso = useClientTodayIso();
   const tableWrapRef = useRef<HTMLDivElement>(null);
   const todayRowRef = useRef<HTMLTableRowElement>(null);
   const lastSignalRef = useRef(0);
@@ -122,6 +122,9 @@ export default function EventScheduleMatrix({
   );
 
   const { allDates, periodLabel } = useMemo(() => {
+    if (!anchorDate) {
+      return { allDates: [] as string[], periodLabel: 'Đang tải lịch...' };
+    }
     if (periodMode === 'month') {
       const bounds = getMonthBounds(anchorDate);
       return {
@@ -137,6 +140,11 @@ export default function EventScheduleMatrix({
     };
   }, [periodMode, anchorDate]);
 
+  const colIdSet = useMemo(
+    () => new Set(flatColumns.map((c) => c.id)),
+    [flatColumns]
+  );
+
   // Lập chỉ mục theo (date__locationId)
   const cellMap = useMemo(() => {
     const map = new Map<string, EventPublicSlotRecord[]>();
@@ -144,7 +152,12 @@ export default function EventScheduleMatrix({
 
     for (const rec of records) {
       if (rec.status === 'rejected' || rec.status === 'cancelled') continue;
-      if (!rec.isHolidayBlock && rec.spaceCategory !== spaceCategory) continue;
+      if (
+        !rec.isHolidayBlock &&
+        !rec.locationIds?.some((id) => colIdSet.has(id))
+      ) {
+        continue;
+      }
 
       if (statusFilter === 'approved' && (rec.isHolidayBlock || rec.status !== 'approved')) {
         continue;
@@ -190,6 +203,7 @@ export default function EventScheduleMatrix({
           continue;
         }
         for (const locId of rec.locationIds) {
+          if (!colIdSet.has(locId)) continue;
           const key = `${s.date}__${locId}`;
           const arr = map.get(key) || [];
           if (!arr.some((x) => x.id === rec.id)) arr.push(rec);
@@ -198,7 +212,7 @@ export default function EventScheduleMatrix({
       }
     }
     return map;
-  }, [records, allDates, spaceCategory, flatColumns, searchQuery, statusFilter, isAdmin]);
+  }, [records, allDates, colIdSet, flatColumns, searchQuery, statusFilter, isAdmin]);
 
   const displayedDates = useMemo(() => {
     if (!onlyBookedDays) return allDates;
@@ -208,6 +222,7 @@ export default function EventScheduleMatrix({
   }, [allDates, onlyBookedDays, flatColumns, cellMap]);
 
   const handleStep = (dir: -1 | 1) => {
+    if (!anchorDate) return;
     onAnchorDateChange(stepMatrixAnchorDate(anchorDate, periodMode, dir));
   };
 

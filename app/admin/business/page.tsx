@@ -1973,7 +1973,9 @@ function BusinessAdminContent() {
                     <div><strong>Địa điểm:</strong> {selected.locationIds.map(getLocationName).join(', ')}</div>
                     <div><strong>Hình thức:</strong> {SETUP_FORMAT_LABELS[selected.setupFormat]} ({selected.areaSize})</div>
                     <div><strong>Liên hệ:</strong> {selected.contactName || 'Chưa cập nhật'} | SĐT: {selected.contactPhone || '-'} | Email: {selected.contactEmail || '-'}</div>
-                    <div><strong>Giám sát đối tác:</strong> {selected.supervisorName || '-'} — CCCD: {selected.supervisorCccd || 'Chưa cập nhật'}</div>
+                    {((selected.supervisorName && selected.supervisorName.trim() !== (selected.contactName || '').trim()) || Boolean(selected.supervisorCccd)) && (
+                      <div><strong>Giám sát đối tác:</strong> {selected.supervisorName || '-'}{selected.supervisorCccd ? ` — CCCD: ${selected.supervisorCccd}` : ''}</div>
+                    )}
                     <div><strong>Nội dung chương trình:</strong> {selected.programContent}</div>
                     <div>
                       <strong>Hồ sơ bản scan:</strong>{' '}

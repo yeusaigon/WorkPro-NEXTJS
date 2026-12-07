@@ -20,7 +20,8 @@ import {
   subscribeSitePortalConfig,
   type SitePortalConfig,
 } from '@/lib/site-config-service';
-import { formatDisplayDate, getTodayIso } from '@/lib/event-booking-constants';
+import { formatDisplayDate } from '@/lib/event-booking-constants';
+import { useClientTodayIso } from '@/app/hooks/useClientTodayIso';
 
 type LedTab = 'specs' | 'schedule';
 
@@ -82,7 +83,7 @@ function LedPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const initialTabParam = searchParams.get('tab');
-  const todayIso = getTodayIso();
+  const todayIso = useClientTodayIso();
 
   const [activeTab, setActiveTab] = useState<LedTab>(resolveLedTab(initialTabParam));
   const [portalConfig, setPortalConfig] = useState<SitePortalConfig>(DEFAULT_SITE_PORTAL_CONFIG);
@@ -130,9 +131,11 @@ function LedPageContent() {
 
   const upcomingSlots = useMemo(
     () =>
-      slots.filter(
-        (s) => s.date >= todayIso && s.status !== 'rejected' && s.status !== 'cancelled'
-      ),
+      !todayIso
+        ? []
+        : slots.filter(
+            (s) => s.date >= todayIso && s.status !== 'rejected' && s.status !== 'cancelled'
+          ),
     [slots, todayIso]
   );
 
@@ -533,7 +536,7 @@ function LedPageContent() {
                     <div className="led-workflow-item">
                       <span className="led-step-badge">2. Gửi Đăng ký</span>
                       <p>
-                        Chọn khung giờ trống trên Lịch Phát LED, bấm Đăng ký và dán link Google
+                        Chọn ngày trống trên Lịch Phát LED, bấm Đăng ký và dán link Google
                         Drive chứa file.
                       </p>
                     </div>
@@ -555,8 +558,8 @@ function LedPageContent() {
                   <div className="ev-assist-main-copy">
                     <span className="ev-assist-dot" aria-hidden="true" />
                     <span>
-                      Danh sách các khung giờ <strong>Màn hình LED Nhà H</strong> đã đăng ký từ hôm
-                      nay (tự động khóa trùng lịch theo khung giờ).
+                      Danh sách lịch trình chiếu <strong>Màn hình LED Nhà H</strong> đã đăng ký từ hôm
+                      nay (tự động khóa trùng lịch theo ngày).
                     </span>
                   </div>
                   <div className="ev-assist-legend">
@@ -595,7 +598,7 @@ function LedPageContent() {
                       thống) nào được đặt từ hôm nay.
                     </p>
                     <Link href="/led-nha-h/dang-ky/" className="ev-btn ev-btn-primary">
-                      Đăng ký khung giờ đầu tiên
+                      Đăng ký lịch trình chiếu đầu tiên
                     </Link>
                   </div>
                 ) : (
@@ -604,7 +607,6 @@ function LedPageContent() {
                       <thead>
                         <tr>
                           <th>Ngày phát</th>
-                          <th>Khung giờ</th>
                           <th>Khoa / Đơn vị</th>
                           <th>Nội dung / Chương trình</th>
                           <th>Trạng thái</th>
@@ -624,15 +626,6 @@ function LedPageContent() {
                                 }}
                               >
                                 {formatDisplayDate(slot.date)}
-                              </td>
-                              <td
-                                data-label="Khung giờ"
-                                style={{
-                                  whiteSpace: 'nowrap',
-                                  fontVariantNumeric: 'tabular-nums',
-                                }}
-                              >
-                                {slot.timeStart} – {slot.timeEnd}
                               </td>
                               <td data-label="Khoa / Đơn vị">
                                 <strong>{slot.unitName}</strong>
