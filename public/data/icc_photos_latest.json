@@ -1,6 +1,58 @@
 {
-  "totalCount": 906,
+  "totalCount": 913,
   "items": [
+    {
+      "id": 5924,
+      "title": "Đón đoàn đánh giá AUN-QA tại Sân bay",
+      "raw_title": "[07-12-2026] Đón đoàn đánh giá AUN-QA tại Sân bay",
+      "date": "2026-12-07",
+      "display_date": "07/12/2026",
+      "category": "Đoàn - Hội & Sinh viên",
+      "photo_link": "https://photos.app.goo.gl/njojjJ2wijBP7v3G7",
+      "web_link": "https://icc.iuh.edu.vn/web/07-12-2026-don-doan-danh-gia-aun-qa-tai-san-bay/",
+      "thumbnail": "https://icc.iuh.edu.vn/web/wp-content/uploads/2026/12/IMG_9960.jpg",
+      "photo_count": 24,
+      "cover_image": "https://lh3.googleusercontent.com/pw/AP1GczPNfFuTbR4YhF4apsQuNDWcf8mbbA-ur0RFnCxwvzNqaOVfqGVjPaFomuKDrR4bveTPLFbqW66-Rksiypjto1iuXvMu8xo-cyt0n3nmj-7QDWU2SkPA"
+    },
+    {
+      "id": 5918,
+      "title": "Ban Giám hiệu đi kiểm tra các phòng phỏng vấn",
+      "raw_title": "[07-12-2026] Ban Giám hiệu đi kiểm tra các phòng phỏng vấn",
+      "date": "2026-12-07",
+      "display_date": "07/12/2026",
+      "category": "Sự kiện & Hoạt động chung",
+      "photo_link": "https://photos.app.goo.gl/X59G19zp2kpHfuGaA",
+      "web_link": "https://icc.iuh.edu.vn/web/07-12-2026-ban-giam-hieu-di-kiem-tra-cac-phong-phong-van/",
+      "thumbnail": "https://icc.iuh.edu.vn/web/wp-content/uploads/2026/12/ICC_0078.jpg",
+      "photo_count": 88,
+      "cover_image": "https://lh3.googleusercontent.com/pw/AP1GczP4we9kPrB5v2usqHnWmYTAjxlLWIiEKNzvBTgxQ4LvykVaZ650BzB5X96VDAuj2A-N29TfWVdAbK4ZGX4exVE7JY8rPi4Mpe47DEhhpdQnHg0U71TS"
+    },
+    {
+      "id": 5915,
+      "title": "Lễ ký kết thảo thuận hợp tác và trao học bổng của Công ty TNHH MTV đường sắt đô thị số 1 TP.HCM",
+      "raw_title": "[04-12-2026] Lễ ký kết thảo thuận hợp tác và trao học bổng của Công ty TNHH MTV đường sắt đô thị số 1 TP.HCM",
+      "date": "2026-12-04",
+      "display_date": "04/12/2026",
+      "category": "Sự kiện & Hoạt động chung",
+      "photo_link": "https://photos.app.goo.gl/ThpSopBYmFZKQLyj8",
+      "web_link": "https://icc.iuh.edu.vn/web/04-12-2026-le-ky-ket-thao-thuan-hop-tac-va-trao-hoc-bong-cua-cong-ty-tnhh-mtv-duong-sat-do-thi-so-1-tp-hcm/",
+      "thumbnail": "https://icc.iuh.edu.vn/web/wp-content/uploads/2026/12/ICC_9783.jpg",
+      "photo_count": 45,
+      "cover_image": "https://lh3.googleusercontent.com/pw/AP1GczNJ1XNohsHblpLtcOx68KJe2dvGqOhK6HGrnPaWjMOv4EMo5vcOx2llG67dIWtSRsotm3o6D8q3COoF_T1dP0yzJ9drQIPcYf-k9DZUp92UVEZb2C22"
+    },
+    {
+      "id": 5909,
+      "title": "Tuyên truyền phòng, chống ma túy trong sinh viên và Lễ ký kết xây dựng Ký túc xá không ma túy",
+      "raw_title": "[04-12-2026] Tuyên truyền phòng, chống ma túy trong sinh viên và Lễ ký kết xây dựng Ký túc xá không ma túy",
+      "date": "2026-12-04",
+      "display_date": "04/12/2026",
+      "category": "Đoàn - Hội & Sinh viên",
+      "photo_link": "https://photos.app.goo.gl/nDJmwDixCFXBzK299",
+      "web_link": "https://icc.iuh.edu.vn/web/04-12-2026-tuyen-truyen-phong-chong-ma-tuy-trong-sinh-vien-va-le-ky-ket-xay-dung-ky-tuc-xa-khong-ma-tuy/",
+      "thumbnail": "https://icc.iuh.edu.vn/web/wp-content/uploads/2026/12/ICC_3303-1.jpg",
+      "photo_count": 67,
+      "cover_image": "https://lh3.googleusercontent.com/pw/AP1GczMNO-L9SbKpF-zZubvfkGhyaMYzQsWav3tK7XCTVrBZmDCYBoJRlh35ttK8zX4vOBfRz088pgJhe_cCfmGbWVuylsDz7rNOKuYsXD8LtIEt35PSse3y"
+    },
     {
       "id": 5906,
       "title": "Thử nghiệm xe PIUS về tính năng thông minh tự phanh của xe (dự án PIUS) với các chuyên gia Nhật Bản",
@@ -143,58 +195,6 @@
       "thumbnail": "https://icc.iuh.edu.vn/web/wp-content/uploads/2026/11/416A7726.jpg",
       "photo_count": 899,
       "cover_image": "https://lh3.googleusercontent.com/pw/AP1GczMBL-YJ2rQq92FV8z3l8YSQa85tR406AaXg8QH075cB_YZU0YzBoCGrK4Xnwvnuc5yDHX0nxsdFtLW97ogQUY2nIRgIh6tWQjxNYH3gaDA6zs4vj2R1"
-    },
-    {
-      "id": 5867,
-      "title": "Lễ Bế giảng và Trao bằng Tốt nghiệp IUH năm 2026 Khoa Công nghệ Điện",
-      "raw_title": "[28-11-2026] Lễ Bế giảng và Trao bằng Tốt nghiệp IUH năm 2026 Khoa Công nghệ Điện",
-      "date": "2026-11-28",
-      "display_date": "28/11/2026",
-      "category": "Lễ Khai giảng & Tốt nghiệp",
-      "photo_link": "https://photos.app.goo.gl/hauTQrYSVunpCvcb6",
-      "web_link": "https://icc.iuh.edu.vn/web/28-11-2026-le-be-giang-va-trao-bang-tot-nghiep-iuh-nam-2026-khoa-cong-nghe-dien/",
-      "thumbnail": "https://icc.iuh.edu.vn/web/wp-content/uploads/2026/11/IMG_8174.jpg",
-      "photo_count": 854,
-      "cover_image": "https://lh3.googleusercontent.com/pw/AP1GczM_PdUDh4XizDOPOk2J2zYNN7MlWIT0Z9foczQfLUiafgryBN1KO1hG-Ne8psIkWpUAq4ybWOI2tST2sU8viJ7tqAnmMgDjsQJI-TKnvne3e_pFuTEw"
-    },
-    {
-      "id": 5863,
-      "title": "Lễ Bế giảng và Trao bằng Tốt nghiệp IUH năm 2026 Viện Tài chính Kế toán",
-      "raw_title": "[27-11-2026] Lễ Bế giảng và Trao bằng Tốt nghiệp IUH năm 2026 Viện Tài chính Kế toán",
-      "date": "2026-11-27",
-      "display_date": "27/11/2026",
-      "category": "Lễ Khai giảng & Tốt nghiệp",
-      "photo_link": "https://photos.app.goo.gl/gRLn8NLKwVZ3KmAT8",
-      "web_link": "https://icc.iuh.edu.vn/web/27-11-2026-le-be-giang-va-trao-bang-tot-nghiep-iuh-nam-2026-vien-tai-chinh-ke-toan-buoi-sang/",
-      "thumbnail": "https://icc.iuh.edu.vn/web/wp-content/uploads/2026/11/1A8A8036.jpg",
-      "photo_count": 1088,
-      "cover_image": "https://lh3.googleusercontent.com/pw/AP1GczOKFLMyI0S_ZQXfFf98QDJZZdGV1q9NVVGIBhzLTTDcyQPZrMQnOcqlQ3nUoQMRKoElvsrYSO9gujw4GWILlLVJg6sWLI3UexjnhhOSKB-gdqY8tr7E"
-    },
-    {
-      "id": 5860,
-      "title": "Lễ Bế giảng và Trao bằng Tốt nghiệp IUH năm 2026 Viện Sinh học – Thực phẩm",
-      "raw_title": "[26-11-2026] Lễ Bế giảng và Trao bằng Tốt nghiệp IUH năm 2026 Viện Sinh học – Thực phẩm",
-      "date": "2026-11-26",
-      "display_date": "26/11/2026",
-      "category": "Lễ Khai giảng & Tốt nghiệp",
-      "photo_link": "https://photos.app.goo.gl/ysUgaUVRYJFEZwGW9",
-      "web_link": "https://icc.iuh.edu.vn/web/26-11-2026-le-be-giang-va-trao-bang-tot-nghiep-iuh-nam-2026-vien-sinh-hoc-thuc-pham/",
-      "thumbnail": "https://icc.iuh.edu.vn/web/wp-content/uploads/2026/11/IMG_5837.jpg",
-      "photo_count": 880,
-      "cover_image": "https://lh3.googleusercontent.com/pw/AP1GczNYwga2rfd9-kH_NpmPcecIcdlAlu0xuxR2Oum0RUOVlKmP5BMPXyvAAphbG8cKY1ICamJtktWkyjVxRw-CJSmFrTeL2U1T1zHpx-pkyyRxsNG2cmvG"
-    },
-    {
-      "id": 5857,
-      "title": "[26-11-2026] Lễ Bế giảng và Trao bằng Tốt nghiệp IUH năm 2026 Viện Khoa học Công nghệ và Quản lý Môi trường và Khoa Khoa học Sức khoẻ",
-      "raw_title": "[26-11-2026] [26-11-2026] Lễ Bế giảng và Trao bằng Tốt nghiệp IUH năm 2026 Viện Khoa học Công nghệ và Quản lý Môi trường và Khoa Khoa học Sức khoẻ",
-      "date": "2026-11-26",
-      "display_date": "26/11/2026",
-      "category": "Lễ Khai giảng & Tốt nghiệp",
-      "photo_link": "https://photos.app.goo.gl/qnuVVyy1PWH86JcBA",
-      "web_link": "https://icc.iuh.edu.vn/web/26-11-2026-26-11-2026-le-be-giang-va-trao-bang-tot-nghiep-iuh-nam-2026-vien-khoa-hoc-cong-nghe-va-quan-ly-moi-truong-va-khoa-khoa-hoc-suc-khoe/",
-      "thumbnail": "https://icc.iuh.edu.vn/web/wp-content/uploads/2026/11/IMG_4880.jpg",
-      "photo_count": 720,
-      "cover_image": "https://lh3.googleusercontent.com/pw/AP1GczNpUywlEOeLAo9eSspuAkHJl6RLdTk08UMCR5eZh11EnGyZ4hIoeXm2UnHpjV0_UkZ3Kg8FjE4K5wpWwXNnX08XKa4bFrLlJZZotjiKvc4VbmcgZkfM"
     }
   ]
 }
