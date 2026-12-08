@@ -488,7 +488,7 @@ export interface CreatePublicRegistrationInput {
   companyAddress: string;
   taxCode?: string;
   eventTitle: string;
-  organizerType: 'business' | 'internal_unit' | 'school_event';
+  organizerType: 'business' | 'internal_unit' | 'individual_lecturer' | 'school_event';
   spaceCategory: 'ban_booth' | 'backdrop';
   setupFormat: 'ban_12x20' | 'booth_3x3' | 'booth_lon' | 'backdrop' | 'ket_hop';
   locationIds: string[];

@@ -7,7 +7,11 @@ export type EventSetupFormat =
   | 'backdrop'
   | 'ket_hop';
 
-export type EventOrganizerType = 'business' | 'internal_unit' | 'school_event';
+export type EventOrganizerType =
+  | 'business'
+  | 'internal_unit'
+  | 'individual_lecturer'
+  | 'school_event';
 
 export type EventBookingStatus =
   | 'pending'

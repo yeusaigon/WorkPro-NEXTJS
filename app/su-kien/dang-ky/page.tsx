@@ -392,14 +392,21 @@ function RegistrationFormContent() {
     [portalConfig.eventPortal.disabledLocationIds]
   );
 
+  const isLecturerOrganizer = organizerType === 'individual_lecturer';
   const isInternalOrganizer =
-    organizerType === 'internal_unit' || organizerType === 'school_event';
+    organizerType === 'internal_unit' ||
+    organizerType === 'school_event' ||
+    organizerType === 'individual_lecturer';
 
   const handleOrganizerTypeChange = (nextType: EventOrganizerType) => {
     const wasInternal =
-      organizerType === 'internal_unit' || organizerType === 'school_event';
+      organizerType === 'internal_unit' ||
+      organizerType === 'school_event' ||
+      organizerType === 'individual_lecturer';
     const nextIsInternal =
-      nextType === 'internal_unit' || nextType === 'school_event';
+      nextType === 'internal_unit' ||
+      nextType === 'school_event' ||
+      nextType === 'individual_lecturer';
 
     setOrganizerType(nextType);
 
@@ -561,8 +568,12 @@ function RegistrationFormContent() {
 
       const sanitizedDrive = sanitizePublicHttpUrl(scanDriveUrl);
 
+      const formattedOrganizerName = isLecturerOrganizer
+        ? `GV. ${contactName.trim()} (${companyName.trim()})`
+        : companyName.trim();
+
       const res = await createEventRegistration({
-        companyName: companyName.trim(),
+        companyName: formattedOrganizerName,
         companyAddress: companyAddress.trim(),
         taxCode: '',
         eventTitle: eventTitle.trim(),
@@ -807,26 +818,31 @@ function RegistrationFormContent() {
               {/* PHẦN 1 */}
               <RevealSection delayMs={20}>
               <section className="ev-section-card">
-                <h2 className="ev-section-title">1. Thông tin Đơn vị / Doanh nghiệp đề nghị</h2>
+                <h2 className="ev-section-title">1. Thông tin Đơn vị / Cá nhân đề nghị</h2>
                 <div className="ev-grid-2">
                   <div className="ev-field">
                     <label htmlFor="ev-organizer-type" className="ev-label">
-                      Phân loại đơn vị <span className="ev-req">*</span>
+                      Phân loại đối tượng đăng ký <span className="ev-req">*</span>
                     </label>
                     <select
                       id="ev-organizer-type"
                       className="ev-select"
-                      value={isInternalOrganizer ? 'internal_unit' : 'business'}
+                      value={
+                        organizerType === 'school_event' ? 'internal_unit' : organizerType
+                      }
                       onChange={(e) => handleOrganizerTypeChange(e.target.value as EventOrganizerType)}
                     >
                       <option value="business">Doanh nghiệp / Đối tác bên ngoài</option>
                       <option value="internal_unit">Khoa / Viện / Phòng / Trung tâm IUH</option>
+                      <option value="individual_lecturer">Cá nhân là Giảng viên / Viên chức IUH</option>
                     </select>
                   </div>
 
                   <div className="ev-field">
                     <label htmlFor="ev-company-name" className="ev-label">
-                      {isInternalOrganizer
+                      {isLecturerOrganizer
+                        ? 'Đơn vị công tác (Khoa / Viện / Phòng)'
+                        : isInternalOrganizer
                         ? 'Khoa / Viện / Trung tâm IUH'
                         : 'Tên Công ty / Đối tác thực hiện'}{' '}
                       <span className="ev-req">*</span>
@@ -837,7 +853,11 @@ function RegistrationFormContent() {
                         id="ev-company-name"
                         value={companyName}
                         placeholder="-- Chọn Khoa / Viện / Trung tâm IUH --"
-                        customPlaceholder="Nhập tên đơn vị phối hợp khác..."
+                        customPlaceholder={
+                          isLecturerOrganizer
+                            ? 'Nhập tên Bộ môn / Đơn vị công tác...'
+                            : 'Nhập tên đơn vị phối hợp khác...'
+                        }
                         onChangeUnit={(name) => setCompanyName(name)}
                         required
                       />
@@ -874,12 +894,18 @@ function RegistrationFormContent() {
                   </div>
                   <div className="ev-field">
                     <label className="ev-label">
-                      Họ tên người liên hệ / Đại diện <span className="ev-req">*</span>
+                      {isLecturerOrganizer
+                        ? 'Họ tên Giảng viên / Viên chức'
+                        : 'Họ tên người liên hệ / Đại diện'}{' '}
+                      <span className="ev-req">*</span>
                     </label>
                     <input
                       type="text"
                       className="ev-input"
                       required
+                      placeholder={
+                        isLecturerOrganizer ? 'VD: ThS. Nguyễn Văn A' : undefined
+                      }
                       value={contactName}
                       onChange={(e) => setContactName(e.target.value)}
                     />
@@ -908,7 +934,9 @@ function RegistrationFormContent() {
                       type="email"
                       className="ev-input"
                       required
-                      placeholder="VD: sukien@congty.vn"
+                      placeholder={
+                        isInternalOrganizer ? 'VD: hovaten@iuh.edu.vn' : 'VD: sukien@congty.vn'
+                      }
                       value={contactEmail}
                       onChange={(e) => setContactEmail(e.target.value)}
                     />
@@ -1352,7 +1380,12 @@ function RegistrationFormContent() {
               </button>
             </div>
             <div className="ev-modal-body">
-              <p><strong>Đơn vị đề nghị:</strong> {companyName}</p>
+              <p>
+                <strong>{isLecturerOrganizer ? 'Giảng viên / Đơn vị:' : 'Đơn vị đề nghị:'}</strong>{' '}
+                {isLecturerOrganizer
+                  ? `GV. ${contactName.trim()} (${companyName.trim()})`
+                  : companyName}
+              </p>
               <p><strong>Tên sự kiện:</strong> {eventTitle}</p>
               <p><strong>Hình thức:</strong> {SETUP_FORMAT_LABELS[setupFormat]}</p>
               <p><strong>Liên hệ:</strong> {contactName} — {contactPhone}{contactEmail.trim() ? ` (${contactEmail.trim()})` : ''}</p>
