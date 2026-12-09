@@ -114,13 +114,13 @@ export const DEFAULT_SITE_PORTAL_CONFIG: SitePortalConfig = {
   home: {
     heroTitle: 'Trạm Truyền thông ICC',
     heroDesc:
-      'Tra cứu lịch mặt bằng sự kiện, khai thác Màn hình LED và cập nhật phóng sự ảnh hoạt động tại IUH.',
+      'Đặt lịch 22 vị trí mặt bằng sự kiện, đăng ký phát sóng Màn hình LED Nhà H và tra cứu lịch công tác tại IUH.',
     heroBgUrl: '/brand/iuh-campus-pano.webp',
     heroPrimaryBtnLabel: 'Đăng ký sự kiện',
     heroPrimaryBtnHref: '/su-kien/dang-ky/',
     heroSecondaryBtnLabel: 'Đăng ký Màn hình LED',
     heroSecondaryBtnHref: '/led-nha-h/dang-ky/',
-    showPhotosSection: true,
+    showPhotosSection: false,
     showTodaySection: true,
     showSpacesSection: true,
     homePhotoSlideCount: 5,

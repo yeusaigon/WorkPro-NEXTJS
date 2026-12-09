@@ -70,9 +70,9 @@ const ROUTE_GUIDES: Array<{ match: (path: string) => boolean; guide: RouteGuideS
       scopeLabel: 'Cổng công khai ICC',
       title: 'Hướng dẫn sử dụng Trang chủ Trạm Truyền thông ICC',
       steps: [
-        'Thanh trên cùng hiển thị tin tức mới nhất từ Trường Đại học Công nghiệp TP.HCM (bấm để đọc chi tiết).',
-        'Khu vực Khai thác hình ảnh cho phép chuyển nhanh 5 hoạt động nổi bật, mở Album Google Photos hoặc sao chép liên kết ảnh.',
-        'Bên dưới hiển thị công khai Sự kiện hôm nay và Lịch mặt bằng sắp diễn ra để tra cứu nhanh.',
+        'Bấm nút Đăng ký sự kiện hoặc Đăng ký Màn hình LED ngay tại Banner chính để gửi hồ sơ trực tuyến.',
+        'Mục Sự kiện hôm nay hiển thị lịch công tác và sự kiện diễn ra trong ngày (đồng bộ theo tuần).',
+        'Mục Lịch mặt bằng hiển thị các lịch giữ chỗ sắp tới và liên kết tra cứu chi tiết toàn bộ 22 vị trí.',
       ],
       tip: 'Cán bộ ICC bấm mục Nghiệp vụ ICC trên menu để đăng nhập cổng làm việc nội bộ.',
     },

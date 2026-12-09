@@ -493,90 +493,27 @@ export default function SystemAdminConfigPage() {
                     </div>
                   </div>
                   <div className="sa-field">
-                    <label className="sa-label">Số album slide / tốc độ slide (ms)</label>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
-                      <input
-                        type="number"
-                        min={1}
-                        max={10}
-                        className="sa-input"
-                        value={portalConfig.home.homePhotoSlideCount}
-                        onChange={(e) =>
-                          setPortalConfig((p) => ({
-                            ...p,
-                            home: {
-                              ...p.home,
-                              homePhotoSlideCount: Number(e.target.value) || 5,
-                            },
-                          }))
-                        }
-                      />
-                      <input
-                        type="number"
-                        min={2000}
-                        step={500}
-                        className="sa-input"
-                        value={portalConfig.home.homePhotoSlideMs}
-                        onChange={(e) =>
-                          setPortalConfig((p) => ({
-                            ...p,
-                            home: {
-                              ...p.home,
-                              homePhotoSlideMs: Number(e.target.value) || 5000,
-                            },
-                          }))
-                        }
-                      />
-                    </div>
-                  </div>
-                  <div className="sa-field">
-                    <label className="sa-label">Số lịch mặt bằng hiển thị &amp; Link Kho ảnh</label>
-                    <div style={{ display: 'grid', gridTemplateColumns: '90px 1fr', gap: 6 }}>
-                      <input
-                        type="number"
-                        min={1}
-                        max={20}
-                        className="sa-input"
-                        value={portalConfig.home.homeUpcomingSpacesLimit}
-                        onChange={(e) =>
-                          setPortalConfig((p) => ({
-                            ...p,
-                            home: {
-                              ...p.home,
-                              homeUpcomingSpacesLimit: Number(e.target.value) || 5,
-                            },
-                          }))
-                        }
-                      />
-                      <input
-                        type="url"
-                        className="sa-input sa-mono"
-                        value={portalConfig.home.photoArchiveUrl}
-                        onChange={(e) =>
-                          setPortalConfig((p) => ({
-                            ...p,
-                            home: { ...p.home, photoArchiveUrl: e.target.value },
-                          }))
-                        }
-                      />
-                    </div>
+                    <label className="sa-label">Số lịch mặt bằng hiển thị tối đa</label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={20}
+                      className="sa-input"
+                      value={portalConfig.home.homeUpcomingSpacesLimit}
+                      onChange={(e) =>
+                        setPortalConfig((p) => ({
+                          ...p,
+                          home: {
+                            ...p.home,
+                            homeUpcomingSpacesLimit: Number(e.target.value) || 5,
+                          },
+                        }))
+                      }
+                    />
                   </div>
 
                   <div className="sa-field is-full">
                     <div className="sa-chip-grid">
-                      <label className={`sa-chip-check${portalConfig.home.showPhotosSection ? ' is-active' : ''}`}>
-                        <input
-                          type="checkbox"
-                          checked={portalConfig.home.showPhotosSection}
-                          onChange={(e) =>
-                            setPortalConfig((p) => ({
-                              ...p,
-                              home: { ...p.home, showPhotosSection: e.target.checked },
-                            }))
-                          }
-                        />
-                        <span>Hiển thị khối Khai thác hình ảnh</span>
-                      </label>
                       <label className={`sa-chip-check${portalConfig.home.showTodaySection ? ' is-active' : ''}`}>
                         <input
                           type="checkbox"
