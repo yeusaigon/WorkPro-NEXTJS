@@ -351,60 +351,8 @@ export default function SystemAdminConfigPage() {
                     />
                   </div>
 
-                  <div className="sa-field">
-                    <label className="sa-label">Số tin mới IUH tối đa (Flash News)</label>
-                    <input
-                      type="number"
-                      min={1}
-                      max={12}
-                      className="sa-input"
-                      value={portalConfig.general.flashNewsLimit}
-                      onChange={(e) =>
-                        setPortalConfig((p) => ({
-                          ...p,
-                          general: {
-                            ...p.general,
-                            flashNewsLimit: Number(e.target.value) || 6,
-                          },
-                        }))
-                      }
-                    />
-                  </div>
-                  <div className="sa-field">
-                    <label className="sa-label">Chu kỳ chuyển tin trên TopBar (ms)</label>
-                    <input
-                      type="number"
-                      min={2000}
-                      step={500}
-                      className="sa-input"
-                      value={portalConfig.general.flashNewsRotateMs}
-                      onChange={(e) =>
-                        setPortalConfig((p) => ({
-                          ...p,
-                          general: {
-                            ...p.general,
-                            flashNewsRotateMs: Number(e.target.value) || 6500,
-                          },
-                        }))
-                      }
-                    />
-                  </div>
-
                   <div className="sa-field is-full">
                     <div className="sa-chip-grid">
-                      <label className={`sa-chip-check${portalConfig.general.flashNewsEnabled ? ' is-active' : ''}`}>
-                        <input
-                          type="checkbox"
-                          checked={portalConfig.general.flashNewsEnabled}
-                          onChange={(e) =>
-                            setPortalConfig((p) => ({
-                              ...p,
-                              general: { ...p.general, flashNewsEnabled: e.target.checked },
-                            }))
-                          }
-                        />
-                        <span>Hiển thị thanh Tin mới IUH (TopBar)</span>
-                      </label>
                       <label className={`sa-chip-check${portalConfig.general.enableEventMenu ? ' is-active' : ''}`}>
                         <input
                           type="checkbox"

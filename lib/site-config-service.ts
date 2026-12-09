@@ -105,7 +105,7 @@ export const DEFAULT_SITE_PORTAL_CONFIG: SitePortalConfig = {
     portalNoticeText: '',
     portalNoticeLink: '',
     portalNoticeLinkLabel: 'Xem chi tiết',
-    flashNewsEnabled: true,
+    flashNewsEnabled: false,
     flashNewsLimit: 6,
     flashNewsRotateMs: 6500,
     enableEventMenu: true,

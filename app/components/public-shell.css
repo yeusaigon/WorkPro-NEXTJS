@@ -75,6 +75,7 @@
   gap: 8px;
   flex-shrink: 0;
   min-width: 0;
+  margin-left: auto;
 }
 
 .iuh-topbar-user {
