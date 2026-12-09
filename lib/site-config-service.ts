@@ -114,7 +114,7 @@ export const DEFAULT_SITE_PORTAL_CONFIG: SitePortalConfig = {
   home: {
     heroTitle: 'Trạm Truyền thông ICC',
     heroDesc:
-      'Đặt lịch 22 vị trí mặt bằng sự kiện, đăng ký phát sóng Màn hình LED Nhà H và tra cứu lịch công tác tại IUH.',
+      'Cổng điều phối sự kiện, màn hình LED và lịch tác nghiệp sự kiện',
     heroBgUrl: '/brand/iuh-campus-pano.webp',
     heroPrimaryBtnLabel: 'Đăng ký sự kiện',
     heroPrimaryBtnHref: '/su-kien/dang-ky/',
@@ -165,7 +165,7 @@ export const DEFAULT_SITE_PORTAL_CONFIG: SitePortalConfig = {
     ledNotifyEmails: [],
   },
   footer: {
-    universityName: 'TRƯỜNG ĐẠI HỌC CÔNG NGHIỆP TP. HỒ CHÍ MINH',
+    universityName: 'ĐẠI HỌC CÔNG NGHIỆP TP. HỒ CHÍ MINH',
     unitName: 'TRUNG TÂM THÔNG TIN - TRUYỀN THÔNG (ICC)',
     address: 'Tầng 4, Tòa nhà T · 12 Nguyễn Văn Bảo, phường Hạnh Thông, TP. Hồ Chí Minh',
     phoneDisplay: '0283.8940.390 (máy lẻ 829)',

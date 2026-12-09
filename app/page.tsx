@@ -30,8 +30,11 @@ import {
 } from '@/lib/site-config-service';
 import type { EventPublicSlotRecord } from '@/lib/event-booking-types';
 
-const LEGACY_PHOTO_HERO_DESC =
-  'Tra cứu lịch mặt bằng sự kiện, khai thác Màn hình LED và cập nhật phóng sự ảnh hoạt động tại IUH.';
+const LEGACY_HERO_DESCS = new Set([
+  'Tra cứu lịch mặt bằng sự kiện, khai thác Màn hình LED và cập nhật phóng sự ảnh hoạt động tại IUH.',
+  'Đặt lịch 22 vị trí mặt bằng sự kiện, đăng ký phát sóng Màn hình LED Nhà H và tra cứu lịch công tác tại IUH.',
+  'Cổng điều phối sự kiện, màn hình LED và lịch hoạt động trực tuyến tại IUH.',
+]);
 
 export default function HomePage() {
   const router = useRouter();
@@ -131,7 +134,7 @@ export default function HomePage() {
 
   const homeCfg = portalConfig.home;
   const heroDescription =
-    !homeCfg.heroDesc || homeCfg.heroDesc.trim() === LEGACY_PHOTO_HERO_DESC
+    !homeCfg.heroDesc || LEGACY_HERO_DESCS.has(homeCfg.heroDesc.trim())
       ? DEFAULT_SITE_PORTAL_CONFIG.home.heroDesc
       : homeCfg.heroDesc;
 
@@ -204,18 +207,18 @@ export default function HomePage() {
               </div>
             </div>
 
-            <aside className="iuh-hero-quickcard" aria-label="Tra cứu hồ sơ và lối tắt dịch vụ">
+            <aside className="iuh-hero-quickcard" aria-label="Tra cứu hồ sơ đặt bàn/booth trực tuyến">
               <div className="iuh-quickcard-head">
                 <h2 className="iuh-quickcard-title">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
                     <circle cx="11" cy="11" r="7" />
                     <line x1="21" y1="21" x2="16.65" y2="16.65" />
                   </svg>
-                  <span>Tra cứu hồ sơ &amp; Lối tắt nhanh</span>
+                  <span>Tra cứu hồ sơ đặt bàn/booth trực tuyến</span>
                 </h2>
               </div>
               <p className="iuh-quickcard-hint">
-                Nhập SĐT người đăng ký, Mã hồ sơ (SK-...) hoặc tên đơn vị để xem tiến độ xử lý.
+                Nhập SĐT người đăng ký hoặc tên đơn vị đăng ký
               </p>
 
               <form className="iuh-lookup-form" onSubmit={handleQuickLookupSubmit}>
@@ -224,64 +227,48 @@ export default function HomePage() {
                   className="iuh-lookup-input"
                   value={lookupInput}
                   onChange={(e) => setLookupInput(e.target.value)}
-                  placeholder="VD: 0901234567 hoặc SK-..."
-                  aria-label="Nhập số điện thoại hoặc mã hồ sơ cần tra cứu"
+                  placeholder="VD: 0901234567 hoặc tên đơn vị..."
+                  aria-label="Nhập số điện thoại người đăng ký hoặc tên đơn vị đăng ký"
                 />
                 <button type="submit" className="iuh-lookup-submit">
                   Tra cứu
                 </button>
               </form>
 
-              <div className="iuh-hero-shortcuts">
-                <Link href="/su-kien/" className="iuh-shortcut-pill">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                    <rect x="3" y="4" width="18" height="18" rx="2" />
-                    <line x1="16" y1="2" x2="16" y2="6" />
-                    <line x1="8" y1="2" x2="8" y2="6" />
-                    <line x1="3" y1="10" x2="21" y2="10" />
-                  </svg>
-                  <span>Lịch 22 vị trí</span>
-                </Link>
-                <Link href="/su-kien/?tab=map" className="iuh-shortcut-pill">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                    <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
-                    <line x1="8" y1="2" x2="8" y2="18" />
-                    <line x1="16" y1="6" x2="16" y2="22" />
-                  </svg>
-                  <span>Sơ đồ mặt bằng</span>
-                </Link>
-                <Link href="/led-nha-h/?tab=schedule" className="iuh-shortcut-pill">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                    <rect x="2" y="4" width="20" height="13" rx="2" />
-                    <path d="M8 21h8M12 17v4" />
-                  </svg>
-                  <span>Lịch phát LED Nhà H</span>
-                </Link>
-                <Link href="/su-kien/?tab=rules" className="iuh-shortcut-pill">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                    <polyline points="14 2 14 8 20 8" />
-                  </svg>
-                  <span>Quy định &amp; Biểu mẫu</span>
-                </Link>
+              <div className="iuh-hero-metrics" aria-label="Tổng quan hoạt động hôm nay">
+                <div className="iuh-metric-tile">
+                  <span className="iuh-metric-value">22</span>
+                  <span className="iuh-metric-label">Vị trí mặt bằng</span>
+                </div>
+                <div className="iuh-metric-tile">
+                  <span className="iuh-metric-value">
+                    {todayPhotoLoading ? '—' : todayPhotoEvents.length}
+                  </span>
+                  <span className="iuh-metric-label">Sự kiện hôm nay</span>
+                </div>
+                <div className="iuh-metric-tile">
+                  <span className="iuh-metric-value">
+                    {slotsLoading && ledLoading ? '—' : upcomingEvents.length + upcomingLedSlots.length}
+                  </span>
+                  <span className="iuh-metric-label">Lịch giữ chỗ tới</span>
+                </div>
               </div>
             </aside>
           </div>
         </div>
       </section>
 
-      {/* ─── 2. Cổng Dịch vụ Trực tuyến (3 Thẻ ngang cân đối) ─── */}
-      <RevealSection delayMs={35}>
-        <section id="dich-vu-truc-tuyen" className="iuh-services-section" aria-labelledby="services-heading">
-          <div className="iuh-section-container">
-            <div className="iuh-section-head">
-              <div className="iuh-section-heading-group">
-                <IuhRosetteIcon size={22} />
-                <h2 id="services-heading" className="iuh-section-title">
-                  Dịch vụ trực tuyến tại ICC
-                </h2>
-              </div>
+      {/* ─── 2. Dịch vụ trực tuyến (3 Thẻ ngang cân đối) ─── */}
+      <section id="dich-vu-truc-tuyen" className="iuh-services-section" aria-labelledby="services-heading">
+        <div className="iuh-section-container">
+          <div className="iuh-section-head">
+            <div className="iuh-section-heading-group">
+              <IuhRosetteIcon size={22} />
+              <h2 id="services-heading" className="iuh-section-title">
+                Hỗ trợ truyền thông
+              </h2>
             </div>
+          </div>
 
             <div className="iuh-services-grid">
               <article className="iuh-service-card">
@@ -298,14 +285,14 @@ export default function HomePage() {
                 </div>
                 <h3 className="iuh-service-title">Mặt bằng sự kiện IUH</h3>
                 <p className="iuh-service-desc">
-                  Kiểm tra ngày trống theo tháng/tuần cho Khoa, Viện, Giảng viên và Doanh nghiệp; nộp hồ sơ giữ chỗ có kiểm tra trùng lịch tự động.
+                  Xem lịch trống theo tháng/tuần và bản đồ phân khu dành cho Khoa, Viện, Giảng viên và Doanh nghiệp.
                 </p>
                 <div className="iuh-service-actions">
-                  <Link href="/su-kien/dang-ky/" className="iuh-service-btn-primary">
-                    Đăng ký mặt bằng
+                  <Link href="/su-kien/" className="iuh-service-btn-primary">
+                    Xem lịch 22 vị trí
                   </Link>
-                  <Link href="/su-kien/" className="iuh-service-btn-ghost">
-                    Xem lịch &amp; sơ đồ
+                  <Link href="/su-kien/?tab=map" className="iuh-service-btn-ghost">
+                    Sơ đồ mặt bằng
                   </Link>
                 </div>
               </article>
@@ -322,46 +309,20 @@ export default function HomePage() {
                 </div>
                 <h3 className="iuh-service-title">Màn hình LED Nhà H</h3>
                 <p className="iuh-service-desc">
-                  Kiểm tra kích thước ảnh/video trình chiếu đạt chuẩn ngay trên trình duyệt, xem khung giờ đã đặt và gửi yêu cầu phát sóng trực tuyến.
+                  Kiểm tra kích thước ảnh, video đạt chuẩn kỹ thuật ngay trên trình duyệt và theo dõi khung giờ phát sóng.
                 </p>
                 <div className="iuh-service-actions">
-                  <Link href="/led-nha-h/dang-ky/" className="iuh-service-btn-primary">
-                    Đăng ký phát LED
+                  <Link href="/led-nha-h/" className="iuh-service-btn-primary">
+                    Kiểm tra chuẩn file
                   </Link>
-                  <Link href="/led-nha-h/" className="iuh-service-btn-ghost">
-                    Quy chuẩn &amp; Lịch
-                  </Link>
-                </div>
-              </article>
-
-              <article className="iuh-service-card">
-                <div className="iuh-service-head">
-                  <span className="iuh-service-icon" aria-hidden="true">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                      <polyline points="14 2 14 8 20 8" />
-                      <line x1="9" y1="15" x2="15" y2="15" />
-                    </svg>
-                  </span>
-                  <span className="iuh-service-tag">Theo dõi 4 bước</span>
-                </div>
-                <h3 className="iuh-service-title">Tra cứu hồ sơ &amp; Biểu mẫu</h3>
-                <p className="iuh-service-desc">
-                  Theo dõi trạng thái phê duyệt theo SĐT hoặc mã hồ sơ; tải bộ biên bản phối hợp 3 bên (KTX – Dịch vụ – ICC) và cam kết an toàn.
-                </p>
-                <div className="iuh-service-actions">
-                  <Link href="/su-kien/?tab=lookup" className="iuh-service-btn-primary">
-                    Tra cứu hồ sơ
-                  </Link>
-                  <Link href="/su-kien/?tab=rules" className="iuh-service-btn-ghost">
-                    Quy định &amp; Biểu mẫu
+                  <Link href="/led-nha-h/?tab=schedule" className="iuh-service-btn-ghost">
+                    Lịch phát LED
                   </Link>
                 </div>
               </article>
             </div>
           </div>
-        </section>
-      </RevealSection>
+      </section>
 
       {/* ─── 3. Lịch trực tuyến 2 cột song song (Kiểu A) ─── */}
       {(homeCfg.showTodaySection || homeCfg.showSpacesSection) && (
@@ -415,14 +376,12 @@ export default function HomePage() {
                       )}
                     </div>
 
-                    {(todayWeekName || lastSyncedAt) && (
-                      <div className="iuh-panel-foot">
-                        <span className="iuh-sync-meta">{todayWeekName || 'Lịch công tác tuần'}</span>
-                        {lastSyncedAt && (
-                          <span className="iuh-sync-meta">Cập nhật lúc {lastSyncedAt}</span>
-                        )}
-                      </div>
-                    )}
+                    <div className="iuh-panel-foot">
+                      <span className="iuh-sync-meta">{todayWeekName || 'Lịch công tác tuần'}</span>
+                      <span className="iuh-sync-meta">
+                        {lastSyncedAt ? `Cập nhật lúc ${lastSyncedAt}` : 'Đang đồng bộ lịch tuần...'}
+                      </span>
+                    </div>
                   </article>
                 )}
 
@@ -545,7 +504,7 @@ export default function HomePage() {
 
                     <div className="iuh-panel-foot">
                       <span className="iuh-sync-meta">
-                        {scheduleTab === 'events' ? 'Đồng bộ trực tiếp từ hệ thống ICC' : 'Màn hình LED sảnh Nhà H'}
+                        {scheduleTab === 'events' ? 'Lịch mặt bằng từ hôm nay' : 'Lịch phát sóng sảnh Nhà H'}
                       </span>
                       <Link
                         href={scheduleTab === 'events' ? '/su-kien/' : '/led-nha-h/?tab=schedule'}

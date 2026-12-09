@@ -17,6 +17,10 @@ export default function PublicFooter() {
   }, []);
 
   const footer = portalConfig.footer;
+  const universityTitle =
+    footer.universityName?.trim() === 'TRƯỜNG ĐẠI HỌC CÔNG NGHIỆP TP. HỒ CHÍ MINH'
+      ? 'ĐẠI HỌC CÔNG NGHIỆP TP. HỒ CHÍ MINH'
+      : footer.universityName;
 
   return (
     <footer className="iuh-site-footer">
@@ -26,7 +30,7 @@ export default function PublicFooter() {
         <div className="iuh-footer-grid">
           <div>
             <div className="iuh-footer-brand-copy">
-              <p className="iuh-footer-uni">{footer.universityName}</p>
+              <p className="iuh-footer-uni">{universityTitle}</p>
               <p className="iuh-footer-unit">{footer.unitName}</p>
             </div>
 
