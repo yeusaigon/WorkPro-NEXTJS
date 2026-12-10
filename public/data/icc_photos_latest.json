@@ -1,6 +1,19 @@
 {
-  "totalCount": 913,
+  "totalCount": 914,
   "items": [
+    {
+      "id": 5933,
+      "title": "Phiên bế mạc AUN-QA lần thứ 571 năm 2026",
+      "raw_title": "[10-12-2026] Phiên bế mạc AUN-QA lần thứ 571 năm 2026",
+      "date": "2026-12-10",
+      "display_date": "10/12/2026",
+      "category": "Sự kiện & Hoạt động chung",
+      "photo_link": "https://photos.app.goo.gl/ocYs17HjfGfgzWay9",
+      "web_link": "https://icc.iuh.edu.vn/web/10-12-2026-phien-be-mac-aun-qa-lan-thu-571-nam-2026/",
+      "thumbnail": "https://icc.iuh.edu.vn/web/wp-content/uploads/2026/12/ICC_3060.jpg",
+      "photo_count": 88,
+      "cover_image": "https://lh3.googleusercontent.com/pw/AP1GczP-FGGhBArVwb0idukgW6ilcN5oMkb8HCmW3q2ZkEugbdSRYgu3bdf4i65i-CUEX6Ku0SXKUdoE0RXc_e9e5YCl4ckTekIWqW65txsBM-y0dHVhgv-y"
+    },
     {
       "id": 5924,
       "title": "Đón đoàn đánh giá AUN-QA tại Sân bay",
@@ -182,19 +195,6 @@
       "thumbnail": "https://icc.iuh.edu.vn/web/wp-content/uploads/2026/11/IMG_9086.jpg",
       "photo_count": 574,
       "cover_image": "https://lh3.googleusercontent.com/pw/AP1GczMYTiSixichqSimUAkUkuywib7rMBWGTv_edQer8IXFzDNj73b7vRylyCI3AnwxPybzPzQysntEx5btoKnDwnQCZOIhgsaRyUparUErS62rPoBNd_8M"
-    },
-    {
-      "id": 5870,
-      "title": "Lễ Bế giảng và Trao bằng Tốt nghiệp IUH năm 2026 Khoa Công nghệ Cơ khí",
-      "raw_title": "[28-11-2026] Lễ Bế giảng và Trao bằng Tốt nghiệp IUH năm 2026 Khoa Công nghệ Cơ khí",
-      "date": "2026-11-28",
-      "display_date": "28/11/2026",
-      "category": "Lễ Khai giảng & Tốt nghiệp",
-      "photo_link": "https://photos.app.goo.gl/362Gq1KKQzhGPqos6",
-      "web_link": "https://icc.iuh.edu.vn/web/28-11-2026-le-be-giang-va-trao-bang-tot-nghiep-iuh-nam-2026-khoa-cong-nghe-co-khi/",
-      "thumbnail": "https://icc.iuh.edu.vn/web/wp-content/uploads/2026/11/416A7726.jpg",
-      "photo_count": 899,
-      "cover_image": "https://lh3.googleusercontent.com/pw/AP1GczMBL-YJ2rQq92FV8z3l8YSQa85tR406AaXg8QH075cB_YZU0YzBoCGrK4Xnwvnuc5yDHX0nxsdFtLW97ogQUY2nIRgIh6tWQjxNYH3gaDA6zs4vj2R1"
     }
   ]
 }
