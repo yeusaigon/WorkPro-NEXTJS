@@ -15,6 +15,10 @@ import {
 } from "@/lib/photo-report-exporter";
 import { findMatchingAlbum, type ICCPhotoAlbum } from "@/lib/photo-matcher";
 import { fetchLiveIccAlbums } from "@/lib/live-data-fetcher";
+import {
+  subscribePhotoBookingsAdmin,
+  type PhotoBookingRecord,
+} from "@/lib/photo-booking-service";
 
 interface PhotoSpecializedReportProps {
   user: any;
@@ -50,6 +54,22 @@ export default function PhotoSpecializedReport({
 
   // Data states
   const photoAlbumsRef = useRef<ICCPhotoAlbum[]>([]);
+  const [webPhotoBookings, setWebPhotoBookings] = useState<PhotoBookingRecord[]>([]);
+
+  useEffect(() => {
+    const unsub = subscribePhotoBookingsAdmin(setWebPhotoBookings, () => undefined);
+    return () => unsub();
+  }, []);
+
+  const webBookingMonthStats = useMemo(() => {
+    const prefix = `${photoYear}-${String(photoMonth).padStart(2, "0")}`;
+    const inMonth = webPhotoBookings.filter((b) => b.date?.startsWith(prefix));
+    return {
+      total: inMonth.length,
+      approvedOrCompleted: inMonth.filter((b) => b.status === "approved" || b.status === "completed").length,
+      completedWithAlbum: inMonth.filter((b) => b.status === "completed" || Boolean(b.albumUrl)).length,
+    };
+  }, [webPhotoBookings, photoMonth, photoYear]);
   const [groupedItems, setGroupedItems] = useState<PhotoGroupedItem[]>([]);
   const [photoParagraph, setPhotoParagraph] = useState("");
   const [includeLinks, setIncludeLinks] = useState(false);
@@ -479,6 +499,32 @@ export default function PhotoSpecializedReport({
 
       {/* ── Main Tab Contents ── */}
       <div className="rp-sub-body">
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: 10,
+            padding: "9px 14px",
+            marginBottom: 12,
+            borderRadius: 8,
+            background: "#f8fafc",
+            border: "1px solid #e2e8f0",
+            fontSize: 12.5,
+            color: "#334155",
+          }}
+        >
+          <span>
+            <strong>Đặt lịch chụp hình qua Web (Tháng {photoMonth}/{photoYear}):</strong>{" "}
+            {webBookingMonthStats.total} phiếu đăng ký ·{" "}
+            <strong style={{ color: "#1d4ed8" }}>{webBookingMonthStats.approvedOrCompleted}</strong> đã xếp lịch / hoàn tất ·{" "}
+            <strong style={{ color: "#15803d" }}>{webBookingMonthStats.completedWithAlbum}</strong> đã gắn Album ảnh
+          </span>
+          <Link href="/admin/photo-booking/" className="rp-btn-sm" style={{ textDecoration: "none" }}>
+            Quản lý đặt lịch chụp &rarr;
+          </Link>
+        </div>
         {/* TAB 1: Danh sách sự kiện */}
         {activeTab === "events" && (
           <div className="rp-card">

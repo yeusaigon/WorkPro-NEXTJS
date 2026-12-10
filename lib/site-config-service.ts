@@ -7,6 +7,7 @@ import {
   sanitizePublicHttpUrl,
 } from './event-booking-constants';
 import { LED_NHA_H_SPECS } from './led-booking-constants';
+import { PHOTO_BOOKING_RULES, PHOTO_MIN_ADVANCE_DAYS } from './photo-booking-constants';
 import { SHEET_ID, type SheetWeekInfo } from './schedule-parser';
 
 export const PORTAL_CONFIG_COLLECTION = 'icc_event_config';
@@ -33,6 +34,7 @@ export interface SitePortalConfig {
     flashNewsRotateMs: number;
     enableEventMenu: boolean;
     enableLedMenu: boolean;
+    enablePhotoMenu: boolean;
   };
   home: {
     heroTitle: string;
@@ -83,6 +85,15 @@ export interface SitePortalConfig {
     mandatoryRules: string[];
     ledNotifyEmails: string[];
   };
+  photoPortal: {
+    registrationOpen: boolean;
+    closedNotice: string;
+    minAdvanceDays: number;
+    defaultTimeStart: string;
+    defaultTimeEnd: string;
+    mandatoryRules: string[];
+    photoNotifyEmails: string[];
+  };
   footer: {
     universityName: string;
     unitName: string;
@@ -110,6 +121,7 @@ export const DEFAULT_SITE_PORTAL_CONFIG: SitePortalConfig = {
     flashNewsRotateMs: 6500,
     enableEventMenu: true,
     enableLedMenu: true,
+    enablePhotoMenu: true,
   },
   home: {
     heroTitle: 'Trạm Truyền thông ICC',
@@ -163,6 +175,16 @@ export const DEFAULT_SITE_PORTAL_CONFIG: SitePortalConfig = {
     imageFormatHint: LED_NHA_H_SPECS.recommendedFormats.imageFormat,
     mandatoryRules: [...LED_NHA_H_SPECS.mandatoryRules],
     ledNotifyEmails: [],
+  },
+  photoPortal: {
+    registrationOpen: true,
+    closedNotice:
+      'Cổng đăng ký chụp hình sự kiện trực tuyến đang tạm đóng để bảo trì. Vui lòng liên hệ Trung tâm ICC để được hỗ trợ.',
+    minAdvanceDays: PHOTO_MIN_ADVANCE_DAYS,
+    defaultTimeStart: '07:30',
+    defaultTimeEnd: '11:30',
+    mandatoryRules: [...PHOTO_BOOKING_RULES],
+    photoNotifyEmails: [],
   },
   footer: {
     universityName: 'ĐẠI HỌC CÔNG NGHIỆP TP. HỒ CHÍ MINH',
@@ -282,6 +304,23 @@ export function mergeSitePortalConfig(
           : def.ledPortal.mandatoryRules,
       ledNotifyEmails: Array.isArray(r.ledPortal?.ledNotifyEmails)
         ? r.ledPortal.ledNotifyEmails
+        : [],
+    },
+    photoPortal: {
+      ...def.photoPortal,
+      ...(r.photoPortal || {}),
+      minAdvanceDays:
+        typeof r.photoPortal?.minAdvanceDays === 'number' &&
+        Number.isFinite(r.photoPortal.minAdvanceDays) &&
+        r.photoPortal.minAdvanceDays >= 0
+          ? r.photoPortal.minAdvanceDays
+          : def.photoPortal.minAdvanceDays,
+      mandatoryRules:
+        Array.isArray(r.photoPortal?.mandatoryRules) && r.photoPortal.mandatoryRules.length > 0
+          ? r.photoPortal.mandatoryRules
+          : def.photoPortal.mandatoryRules,
+      photoNotifyEmails: Array.isArray(r.photoPortal?.photoNotifyEmails)
+        ? r.photoPortal.photoNotifyEmails
         : [],
     },
     footer: {

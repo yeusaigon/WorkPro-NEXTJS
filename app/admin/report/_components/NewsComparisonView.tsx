@@ -1,11 +1,15 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { addDoc, collection } from "firebase/firestore";
 import { getFirebaseDb } from "@/lib/firebase";
 import { IUHNewsItem } from "./NewsWebsiteReport";
 import { sanitizePublicHttpUrl } from "@/lib/event-booking-constants";
-import { exportComparisonExcel } from "@/lib/news-excel-export";
+import {
+  exportComparisonExcel,
+  exportYearlyComparisonExcel,
+  type YearlyComparisonSummaryInput,
+} from "@/lib/news-excel-export";
 
 interface NewsComparisonViewProps {
   user: any;
@@ -72,8 +76,12 @@ export default function NewsComparisonView({
 }: NewsComparisonViewProps) {
   const db = useMemo(() => getFirebaseDb(), []);
 
-  // Comparison Mode: "head_to_head" (2 mốc đối đầu) | "timeline" (chuỗi thời gian đa tháng)
-  const [compareMode, setCompareMode] = useState<"head_to_head" | "timeline">("head_to_head");
+  // Comparison Mode: "head_to_head" (2 tháng) | "timeline" (chuỗi thời gian) | "year_to_year" (2 năm liền kề YoY)
+  const [compareMode, setCompareMode] = useState<"head_to_head" | "timeline" | "year_to_year">("head_to_head");
+
+  // Year-to-Year mode state: Year A (Target) vs Year B (Benchmark, defaults to consecutive previous year)
+  const [yoyYearA, setYoyYearA] = useState<number>(selYear);
+  const [yoyYearB, setYoyYearB] = useState<number>(selYear - 1);
 
   // Head-to-Head mode state: Month A (Target) vs Month B (Benchmark)
   const [h2hMonthA, setH2hMonthA] = useState<string>(() => {
@@ -135,7 +143,7 @@ export default function NewsComparisonView({
   }, [monthlyDataMap, selYear]);
 
   // Helper to compute a single month's metric
-  const computeMonthMetric = (key: string): MonthlyMetric => {
+  const computeMonthMetric = useCallback((key: string): MonthlyMetric => {
     const [yStr, mStr] = key.split("-");
     const y = parseInt(yStr, 10);
     const m = parseInt(mStr, 10);
@@ -182,7 +190,7 @@ export default function NewsComparisonView({
       viewsGrowth: null,
       articlesGrowth: null,
     };
-  };
+  }, [monthlyDataMap]);
 
   // Determine active months based on compareMode
   const activeSelectedKeys = useMemo(() => {
@@ -217,7 +225,7 @@ export default function NewsComparisonView({
       result.push(metric);
     }
     return result;
-  }, [activeSelectedKeys]);
+  }, [activeSelectedKeys, computeMonthMetric]);
 
   // Aggregate Period Metrics
   const aggregateMetrics = useMemo(() => {
@@ -318,13 +326,17 @@ export default function NewsComparisonView({
       }
       setTimelineMonthKeys(keys);
     } else if (preset === "year2026") {
+      const targetYear = timelineYear;
       const keys: string[] = [];
       for (let m = 1; m <= 12; m++) {
-        const k = `2026-${String(m).padStart(2, "0")}`;
+        const k = `${targetYear}-${String(m).padStart(2, "0")}`;
         if (monthlyDataMap.has(k)) keys.push(k);
       }
-      setTimelineYear(2026);
-      setTimelineMonthKeys(keys.length > 0 ? keys : ["2026-11", "2026-10", "2026-09"]);
+      setTimelineMonthKeys(
+        keys.length >= 2
+          ? keys
+          : Array.from({ length: 12 }, (_, idx) => `${targetYear}-${String(idx + 1).padStart(2, "0")}`)
+      );
     } else if (preset === "q4") {
       setTimelineYear(selYear);
       setTimelineMonthKeys([`${selYear}-10`, `${selYear}-11`, `${selYear}-12`]);
@@ -348,6 +360,109 @@ export default function NewsComparisonView({
       }
     });
   };
+
+  // Yearly summary computation for 2-Year YoY mode
+  const computeYearSummary = useCallback((targetYear: number): YearlyComparisonSummaryInput => {
+    const monthlyBreakdown: YearlyComparisonSummaryInput["monthlyBreakdown"] = [];
+    const items: IUHNewsItem[] = [];
+    let countNews = 0;
+    let countNotify = 0;
+    let countResearch = 0;
+    let countCoop = 0;
+    let totalViews = 0;
+    let topArticle: IUHNewsItem | null = null;
+
+    for (let m = 1; m <= 12; m += 1) {
+      const key = `${targetYear}-${String(m).padStart(2, "0")}`;
+      const mMetric = computeMonthMetric(key);
+      items.push(...mMetric.items);
+      countNews += mMetric.countNews;
+      countNotify += mMetric.countNotify;
+      countResearch += mMetric.countResearch;
+      countCoop += mMetric.countCoop;
+      totalViews += mMetric.totalViews;
+      if (mMetric.topArticle && (!topArticle || (mMetric.topArticle.views || 0) > (topArticle.views || 0))) {
+        topArticle = mMetric.topArticle;
+      }
+      monthlyBreakdown.push({
+        month: m,
+        totalArticles: mMetric.totalArticles,
+        countNews: mMetric.countNews,
+        countNotify: mMetric.countNotify,
+        countResearch: mMetric.countResearch,
+        countCoop: mMetric.countCoop,
+        totalViews: mMetric.totalViews,
+        avgViews: mMetric.avgViews,
+        topArticle: mMetric.topArticle,
+      });
+    }
+
+    const totalArticles = items.length;
+    const avgViews = totalArticles > 0 ? Math.round(totalViews / totalArticles) : 0;
+
+    return {
+      year: targetYear,
+      totalArticles,
+      countNews,
+      countNotify,
+      countResearch,
+      countCoop,
+      totalViews,
+      avgViews,
+      topArticle,
+      items,
+      monthlyBreakdown,
+    };
+  }, [computeMonthMetric]);
+
+  const yoySummary = useMemo(() => {
+    const metricA = computeYearSummary(yoyYearA);
+    const metricB = computeYearSummary(yoyYearB);
+    const diffViews = metricA.totalViews - metricB.totalViews;
+    const pctViews =
+      metricB.totalViews > 0 ? Math.round((diffViews / metricB.totalViews) * 1000) / 10 : null;
+    const diffArticles = metricA.totalArticles - metricB.totalArticles;
+    const pctArticles =
+      metricB.totalArticles > 0
+        ? Math.round((diffArticles / metricB.totalArticles) * 1000) / 10
+        : null;
+    const diffAvgViews = metricA.avgViews - metricB.avgViews;
+    const pctAvgViews =
+      metricB.avgViews > 0 ? Math.round((diffAvgViews / metricB.avgViews) * 1000) / 10 : null;
+    const maxMonthlyArticles = Math.max(
+      ...metricA.monthlyBreakdown.map((m) => m.totalArticles),
+      ...metricB.monthlyBreakdown.map((m) => m.totalArticles),
+      5
+    );
+    const maxMonthlyViews = Math.max(
+      ...metricA.monthlyBreakdown.map((m) => m.totalViews),
+      ...metricB.monthlyBreakdown.map((m) => m.totalViews),
+      1000
+    );
+
+    return {
+      metricA,
+      metricB,
+      diffViews,
+      pctViews,
+      diffArticles,
+      pctArticles,
+      diffAvgViews,
+      pctAvgViews,
+      maxMonthlyArticles: Math.ceil(maxMonthlyArticles * 1.15),
+      maxMonthlyViews: Math.ceil(maxMonthlyViews * 1.15),
+    };
+  }, [yoyYearA, yoyYearB, computeYearSummary]);
+
+  const consecutiveYearPairs = useMemo(() => {
+    const pairs: Array<{ a: number; b: number }> = [];
+    for (const y of availableYears) {
+      if (y - 1 >= 2020 && !pairs.some((p) => p.a === y && p.b === y - 1)) {
+        pairs.push({ a: y, b: y - 1 });
+      }
+    }
+    return pairs.slice(0, 4);
+  }, [availableYears]);
 
   // Smart Insights Text Generator
   const smartInsights: SmartInsights | null = useMemo(() => {
@@ -393,7 +508,7 @@ export default function NewsComparisonView({
         overallGrowth: aggregateMetrics.overallGrowth,
       };
     }
-  }, [compareMode, h2hMonthA, h2hMonthB, comparisonData, aggregateMetrics]);
+  }, [compareMode, h2hMonthA, h2hMonthB, comparisonData, aggregateMetrics, computeMonthMetric]);
 
   const h2hInsight = smartInsights && smartInsights.isH2H ? smartInsights : null;
   const timelineInsight = smartInsights && !smartInsights.isH2H ? smartInsights : null;
@@ -411,6 +526,35 @@ export default function NewsComparisonView({
 
   // Executive Analytical Text
   const generatedSummaryText = useMemo(() => {
+    if (compareMode === "year_to_year") {
+      if (yoyYearA === yoyYearB) return "";
+      const { metricA, metricB, diffViews, pctViews, diffArticles, pctArticles } = yoySummary;
+      let text = `BÁO CÁO SO SÁNH HIỆU SUẤT WEBSITE IUH 2 NĂM: NĂM ${metricA.year} VS NĂM ${metricB.year}\n`;
+      text += `═══════════════════════════════════════════════════════════════\n\n`;
+      text += `1. TỔNG QUAN CHỈ TIÊU NĂM:\n`;
+      text += `+ Tổng sản lượng bài viết:\n`;
+      text += `  - Năm ${metricA.year}: ${metricA.totalArticles} bài (${metricA.countNews} Tin, ${metricA.countNotify} TB, ${metricA.countResearch} NCKH, ${metricA.countCoop} HT)\n`;
+      text += `  - Năm ${metricB.year}: ${metricB.totalArticles} bài (${metricB.countNews} Tin, ${metricB.countNotify} TB, ${metricB.countResearch} NCKH, ${metricB.countCoop} HT)\n`;
+      text += `  - Biến động YoY: ${diffArticles >= 0 ? `+${diffArticles}` : diffArticles} bài${pctArticles !== null ? ` (${pctArticles >= 0 ? "+" : ""}${pctArticles}%)` : ""}\n`;
+      text += `+ Tổng lượt xem cổng tin:\n`;
+      text += `  - Năm ${metricA.year}: ${metricA.totalViews.toLocaleString("vi-VN")} lượt xem (TB ~${metricA.avgViews.toLocaleString("vi-VN")}/bài)\n`;
+      text += `  - Năm ${metricB.year}: ${metricB.totalViews.toLocaleString("vi-VN")} lượt xem (TB ~${metricB.avgViews.toLocaleString("vi-VN")}/bài)\n`;
+      text += `  - Tăng trưởng YoY: ${diffViews >= 0 ? `+${diffViews.toLocaleString("vi-VN")}` : diffViews.toLocaleString("vi-VN")} lượt${pctViews !== null ? ` (${pctViews >= 0 ? "+" : ""}${pctViews}%)` : ""}\n\n`;
+      text += `2. ĐỐI CHIẾU TỪNG THÁNG (T1–T12):\n`;
+      for (let m = 1; m <= 12; m += 1) {
+        const aM = metricA.monthlyBreakdown[m - 1];
+        const bM = metricB.monthlyBreakdown[m - 1];
+        const g =
+          bM.totalViews > 0
+            ? `${Math.round(((aM.totalViews - bM.totalViews) / bM.totalViews) * 1000) / 10 >= 0 ? "+" : ""}${Math.round(((aM.totalViews - bM.totalViews) / bM.totalViews) * 1000) / 10}%`
+            : "—";
+        text += `+ Tháng ${String(m).padStart(2, "0")}: Năm ${metricA.year} (${aM.totalArticles} bài / ${aM.totalViews.toLocaleString("vi-VN")} lượt) vs Năm ${metricB.year} (${bM.totalArticles} bài / ${bM.totalViews.toLocaleString("vi-VN")} lượt) | YoY: ${g}\n`;
+      }
+      text += `\n═══════════════════════════════════════════════════════════════\n`;
+      text += `Nguồn dữ liệu: Cổng thông tin điện tử Trường Đại học Công nghiệp TP.HCM (iuh.edu.vn)`;
+      return text;
+    }
+
     if (comparisonData.length < 2) return "";
 
     const firstMonth = comparisonData[0];
@@ -447,29 +591,55 @@ export default function NewsComparisonView({
     text += `Nguồn dữ liệu: Cổng thông tin điện tử Trường Đại học Công nghiệp TP.HCM (iuh.edu.vn)`;
 
     return text;
-  }, [comparisonData, aggregateMetrics]);
+  }, [compareMode, yoyYearA, yoyYearB, yoySummary, comparisonData, aggregateMetrics]);
+
+  const isComparisonValid =
+    compareMode === "year_to_year" ? yoyYearA !== yoyYearB : comparisonData.length >= 2;
 
   // Copy Summary
   const handleCopySummary = () => {
     if (!generatedSummaryText) {
-      showToast("Vui lòng chọn ít nhất 2 tháng để sao chép báo cáo.", "warning");
+      showToast(
+        compareMode === "year_to_year"
+          ? "Vui lòng chọn 2 năm khác nhau để sao chép báo cáo."
+          : "Vui lòng chọn ít nhất 2 tháng để sao chép báo cáo.",
+        "warning"
+      );
       return;
     }
     navigator.clipboard.writeText(generatedSummaryText);
-    showToast(`Đã sao chép báo cáo đối chiếu ${comparisonData.length} tháng vào bộ nhớ tạm!`, "success");
+    showToast(
+      compareMode === "year_to_year"
+        ? `Đã sao chép báo cáo so sánh Năm ${yoyYearA} vs ${yoyYearB} vào bộ nhớ tạm!`
+        : `Đã sao chép báo cáo đối chiếu ${comparisonData.length} tháng vào bộ nhớ tạm!`,
+      "success"
+    );
   };
 
   // Export Excel (.xlsx) using ExcelJS
   const handleExportExcel = async () => {
-    if (comparisonData.length < 2) {
-      showToast("Vui lòng chọn ít nhất 2 tháng để xuất dữ liệu.", "warning");
+    if (!isComparisonValid) {
+      showToast(
+        compareMode === "year_to_year"
+          ? "Vui lòng chọn 2 năm khác nhau để xuất Excel."
+          : "Vui lòng chọn ít nhất 2 tháng để xuất dữ liệu.",
+        "warning"
+      );
       return;
     }
 
     setIsExportingExcel(true);
     try {
-      await exportComparisonExcel(comparisonData, aggregateMetrics);
-      showToast("Đã tải xuống file Excel (.xlsx) đối chiếu hiệu suất tin tức!", "success");
+      if (compareMode === "year_to_year") {
+        await exportYearlyComparisonExcel(yoySummary.metricA, yoySummary.metricB);
+        showToast(
+          `Đã tải xuống file Excel so sánh Năm ${yoyYearA} vs Năm ${yoyYearB} (.xlsx)!`,
+          "success"
+        );
+      } else {
+        await exportComparisonExcel(comparisonData, aggregateMetrics);
+        showToast("Đã tải xuống file Excel (.xlsx) đối chiếu hiệu suất tin tức!", "success");
+      }
     } catch (err) {
       console.error("Lỗi xuất Excel:", err);
       showToast("Có lỗi xảy ra khi tạo file Excel.", "error");
@@ -484,20 +654,22 @@ export default function NewsComparisonView({
       showToast("Vui lòng đăng nhập để lưu vào công việc cá nhân.", "warning");
       return;
     }
-    if (comparisonData.length < 2) {
-      showToast("Vui lòng chọn ít nhất 2 tháng để nạp vào báo cáo.", "warning");
+    if (!isComparisonValid) {
+      showToast("Vui lòng chọn đủ kỳ đối chiếu để nạp vào báo cáo.", "warning");
       return;
     }
 
     setIsPushingToTasks(true);
     try {
       const tasksCol = collection(db, "users", user.uid, "tasks");
-      const first = comparisonData[0];
-      const last = comparisonData[comparisonData.length - 1];
       const today = new Date().toISOString().slice(0, 10);
+      const taskTitle =
+        compareMode === "year_to_year"
+          ? `Báo cáo so sánh hiệu suất Website IUH: Năm ${yoyYearA} vs Năm ${yoyYearB}`
+          : `Báo cáo đối chiếu hiệu suất tin bài Website IUH (${comparisonData[0].shortLabel} – ${comparisonData[comparisonData.length - 1].shortLabel})`;
 
       await addDoc(tasksCol, {
-        title: `Báo cáo đối chiếu hiệu suất tin bài Website IUH (${first.shortLabel} – ${last.shortLabel})`,
+        title: taskTitle,
         category: "tin_bai",
         priority: "Quan trọng",
         startDate: today,
@@ -511,7 +683,7 @@ export default function NewsComparisonView({
         updatedAt: new Date().toISOString(),
       });
 
-      showToast(`Đã nạp thành công báo cáo đối chiếu ${comparisonData.length} tháng vào Báo cáo tháng Mục I.1!`, "success");
+      showToast("Đã nạp thành công báo cáo đối chiếu vào Báo cáo tháng Mục I.1!", "success");
     } catch (err) {
       console.error("Lỗi nạp báo cáo đối chiếu:", err);
       showToast("Không thể nạp vào Báo cáo tháng.", "error");
@@ -546,7 +718,21 @@ export default function NewsComparisonView({
               <line x1="12" y1="20" x2="12" y2="4" />
               <line x1="6" y1="20" x2="6" y2="14" />
             </svg>
-            <span>Chuỗi Thời gian (Đa tháng / Cả năm)</span>
+            <span>Chuỗi Thời gian (Đa tháng)</span>
+          </button>
+
+          <button
+            type="button"
+            className={`rp-smart-mode-btn ${compareMode === "year_to_year" ? "active" : ""}`}
+            onClick={() => setCompareMode("year_to_year")}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+            <span>So sánh 2 Năm liền kề (YoY)</span>
           </button>
         </div>
 
@@ -556,7 +742,7 @@ export default function NewsComparisonView({
             type="button"
             className="rp-btn-action rp-btn-copy"
             onClick={handleCopySummary}
-            disabled={comparisonData.length < 2}
+            disabled={!isComparisonValid}
             title="Sao chép toàn bộ nhận định và dữ liệu đối chiếu"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
@@ -570,7 +756,7 @@ export default function NewsComparisonView({
             type="button"
             className="rp-btn-action rp-btn-download"
             onClick={handleExportExcel}
-            disabled={isExportingExcel || comparisonData.length < 2}
+            disabled={isExportingExcel || !isComparisonValid}
             title="Tải bảng đối chiếu dạng file Excel (.xlsx) chuẩn ICC"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
@@ -587,7 +773,7 @@ export default function NewsComparisonView({
             type="button"
             className="rp-btn-action rp-btn-push"
             onClick={handlePushToTasks}
-            disabled={isPushingToTasks || comparisonData.length < 2}
+            disabled={isPushingToTasks || !isComparisonValid}
             title="Nạp báo cáo đối chiếu vào Công việc & Báo cáo tháng Mục I.1"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
@@ -726,7 +912,7 @@ export default function NewsComparisonView({
                 className="rp-smart-pill-btn"
                 onClick={() => setTimelinePreset("year2026")}
               >
-                Cả năm 2026
+                Cả năm {timelineYear}
               </button>
               <button
                 type="button"
@@ -791,6 +977,425 @@ export default function NewsComparisonView({
         </div>
       )}
 
+      {/* ── MODE 3: YEAR-TO-YEAR (SO SÁNH 2 NĂM LIỀN KỀ) ── */}
+      {compareMode === "year_to_year" && (
+        <div className="rp-h2h-selector-card">
+          <div className="rp-h2h-controls-row">
+            <div className="rp-h2h-box">
+              <span className="rp-h2h-box-label">Năm Báo Cáo (Năm A)</span>
+              <div className="rp-h2h-selects">
+                <select
+                  className="rp-select"
+                  value={yoyYearA}
+                  onChange={(e) => setYoyYearA(Number(e.target.value))}
+                  aria-label="Chọn Năm A"
+                >
+                  {availableYears.map((y) => (
+                    <option key={y} value={y}>
+                      Cả năm {y}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="rp-h2h-vs-badge">
+              <span>SO VỚI</span>
+            </div>
+
+            <div className="rp-h2h-box">
+              <span className="rp-h2h-box-label">Năm Đối Chứng (Năm B)</span>
+              <div className="rp-h2h-selects">
+                <select
+                  className="rp-select"
+                  value={yoyYearB}
+                  onChange={(e) => setYoyYearB(Number(e.target.value))}
+                  aria-label="Chọn Năm B"
+                >
+                  {availableYears.map((y) => (
+                    <option key={y} value={y}>
+                      Cả năm {y}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div className="rp-h2h-quick-presets">
+            <span className="rp-h2h-quick-label">Cặp 2 năm liền kề:</span>
+            {consecutiveYearPairs.map((pair) => (
+              <button
+                key={`${pair.a}_${pair.b}`}
+                type="button"
+                className="rp-smart-pill-btn"
+                onClick={() => {
+                  setYoyYearA(pair.a);
+                  setYoyYearB(pair.b);
+                }}
+              >
+                Năm {pair.a} vs {pair.b}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* ── YEAR-TO-YEAR CONTENT OR MONTHLY CONTENT ── */}
+      {compareMode === "year_to_year" ? (
+        yoyYearA === yoyYearB ? (
+          <div className="rp-compare-empty-alert">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+            <div>
+              <h4 className="rp-compare-alert-title">Hai năm đang chọn trùng nhau</h4>
+              <p className="rp-compare-alert-desc">
+                Vui lòng chọn 2 năm khác nhau (ví dụ: Năm 2026 và Năm 2025) để đối chiếu hiệu suất cả năm và từng tháng.
+              </p>
+            </div>
+          </div>
+        ) : (
+          <>
+            {/* Smart Insights for 2 Years */}
+            <div className="rp-smart-insights-card">
+              <div className="rp-insights-header">
+                <div className="rp-insights-title">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="16" x2="12" y2="12" />
+                    <line x1="12" y1="8" x2="12.01" y2="8" />
+                  </svg>
+                  <span>Nhận định Hiệu suất 2 Năm: {yoyYearA} so với {yoyYearB}</span>
+                </div>
+                <span className="rp-insights-tag">Đối chiếu YoY 12 tháng</span>
+              </div>
+
+              <div className="rp-insights-grid">
+                <div className="rp-insight-point">
+                  <span className="rp-insight-bullet">&bull;</span>
+                  <div>
+                    <strong>Tổng lượt xem năm {yoyYearA}: </strong>
+                    Đạt <strong>{yoySummary.metricA.totalViews.toLocaleString("vi-VN")}</strong> lượt (TB ~{yoySummary.metricA.avgViews.toLocaleString("vi-VN")}/bài)
+                    {yoySummary.pctViews !== null && (
+                      <span className={`rp-insight-growth ${yoySummary.pctViews >= 0 ? "up" : "down"}`}>
+                        {" "}({yoySummary.pctViews >= 0 ? "+" : ""}{yoySummary.pctViews}% so với năm {yoyYearB})
+                      </span>
+                    )}.
+                  </div>
+                </div>
+                <div className="rp-insight-point">
+                  <span className="rp-insight-bullet">&bull;</span>
+                  <div>
+                    <strong>Sản lượng bài viết năm {yoyYearA}: </strong>
+                    Xuất bản <strong>{yoySummary.metricA.totalArticles}</strong> bài viết so với{" "}
+                    <strong>{yoySummary.metricB.totalArticles}</strong> bài năm {yoyYearB}
+                    {yoySummary.pctArticles !== null && (
+                      <span className={`rp-insight-growth ${yoySummary.pctArticles >= 0 ? "up" : "down"}`}>
+                        {" "}({yoySummary.diffArticles >= 0 ? `+${yoySummary.diffArticles}` : yoySummary.diffArticles} bài, {yoySummary.pctArticles >= 0 ? "+" : ""}{yoySummary.pctArticles}%)
+                      </span>
+                    )}.
+                  </div>
+                </div>
+                {yoySummary.metricA.topArticle && (
+                  <div className="rp-insight-point">
+                    <span className="rp-insight-bullet">&bull;</span>
+                    <div>
+                      <strong>Bài viết nổi bật nhất năm {yoyYearA}: </strong>
+                      &ldquo;{yoySummary.metricA.topArticle.title}&rdquo; với{" "}
+                      <strong>{(yoySummary.metricA.topArticle.views || 0).toLocaleString("vi-VN")}</strong> lượt xem.
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Yearly Head-to-Head Summary Table */}
+            <div className="rp-card">
+              <div className="rp-card-header">
+                <h3 className="rp-card-title">Bảng Tổng hợp So sánh Năm {yoyYearA} vs Năm {yoyYearB}</h3>
+              </div>
+              <div className="rp-table-wrapper">
+                <table className="rp-table rp-h2h-table">
+                  <thead>
+                    <tr>
+                      <th style={{ width: "240px" }}>Chỉ số Hiệu suất</th>
+                      <th style={{ textAlign: "right", width: "160px" }}>Năm {yoyYearA}</th>
+                      <th style={{ textAlign: "right", width: "160px" }}>Năm {yoyYearB}</th>
+                      <th style={{ textAlign: "center", width: "150px" }}>Chênh lệch (Δ)</th>
+                      <th>Tăng trưởng YoY</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td className="font-semibold text-slate-800">Tổng sản lượng bài viết</td>
+                      <td style={{ textAlign: "right", fontWeight: 700 }}>{yoySummary.metricA.totalArticles} bài</td>
+                      <td style={{ textAlign: "right", color: "#64748b" }}>{yoySummary.metricB.totalArticles} bài</td>
+                      <td style={{ textAlign: "center" }}>
+                        <span className={`rp-diff-badge ${yoySummary.diffArticles >= 0 ? "up" : "down"}`}>
+                          {yoySummary.diffArticles >= 0 ? `+${yoySummary.diffArticles}` : yoySummary.diffArticles} bài
+                        </span>
+                      </td>
+                      <td>
+                        <span className={`rp-growth-badge ${yoySummary.pctArticles !== null && yoySummary.pctArticles >= 0 ? "growth-up" : "growth-down"}`}>
+                          {yoySummary.pctArticles !== null ? `${yoySummary.pctArticles >= 0 ? "+" : ""}${yoySummary.pctArticles}%` : "—"}
+                        </span>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="text-slate-700 pl-4">└ Tin tức</td>
+                      <td style={{ textAlign: "right" }}>{yoySummary.metricA.countNews}</td>
+                      <td style={{ textAlign: "right", color: "#64748b" }}>{yoySummary.metricB.countNews}</td>
+                      <td style={{ textAlign: "center" }}>
+                        <span className="text-xs font-semibold text-slate-600">
+                          {yoySummary.metricA.countNews - yoySummary.metricB.countNews >= 0
+                            ? `+${yoySummary.metricA.countNews - yoySummary.metricB.countNews}`
+                            : yoySummary.metricA.countNews - yoySummary.metricB.countNews}
+                        </span>
+                      </td>
+                      <td className="text-xs text-slate-500">Hoạt động chung</td>
+                    </tr>
+                    <tr>
+                      <td className="text-slate-700 pl-4">└ Thông báo</td>
+                      <td style={{ textAlign: "right" }}>{yoySummary.metricA.countNotify}</td>
+                      <td style={{ textAlign: "right", color: "#64748b" }}>{yoySummary.metricB.countNotify}</td>
+                      <td style={{ textAlign: "center" }}>
+                        <span className="text-xs font-semibold text-slate-600">
+                          {yoySummary.metricA.countNotify - yoySummary.metricB.countNotify >= 0
+                            ? `+${yoySummary.metricA.countNotify - yoySummary.metricB.countNotify}`
+                            : yoySummary.metricA.countNotify - yoySummary.metricB.countNotify}
+                        </span>
+                      </td>
+                      <td className="text-xs text-slate-500">Đào tạo &amp; học vụ</td>
+                    </tr>
+                    <tr>
+                      <td className="text-slate-700 pl-4">└ Nghiên cứu &amp; ĐMST</td>
+                      <td style={{ textAlign: "right" }}>{yoySummary.metricA.countResearch}</td>
+                      <td style={{ textAlign: "right", color: "#64748b" }}>{yoySummary.metricB.countResearch}</td>
+                      <td style={{ textAlign: "center" }}>
+                        <span className="text-xs font-semibold text-slate-600">
+                          {yoySummary.metricA.countResearch - yoySummary.metricB.countResearch >= 0
+                            ? `+${yoySummary.metricA.countResearch - yoySummary.metricB.countResearch}`
+                            : yoySummary.metricA.countResearch - yoySummary.metricB.countResearch}
+                        </span>
+                      </td>
+                      <td className="text-xs text-slate-500">Khoa học &amp; công nghệ</td>
+                    </tr>
+                    <tr>
+                      <td className="text-slate-700 pl-4">└ Hợp tác Doanh nghiệp</td>
+                      <td style={{ textAlign: "right" }}>{yoySummary.metricA.countCoop}</td>
+                      <td style={{ textAlign: "right", color: "#64748b" }}>{yoySummary.metricB.countCoop}</td>
+                      <td style={{ textAlign: "center" }}>
+                        <span className="text-xs font-semibold text-slate-600">
+                          {yoySummary.metricA.countCoop - yoySummary.metricB.countCoop >= 0
+                            ? `+${yoySummary.metricA.countCoop - yoySummary.metricB.countCoop}`
+                            : yoySummary.metricA.countCoop - yoySummary.metricB.countCoop}
+                        </span>
+                      </td>
+                      <td className="text-xs text-slate-500">Đối ngoại &amp; Quốc tế</td>
+                    </tr>
+                    <tr className="bg-slate-50 font-semibold">
+                      <td className="text-slate-900">Tổng lượt xem cả năm</td>
+                      <td style={{ textAlign: "right", color: "#1e40af", fontSize: "14px" }}>
+                        {yoySummary.metricA.totalViews.toLocaleString("vi-VN")}
+                      </td>
+                      <td style={{ textAlign: "right", color: "#64748b" }}>
+                        {yoySummary.metricB.totalViews.toLocaleString("vi-VN")}
+                      </td>
+                      <td style={{ textAlign: "center" }}>
+                        <span className={`rp-diff-badge ${yoySummary.diffViews >= 0 ? "up" : "down"}`}>
+                          {yoySummary.diffViews >= 0
+                            ? `+${yoySummary.diffViews.toLocaleString("vi-VN")}`
+                            : yoySummary.diffViews.toLocaleString("vi-VN")}
+                        </span>
+                      </td>
+                      <td>
+                        <span className={`rp-growth-badge ${yoySummary.pctViews !== null && yoySummary.pctViews >= 0 ? "growth-up" : "growth-down"}`}>
+                          {yoySummary.pctViews !== null ? `${yoySummary.pctViews >= 0 ? "+" : ""}${yoySummary.pctViews}%` : "—"}
+                        </span>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="text-slate-800">Lượt xem trung bình / bài</td>
+                      <td style={{ textAlign: "right", fontWeight: 700 }}>
+                        ~{yoySummary.metricA.avgViews.toLocaleString("vi-VN")}
+                      </td>
+                      <td style={{ textAlign: "right", color: "#64748b" }}>
+                        ~{yoySummary.metricB.avgViews.toLocaleString("vi-VN")}
+                      </td>
+                      <td style={{ textAlign: "center" }}>
+                        <span className="text-xs font-semibold text-slate-700">
+                          {yoySummary.diffAvgViews >= 0 ? `+${yoySummary.diffAvgViews}` : yoySummary.diffAvgViews}
+                        </span>
+                      </td>
+                      <td className="text-xs text-slate-600">
+                        {yoySummary.pctAvgViews !== null ? `${yoySummary.pctAvgViews >= 0 ? "+" : ""}${yoySummary.pctAvgViews}%` : "—"}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Dual-Year 12-Month Chart */}
+            <div className="rp-card">
+              <div className="rp-card-header">
+                <h3 className="rp-card-title">
+                  Biểu đồ Đối chiếu 12 Tháng: Năm {yoyYearA} vs Năm {yoyYearB}
+                </h3>
+                <div className="rp-chart-toggle-group">
+                  <button
+                    type="button"
+                    className={`rp-chart-toggle-btn ${chartType === "articles" ? "active" : ""}`}
+                    onClick={() => setChartType("articles")}
+                  >
+                    <span>Số bài viết</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`rp-chart-toggle-btn ${chartType === "views" ? "active" : ""}`}
+                    onClick={() => setChartType("views")}
+                  >
+                    <span>Lượt xem</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="rp-chart-legend">
+                <div className="rp-legend-item">
+                  <span className="rp-legend-dot" style={{ background: "#94a3b8" }} />
+                  <span>Năm {yoyYearB}</span>
+                </div>
+                <div className="rp-legend-item">
+                  <span className="rp-legend-dot" style={{ background: "#1e40af" }} />
+                  <span>Năm {yoyYearA}</span>
+                </div>
+              </div>
+
+              <div className="rp-svg-chart-container">
+                <div className="rp-bar-chart">
+                  {Array.from({ length: 12 }, (_, idx) => {
+                    const m = idx + 1;
+                    const aM = yoySummary.metricA.monthlyBreakdown[idx];
+                    const bM = yoySummary.metricB.monthlyBreakdown[idx];
+                    const valA = chartType === "articles" ? aM.totalArticles : aM.totalViews;
+                    const valB = chartType === "articles" ? bM.totalArticles : bM.totalViews;
+                    const maxScale =
+                      chartType === "articles"
+                        ? yoySummary.maxMonthlyArticles
+                        : yoySummary.maxMonthlyViews;
+                    const pctA = valA > 0 ? Math.min(100, Math.max(4, Math.round((valA / maxScale) * 100))) : 0;
+                    const pctB = valB > 0 ? Math.min(100, Math.max(4, Math.round((valB / maxScale) * 100))) : 0;
+                    const labelVal =
+                      chartType === "articles"
+                        ? `${valA}/${valB}`
+                        : valA >= 1000
+                          ? `${(valA / 1000).toFixed(0)}k`
+                          : String(valA);
+                    return (
+                      <div key={m} className="rp-chart-col">
+                        <div className="rp-chart-bar-val" title={`T${m}: ${valA.toLocaleString("vi-VN")} (${yoyYearA}) vs ${valB.toLocaleString("vi-VN")} (${yoyYearB})`}>
+                          {labelVal}
+                        </div>
+                        <div className="rp-chart-bar-track rp-dual-track">
+                          <div
+                            className="rp-chart-bar-fill"
+                            style={{ height: `${pctB}%`, background: "#94a3b8" }}
+                            title={`Tháng ${m}/${yoyYearB}: ${valB.toLocaleString("vi-VN")}`}
+                          />
+                          <div
+                            className="rp-chart-bar-fill"
+                            style={{ height: `${pctA}%`, background: "#1e40af" }}
+                            title={`Tháng ${m}/${yoyYearA}: ${valA.toLocaleString("vi-VN")}`}
+                          />
+                        </div>
+                        <div className="rp-chart-col-label">T{m}</div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* Monthly YoY Matrix Table */}
+            <div className="rp-card">
+              <div className="rp-card-header">
+                <h3 className="rp-card-title">
+                  Bảng Đối chiếu Chi tiết 12 Tháng (Năm {yoyYearA} vs Năm {yoyYearB})
+                </h3>
+              </div>
+              <div className="rp-table-wrapper">
+                <table className="rp-table">
+                  <thead>
+                    <tr>
+                      <th style={{ width: "100px" }}>Tháng</th>
+                      <th style={{ textAlign: "right" }}>Bài ({yoyYearB})</th>
+                      <th style={{ textAlign: "right" }}>Views ({yoyYearB})</th>
+                      <th style={{ textAlign: "right" }}>Bài ({yoyYearA})</th>
+                      <th style={{ textAlign: "right" }}>Views ({yoyYearA})</th>
+                      <th style={{ textAlign: "right" }}>Δ Bài</th>
+                      <th style={{ textAlign: "right" }}>Δ Views</th>
+                      <th style={{ textAlign: "center" }}>Tăng trưởng YoY</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {Array.from({ length: 12 }, (_, idx) => {
+                      const m = idx + 1;
+                      const aM = yoySummary.metricA.monthlyBreakdown[idx];
+                      const bM = yoySummary.metricB.monthlyBreakdown[idx];
+                      const dArt = aM.totalArticles - bM.totalArticles;
+                      const dViews = aM.totalViews - bM.totalViews;
+                      const pctYoy =
+                        bM.totalViews > 0
+                          ? Math.round((dViews / bM.totalViews) * 1000) / 10
+                          : aM.totalViews > 0
+                            ? 100
+                            : null;
+                      return (
+                        <tr key={m}>
+                          <td>
+                            <span className="rp-tag-date font-bold">
+                              Tháng {String(m).padStart(2, "0")}
+                            </span>
+                          </td>
+                          <td style={{ textAlign: "right", color: "#64748b" }}>{bM.totalArticles}</td>
+                          <td style={{ textAlign: "right", color: "#64748b" }}>
+                            {bM.totalViews.toLocaleString("vi-VN")}
+                          </td>
+                          <td style={{ textAlign: "right", fontWeight: 700 }}>{aM.totalArticles}</td>
+                          <td style={{ textAlign: "right", fontWeight: 700, color: "#1e40af" }}>
+                            {aM.totalViews.toLocaleString("vi-VN")}
+                          </td>
+                          <td style={{ textAlign: "right" }}>
+                            {dArt >= 0 ? `+${dArt}` : dArt}
+                          </td>
+                          <td style={{ textAlign: "right" }}>
+                            {dViews >= 0
+                              ? `+${dViews.toLocaleString("vi-VN")}`
+                              : dViews.toLocaleString("vi-VN")}
+                          </td>
+                          <td style={{ textAlign: "center" }}>
+                            {pctYoy !== null ? (
+                              <span className={`rp-growth-badge ${pctYoy >= 0 ? "growth-up" : "growth-down"}`}>
+                                {pctYoy >= 0 ? `+${pctYoy}%` : `${pctYoy}%`}
+                              </span>
+                            ) : (
+                              "—"
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </>
+        )
+      ) : (
+        <>
       {/* ── VALIDATION WARNING IF < 2 MONTHS ── */}
       {activeSelectedKeys.length < 2 ? (
         <div className="rp-compare-empty-alert">
@@ -1336,6 +1941,8 @@ export default function NewsComparisonView({
               </div>
             )}
           </div>
+        </>
+      )}
         </>
       )}
     </div>

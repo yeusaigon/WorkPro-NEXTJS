@@ -80,6 +80,9 @@ export default function NewsWebsiteReport({
   const [sortBy, setSortBy] = useState<"date_desc" | "date_asc" | "views_desc" | "views_asc">("date_desc");
   const [includeViewsInReport, setIncludeViewsInReport] = useState<boolean>(true);
 
+  // Period scope: single month or full year
+  const [periodScope, setPeriodScope] = useState<"month" | "year">("month");
+
   // Sub-tabs: "list" | "director" | "summary" | "compare"
   const [activeTab, setActiveTab] = useState<"list" | "director" | "summary" | "compare">("list");
 
@@ -101,7 +104,20 @@ export default function NewsWebsiteReport({
     loadNewsData();
   }, [loadNewsData]);
 
-  // Filter items by selected month and year
+  const availableYears = useMemo(() => {
+    const yearsSet = new Set<number>([2024, 2025, 2026, 2027, newsYear]);
+    for (const item of allItems) {
+      if (!item.date) continue;
+      const y = parseInt(item.date.split("-")[0], 10);
+      if (y >= 2020) yearsSet.add(y);
+    }
+    return Array.from(yearsSet).sort((a, b) => a - b);
+  }, [allItems, newsYear]);
+
+  const periodLabel = periodScope === "year" ? `Năm ${newsYear}` : `Tháng ${newsMonth}/${newsYear}`;
+  const exportMonthArg = periodScope === "year" ? 0 : newsMonth;
+
+  // Filter items by selected month/year or full year
   const monthItems = useMemo(() => {
     const mStr = String(newsMonth).padStart(2, "0");
     const yStr = String(newsYear);
@@ -109,12 +125,15 @@ export default function NewsWebsiteReport({
     return allItems.filter((item) => {
       if (!item.date) return false;
       const parts = item.date.split("-");
+      if (periodScope === "year") {
+        return parts[0] === yStr;
+      }
       if (parts.length >= 2) {
         return parts[0] === yStr && parts[1] === mStr;
       }
       return false;
     });
-  }, [allItems, newsYear, newsMonth]);
+  }, [allItems, newsYear, newsMonth, periodScope]);
 
   // View count statistics
   const totalMonthViews = useMemo(() => {
@@ -226,8 +245,11 @@ export default function NewsWebsiteReport({
 
     setIsExportingExcel(true);
     try {
-      await exportNewsListExcel(selectedList, newsMonth, newsYear);
-      showToast(`Đã tải xuống file Excel (.xlsx) cho ${selectedList.length} tin bài!`, "success");
+      await exportNewsListExcel(selectedList, exportMonthArg, newsYear);
+      showToast(
+        `Đã tải xuống file Excel (.xlsx) ${periodLabel} cho ${selectedList.length} tin bài!`,
+        "success"
+      );
     } catch (err) {
       console.error("Lỗi xuất Excel:", err);
       showToast("Có lỗi xảy ra khi tạo file Excel.", "error");
@@ -393,9 +415,19 @@ export default function NewsWebsiteReport({
             <div className="rp-select-group">
               <select
                 className="rp-select"
-                value={selMonth}
-                onChange={(e) => setSelMonth(Number(e.target.value))}
+                value={periodScope === "year" ? -1 : selMonth}
+                onChange={(e) => {
+                  const val = Number(e.target.value);
+                  if (val === -1) {
+                    setPeriodScope("year");
+                  } else {
+                    setPeriodScope("month");
+                    setSelMonth(val);
+                  }
+                }}
+                aria-label="Chọn tháng hoặc cả năm"
               >
+                <option value={-1}>Cả năm (12 tháng)</option>
                 {MONTH_LABELS.map((m, idx) => (
                   <option key={idx} value={idx}>{m}</option>
                 ))}
@@ -404,8 +436,9 @@ export default function NewsWebsiteReport({
                 className="rp-select"
                 value={selYear}
                 onChange={(e) => setSelYear(Number(e.target.value))}
+                aria-label="Chọn năm"
               >
-                {[2025, 2026, 2027].map((y) => (
+                {availableYears.map((y) => (
                   <option key={y} value={y}>{y}</option>
                 ))}
               </select>
@@ -510,7 +543,7 @@ export default function NewsWebsiteReport({
             {/* KPI Summary Cards */}
             <div className="rp-sub-kpi-grid">
               <div className="rp-sub-kpi-card">
-                <span className="rp-sub-kpi-label">Tổng bài viết tháng {newsMonth}/{newsYear}</span>
+                <span className="rp-sub-kpi-label">Tổng bài viết {periodLabel}</span>
                 <div className="rp-sub-kpi-val">{monthItems.length}</div>
                 <span className="rp-sub-kpi-sub">
                   {monthItems.filter((i) => i.type === "tin_tuc").length} Tin &bull; {monthItems.filter((i) => i.type === "thong_bao").length} TB &bull; {monthItems.filter((i) => i.type === "nghien_cuu").length} NCKH &bull; {monthItems.filter((i) => i.type === "hop_tac").length} Hợp tác
@@ -537,7 +570,7 @@ export default function NewsWebsiteReport({
             <div className="rp-card">
               <div className="rp-card-header">
                 <div>
-                  <h3 className="rp-card-title">Tin bài Website IUH - Tháng {newsMonth}/{newsYear}</h3>
+                  <h3 className="rp-card-title">Tin bài Website IUH - {periodLabel}</h3>
                 </div>
                 <div className="rp-card-actions">
                   <button
@@ -564,7 +597,7 @@ export default function NewsWebsiteReport({
                 </div>
               ) : filteredItems.length === 0 ? (
                 <div className="rp-empty-state">
-                  <span>Không có tin bài nào trong Tháng {newsMonth}/{newsYear} khớp với bộ lọc.</span>
+                  <span>Không có tin bài nào trong {periodLabel} khớp với bộ lọc.</span>
                 </div>
               ) : (
                 <div className="rp-table-wrapper">
@@ -656,6 +689,9 @@ export default function NewsWebsiteReport({
             setSelMonth={setSelMonth}
             selYear={selYear}
             setSelYear={setSelYear}
+            periodScope={periodScope}
+            setPeriodScope={setPeriodScope}
+            availableYears={availableYears}
             showToast={showToast}
           />
         )}

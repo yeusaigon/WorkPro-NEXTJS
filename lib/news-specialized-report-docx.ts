@@ -179,7 +179,10 @@ export async function exportDirectorSpecializedReportDocx(data: SpecializedDirec
                 alignment: AlignmentType.CENTER,
                 children: [
                   new TextRun({
-                    text: `TP. Hồ Chí Minh, ngày 30 tháng ${String(month).padStart(2, "0")} năm ${year}`,
+                    text:
+                      month === 0
+                        ? `TP. Hồ Chí Minh, ngày 31 tháng 12 năm ${year}`
+                        : `TP. Hồ Chí Minh, ngày 30 tháng ${String(month).padStart(2, "0")} năm ${year}`,
                     font: "Times New Roman",
                     italics: true,
                     size: 20,
@@ -201,7 +204,7 @@ export async function exportDirectorSpecializedReportDocx(data: SpecializedDirec
       new TableRow({
         children: [
           makeHeaderCell("Chỉ số Truyền thông Trọng yếu", 45),
-          makeHeaderCell("Kết quả Tháng " + month + "/" + year, 25),
+          makeHeaderCell(month === 0 ? `Kết quả Năm ${year}` : `Kết quả Tháng ${month}/${year}`, 25),
           makeHeaderCell("Đánh giá Chiến lược", 30),
         ],
       }),
@@ -427,7 +430,7 @@ export async function exportDirectorSpecializedReportDocx(data: SpecializedDirec
             alignment: AlignmentType.CENTER,
             children: [
               new TextRun({
-                text: `THÁNG ${month} NĂM ${year}`,
+                text: month === 0 ? `CẢ NĂM ${year}` : `THÁNG ${month} NĂM ${year}`,
                 font: "Times New Roman",
                 bold: true,
                 size: 24,
@@ -455,7 +458,10 @@ export async function exportDirectorSpecializedReportDocx(data: SpecializedDirec
             alignment: AlignmentType.BOTH,
             children: [
               new TextRun({
-                text: `Trong tháng ${month}/${year}, Cổng thông tin điện tử Trường Đại học Công nghiệp TP. Hồ Chí Minh (iuh.edu.vn) ghi nhận tổng sản lượng xuất bản `,
+                text:
+                  month === 0
+                    ? `Trong năm ${year}, Cổng thông tin điện tử Trường Đại học Công nghiệp TP. Hồ Chí Minh (iuh.edu.vn) ghi nhận tổng sản lượng xuất bản `
+                    : `Trong tháng ${month}/${year}, Cổng thông tin điện tử Trường Đại học Công nghiệp TP. Hồ Chí Minh (iuh.edu.vn) ghi nhận tổng sản lượng xuất bản `,
                 font: "Times New Roman",
                 size: 22,
               }),
@@ -576,7 +582,11 @@ export async function exportDirectorSpecializedReportDocx(data: SpecializedDirec
 
   const blob = await Packer.toBlob(doc);
   const mStr = String(month).padStart(2, "0");
-  downloadDocxBlob(blob, `Bao_cao_dac_thu_Website_IUH_Thang_${mStr}_${year}_Giam_doc_Truyen_thong.docx`);
+  const fileName =
+    month === 0
+      ? `Bao_cao_dac_thu_Website_IUH_Nam_${year}_Giam_doc_Truyen_thong.docx`
+      : `Bao_cao_dac_thu_Website_IUH_Thang_${mStr}_${year}_Giam_doc_Truyen_thong.docx`;
+  downloadDocxBlob(blob, fileName);
 }
 
 // ── Helpers ──

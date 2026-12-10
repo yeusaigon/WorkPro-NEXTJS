@@ -146,6 +146,38 @@ service cloud.firestore {
       allow read, update, delete: if isIccStaff();
     }
 
+    // Lịch công khai Đăng ký chụp hình (/chup-hinh/) — KHÔNG chứa SĐT, Email
+    match /icc_photo_slots/{slotId} {
+      allow read: if true;
+      allow create: if isIccStaff() || (
+        request.resource.data.status == 'pending'
+        && request.resource.data.source == 'portal'
+        && isNonEmptyStr(request.resource.data.unitName, 200)
+        && isNonEmptyStr(request.resource.data.eventTitle, 300)
+        && isIsoDate(request.resource.data.date)
+        && isNonEmptyStr(request.resource.data.timeStart, 10)
+        && isNonEmptyStr(request.resource.data.timeEnd, 10)
+        && isNonEmptyStr(request.resource.data.location, 200)
+      );
+      allow update, delete: if isIccStaff();
+    }
+
+    // Hồ sơ đăng ký chụp hình đầy đủ (bảo vệ SĐT, Email, ghi chú nội bộ)
+    match /icc_photo_bookings/{bookingId} {
+      allow create: if isIccStaff() || (
+        request.resource.data.status == 'pending'
+        && request.resource.data.source == 'portal'
+        && isNonEmptyStr(request.resource.data.unitName, 200)
+        && isNonEmptyStr(request.resource.data.eventTitle, 300)
+        && isIsoDate(request.resource.data.date)
+        && isNonEmptyStr(request.resource.data.location, 200)
+        && isNonEmptyStr(request.resource.data.requesterName, 120)
+        && isNonEmptyStr(request.resource.data.requesterPhone, 30)
+        && isOptionalStr(request.resource.data.requesterEmail, 160)
+      );
+      allow read, update, delete: if isIccStaff();
+    }
+
     // Chặn mặc định mọi collection khác
     match /{document=**} {
       allow read, write: if false;

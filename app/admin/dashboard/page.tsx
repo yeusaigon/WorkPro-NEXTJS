@@ -19,6 +19,11 @@ import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase';
 import { LED_STATUS_LABELS } from '@/lib/led-booking-constants';
 import { subscribeLedBookingsAdmin, type LedBookingRecord } from '@/lib/led-booking-service';
 import { calcLedDurationMinutes } from '@/lib/led-booking-constants';
+import { PHOTO_STATUS_LABELS } from '@/lib/photo-booking-constants';
+import {
+  subscribePhotoBookingsAdmin,
+  type PhotoBookingRecord,
+} from '@/lib/photo-booking-service';
 import { fetchLiveJsonData } from '@/lib/live-data-fetcher';
 import { fetchMonthEventsFromGoogleSheet, processPhotoEvents } from '@/lib/photo-sheet-fetcher';
 import { useReportPeriodState } from '../report/_components/ReportSectionShell';
@@ -38,7 +43,7 @@ interface TaskSummaryState {
 interface AttentionQueueItem {
   id: string;
   priorityScore: number;
-  module: 'biz' | 'led';
+  module: 'biz' | 'led' | 'photo';
   moduleLabel: string;
   tagLabel: string;
   tagTone: 'danger' | 'warn' | 'info' | 'success';
@@ -51,7 +56,7 @@ interface AttentionQueueItem {
 interface DataStreamEvent {
   id: string;
   sortKey: string;
-  module: 'biz' | 'led' | 'news';
+  module: 'biz' | 'led' | 'photo' | 'news';
   moduleLabel: string;
   title: string;
   detail: string;
@@ -85,6 +90,7 @@ export default function ExecutiveDashboardPage() {
   // Realtime Firestore Streams
   const [bizRecords, setBizRecords] = useState<EventRegistrationRecord[]>([]);
   const [ledRecords, setLedRecords] = useState<LedBookingRecord[]>([]);
+  const [photoRecords, setPhotoRecords] = useState<PhotoBookingRecord[]>([]);
   const [activityLogs, setActivityLogs] = useState<EventActivityLog[]>([]);
   const [rawTasks, setRawTasks] = useState<Array<Record<string, unknown>>>([]);
 
@@ -117,6 +123,11 @@ export default function ExecutiveDashboardPage() {
       (err) => console.warn('[Dashboard] LED listener warning:', err.message),
     );
 
+    const unsubPhoto = subscribePhotoBookingsAdmin(
+      (items) => setPhotoRecords(items),
+      (err) => console.warn('[Dashboard] Photo booking listener warning:', err.message),
+    );
+
     const qLogs = query(
       collection(db, EVENT_LOGS_COLLECTION),
       orderBy('timestamp', 'desc'),
@@ -147,6 +158,7 @@ export default function ExecutiveDashboardPage() {
     return () => {
       unsubBiz();
       unsubLed();
+      unsubPhoto();
       unsubLogs();
       unsubTasks();
     };
@@ -206,7 +218,6 @@ export default function ExecutiveDashboardPage() {
     let bizPending = 0;
     let bizCoordinating = 0;
     let bizApprovedUpcoming = 0;
-    let bizNeedsPostReview = 0;
     let bizRushPending = 0;
     let bizMonthTotal = 0;
     let bizMonthProcessed = 0;
@@ -221,14 +232,6 @@ export default function ExecutiveDashboardPage() {
         bizCoordinating += 1;
       } else if (r.status === 'approved' && r.date >= todayIso) {
         bizApprovedUpcoming += 1;
-      }
-
-      if (
-        r.date < todayIso &&
-        (r.postEventStatus || 'pending') === 'pending' &&
-        (r.status === 'approved' || r.status === 'coordinating' || r.status === 'submitted_bgh')
-      ) {
-        bizNeedsPostReview += 1;
       }
 
       if (r.date.startsWith(periodPrefix)) {
@@ -317,6 +320,22 @@ export default function ExecutiveDashboardPage() {
       }
     }
 
+    let photoPending = 0;
+    let photoApprovedUpcoming = 0;
+    let photoCompletedMonth = 0;
+    let photoMonthTotal = 0;
+    let photoMonthProcessed = 0;
+
+    for (const p of photoRecords) {
+      if (p.status === 'pending') photoPending += 1;
+      else if (p.status === 'approved' && p.date >= todayIso) photoApprovedUpcoming += 1;
+      if (p.date.startsWith(periodPrefix)) {
+        photoMonthTotal += 1;
+        if (p.status !== 'pending') photoMonthProcessed += 1;
+        if (p.status === 'completed') photoCompletedMonth += 1;
+      }
+    }
+
     const monthNews = newsList.filter((i) => i.date?.startsWith(periodPrefix));
     const newsViews = monthNews.reduce((sum, i) => sum + (i.views || 0), 0);
 
@@ -325,14 +344,13 @@ export default function ExecutiveDashboardPage() {
         pending: bizPending,
         coordinating: bizCoordinating,
         approvedUpcoming: bizApprovedUpcoming,
-        needsPostReview: bizNeedsPostReview,
         rushPending: bizRushPending,
         monthTotal: bizMonthTotal,
         monthProcessedPct:
           bizMonthTotal > 0 ? Math.round((bizMonthProcessed / bizMonthTotal) * 100) : 0,
         monthApproved: bizMonthApproved,
         monthCompanies: bizMonthCompanies.size,
-        activeTotal: bizPending + bizCoordinating + bizApprovedUpcoming + bizNeedsPostReview,
+        activeTotal: bizPending + bizCoordinating + bizApprovedUpcoming,
       },
       led: {
         pending: ledPending,
@@ -345,6 +363,14 @@ export default function ExecutiveDashboardPage() {
         monthHours: Math.round((ledMonthMinutes / 60) * 10) / 10,
         monthUnits: ledMonthUnits.size,
       },
+      photo: {
+        pending: photoPending,
+        approvedUpcoming: photoApprovedUpcoming,
+        completedMonth: photoCompletedMonth,
+        monthTotal: photoMonthTotal,
+        monthProcessedPct:
+          photoMonthTotal > 0 ? Math.round((photoMonthProcessed / photoMonthTotal) * 100) : 0,
+      },
       tasks: taskStats,
       news: {
         total: monthNews.length,
@@ -353,7 +379,7 @@ export default function ExecutiveDashboardPage() {
         views: newsViews,
       },
     };
-  }, [bizRecords, ledRecords, rawTasks, newsList, periodPrefix, todayIso]);
+  }, [bizRecords, ledRecords, photoRecords, rawTasks, newsList, periodPrefix, todayIso]);
 
   // Unified Priority Attention Queue (Live Actions + Upcoming)
   const attentionQueue = useMemo<AttentionQueueItem[]>(() => {
@@ -361,10 +387,6 @@ export default function ExecutiveDashboardPage() {
 
     for (const r of bizRecords) {
       if (r.isHolidayBlock) continue;
-      const isNeedReview =
-        r.date < todayIso &&
-        (r.postEventStatus || 'pending') === 'pending' &&
-        (r.status === 'approved' || r.status === 'coordinating' || r.status === 'submitted_bgh');
 
       if (r.status === 'pending') {
         items.push({
@@ -376,19 +398,6 @@ export default function ExecutiveDashboardPage() {
           tagTone: r.isRushRequest ? 'danger' : 'warn',
           title: `${r.companyName} — ${r.eventTitle}`,
           subtitle: `${r.refCode} · ${formatDisplayDate(r.date)} (${r.timeStart}–${r.timeEnd})`,
-          dateLabel: formatDisplayDate(r.date),
-          href: `/admin/business/?ref=${encodeURIComponent(r.refCode)}`,
-        });
-      } else if (isNeedReview) {
-        items.push({
-          id: `biz_rev_${r.id}`,
-          priorityScore: 78,
-          module: 'biz',
-          moduleLabel: 'Doanh nghiệp',
-          tagLabel: 'Chờ hậu kiểm Điều 9',
-          tagTone: 'danger',
-          title: `${r.companyName} — ${r.eventTitle}`,
-          subtitle: `${r.refCode} · Đã diễn ra ${formatDisplayDate(r.date)}`,
           dateLabel: formatDisplayDate(r.date),
           href: `/admin/business/?ref=${encodeURIComponent(r.refCode)}`,
         });
@@ -464,10 +473,40 @@ export default function ExecutiveDashboardPage() {
       }
     }
 
+    for (const p of photoRecords) {
+      if (p.status === 'pending') {
+        items.push({
+          id: `photo_${p.id}`,
+          priorityScore: p.date === todayIso ? 92 : 80,
+          module: 'photo',
+          moduleLabel: 'Chụp hình',
+          tagLabel: PHOTO_STATUS_LABELS.pending,
+          tagTone: 'warn',
+          title: `${p.unitName} — ${p.eventTitle}`,
+          subtitle: `${p.refCode} · ${formatDisplayDate(p.date)} (${p.timeStart}–${p.timeEnd}) · ${p.location}`,
+          dateLabel: p.date === todayIso ? 'Hôm nay' : formatDisplayDate(p.date),
+          href: `/admin/photo-booking/?ref=${encodeURIComponent(p.refCode)}`,
+        });
+      } else if (p.status === 'approved' && p.date === todayIso) {
+        items.push({
+          id: `photo_today_${p.id}`,
+          priorityScore: 87,
+          module: 'photo',
+          moduleLabel: 'Chụp hình',
+          tagLabel: 'Chụp hôm nay',
+          tagTone: 'success',
+          title: `${p.unitName} — ${p.eventTitle}`,
+          subtitle: `${p.refCode} · ${p.timeStart}–${p.timeEnd} · ${p.assignedPhotographer || 'Chưa phân công'}`,
+          dateLabel: 'Hôm nay',
+          href: `/admin/photo-booking/?ref=${encodeURIComponent(p.refCode)}`,
+        });
+      }
+    }
+
     return items
       .sort((a, b) => b.priorityScore - a.priorityScore || a.dateLabel.localeCompare(b.dateLabel))
-      .slice(0, 5);
-  }, [bizRecords, ledRecords, todayIso]);
+      .slice(0, 6);
+  }, [bizRecords, ledRecords, photoRecords, todayIso]);
 
   // Unified Live System Data Flow Stream (compact preview — full history on /admin/dashboard/logs/)
   const dataStream = useMemo<DataStreamEvent[]>(() => {
@@ -518,6 +557,10 @@ export default function ExecutiveDashboardPage() {
 
   const bizPipeDenom = Math.max(1, metrics.biz.activeTotal);
   const ledPipeDenom = Math.max(1, metrics.led.pending + metrics.led.rejected + metrics.led.monthApproved);
+  const photoPipeDenom = Math.max(
+    1,
+    metrics.photo.pending + metrics.photo.approvedUpcoming + metrics.photo.completedMonth
+  );
   const taskPct =
     metrics.tasks.monthTotal > 0
       ? Math.round((metrics.tasks.monthCompleted / metrics.tasks.monthTotal) * 100)
@@ -604,7 +647,7 @@ export default function ExecutiveDashboardPage() {
                   <div>
                     <h3 className="dash-pipe-name">Sự kiện Doanh nghiệp</h3>
                     <div className="dash-pipe-meta">
-                      Tiếp nhận &rarr; Phối hợp BGH &rarr; Hậu kiểm · Xử lý T{monthStr}:{' '}
+                      Tiếp nhận &rarr; Phối hợp BGH &rarr; Phê duyệt · Xử lý T{monthStr}:{' '}
                       <strong>{metrics.biz.monthProcessedPct}%</strong>
                     </div>
                   </div>
@@ -635,13 +678,6 @@ export default function ExecutiveDashboardPage() {
                       background: '#059669',
                     }}
                   />
-                  <div
-                    className="dash-pipe-seg"
-                    style={{
-                      width: `${Math.round((metrics.biz.needsPostReview / bizPipeDenom) * 100)}%`,
-                      background: '#dc2626',
-                    }}
-                  />
                 </div>
 
                 <div className="dash-pipe-stages">
@@ -656,12 +692,6 @@ export default function ExecutiveDashboardPage() {
                   <div className="dash-stage-pill">
                     <span>Sắp diễn ra</span>
                     <strong style={{ color: '#15803d' }}>{metrics.biz.approvedUpcoming}</strong>
-                  </div>
-                  <div className={`dash-stage-pill ${metrics.biz.needsPostReview > 0 ? 'is-alert' : ''}`}>
-                    <span>Chờ Điều 9</span>
-                    <strong style={{ color: metrics.biz.needsPostReview > 0 ? '#dc2626' : '#475569' }}>
-                      {metrics.biz.needsPostReview}
-                    </strong>
                   </div>
                 </div>
               </div>
@@ -727,7 +757,62 @@ export default function ExecutiveDashboardPage() {
                 </div>
               </div>
 
-              {/* Pipeline 3: Staff Personal Tasks */}
+              {/* Pipeline 3: Photo Booking */}
+              <div className="dash-pipe-card">
+                <div className="dash-pipe-top">
+                  <div>
+                    <h3 className="dash-pipe-name">Đặt lịch Chụp hình Sự kiện</h3>
+                    <div className="dash-pipe-meta">
+                      Khoa/Viện đặt web (tối thiểu 7 ngày) · Xử lý T{monthStr}:{' '}
+                      <strong>{metrics.photo.monthProcessedPct}%</strong>
+                    </div>
+                  </div>
+                  <Link href="/admin/photo-booking/" className="dash-pipe-link">
+                    Phân công &rarr;
+                  </Link>
+                </div>
+
+                <div className="dash-pipe-bar" aria-hidden="true">
+                  <div
+                    className="dash-pipe-seg"
+                    style={{
+                      width: `${Math.round((metrics.photo.pending / photoPipeDenom) * 100)}%`,
+                      background: '#d97706',
+                    }}
+                  />
+                  <div
+                    className="dash-pipe-seg"
+                    style={{
+                      width: `${Math.round((metrics.photo.approvedUpcoming / photoPipeDenom) * 100)}%`,
+                      background: '#2563eb',
+                    }}
+                  />
+                  <div
+                    className="dash-pipe-seg"
+                    style={{
+                      width: `${Math.round((metrics.photo.completedMonth / photoPipeDenom) * 100)}%`,
+                      background: '#059669',
+                    }}
+                  />
+                </div>
+
+                <div className="dash-pipe-stages">
+                  <div className={`dash-stage-pill ${metrics.photo.pending > 0 ? 'is-alert' : ''}`}>
+                    <span>Chờ tiếp nhận</span>
+                    <strong style={{ color: '#b45309' }}>{metrics.photo.pending}</strong>
+                  </div>
+                  <div className="dash-stage-pill">
+                    <span>Đã xếp lịch</span>
+                    <strong style={{ color: '#1d4ed8' }}>{metrics.photo.approvedUpcoming}</strong>
+                  </div>
+                  <div className="dash-stage-pill">
+                    <span>Đã trả ảnh T{monthStr}</span>
+                    <strong style={{ color: '#15803d' }}>{metrics.photo.completedMonth}</strong>
+                  </div>
+                </div>
+              </div>
+
+              {/* Pipeline 4: Staff Personal Tasks */}
               <div className="dash-pipe-card">
                 <div className="dash-pipe-top">
                   <div>
@@ -849,9 +934,13 @@ export default function ExecutiveDashboardPage() {
                 <div className="rp-kpi-label">Sự kiện tác nghiệp chụp ảnh</div>
                 <div className="rp-kpi-footer">
                   <span>
-                    Buổi Google Sheet: <strong>{photoStats.sessions}</strong>
+                    Sheet: <strong>{photoStats.sessions}</strong> · Đặt web T{monthStr}:{' '}
+                    <strong>{metrics.photo.monthTotal}</strong>
                   </span>
                   <div className="dash-kpi-actions">
+                    <Link href="/admin/photo-booking/" className="dash-kpi-action-link dash-kpi-action-muted">
+                      Đặt lịch
+                    </Link>
                     <Link href="/admin/schedule/" className="dash-kpi-action-link dash-kpi-action-muted">
                       Lịch chụp
                     </Link>
@@ -953,7 +1042,11 @@ export default function ExecutiveDashboardPage() {
                         <div className="dash-feed-title">
                           <span
                             className={`dash-mod-tag ${
-                              item.module === 'biz' ? 'dash-mod-biz' : 'dash-mod-led'
+                              item.module === 'biz'
+                                ? 'dash-mod-biz'
+                                : item.module === 'photo'
+                                  ? 'dash-mod-news'
+                                  : 'dash-mod-led'
                             }`}
                           >
                             {item.moduleLabel}

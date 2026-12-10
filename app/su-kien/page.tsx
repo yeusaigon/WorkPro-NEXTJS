@@ -77,7 +77,7 @@ function PublicEventsContent() {
   const [anchorOverride, setAnchorOverride] = useState<string | null>(null);
   const anchorDate = anchorOverride || todayIso;
   const setAnchorDate = setAnchorOverride;
-  const [onlyBookedDays, setOnlyBookedDays] = useState(false);
+  const [showPastDays, setShowPastDays] = useState(false);
   const [viewType, setViewType] = useState<ViewType>('matrix');
   const [searchText, setSearchText] = useState('');
   const [scrollToTodaySignal, setScrollToTodaySignal] = useState(0);
@@ -333,7 +333,7 @@ function PublicEventsContent() {
   const upcomingList = useMemo(() => {
     if (!todayIso) return [];
     const q = searchText.trim();
-    const minDate = addDaysIso(todayIso, -7);
+    const minDate = showPastDays ? addDaysIso(todayIso, -7) : todayIso;
     return publicApprovedSlots
       .filter((rec) => {
         if (rec.spaceCategory !== spaceCategory && viewType === 'list' && !q) {
@@ -348,7 +348,7 @@ function PublicEventsContent() {
         return matchesEventQuery(rec, q);
       })
       .sort((a, b) => a.date.localeCompare(b.date));
-  }, [publicApprovedSlots, spaceCategory, viewType, searchText, todayIso]);
+  }, [publicApprovedSlots, spaceCategory, viewType, searchText, todayIso, showPastDays]);
 
   const earliestStandardDate = useMemo(
     () => (todayIso ? getEarliestStandardDateIso(todayIso, 10) : ''),
@@ -360,11 +360,11 @@ function PublicEventsContent() {
     [anchorDate, periodMode]
   );
 
-  const hasActiveFilters = Boolean(searchText.trim() || onlyBookedDays);
+  const hasActiveFilters = Boolean(searchText.trim());
 
   const resetFilters = () => {
     setSearchText('');
-    setOnlyBookedDays(false);
+    setShowPastDays(false);
     setViewType('matrix');
     setPeriodMode('month');
     setInlineLookupOpen(false);
@@ -649,15 +649,16 @@ function PublicEventsContent() {
                     </button>
                     <button
                       type="button"
-                      aria-pressed={onlyBookedDays}
-                      className={`ev-ws-tool-btn ${onlyBookedDays ? 'is-active' : ''}`}
-                      onClick={() => setOnlyBookedDays((prev) => !prev)}
-                      title="Ẩn các ngày chưa có lịch để xem nhanh hơn"
+                      aria-pressed={showPastDays}
+                      className={`ev-ws-tool-btn ${showPastDays ? 'is-active' : ''}`}
+                      onClick={() => setShowPastDays((prev) => !prev)}
+                      title="Bật hoặc ẩn các ngày đã qua trong quá khứ"
                     >
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
-                        <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+                        <circle cx="12" cy="12" r="9" />
+                        <polyline points="12 7 12 12 15 15" />
                       </svg>
-                      <span>Chỉ ngày có lịch</span>
+                      <span>Hiện ngày đã qua</span>
                     </button>
                   </div>
                 </div>
@@ -768,8 +769,10 @@ function PublicEventsContent() {
                           onPeriodModeChange={setPeriodMode}
                           anchorDate={anchorDate}
                           onAnchorDateChange={setAnchorDate}
-                          onlyBookedDays={onlyBookedDays}
-                          onOnlyBookedDaysChange={setOnlyBookedDays}
+                          onlyBookedDays={false}
+                          onOnlyBookedDaysChange={() => undefined}
+                          showPastDays={showPastDays}
+                          onShowPastDaysChange={setShowPastDays}
                           searchQuery={searchText}
                           hideToolbar
                           hideBottomLegend

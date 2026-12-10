@@ -14,6 +14,11 @@ import type {
   EventNotificationConfig,
   EventRegistrationRecord,
 } from './event-booking-types';
+import {
+  PHOTO_EVENT_CATEGORY_LABELS,
+  PHOTO_STATUS_LABELS,
+} from './photo-booking-constants';
+import type { PhotoBookingRecord } from './photo-booking-service';
 
 const CONFIG_LOCAL_CACHE_KEY = 'icc_event_notification_config_v1';
 
@@ -299,5 +304,154 @@ export async function sendTestEmailViaConfig(
       ok: false,
       message: err instanceof Error ? err.message : 'Lỗi kết nối EmailJS.',
     };
+  }
+}
+
+/**
+ * Gửi email thông báo cho Chuyên viên ICC & người đăng ký khi có lịch chụp hình mới / cập nhật trạng thái.
+ */
+export async function sendPhotoBookingEmails(
+  record: PhotoBookingRecord,
+  notifyEmails?: string[],
+  explicitConfig?: EventNotificationConfig
+): Promise<{ staffSent: boolean; userSent: boolean; skippedReason?: string }> {
+  const config = explicitConfig || (await getEventNotificationConfig());
+  if (!config.enabled) {
+    return { staffSent: false, userSent: false, skippedReason: 'Tính năng EmailJS đang tắt' };
+  }
+  if (!config.emailjsServiceId || !config.emailjsPublicKey) {
+    return { staffSent: false, userSent: false, skippedReason: 'Chưa cấu hình EmailJS' };
+  }
+
+  const baseParams = {
+    ref_code: record.refCode,
+    company_name: record.unitName,
+    event_title: `[Chụp hình] ${record.eventTitle}`,
+    setup_format: PHOTO_EVENT_CATEGORY_LABELS[record.eventCategory] || 'Chụp hình sự kiện',
+    locations: record.location,
+    schedule_summary: `${formatDisplayDate(record.date)} (${record.timeStart}–${record.timeEnd})`,
+    contact_name: record.requesterName,
+    contact_phone: record.requesterPhone,
+    contact_email: record.requesterEmail,
+    program_content: record.notes || 'Đăng ký hỗ trợ chụp hình sự kiện trực tuyến',
+    construction_power: 'Không',
+    sampling_food: 'Không',
+    scan_delivery: 'Đăng ký trực tuyến (không cần giấy tờ)',
+    rush_flag: record.expectedGuests ? `Quy mô dự kiến: ${record.expectedGuests}` : 'Tiêu chuẩn',
+    hotline_phone: config.hotlinePhone,
+    hotline_email: config.hotlineEmail,
+    tracking_url:
+      typeof window !== 'undefined'
+        ? `${window.location.origin}/chup-hinh/?ref=${encodeURIComponent(record.refCode)}`
+        : `/chup-hinh/?ref=${encodeURIComponent(record.refCode)}`,
+  };
+
+  let staffSent = false;
+  let userSent = false;
+  const targets =
+    notifyEmails && notifyEmails.length > 0 ? notifyEmails : config.recipientEmails;
+
+  if (config.emailjsTemplateStaffId && targets.length > 0) {
+    try {
+      staffSent = await postEmailJs(
+        config.emailjsServiceId,
+        config.emailjsTemplateStaffId,
+        config.emailjsPublicKey,
+        {
+          ...baseParams,
+          to_email: targets[0],
+          to_emails: targets.join(', '),
+          admin_url:
+            typeof window !== 'undefined'
+              ? `${window.location.origin}/admin/photo-booking/?ref=${encodeURIComponent(record.refCode)}`
+              : `/admin/photo-booking/?ref=${encodeURIComponent(record.refCode)}`,
+        }
+      );
+    } catch {
+      // ignore
+    }
+  }
+
+  if (config.emailjsTemplateUserId && record.requesterEmail && record.requesterEmail.includes('@')) {
+    try {
+      userSent = await postEmailJs(
+        config.emailjsServiceId,
+        config.emailjsTemplateUserId,
+        config.emailjsPublicKey,
+        {
+          ...baseParams,
+          to_email: record.requesterEmail,
+          to_name: record.requesterName || record.unitName,
+        }
+      );
+    } catch {
+      // ignore
+    }
+  }
+
+  return { staffSent, userSent };
+}
+
+export async function sendPhotoStatusUpdateEmail(
+  record: PhotoBookingRecord,
+  explicitConfig?: EventNotificationConfig
+): Promise<{ sent: boolean; skippedReason?: string }> {
+  const config = explicitConfig || (await getEventNotificationConfig());
+  if (!config.enabled) {
+    return { sent: false, skippedReason: 'Tính năng EmailJS đang tắt' };
+  }
+  if (!config.emailjsServiceId || !config.emailjsPublicKey || !config.emailjsTemplateUserId) {
+    return { sent: false, skippedReason: 'Chưa cấu hình Template Email người đăng ký' };
+  }
+  if (!record.requesterEmail || !record.requesterEmail.includes('@')) {
+    return { sent: false, skippedReason: 'Hồ sơ chưa có Email liên hệ hợp lệ' };
+  }
+
+  const statusLabel = PHOTO_STATUS_LABELS[record.status] || record.status;
+  const details: string[] = [statusLabel];
+  if (record.assignedPhotographer) {
+    details.push(`Phụ trách chụp: ${record.assignedPhotographer}`);
+  }
+  if (record.albumUrl) {
+    details.push(`Link Album ảnh: ${record.albumUrl}`);
+  }
+  if (record.statusReason?.trim()) {
+    details.push(`Ghi chú: ${record.statusReason.trim()}`);
+  }
+  const summaryText = details.join(' — ');
+
+  try {
+    const ok = await postEmailJs(
+      config.emailjsServiceId,
+      config.emailjsTemplateUserId,
+      config.emailjsPublicKey,
+      {
+        ref_code: record.refCode,
+        company_name: record.unitName,
+        event_title: `[${statusLabel}] ${record.eventTitle}`,
+        setup_format: PHOTO_EVENT_CATEGORY_LABELS[record.eventCategory] || 'Chụp hình sự kiện',
+        locations: record.location,
+        schedule_summary: `${formatDisplayDate(record.date)} (${record.timeStart}–${record.timeEnd})`,
+        contact_name: record.requesterName,
+        contact_phone: record.requesterPhone,
+        contact_email: record.requesterEmail,
+        program_content: summaryText,
+        construction_power: 'Không',
+        sampling_food: 'Không',
+        scan_delivery: record.albumUrl || summaryText,
+        rush_flag: `Trạng thái lịch chụp: ${statusLabel}`,
+        to_email: record.requesterEmail,
+        to_name: record.requesterName || record.unitName,
+        hotline_phone: config.hotlinePhone,
+        hotline_email: config.hotlineEmail,
+        tracking_url:
+          typeof window !== 'undefined'
+            ? `${window.location.origin}/chup-hinh/?ref=${encodeURIComponent(record.refCode)}`
+            : `/chup-hinh/?ref=${encodeURIComponent(record.refCode)}`,
+      }
+    );
+    return { sent: ok, skippedReason: ok ? undefined : 'Máy chủ EmailJS từ chối gửi' };
+  } catch {
+    return { sent: false, skippedReason: 'Lỗi kết nối EmailJS' };
   }
 }

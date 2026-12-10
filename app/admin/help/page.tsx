@@ -97,6 +97,20 @@ const FAQ_ITEMS: FaqItem[] = [
     keywords: 'man hinh led nha h 3328 832 google drive trung khung gio',
   },
   {
+    id: 'faq-photo-booking',
+    topic: 'schedule_news',
+    topicLabel: 'Nhiếp ảnh & Tin tức',
+    question: 'Quy trình tiếp nhận & phân công Đặt lịch Chụp hình Sự kiện từ các Khoa / Viện qua Web?',
+    bullets: [
+      'Đơn vị gửi phiếu trực tuyến tại /chup-hinh/dang-ky/ trước tối thiểu 7 ngày (không cần nộp công văn giấy).',
+      'Mở Đặt lịch chụp hình (/admin/photo-booking/) để kiểm tra cảnh báo trùng giờ, chọn nhiếp ảnh gia phụ trách và bấm Duyệt & Xếp lịch.',
+      'Sau sự kiện, dán link Album Google Photos và bấm Đã chụp & Trả ảnh — hệ thống tự gửi email & hiển thị link trên trang Tra cứu công khai.',
+    ],
+    actionHref: '/admin/photo-booking/',
+    actionLabel: 'Mở Đặt lịch chụp hình',
+    keywords: 'dat lich chup hinh khoa vien 7 ngay album anh phan cong',
+  },
+  {
     id: 'faq-sched-photo',
     topic: 'schedule_news',
     topicLabel: 'Nhiếp ảnh & Tin tức',

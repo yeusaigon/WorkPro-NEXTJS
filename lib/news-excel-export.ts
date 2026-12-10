@@ -304,9 +304,12 @@ export async function exportNewsListExcel(
   workbook.creator = "Trung tâm Thông tin và Truyền thông - ICC IUH";
   workbook.created = new Date();
 
-  const worksheet = workbook.addWorksheet(`Tin bài T${month}-${year}`, {
-    views: [{ showGridLines: true }],
-  });
+  const worksheet = workbook.addWorksheet(
+    month === 0 ? `Tin bài Năm ${year}` : `Tin bài T${month}-${year}`,
+    {
+      views: [{ showGridLines: true }],
+    }
+  );
 
   worksheet.columns = [
     { key: "stt", width: 7 },
@@ -330,7 +333,10 @@ export async function exportNewsListExcel(
   // ── ROW 2: Report Title
   worksheet.mergeCells("A2:H2");
   const cellA2 = worksheet.getCell("A2");
-  cellA2.value = `DANH SÁCH BÀI VIẾT CỔNG THÔNG TIN IUH - THÁNG ${month}/${year}`;
+  cellA2.value =
+    month === 0
+      ? `DANH SÁCH BÀI VIẾT CỔNG THÔNG TIN IUH - NĂM ${year}`
+      : `DANH SÁCH BÀI VIẾT CỔNG THÔNG TIN IUH - THÁNG ${month}/${year}`;
   cellA2.font = { name: "Arial", size: 14, bold: true, color: { argb: "FF1E3A8A" } };
   cellA2.alignment = { horizontal: "center", vertical: "middle" };
   worksheet.getRow(2).height = 26;
@@ -423,7 +429,10 @@ export async function exportNewsListExcel(
 
   worksheet.mergeCells(`A${totalRowIdx}:D${totalRowIdx}`);
   const totalLabelCell = worksheet.getCell(`A${totalRowIdx}`);
-  totalLabelCell.value = `TỔNG CỘNG THÁNG ${month}/${year} (${items.length} BÀI VIẾT)`;
+  totalLabelCell.value =
+    month === 0
+      ? `TỔNG CỘNG NĂM ${year} (${items.length} BÀI VIẾT)`
+      : `TỔNG CỘNG THÁNG ${month}/${year} (${items.length} BÀI VIẾT)`;
 
   totalRow.getCell(5).value = totalViews;
 
@@ -450,7 +459,11 @@ export async function exportNewsListExcel(
   });
 
   const buffer = await workbook.xlsx.writeBuffer();
-  downloadBlob(buffer, `Danh_sach_tin_bai_Website_IUH_T${month}_${year}.xlsx`);
+  const fileName =
+    month === 0
+      ? `Danh_sach_tin_bai_Website_IUH_Nam_${year}.xlsx`
+      : `Danh_sach_tin_bai_Website_IUH_T${month}_${year}.xlsx`;
+  downloadBlob(buffer, fileName);
 }
 
 /**
@@ -526,7 +539,10 @@ export async function exportDirectorExecutiveExcel(
 
   ws1.mergeCells("A2:G2");
   const c2 = ws1.getCell("A2");
-  c2.value = `BÁO CÁO ĐẶC THÙ ĐIỀU HÀNH TRUYỀN THÔNG WEBSITE IUH - THÁNG ${month}/${year}`;
+  c2.value =
+    month === 0
+      ? `BÁO CÁO ĐẶC THÙ ĐIỀU HÀNH TRUYỀN THÔNG WEBSITE IUH - NĂM ${year}`
+      : `BÁO CÁO ĐẶC THÙ ĐIỀU HÀNH TRUYỀN THÔNG WEBSITE IUH - THÁNG ${month}/${year}`;
   c2.font = { name: "Arial", size: 14, bold: true, color: { argb: "FF1E3A8A" } };
   c2.alignment = { horizontal: "center", vertical: "middle" };
   ws1.getRow(2).height = 28;
@@ -545,7 +561,15 @@ export async function exportDirectorExecutiveExcel(
   sec1.font = { name: "Arial", size: 11, bold: true, color: { argb: "FF1E3A8A" } };
   ws1.getRow(5).height = 24;
 
-  const kpiHeaders = ["STT", "Chỉ số", "Giá trị kỳ này", "Tỷ lệ", "Kỳ trước", "Tăng trưởng MoM", "Đánh giá hiệu suất"];
+  const kpiHeaders = [
+    "STT",
+    "Chỉ số",
+    "Giá trị kỳ này",
+    "Tỷ lệ",
+    month === 0 ? `Năm ${year - 1}` : "Kỳ trước",
+    month === 0 ? "Tăng trưởng YoY" : "Tăng trưởng MoM",
+    "Đánh giá hiệu suất",
+  ];
   const hRow6 = ws1.getRow(6);
   hRow6.values = kpiHeaders;
   hRow6.height = 24;
@@ -677,7 +701,10 @@ export async function exportDirectorExecutiveExcel(
   ];
   ws2.mergeCells("A1:H1");
   const ws2A1 = ws2.getCell("A1");
-  ws2A1.value = `TOÀN BỘ TIN BÀI CỔNG THÔNG TIN IUH - THÁNG ${month}/${year} (${items.length} BÀI)`;
+  ws2A1.value =
+    month === 0
+      ? `TOÀN BỘ TIN BÀI CỔNG THÔNG TIN IUH - NĂM ${year} (${items.length} BÀI)`
+      : `TOÀN BỘ TIN BÀI CỔNG THÔNG TIN IUH - THÁNG ${month}/${year} (${items.length} BÀI)`;
   ws2A1.font = { name: "Arial", size: 12, bold: true, color: { argb: "FF1E3A8A" } };
   ws2A1.alignment = { horizontal: "center", vertical: "middle" };
   ws2.getRow(1).height = 24;
@@ -731,7 +758,10 @@ export async function exportDirectorExecutiveExcel(
   ];
   ws3.mergeCells("A1:G1");
   const ws3A1 = ws3.getCell("A1");
-  ws3A1.value = `PHÂN BỔ TRUYỀN THÔNG THEO 10 TRỤ CỘT CHIẾN LƯỢC IUH - THÁNG ${month}/${year}`;
+  ws3A1.value =
+    month === 0
+      ? `PHÂN BỔ TRUYỀN THÔNG THEO 10 TRỤ CỘT CHIẾN LƯỢC IUH - NĂM ${year}`
+      : `PHÂN BỔ TRUYỀN THÔNG THEO 10 TRỤ CỘT CHIẾN LƯỢC IUH - THÁNG ${month}/${year}`;
   ws3A1.font = { name: "Arial", size: 12, bold: true, color: { argb: "FF1E3A8A" } };
   ws3A1.alignment = { horizontal: "center", vertical: "middle" };
   ws3.getRow(1).height = 24;
@@ -771,5 +801,395 @@ export async function exportDirectorExecutiveExcel(
   });
 
   const buffer = await workbook.xlsx.writeBuffer();
-  downloadBlob(buffer, `Bao_cao_chuyen_sau_Website_IUH_Thang_${month}_${year}_Giam_doc_Truyen_thong.xlsx`);
+  const fileName =
+    month === 0
+      ? `Bao_cao_chuyen_sau_Website_IUH_Nam_${year}_Giam_doc_Truyen_thong.xlsx`
+      : `Bao_cao_chuyen_sau_Website_IUH_Thang_${month}_${year}_Giam_doc_Truyen_thong.xlsx`;
+  downloadBlob(buffer, fileName);
+}
+
+export interface YearlyComparisonSummaryInput {
+  year: number;
+  totalArticles: number;
+  countNews: number;
+  countNotify: number;
+  countResearch: number;
+  countCoop: number;
+  totalViews: number;
+  avgViews: number;
+  topArticle: { title: string; views?: number; link?: string } | null;
+  items: Array<NewsItemExcel & { year?: number }>;
+  monthlyBreakdown: Array<{
+    month: number;
+    totalArticles: number;
+    countNews: number;
+    countNotify: number;
+    countResearch: number;
+    countCoop: number;
+    totalViews: number;
+    avgViews: number;
+    topArticle: { title: string; views?: number; link?: string } | null;
+  }>;
+}
+
+/**
+ * 4. Export Two-Year (YoY) Performance Comparison Report (.xlsx)
+ */
+export async function exportYearlyComparisonExcel(
+  yearAData: YearlyComparisonSummaryInput,
+  yearBData: YearlyComparisonSummaryInput
+) {
+  const workbook = new ExcelJS.Workbook();
+  workbook.creator = "Trung tâm Thông tin và Truyền thông - ICC IUH";
+  workbook.created = new Date();
+
+  const calcPct = (a: number, b: number): string => {
+    if (b === 0) return a > 0 ? "+100%" : "0%";
+    const pct = Math.round(((a - b) / b) * 1000) / 10;
+    return `${pct >= 0 ? "+" : ""}${pct}%`;
+  };
+
+  // ──── SHEET 1: Tổng hợp so sánh 2 Năm ────
+  const ws1 = workbook.addWorksheet(`So sánh ${yearAData.year} vs ${yearBData.year}`, {
+    views: [{ showGridLines: true }],
+  });
+  ws1.columns = [
+    { width: 7 },
+    { width: 34 },
+    { width: 20 },
+    { width: 20 },
+    { width: 18 },
+    { width: 18 },
+  ];
+
+  ws1.mergeCells("A1:F1");
+  ws1.getCell("A1").value =
+    "TRƯỜNG ĐẠI HỌC CÔNG NGHIỆP TP. HỒ CHÍ MINH - TRUNG TÂM THÔNG TIN VÀ TRUYỀN THÔNG (ICC)";
+  ws1.getCell("A1").font = { name: "Arial", size: 10, bold: true, color: { argb: "FF1E3A8A" } };
+  ws1.getCell("A1").alignment = { horizontal: "center", vertical: "middle" };
+  ws1.getRow(1).height = 22;
+
+  ws1.mergeCells("A2:F2");
+  ws1.getCell("A2").value = `BÁO CÁO SO SÁNH HIỆU SUẤT WEBSITE IUH: NĂM ${yearAData.year} SO VỚI NĂM ${yearBData.year}`;
+  ws1.getCell("A2").font = { name: "Arial", size: 13, bold: true, color: { argb: "FF1E3A8A" } };
+  ws1.getCell("A2").alignment = { horizontal: "center", vertical: "middle" };
+  ws1.getRow(2).height = 28;
+
+  ws1.mergeCells("A3:F3");
+  ws1.getCell("A3").value = `Xuất ngày: ${new Date().toLocaleDateString("vi-VN")} | Nguồn dữ liệu: iuh.edu.vn`;
+  ws1.getCell("A3").font = { name: "Arial", size: 10, italic: true, color: { argb: "FF64748B" } };
+  ws1.getCell("A3").alignment = { horizontal: "center", vertical: "middle" };
+  ws1.getRow(3).height = 18;
+
+  const h1 = ws1.getRow(5);
+  h1.values = [
+    "STT",
+    "Chỉ tiêu so sánh",
+    `Năm ${yearAData.year}`,
+    `Năm ${yearBData.year}`,
+    "Chênh lệch (Δ)",
+    "Tăng trưởng YoY (%)",
+  ];
+  h1.height = 25;
+  h1.eachCell((cell) => {
+    cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1E3A8A" } };
+    cell.font = { name: "Arial", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+    cell.alignment = { horizontal: "center", vertical: "middle" };
+    cell.border = BORDER_THIN;
+  });
+
+  const summaryRows: Array<[number, string, number | string, number | string, number | string, string]> = [
+    [
+      1,
+      "Tổng sản lượng bài viết xuất bản",
+      yearAData.totalArticles,
+      yearBData.totalArticles,
+      yearAData.totalArticles - yearBData.totalArticles,
+      calcPct(yearAData.totalArticles, yearBData.totalArticles),
+    ],
+    [
+      2,
+      "  └ Tin tức hoạt động",
+      yearAData.countNews,
+      yearBData.countNews,
+      yearAData.countNews - yearBData.countNews,
+      calcPct(yearAData.countNews, yearBData.countNews),
+    ],
+    [
+      3,
+      "  └ Thông báo đào tạo / học vụ",
+      yearAData.countNotify,
+      yearBData.countNotify,
+      yearAData.countNotify - yearBData.countNotify,
+      calcPct(yearAData.countNotify, yearBData.countNotify),
+    ],
+    [
+      4,
+      "  └ Nghiên cứu khoa học & ĐMST",
+      yearAData.countResearch,
+      yearBData.countResearch,
+      yearAData.countResearch - yearBData.countResearch,
+      calcPct(yearAData.countResearch, yearBData.countResearch),
+    ],
+    [
+      5,
+      "  └ Hợp tác doanh nghiệp & Quốc tế",
+      yearAData.countCoop,
+      yearBData.countCoop,
+      yearAData.countCoop - yearBData.countCoop,
+      calcPct(yearAData.countCoop, yearBData.countCoop),
+    ],
+    [
+      6,
+      "Tổng lượt xem toàn cổng tin",
+      yearAData.totalViews,
+      yearBData.totalViews,
+      yearAData.totalViews - yearBData.totalViews,
+      calcPct(yearAData.totalViews, yearBData.totalViews),
+    ],
+    [
+      7,
+      "Lượt xem trung bình / bài",
+      yearAData.avgViews,
+      yearBData.avgViews,
+      yearAData.avgViews - yearBData.avgViews,
+      calcPct(yearAData.avgViews, yearBData.avgViews),
+    ],
+    [
+      8,
+      "Bài viết nổi bật nhất năm",
+      yearAData.topArticle
+        ? `${yearAData.topArticle.title} (${(yearAData.topArticle.views || 0).toLocaleString("vi-VN")} lượt)`
+        : "—",
+      yearBData.topArticle
+        ? `${yearBData.topArticle.title} (${(yearBData.topArticle.views || 0).toLocaleString("vi-VN")} lượt)`
+        : "—",
+      "—",
+      "—",
+    ],
+  ];
+
+  summaryRows.forEach((vals, idx) => {
+    const row = ws1.getRow(6 + idx);
+    row.values = vals;
+    row.height = idx === 7 ? 38 : 22;
+    const isHighlight = idx === 0 || idx === 5;
+    row.eachCell((cell, col) => {
+      cell.border = BORDER_THIN;
+      cell.font = {
+        name: "Arial",
+        size: 10,
+        bold: isHighlight || col === 6,
+        color: {
+          argb:
+            col === 6 && typeof vals[5] === "string" && vals[5].startsWith("+")
+              ? "FF15803D"
+              : col === 6 && typeof vals[5] === "string" && vals[5].startsWith("-")
+                ? "FFB91C1C"
+                : "FF0F172A",
+        },
+      };
+      if (isHighlight) {
+        cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFEFF6FF" } };
+      }
+      if (col === 1 || col === 6) {
+        cell.alignment = { horizontal: "center", vertical: "middle" };
+      } else if (col >= 3 && col <= 5 && typeof cell.value === "number") {
+        cell.alignment = { horizontal: "right", vertical: "middle" };
+        cell.numFmt = "#,##0";
+      } else {
+        cell.alignment = { horizontal: "left", vertical: "middle", wrapText: true };
+      }
+    });
+  });
+
+  // ──── SHEET 2: Đối chiếu 12 Tháng cùng kỳ (YoY) ────
+  const ws2 = workbook.addWorksheet("Đối chiếu 12 Tháng YoY", {
+    views: [{ showGridLines: true }],
+  });
+  ws2.columns = [
+    { width: 14 },
+    { width: 15 },
+    { width: 18 },
+    { width: 15 },
+    { width: 18 },
+    { width: 14 },
+    { width: 16 },
+    { width: 18 },
+  ];
+
+  ws2.mergeCells("A1:H1");
+  ws2.getCell("A1").value = `ĐỐI CHIẾU TỪNG THÁNG (T1–T12): NĂM ${yearAData.year} SO VỚI NĂM ${yearBData.year}`;
+  ws2.getCell("A1").font = { name: "Arial", size: 12, bold: true, color: { argb: "FF1E3A8A" } };
+  ws2.getCell("A1").alignment = { horizontal: "center", vertical: "middle" };
+  ws2.getRow(1).height = 24;
+
+  const h2 = ws2.getRow(3);
+  h2.values = [
+    "Tháng",
+    `Số bài (${yearBData.year})`,
+    `Lượt xem (${yearBData.year})`,
+    `Số bài (${yearAData.year})`,
+    `Lượt xem (${yearAData.year})`,
+    "Δ Số bài",
+    "Δ Lượt xem",
+    "Tăng trưởng Views YoY",
+  ];
+  h2.height = 26;
+  h2.eachCell((cell) => {
+    cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1E3A8A" } };
+    cell.font = { name: "Arial", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+    cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+    cell.border = BORDER_THIN;
+  });
+
+  for (let m = 1; m <= 12; m += 1) {
+    const aM = yearAData.monthlyBreakdown.find((x) => x.month === m);
+    const bM = yearBData.monthlyBreakdown.find((x) => x.month === m);
+    const aArt = aM?.totalArticles || 0;
+    const bArt = bM?.totalArticles || 0;
+    const aViews = aM?.totalViews || 0;
+    const bViews = bM?.totalViews || 0;
+    const pct = calcPct(aViews, bViews);
+
+    const row = ws2.getRow(3 + m);
+    row.values = [
+      `Tháng ${String(m).padStart(2, "0")}`,
+      bArt,
+      bViews,
+      aArt,
+      aViews,
+      aArt - bArt,
+      aViews - bViews,
+      pct,
+    ];
+    row.height = 22;
+    row.eachCell((cell, col) => {
+      cell.border = BORDER_THIN;
+      cell.font = { name: "Arial", size: 10, color: { argb: "FF0F172A" } };
+      if (col === 1) {
+        cell.alignment = { horizontal: "center", vertical: "middle" };
+        cell.font = { name: "Arial", size: 10, bold: true };
+      } else if (col === 8) {
+        cell.alignment = { horizontal: "center", vertical: "middle" };
+        cell.font = {
+          name: "Arial",
+          size: 10,
+          bold: true,
+          color: { argb: pct.startsWith("+") ? "FF15803D" : pct.startsWith("-") ? "FFB91C1C" : "FF475569" },
+        };
+      } else {
+        cell.alignment = { horizontal: "right", vertical: "middle" };
+        cell.numFmt = "#,##0";
+      }
+    });
+  }
+
+  const totalMRow = ws2.getRow(16);
+  totalMRow.values = [
+    "CẢ NĂM",
+    yearBData.totalArticles,
+    yearBData.totalViews,
+    yearAData.totalArticles,
+    yearAData.totalViews,
+    yearAData.totalArticles - yearBData.totalArticles,
+    yearAData.totalViews - yearBData.totalViews,
+    calcPct(yearAData.totalViews, yearBData.totalViews),
+  ];
+  totalMRow.height = 25;
+  totalMRow.eachCell((cell, col) => {
+    cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFEFF6FF" } };
+    cell.font = { name: "Arial", size: 10, bold: true, color: { argb: "FF1E3A8A" } };
+    cell.border = {
+      top: { style: "thin", color: { argb: "FF1E3A8A" } },
+      bottom: { style: "double", color: { argb: "FF1E3A8A" } },
+      left: { style: "thin", color: { argb: "FFCBD5E1" } },
+      right: { style: "thin", color: { argb: "FFCBD5E1" } },
+    };
+    if (col === 1 || col === 8) cell.alignment = { horizontal: "center", vertical: "middle" };
+    else {
+      cell.alignment = { horizontal: "right", vertical: "middle" };
+      cell.numFmt = "#,##0";
+    }
+  });
+
+  // ──── SHEET 3: Dữ liệu tin bài cả 2 năm ────
+  const ws3 = workbook.addWorksheet("Dữ liệu Tin bài 2 Năm", {
+    views: [{ showGridLines: true }],
+  });
+  ws3.columns = [
+    { width: 7 },
+    { width: 10 },
+    { width: 14 },
+    { width: 14 },
+    { width: 50 },
+    { width: 15 },
+    { width: 24 },
+    { width: 22 },
+    { width: 42 },
+  ];
+
+  ws3.mergeCells("A1:I1");
+  ws3.getCell("A1").value = `DANH SÁCH TOÀN BỘ TIN BÀI NĂM ${yearAData.year} & NĂM ${yearBData.year}`;
+  ws3.getCell("A1").font = { name: "Arial", size: 12, bold: true, color: { argb: "FF1E3A8A" } };
+  ws3.getCell("A1").alignment = { horizontal: "center", vertical: "middle" };
+  ws3.getRow(1).height = 24;
+
+  const h3 = ws3.getRow(3);
+  h3.values = [
+    "STT",
+    "Năm",
+    "Ngày đăng",
+    "Phân loại",
+    "Tiêu đề bài viết",
+    "Lượt xem",
+    "Trụ cột phát triển",
+    "Kịch bản",
+    "Liên kết bài viết",
+  ];
+  h3.height = 24;
+  h3.eachCell((cell) => {
+    cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1E3A8A" } };
+    cell.font = { name: "Arial", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+    cell.alignment = { horizontal: "center", vertical: "middle" };
+    cell.border = BORDER_THIN;
+  });
+
+  const combinedArticles = [
+    ...yearAData.items.map((it) => ({ ...it, _year: yearAData.year })),
+    ...yearBData.items.map((it) => ({ ...it, _year: yearBData.year })),
+  ].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+  combinedArticles.forEach((item, idx) => {
+    const row = ws3.getRow(4 + idx);
+    row.values = [
+      idx + 1,
+      item._year,
+      item.display_date,
+      item.type_label,
+      item.title,
+      item.views || 0,
+      item.category || "Chung",
+      item.scenario_name || "",
+      item.link,
+    ];
+    row.height = 21;
+    row.eachCell((cell, col) => {
+      cell.border = BORDER_THIN;
+      cell.font = { name: "Arial", size: 10 };
+      if (col <= 4) cell.alignment = { horizontal: "center", vertical: "middle" };
+      else if (col === 6) {
+        cell.alignment = { horizontal: "right", vertical: "middle" };
+        cell.numFmt = "#,##0";
+      } else if (col === 9) {
+        cell.font = { name: "Arial", size: 9, color: { argb: "FF2563EB" }, underline: true };
+      }
+    });
+  });
+
+  const buffer = await workbook.xlsx.writeBuffer();
+  downloadBlob(
+    buffer,
+    `Bao_cao_so_sanh_Website_IUH_Nam_${yearAData.year}_vs_${yearBData.year}.xlsx`
+  );
 }

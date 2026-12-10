@@ -23,7 +23,7 @@ import {
 import type { SheetWeekInfo } from '@/lib/schedule-parser';
 import { useAppNotify } from '@/app/components/AppNotificationProvider';
 
-type ConfigTab = 'portal' | 'sources' | 'event' | 'led';
+type ConfigTab = 'portal' | 'sources' | 'event' | 'led' | 'photo';
 
 export default function SystemAdminConfigPage() {
   const appNotify = useAppNotify();
@@ -38,6 +38,10 @@ export default function SystemAdminConfigPage() {
   const [ledEmailsText, setLedEmailsText] = useState('');
   const [ledRulesText, setLedRulesText] = useState(
     DEFAULT_SITE_PORTAL_CONFIG.ledPortal.mandatoryRules.join('\n')
+  );
+  const [photoEmailsText, setPhotoEmailsText] = useState('');
+  const [photoRulesText, setPhotoRulesText] = useState(
+    DEFAULT_SITE_PORTAL_CONFIG.photoPortal.mandatoryRules.join('\n')
   );
 
   // Add extra Google Sheet week row helper
@@ -65,6 +69,10 @@ export default function SystemAdminConfigPage() {
         setPortalConfig(siteCfg);
         setLedEmailsText((siteCfg.ledPortal.ledNotifyEmails || []).join(', '));
         setLedRulesText((siteCfg.ledPortal.mandatoryRules || []).join('\n'));
+        setPhotoEmailsText((siteCfg.photoPortal?.photoNotifyEmails || []).join(', '));
+        setPhotoRulesText(
+          (siteCfg.photoPortal?.mandatoryRules || DEFAULT_SITE_PORTAL_CONFIG.photoPortal.mandatoryRules).join('\n')
+        );
         setConfigLoaded(true);
       })
       .catch(() => {
@@ -98,6 +106,11 @@ export default function SystemAdminConfigPage() {
         .map((line) => line.trim())
         .filter(Boolean);
 
+      const nextPhotoRules = photoRulesText
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean);
+
       const nextPortalCfg: SitePortalConfig = {
         ...portalConfig,
         eventPortal: {
@@ -113,6 +126,14 @@ export default function SystemAdminConfigPage() {
               ? nextRules
               : DEFAULT_SITE_PORTAL_CONFIG.ledPortal.mandatoryRules,
           ledNotifyEmails: parseEmails(ledEmailsText),
+        },
+        photoPortal: {
+          ...portalConfig.photoPortal,
+          mandatoryRules:
+            nextPhotoRules.length > 0
+              ? nextPhotoRules
+              : DEFAULT_SITE_PORTAL_CONFIG.photoPortal.mandatoryRules,
+          photoNotifyEmails: parseEmails(photoEmailsText),
         },
       };
 
@@ -271,6 +292,15 @@ export default function SystemAdminConfigPage() {
         >
           4. Màn hình LED Nhà H
         </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'photo'}
+          className={`sa-tab-btn${activeTab === 'photo' ? ' is-active' : ''}`}
+          onClick={() => setActiveTab('photo')}
+        >
+          5. Chụp hình Sự kiện
+        </button>
       </div>
 
       <form onSubmit={handleSaveAll} className="sa-wrap">
@@ -378,6 +408,19 @@ export default function SystemAdminConfigPage() {
                           }
                         />
                         <span>Hiển thị menu Màn hình LED</span>
+                      </label>
+                      <label className={`sa-chip-check${portalConfig.general.enablePhotoMenu !== false ? ' is-active' : ''}`}>
+                        <input
+                          type="checkbox"
+                          checked={portalConfig.general.enablePhotoMenu !== false}
+                          onChange={(e) =>
+                            setPortalConfig((p) => ({
+                              ...p,
+                              general: { ...p.general, enablePhotoMenu: e.target.checked },
+                            }))
+                          }
+                        />
+                        <span>Hiển thị menu Chụp hình sự kiện</span>
                       </label>
                     </div>
                   </div>
@@ -1342,6 +1385,118 @@ export default function SystemAdminConfigPage() {
                     value={ledEmailsText}
                     onChange={(e) => setLedEmailsText(e.target.value)}
                     placeholder="Nhập các email, phân cách bằng dấu phẩy"
+                  />
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {activeTab === 'photo' && (
+          <section className="sa-card">
+            <div className="sa-card-head">
+              <div>
+                <h2 className="sa-card-title">Cổng Đăng ký Chụp hình Sự kiện Trực tuyến</h2>
+                <p className="sa-card-desc">
+                  Quản lý trạng thái tiếp nhận `/chup-hinh/dang-ky/`, quy định đặt trước tối thiểu (mặc định 7 ngày) và email nhận thông báo.
+                </p>
+              </div>
+              <label style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 12.5, fontWeight: 600, cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={portalConfig.photoPortal.registrationOpen}
+                  onChange={(e) =>
+                    setPortalConfig((p) => ({
+                      ...p,
+                      photoPortal: { ...p.photoPortal, registrationOpen: e.target.checked },
+                    }))
+                  }
+                />
+                <span>Mở tiếp nhận đặt lịch chụp hình</span>
+              </label>
+            </div>
+            <div className="sa-card-body">
+              <div className="sa-form-grid">
+                {!portalConfig.photoPortal.registrationOpen && (
+                  <div className="sa-field is-full">
+                    <label className="sa-label">Thông báo khi tạm đóng cổng đặt lịch chụp hình</label>
+                    <input
+                      type="text"
+                      className="sa-input"
+                      value={portalConfig.photoPortal.closedNotice}
+                      onChange={(e) =>
+                        setPortalConfig((p) => ({
+                          ...p,
+                          photoPortal: { ...p.photoPortal, closedNotice: e.target.value },
+                        }))
+                      }
+                    />
+                  </div>
+                )}
+
+                <div className="sa-field">
+                  <label className="sa-label">Số ngày đặt trước tối thiểu</label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={60}
+                    className="sa-input"
+                    value={portalConfig.photoPortal.minAdvanceDays}
+                    onChange={(e) =>
+                      setPortalConfig((p) => ({
+                        ...p,
+                        photoPortal: {
+                          ...p.photoPortal,
+                          minAdvanceDays: Math.max(0, Number(e.target.value) || 0),
+                        },
+                      }))
+                    }
+                  />
+                </div>
+                <div className="sa-field">
+                  <label className="sa-label">Giờ chụp mặc định trên phiếu</label>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+                    <input
+                      type="time"
+                      className="sa-input"
+                      value={portalConfig.photoPortal.defaultTimeStart}
+                      onChange={(e) =>
+                        setPortalConfig((p) => ({
+                          ...p,
+                          photoPortal: { ...p.photoPortal, defaultTimeStart: e.target.value },
+                        }))
+                      }
+                    />
+                    <input
+                      type="time"
+                      className="sa-input"
+                      value={portalConfig.photoPortal.defaultTimeEnd}
+                      onChange={(e) =>
+                        setPortalConfig((p) => ({
+                          ...p,
+                          photoPortal: { ...p.photoPortal, defaultTimeEnd: e.target.value },
+                        }))
+                      }
+                    />
+                  </div>
+                </div>
+                <div className="sa-field is-full">
+                  <label className="sa-label">Quy định phối hợp chụp hình (mỗi dòng 1 ý)</label>
+                  <textarea
+                    className="sa-textarea"
+                    style={{ minHeight: 110 }}
+                    value={photoRulesText}
+                    onChange={(e) => setPhotoRulesText(e.target.value)}
+                  />
+                </div>
+                <div className="sa-field is-full">
+                  <label className="sa-label">Email nhận thông báo khi Khoa/Viện đặt lịch chụp hình</label>
+                  <input
+                    type="text"
+                    className="sa-input"
+                    value={photoEmailsText}
+                    onChange={(e) => setPhotoEmailsText(e.target.value)}
+                    placeholder="Nhập các email, phân cách bằng dấu phẩy (nếu để trống sẽ dùng danh sách mặc định)"
                   />
                 </div>
               </div>

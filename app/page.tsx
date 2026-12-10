@@ -22,6 +22,14 @@ import {
 } from '@/lib/event-booking-constants';
 import { subscribeLedPublicSlots, type LedPublicSlotRecord } from '@/lib/led-booking-service';
 import { LED_STATUS_LABELS } from '@/lib/led-booking-constants';
+import {
+  subscribePhotoPublicSlots,
+  type PhotoPublicSlotRecord,
+} from '@/lib/photo-booking-service';
+import {
+  PHOTO_MIN_ADVANCE_DAYS,
+  PHOTO_STATUS_LABELS,
+} from '@/lib/photo-booking-constants';
 import { useClientTodayIso } from '@/app/hooks/useClientTodayIso';
 import {
   DEFAULT_SITE_PORTAL_CONFIG,
@@ -41,7 +49,7 @@ export default function HomePage() {
   const todayIso = useClientTodayIso();
   const [portalConfig, setPortalConfig] = useState<SitePortalConfig>(DEFAULT_SITE_PORTAL_CONFIG);
   const [lookupInput, setLookupInput] = useState('');
-  const [scheduleTab, setScheduleTab] = useState<'events' | 'led'>('events');
+  const [scheduleTab, setScheduleTab] = useState<'events' | 'led' | 'photo'>('events');
 
   // Lịch mặt bằng sự kiện (Firestore)
   const [publicSlots, setPublicSlots] = useState<EventPublicSlotRecord[]>([]);
@@ -50,6 +58,10 @@ export default function HomePage() {
   // Lịch phát sóng Màn hình LED Nhà H (Firestore)
   const [ledSlots, setLedSlots] = useState<LedPublicSlotRecord[]>([]);
   const [ledLoading, setLedLoading] = useState(true);
+
+  // Lịch đặt chụp hình sự kiện (Firestore)
+  const [photoSlots, setPhotoSlots] = useState<PhotoPublicSlotRecord[]>([]);
+  const [photoLoading, setPhotoLoading] = useState(true);
 
   // Sự kiện & lịch công tác hôm nay (Google Sheet)
   const [todayPhotoEvents, setTodayPhotoEvents] = useState<PublicTodayPhotoEvent[]>([]);
@@ -126,9 +138,20 @@ export default function HomePage() {
       },
       { minDate, maxItems: 30 }
     );
+    const unsubPhoto = subscribePhotoPublicSlots(
+      (items) => {
+        setPhotoSlots(items);
+        setPhotoLoading(false);
+      },
+      () => {
+        setPhotoLoading(false);
+      },
+      { minDate, maxItems: 30 }
+    );
     return () => {
       unsubEvents();
       unsubLed();
+      unsubPhoto();
     };
   }, []);
 
@@ -155,6 +178,16 @@ export default function HomePage() {
       .sort((a, b) => a.date.localeCompare(b.date) || a.timeStart.localeCompare(b.timeStart))
       .slice(0, upcomingLimit);
   }, [ledSlots, todayIso, upcomingLimit]);
+
+  const upcomingPhotoSlots = useMemo(() => {
+    if (!todayIso) return [];
+    return [...photoSlots]
+      .filter((rec) => rec.date >= todayIso && rec.status !== 'rejected' && rec.status !== 'cancelled')
+      .sort((a, b) => a.date.localeCompare(b.date) || a.timeStart.localeCompare(b.timeStart))
+      .slice(0, upcomingLimit);
+  }, [photoSlots, todayIso, upcomingLimit]);
+
+  const photoMinDays = portalConfig.photoPortal?.minAdvanceDays ?? PHOTO_MIN_ADVANCE_DAYS;
 
   const handleQuickLookupSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -248,7 +281,9 @@ export default function HomePage() {
                 </div>
                 <div className="iuh-metric-tile">
                   <span className="iuh-metric-value">
-                    {slotsLoading && ledLoading ? '—' : upcomingEvents.length + upcomingLedSlots.length}
+                    {slotsLoading && ledLoading && photoLoading
+                      ? '—'
+                      : upcomingEvents.length + upcomingLedSlots.length + upcomingPhotoSlots.length}
                   </span>
                   <span className="iuh-metric-label">Lịch giữ chỗ tới</span>
                 </div>
@@ -317,6 +352,30 @@ export default function HomePage() {
                   </Link>
                   <Link href="/led-nha-h/?tab=schedule" className="iuh-service-btn-ghost">
                     Lịch phát LED
+                  </Link>
+                </div>
+              </article>
+
+              <article className="iuh-service-card is-teal">
+                <div className="iuh-service-head">
+                  <span className="iuh-service-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                      <circle cx="12" cy="13" r="4" />
+                    </svg>
+                  </span>
+                  <span className="iuh-service-tag">Trước tối thiểu {photoMinDays} ngày</span>
+                </div>
+                <h3 className="iuh-service-title">Chụp hình sự kiện</h3>
+                <p className="iuh-service-desc">
+                  Khoa, Viện gửi lịch chụp hội nghị, hội thảo trực tuyến không cần giấy tờ và nhận link Album ảnh sau sự kiện.
+                </p>
+                <div className="iuh-service-actions">
+                  <Link href="/chup-hinh/dang-ky/" className="iuh-service-btn-primary">
+                    Đăng ký chụp hình
+                  </Link>
+                  <Link href="/chup-hinh/?tab=schedule" className="iuh-service-btn-ghost">
+                    Lịch &amp; Tra cứu
                   </Link>
                 </div>
               </article>
@@ -414,6 +473,15 @@ export default function HomePage() {
                         >
                           LED Nhà H ({upcomingLedSlots.length})
                         </button>
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected={scheduleTab === 'photo'}
+                          className={`iuh-panel-tab ${scheduleTab === 'photo' ? 'is-active' : ''}`}
+                          onClick={() => setScheduleTab('photo')}
+                        >
+                          Chụp hình ({upcomingPhotoSlots.length})
+                        </button>
                       </div>
                     </div>
 
@@ -466,34 +534,73 @@ export default function HomePage() {
                             })}
                           </div>
                         )
-                      ) : ledLoading ? (
+                      ) : scheduleTab === 'led' ? (
+                        ledLoading ? (
+                          <div className="iuh-today-skeleton">
+                            <div className="wp-skeleton" style={{ height: 48 }} />
+                            <div className="wp-skeleton" style={{ height: 48 }} />
+                          </div>
+                        ) : upcomingLedSlots.length === 0 ? (
+                          <div className="iuh-today-empty">
+                            Chưa có lịch phát Màn hình LED Nhà H sắp tới. Đơn vị có thể{' '}
+                            <Link href="/led-nha-h/dang-ky/" style={{ color: '#21409a', fontWeight: 600, textDecoration: 'underline' }}>
+                              đăng ký phát sóng ngay
+                            </Link>
+                            .
+                          </div>
+                        ) : (
+                          <div className="iuh-today-list">
+                            {upcomingLedSlots.map((led) => {
+                              const isApproved = led.status === 'approved';
+                              return (
+                                <Link key={led.id} href="/led-nha-h/?tab=schedule" className="iuh-venue-row">
+                                  <div className="iuh-today-time">{formatDisplayDate(led.date)}</div>
+                                  <div className="iuh-venue-main">
+                                    <div className="iuh-today-title">{led.unitName}</div>
+                                    <div className="iuh-venue-meta">
+                                      {led.programTitle} · {led.timeStart}–{led.timeEnd}
+                                    </div>
+                                  </div>
+                                  <span className={`iuh-venue-status ${isApproved ? 'status-ok' : 'status-wait'}`}>
+                                    {LED_STATUS_LABELS[led.status]}
+                                  </span>
+                                </Link>
+                              );
+                            })}
+                          </div>
+                        )
+                      ) : photoLoading ? (
                         <div className="iuh-today-skeleton">
                           <div className="wp-skeleton" style={{ height: 48 }} />
                           <div className="wp-skeleton" style={{ height: 48 }} />
                         </div>
-                      ) : upcomingLedSlots.length === 0 ? (
+                      ) : upcomingPhotoSlots.length === 0 ? (
                         <div className="iuh-today-empty">
-                          Chưa có lịch phát Màn hình LED Nhà H sắp tới. Đơn vị có thể{' '}
-                          <Link href="/led-nha-h/dang-ky/" style={{ color: '#21409a', fontWeight: 600, textDecoration: 'underline' }}>
-                            đăng ký phát sóng ngay
+                          Chưa có lịch chụp hình sự kiện sắp tới. Khoa, Viện có thể{' '}
+                          <Link href="/chup-hinh/dang-ky/" style={{ color: '#21409a', fontWeight: 600, textDecoration: 'underline' }}>
+                            đăng ký chụp hình trực tuyến
                           </Link>
                           .
                         </div>
                       ) : (
                         <div className="iuh-today-list">
-                          {upcomingLedSlots.map((led) => {
-                            const isApproved = led.status === 'approved';
+                          {upcomingPhotoSlots.map((ph) => {
+                            const isConfirmed = ph.status === 'approved' || ph.status === 'completed';
                             return (
-                              <Link key={led.id} href="/led-nha-h/?tab=schedule" className="iuh-venue-row">
-                                <div className="iuh-today-time">{formatDisplayDate(led.date)}</div>
+                              <Link
+                                key={ph.id}
+                                href={`/chup-hinh/?ref=${encodeURIComponent(ph.refCode)}`}
+                                className="iuh-venue-row"
+                              >
+                                <div className="iuh-today-time">{formatDisplayDate(ph.date)}</div>
                                 <div className="iuh-venue-main">
-                                  <div className="iuh-today-title">{led.unitName}</div>
+                                  <div className="iuh-today-title">{ph.unitName}</div>
                                   <div className="iuh-venue-meta">
-                                    {led.programTitle} · {led.timeStart}–{led.timeEnd}
+                                    {ph.eventTitle} · {ph.timeStart}–{ph.timeEnd}
                                   </div>
                                 </div>
-                                <span className={`iuh-venue-status ${isApproved ? 'status-ok' : 'status-wait'}`}>
-                                  {LED_STATUS_LABELS[led.status]}
+                                <span className={`iuh-venue-status ${isConfirmed ? 'status-ok' : 'status-wait'}`}>
+                                  {PHOTO_STATUS_LABELS[ph.status]}
                                 </span>
                               </Link>
                             );
@@ -504,13 +611,29 @@ export default function HomePage() {
 
                     <div className="iuh-panel-foot">
                       <span className="iuh-sync-meta">
-                        {scheduleTab === 'events' ? 'Lịch mặt bằng từ hôm nay' : 'Lịch phát sóng sảnh Nhà H'}
+                        {scheduleTab === 'events'
+                          ? 'Lịch mặt bằng từ hôm nay'
+                          : scheduleTab === 'led'
+                            ? 'Lịch phát sóng sảnh Nhà H'
+                            : 'Lịch chụp hình sự kiện từ hôm nay'}
                       </span>
                       <Link
-                        href={scheduleTab === 'events' ? '/su-kien/' : '/led-nha-h/?tab=schedule'}
+                        href={
+                          scheduleTab === 'events'
+                            ? '/su-kien/'
+                            : scheduleTab === 'led'
+                              ? '/led-nha-h/?tab=schedule'
+                              : '/chup-hinh/?tab=schedule'
+                        }
                         className="iuh-section-pill-link"
                       >
-                        <span>{scheduleTab === 'events' ? 'Xem toàn bộ lịch mặt bằng' : 'Xem lịch phát LED Nhà H'}</span>
+                        <span>
+                          {scheduleTab === 'events'
+                            ? 'Xem toàn bộ lịch mặt bằng'
+                            : scheduleTab === 'led'
+                              ? 'Xem lịch phát LED Nhà H'
+                              : 'Xem lịch chụp hình sự kiện'}
+                        </span>
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
                           <path d="M5 12h14" />
                           <path d="m12 5 7 7-7 7" />

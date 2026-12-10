@@ -19,7 +19,6 @@ import {
   DEFAULT_CHECKLIST,
   EVENT_LOCATIONS,
   ICC_COORDINATOR_PRESETS,
-  POST_EVENT_STATUS_LABELS,
   SETUP_FORMAT_LABELS,
   STATUS_LABELS,
   STATUS_STYLES,
@@ -46,11 +45,10 @@ import type {
   EventRegistrationRecord,
   EventSetupFormat,
   EventSpaceCategory,
-  PostEventStatus,
 } from '@/lib/event-booking-types';
 
 type AdminTab = 'queue' | 'matrix' | 'history';
-type QueueFilter = 'action_upcoming' | 'pending' | 'coordinating' | 'needs_review' | 'all';
+type QueueFilter = 'action_upcoming' | 'pending' | 'coordinating' | 'all';
 type HistorySortKey = 'latest_desc' | 'latest_asc' | 'name_asc' | 'name_desc' | 'count_desc';
 
 const SOURCE_LABELS: Record<EventRegistrationRecord['source'], string> = {
@@ -135,6 +133,7 @@ function BusinessAdminContent() {
   const [periodMode, setPeriodMode] = useState<MatrixPeriodMode>('month');
   const [anchorDate, setAnchorDate] = useState<string>(todayIso);
   const [onlyBookedDays, setOnlyBookedDays] = useState(false);
+  const [showPastMatrixDays, setShowPastMatrixDays] = useState(false);
 
   // Queue & History local filters
   const [searchText, setSearchText] = useState('');
@@ -193,8 +192,6 @@ function BusinessAdminContent() {
       Boolean(current.isBghOverride) !== Boolean(base.isBghOverride) ||
       Boolean(current.needsConstructionOrPower) !== Boolean(base.needsConstructionOrPower) ||
       Boolean(current.hasSamplingFood) !== Boolean(base.hasSamplingFood) ||
-      (current.postEventStatus || 'pending') !== (base.postEventStatus || 'pending') ||
-      (current.postEventNote || '') !== (base.postEventNote || '') ||
       JSON.stringify(current.complianceChecklist) !== JSON.stringify(base.complianceChecklist)
     );
   }, []);
@@ -313,33 +310,10 @@ function BusinessAdminContent() {
     backfillMissingPhoneHashes(registrations).catch(() => undefined);
   }, [userUid, registrations]);
 
-  const companyRiskMap = useMemo(() => {
-    const risk = new Map<string, { violations: number; reminders: number }>();
-    for (const r of registrations) {
-      if (r.isHolidayBlock) continue;
-      const key = r.companyName.trim().toLowerCase();
-      if (!key) continue;
-      if (r.postEventStatus === 'violation' || r.postEventStatus === 'reminder') {
-        const cur = risk.get(key) || { violations: 0, reminders: 0 };
-        if (r.postEventStatus === 'violation') cur.violations += 1;
-        else cur.reminders += 1;
-        risk.set(key, cur);
-      }
-    }
-    return risk;
-  }, [registrations]);
-
   const counts = useMemo(() => {
     const pending = registrations.filter((r) => r.status === 'pending').length;
     const coordinating = registrations.filter(
       (r) => r.status === 'coordinating' || r.status === 'submitted_bgh'
-    ).length;
-    const needsReview = registrations.filter(
-      (r) =>
-        !r.isHolidayBlock &&
-        r.date < todayIso &&
-        (r.status === 'approved' || r.status === 'coordinating' || r.status === 'submitted_bgh') &&
-        (!r.postEventStatus || r.postEventStatus === 'pending')
     ).length;
     const actionUpcoming = registrations.filter((r) => {
       const isPendingFlow =
@@ -351,7 +325,6 @@ function BusinessAdminContent() {
       total: registrations.length,
       pending,
       coordinating,
-      needsReview,
       actionUpcoming,
     };
   }, [registrations, todayIso]);
@@ -378,16 +351,6 @@ function BusinessAdminContent() {
             r.status !== 'submitted_bgh'
           ) {
             return false;
-          }
-          if (statusFilter === 'needs_review') {
-            const isNeedReview =
-              !r.isHolidayBlock &&
-              r.date < todayIso &&
-              (r.status === 'approved' ||
-                r.status === 'coordinating' ||
-                r.status === 'submitted_bgh') &&
-              (!r.postEventStatus || r.postEventStatus === 'pending');
-            if (!isNeedReview) return false;
           }
           if (statusFilter === 'action_upcoming') {
             const isPendingFlow =
@@ -438,22 +401,14 @@ function BusinessAdminContent() {
       string,
       {
         latestId: string;
-        priorityId: string;
         companyName: string;
         totalEvents: number;
         latestDate: string;
         latestTitle: string;
-        worstPostStatus: PostEventStatus;
         contactPhone: string;
         contactEmail: string;
       }
     >();
-    const priority: Record<PostEventStatus, number> = {
-      violation: 4,
-      reminder: 3,
-      pending: 2,
-      good: 1,
-    };
     for (const r of registrations) {
       if (r.isHolidayBlock) continue;
       // Chỉ tính sự kiện đã qua hoặc đã kết thúc/hủy/từ chối để tách bạch khỏi Phân bổ mặt bằng tương lai
@@ -467,17 +422,14 @@ function BusinessAdminContent() {
       if (historyMonth !== 'all' && r.date.slice(5, 7) !== historyMonth) continue;
       const key = r.companyName.trim().toLowerCase();
       if (!key) continue;
-      const curPost = r.postEventStatus || 'pending';
       const ex = map.get(key);
       if (!ex) {
         map.set(key, {
           latestId: r.id,
-          priorityId: r.id,
           companyName: r.companyName,
           totalEvents: 1,
           latestDate: r.date,
           latestTitle: r.eventTitle,
-          worstPostStatus: curPost,
           contactPhone: r.contactPhone,
           contactEmail: r.contactEmail,
         });
@@ -487,10 +439,6 @@ function BusinessAdminContent() {
           ex.latestId = r.id;
           ex.latestDate = r.date;
           ex.latestTitle = r.eventTitle;
-        }
-        if (priority[curPost] > priority[ex.worstPostStatus]) {
-          ex.worstPostStatus = curPost;
-          ex.priorityId = r.id;
         }
         if (!ex.contactPhone && r.contactPhone) ex.contactPhone = r.contactPhone;
         if (!ex.contactEmail && r.contactEmail) ex.contactEmail = r.contactEmail;
@@ -551,9 +499,14 @@ function BusinessAdminContent() {
   };
 
   const openCreateModalFor = (isoDate: string, locId?: string) => {
+    const targetDate = isoDate || todayIso;
+    if (todayIso && targetDate < todayIso) {
+      showToast('Không thể đăng ký hoặc tạo lịch cho ngày đã qua trong quá khứ.', 'warn');
+      return;
+    }
     const loc = locId ? EVENT_LOCATIONS.find((l) => l.id === locId) : undefined;
     const cat = loc ? loc.spaceCategory : matrixSpace;
-    resetCreateFormFields(isoDate || todayIso);
+    resetCreateFormFields(targetDate);
     setNewSpace(cat);
     setNewFormat(cat === 'backdrop' ? 'backdrop' : 'ban_12x20');
     setNewLocIds(locId ? [locId] : []);
@@ -575,26 +528,6 @@ function BusinessAdminContent() {
           `Không thể chuyển trạng thái vì trùng lịch tại ${first.locationName} (${first.companyName}). Mở chi tiết để kiểm tra hoặc bật Ngoại lệ BGH.`,
           'error'
         );
-        return;
-      }
-    }
-
-    const companyRisk = companyRiskMap.get(rec.companyName.trim().toLowerCase());
-    if (
-      nextStatus === 'approved' &&
-      companyRisk &&
-      companyRisk.violations > 0 &&
-      rec.postEventStatus !== 'violation'
-    ) {
-      const proceed = await appNotify.confirm({
-        title: 'Cảnh báo lịch sử vi phạm Điều 9',
-        message: `Đơn vị "${rec.companyName}" có ${companyRisk.violations} lần bị đánh giá Vi phạm trước đây. Bạn có chắc chắn muốn duyệt nhanh hồ sơ ${rec.refCode}?`,
-        confirmLabel: 'Vẫn duyệt hồ sơ',
-        cancelLabel: 'Mở kiểm tra kỹ',
-        tone: 'danger',
-      });
-      if (!proceed) {
-        openDetailModal(rec);
         return;
       }
     }
@@ -640,8 +573,6 @@ function BusinessAdminContent() {
     let nextStatus = selected.status;
     let nextReason = (selected.statusReason || '').trim();
     const nextChecklist = { ...selected.complianceChecklist };
-    const nextPostStatus = selected.postEventStatus || 'pending';
-    const nextPostNote = (selected.postEventNote || '').trim();
 
     if ((nextStatus === 'rejected' || nextStatus === 'cancelled') && !nextReason) {
       const entered = await appNotify.prompt({
@@ -655,11 +586,6 @@ function BusinessAdminContent() {
         return;
       }
       nextReason = entered.trim();
-    }
-
-    if ((nextPostStatus === 'reminder' || nextPostStatus === 'violation') && !nextPostNote) {
-      showToast('Vui lòng nhập Ghi chú hậu kiểm cụ thể khi đánh dấu Nhắc nhở hoặc Vi phạm Điều 9.', 'warn');
-      return;
     }
 
     if (
@@ -704,15 +630,6 @@ function BusinessAdminContent() {
       }
     }
 
-    let autoCompletedFromPostReview = false;
-    if (nextPostStatus === 'good') {
-      if (!nextChecklist.nghiemThuMatBang) nextChecklist.nghiemThuMatBang = true;
-      if (nextStatus === 'approved' || nextStatus === 'coordinating' || nextStatus === 'submitted_bgh') {
-        nextStatus = 'completed';
-        autoCompletedFromPostReview = true;
-      }
-    }
-
     setSavingEdit(true);
     try {
       await updateEventBooking(
@@ -730,8 +647,6 @@ function BusinessAdminContent() {
           ),
           hasSamplingFood: Boolean(selected.hasSamplingFood),
           complianceChecklist: nextChecklist,
-          postEventStatus: nextPostStatus,
-          postEventNote: nextPostNote,
           reviewedBy: actorName,
           reviewedAt: new Date().toISOString(),
         },
@@ -739,24 +654,11 @@ function BusinessAdminContent() {
         `Lưu thẩm định & checklist QĐ 919 cho hồ sơ ${selected.refCode}`
       );
 
-      if (base && (base.postEventStatus || 'pending') !== nextPostStatus) {
-        logEventActivity({
-          action: 'POST_EVENT_REVIEW',
-          targetId: selected.id,
-          refCode: selected.refCode,
-          actorName,
-          details: `Đánh giá Điều 9 [${selected.refCode}]: ${POST_EVENT_STATUS_LABELS[nextPostStatus]}${nextPostNote ? ` — ${nextPostNote}` : ''}`,
-          timestamp: new Date().toISOString(),
-        }).catch(() => undefined);
-      }
-
       const updatedObj: EventRegistrationRecord = {
         ...selected,
         status: nextStatus,
         statusReason: nextStatus === 'rejected' || nextStatus === 'cancelled' ? nextReason : '',
         complianceChecklist: nextChecklist,
-        postEventStatus: nextPostStatus,
-        postEventNote: nextPostNote,
         reviewedBy: actorName,
       };
       selectedBaselineRef.current = updatedObj;
@@ -770,7 +672,7 @@ function BusinessAdminContent() {
       ) {
         const mailRes = await sendEventStatusUpdateEmail(updatedObj, nextStatus, nextReason);
         showToast(
-          `Đã lưu hồ sơ ${selected.refCode}${autoCompletedFromPostReview ? ' (tự động chốt Hoàn tất sau nghiệm thu)' : ''}. ${
+          `Đã lưu hồ sơ ${selected.refCode}. ${
             mailRes.sent
               ? 'Đã gửi email thông báo đối tác.'
               : `Email thông báo chưa gửi (${mailRes.skippedReason || 'tắt'}).`
@@ -778,10 +680,7 @@ function BusinessAdminContent() {
           'success'
         );
       } else {
-        showToast(
-          `Đã lưu cập nhật hồ sơ ${selected.refCode}${autoCompletedFromPostReview ? ' và tự động chốt Hoàn tất.' : '.'}`,
-          'success'
-        );
+        showToast(`Đã lưu cập nhật hồ sơ ${selected.refCode}.`, 'success');
       }
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Lỗi khi lưu hồ sơ.', 'error');
@@ -849,6 +748,10 @@ function BusinessAdminContent() {
     e.preventDefault();
     if (!newCompany.trim() || !newTitle.trim() || newLocIds.length === 0 || !newDate) {
       showToast('Vui lòng nhập Tên đơn vị, Tên sự kiện, Ngày và ít nhất 01 Vị trí.', 'warn');
+      return;
+    }
+    if (todayIso && newDate < todayIso) {
+      showToast('Không thể tạo lịch cho ngày đã qua trong quá khứ.', 'warn');
       return;
     }
     if (!newTimeStart || !newTimeEnd || newTimeStart >= newTimeEnd) {
@@ -995,16 +898,6 @@ function BusinessAdminContent() {
                 <span>Đang phối hợp:</span>
                 <strong style={{ color: '#1d4ed8' }}>{counts.coordinating}</strong>
               </button>
-              {counts.needsReview > 0 && (
-                <button
-                  type="button"
-                  className={`biz-stat-pill ${statusFilter === 'needs_review' ? 'active' : ''}`}
-                  onClick={() => setStatusFilter('needs_review')}
-                >
-                  <span>Chờ hậu kiểm Điều 9:</span>
-                  <strong style={{ color: '#dc2626' }}>{counts.needsReview}</strong>
-                </button>
-              )}
               <button
                 type="button"
                 className={`biz-stat-pill ${statusFilter === 'all' ? 'active' : ''}`}
@@ -1021,24 +914,6 @@ function BusinessAdminContent() {
           {/* TAB 1 (MẶC ĐỊNH): DANH SÁCH HỒ SƠ DOANH NGHIỆP */}
           {activeTab === 'queue' && (
             <div className="wp-tab-fade">
-              {counts.needsReview > 0 && statusFilter !== 'needs_review' && (
-                <div
-                  className="biz-banner"
-                  style={{ marginBottom: 10, borderColor: '#fcd34d', borderLeftColor: '#d97706', background: '#fffbeb' }}
-                >
-                  <div style={{ color: '#92400e' }}>
-                    Có <strong>{counts.needsReview} sự kiện đã qua ngày tổ chức</strong> chưa cập nhật đánh giá hậu kiểm Điều 9.
-                  </div>
-                  <button
-                    type="button"
-                    className="biz-btn"
-                    onClick={() => setStatusFilter('needs_review')}
-                  >
-                    Xem danh sách hậu kiểm
-                  </button>
-                </div>
-              )}
-
               <div className="biz-filters">
                 <input
                   type="search"
@@ -1144,24 +1019,11 @@ function BusinessAdminContent() {
                                   rec.needsConstructionOrPower ||
                                   rec.needsThreePartySign ||
                                   rec.hasSamplingFood ||
-                                  (companyRiskMap.get(rec.companyName.trim().toLowerCase())?.violations || 0) > 0 ||
-                                  (companyRiskMap.get(rec.companyName.trim().toLowerCase())?.reminders || 0) > 0 ||
                                   (rec.scanDeliveryMethod === 'drive' && rec.scanDriveUrl)) && (
                                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 6 }}>
                                     {rec.isRushRequest && (
                                       <span className="biz-badge biz-tag-danger">Gấp (&lt; 10 ngày)</span>
                                     )}
-                                    {(companyRiskMap.get(rec.companyName.trim().toLowerCase())?.violations || 0) > 0 && (
-                                      <span className="biz-badge biz-tag-danger">
-                                        Lịch sử vi phạm Điều 9
-                                      </span>
-                                    )}
-                                    {(companyRiskMap.get(rec.companyName.trim().toLowerCase())?.violations || 0) === 0 &&
-                                      (companyRiskMap.get(rec.companyName.trim().toLowerCase())?.reminders || 0) > 0 && (
-                                        <span className="biz-badge biz-tag-warn">
-                                          Từng nhắc nhở Điều 9
-                                        </span>
-                                      )}
                                     {(rec.needsConstructionOrPower || rec.needsThreePartySign) && (
                                       <span className="biz-badge biz-tag-warn">Ký 3 bên</span>
                                     )}
@@ -1346,6 +1208,8 @@ function BusinessAdminContent() {
                     onAnchorDateChange={setAnchorDate}
                     onlyBookedDays={onlyBookedDays}
                     onOnlyBookedDaysChange={setOnlyBookedDays}
+                    showPastDays={showPastMatrixDays}
+                    onShowPastDaysChange={setShowPastMatrixDays}
                     searchQuery={searchText}
                     isAdmin
                     onSelectRecord={(rec) => {
@@ -1445,7 +1309,7 @@ function BusinessAdminContent() {
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, flexWrap: 'wrap', gap: 6 }}>
                   <h3 style={{ margin: 0, fontSize: 14 }}>
-                    Doanh nghiệp đã tổ chức &amp; Đánh giá hợp tác
+                    Doanh nghiệp đã tổ chức
                     {historyYear !== 'all' || historyMonth !== 'all'
                       ? ` (${historyMonth !== 'all' ? `Tháng ${historyMonth}` : 'Cả năm'}${
                           historyYear !== 'all' ? `/${historyYear}` : ''
@@ -1453,18 +1317,17 @@ function BusinessAdminContent() {
                       : ''}
                   </h3>
                   <span style={{ fontSize: 11.5, color: '#64748b' }}>
-                    Chỉ hiển thị các sự kiện đã qua / đã kết thúc · Bấm vào dòng để cập nhật đánh giá Điều 9
+                    Chỉ hiển thị các sự kiện đã qua / đã kết thúc · Bấm vào dòng để xem chi tiết hồ sơ
                   </span>
                 </div>
                 <div className="biz-table-wrap">
                   <table className="biz-table biz-history-table">
                     <colgroup>
                       <col style={{ width: 56 }} />
-                      <col style={{ width: '25%' }} />
-                      <col style={{ width: 84 }} />
+                      <col style={{ width: '27%' }} />
+                      <col style={{ width: 96 }} />
                       <col />
-                      <col style={{ width: '19%' }} />
-                      <col style={{ width: 132 }} />
+                      <col style={{ width: '21%' }} />
                     </colgroup>
                     <thead>
                       <tr>
@@ -1525,13 +1388,12 @@ function BusinessAdminContent() {
                           </button>
                         </th>
                         <th>Liên hệ</th>
-                        <th style={{ textAlign: 'center' }}>Đánh giá</th>
                       </tr>
                     </thead>
                     <tbody>
                       {filteredPartners.length === 0 ? (
                         <tr>
-                          <td colSpan={6} style={{ textAlign: 'center', padding: 20, color: '#64748b' }}>
+                          <td colSpan={5} style={{ textAlign: 'center', padding: 20, color: '#64748b' }}>
                             Chưa có sự kiện đã tổ chức nào trong khoảng thời gian đã chọn.
                           </td>
                         </tr>
@@ -1541,9 +1403,7 @@ function BusinessAdminContent() {
                             key={p.companyName}
                             className="biz-row-clickable"
                             onClick={() => {
-                              const rec =
-                                registrations.find((x) => x.id === p.priorityId) ||
-                                registrations.find((x) => x.id === p.latestId);
+                              const rec = registrations.find((x) => x.id === p.latestId);
                               if (rec) {
                                 openDetailModal(rec);
                               }
@@ -1570,21 +1430,6 @@ function BusinessAdminContent() {
                                   {p.contactEmail}
                                 </div>
                               ) : null}
-                            </td>
-                            <td style={{ textAlign: 'center' }}>
-                              <span
-                                className={`biz-badge ${
-                                  p.worstPostStatus === 'violation'
-                                    ? 'biz-tag-danger'
-                                    : p.worstPostStatus === 'reminder'
-                                    ? 'biz-tag-warn'
-                                    : p.worstPostStatus === 'good'
-                                    ? 'biz-tag-success'
-                                    : ''
-                                }`}
-                              >
-                                {POST_EVENT_STATUS_LABELS[p.worstPostStatus]}
-                              </span>
                             </td>
                           </tr>
                         ))
@@ -1676,6 +1521,7 @@ function BusinessAdminContent() {
                       type="date"
                       className="biz-input"
                       style={{ width: '100%' }}
+                      min={todayIso}
                       required
                       value={newDate}
                       onChange={(e) => setNewDate(e.target.value)}
@@ -1890,7 +1736,7 @@ function BusinessAdminContent() {
               <div
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+                  gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
                   gap: 6,
                   padding: '8px 10px',
                   background: '#f8fafc',
@@ -1906,14 +1752,8 @@ function BusinessAdminContent() {
                     done: ['coordinating', 'submitted_bgh', 'approved', 'completed'].includes(selected.status),
                   },
                   {
-                    label: '3. Đã duyệt',
+                    label: '3. Đã duyệt / Hoàn tất',
                     done: ['approved', 'completed'].includes(selected.status),
-                  },
-                  {
-                    label: '4. Hậu kiểm Đ9',
-                    done:
-                      selected.status === 'completed' ||
-                      Boolean(selected.postEventStatus && selected.postEventStatus !== 'pending'),
                   },
                 ].map((step) => {
                   const isStopped = selected.status === 'rejected' || selected.status === 'cancelled';
@@ -1948,21 +1788,6 @@ function BusinessAdminContent() {
 
               {modalTab === 'info' && (
                 <>
-                  {(companyRiskMap.get(selected.companyName.trim().toLowerCase())?.violations || 0) > 0 && (
-                    <div
-                      className="biz-banner"
-                      style={{ borderColor: '#fecaca', borderLeftColor: '#dc2626', background: '#fef2f2', color: '#991b1b' }}
-                    >
-                      <div>
-                        <strong>Cảnh báo lịch sử Điều 9:</strong> Đơn vị này từng có{' '}
-                        <strong>
-                          {companyRiskMap.get(selected.companyName.trim().toLowerCase())?.violations} lần vi phạm
-                        </strong>{' '}
-                        trong lịch sử tổ chức. Cân nhắc kỹ trước khi phê duyệt mặt bằng.
-                      </div>
-                    </div>
-                  )}
-
                   <div className="biz-grid-2">
                     <div>
                       <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
@@ -2112,45 +1937,6 @@ function BusinessAdminContent() {
                       />
                       Ngoại lệ Ban Giám hiệu
                     </label>
-                  </div>
-
-                  <div className="biz-grid-2">
-                    <div>
-                      <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
-                        Đánh giá hậu kiểm sau sự kiện (Điều 9)
-                      </label>
-                      <select
-                        className="biz-select"
-                        style={{ width: '100%' }}
-                        value={selected.postEventStatus || 'pending'}
-                        onChange={(e) =>
-                          setSelected({
-                            ...selected,
-                            postEventStatus: e.target.value as PostEventStatus,
-                          })
-                        }
-                      >
-                        {Object.entries(POST_EVENT_STATUS_LABELS).map(([k, v]) => (
-                          <option key={k} value={k}>
-                            {v}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div>
-                      <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
-                        Ghi chú hậu kiểm / Bàn giao mặt bằng
-                      </label>
-                      <input
-                        type="text"
-                        className="biz-input"
-                        style={{ width: '100%' }}
-                        value={selected.postEventNote || ''}
-                        onChange={(e) =>
-                          setSelected({ ...selected, postEventNote: e.target.value })
-                        }
-                      />
-                    </div>
                   </div>
 
                   <div>

@@ -34,6 +34,8 @@ export interface EventScheduleMatrixProps {
   onAnchorDateChange: (nextIso: string) => void;
   onlyBookedDays: boolean;
   onOnlyBookedDaysChange: (val: boolean) => void;
+  showPastDays?: boolean;
+  onShowPastDaysChange?: (val: boolean) => void;
   searchQuery?: string;
   statusFilter?: MatrixStatusFilter;
   onSelectRecord?: (rec: EventPublicSlotRecord) => void;
@@ -92,6 +94,8 @@ export default function EventScheduleMatrix({
   onAnchorDateChange,
   onlyBookedDays,
   onOnlyBookedDaysChange,
+  showPastDays,
+  onShowPastDaysChange,
   searchQuery = '',
   statusFilter = 'all',
   onSelectRecord,
@@ -107,6 +111,16 @@ export default function EventScheduleMatrix({
   const todayRowRef = useRef<HTMLTableRowElement>(null);
   const lastSignalRef = useRef(0);
   const [hoveredClusterIdx, setHoveredClusterIdx] = useState<number | null>(null);
+  const [internalShowPastDays, setInternalShowPastDays] = useState(!isAdmin);
+
+  const effectiveShowPastDays = showPastDays ?? internalShowPastDays;
+  const handleShowPastDaysToggle = (next: boolean) => {
+    if (onShowPastDaysChange) {
+      onShowPastDaysChange(next);
+    } else {
+      setInternalShowPastDays(next);
+    }
+  };
 
   const columnGroups = useMemo(
     () => (spaceCategory === 'backdrop' ? BACKDROP_MATRIX_GROUPS : BAN_BOOTH_MATRIX_GROUPS),
@@ -215,11 +229,18 @@ export default function EventScheduleMatrix({
   }, [records, allDates, colIdSet, flatColumns, searchQuery, statusFilter, isAdmin]);
 
   const displayedDates = useMemo(() => {
-    if (!onlyBookedDays) return allDates;
-    return allDates.filter((iso) =>
+    let base = allDates;
+    if (!effectiveShowPastDays && todayIso) {
+      base = base.filter((iso) => iso >= todayIso);
+    }
+    if (!onlyBookedDays) return base;
+    return base.filter((iso) =>
       flatColumns.some((col) => (cellMap.get(`${iso}__${col.id}`)?.length || 0) > 0)
     );
-  }, [allDates, onlyBookedDays, flatColumns, cellMap]);
+  }, [allDates, effectiveShowPastDays, todayIso, onlyBookedDays, flatColumns, cellMap]);
+
+  const hasHiddenPastDates =
+    !effectiveShowPastDays && Boolean(todayIso) && allDates.some((iso) => iso < todayIso);
 
   const handleStep = (dir: -1 | 1) => {
     if (!anchorDate) return;
@@ -247,7 +268,7 @@ export default function EventScheduleMatrix({
       });
     });
     return () => window.cancelAnimationFrame(rafId);
-  }, [periodMode, anchorDate, spaceCategory, onlyBookedDays, scrollToTodaySignal, displayedDates.length]);
+  }, [periodMode, anchorDate, spaceCategory, onlyBookedDays, effectiveShowPastDays, scrollToTodaySignal, displayedDates.length]);
 
   return (
     <div className="evm-root">
@@ -278,6 +299,15 @@ export default function EventScheduleMatrix({
                 onChange={(e) => onOnlyBookedDaysChange(e.target.checked)}
               />
               <span>Chỉ hiện ngày có lịch</span>
+            </label>
+
+            <label className="evm-toggle-check">
+              <input
+                type="checkbox"
+                checked={effectiveShowPastDays}
+                onChange={(e) => handleShowPastDaysToggle(e.target.checked)}
+              />
+              <span>Hiện ngày đã qua</span>
             </label>
           </div>
 
@@ -334,7 +364,24 @@ export default function EventScheduleMatrix({
       {/* Ma trận Ngày x Cột Địa điểm (giống Google Sheet) */}
       {displayedDates.length === 0 ? (
         <div className="evm-empty">
-          Không có sự kiện nào trong khoảng <strong>{periodLabel}</strong>. Bỏ chọn &ldquo;Chỉ hiện ngày có lịch&rdquo; hoặc chuyển sang tuần/tháng khác để xem lịch trống.
+          {hasHiddenPastDates && !onlyBookedDays ? (
+            <>
+              Toàn bộ các ngày trong khoảng <strong>{periodLabel}</strong> đều đã qua.{' '}
+              <button
+                type="button"
+                className="evm-seg-btn"
+                style={{ marginLeft: 8, background: '#fff', border: '1px solid #cbd5e1' }}
+                onClick={() => handleShowPastDaysToggle(true)}
+              >
+                Hiện ngày đã qua
+              </button>
+            </>
+          ) : (
+            <>
+              Không có sự kiện nào trong khoảng <strong>{periodLabel}</strong>. Bỏ chọn &ldquo;Chỉ hiện ngày có lịch&rdquo;
+              {hasHiddenPastDates ? ', bật "Hiện ngày đã qua"' : ''} hoặc chuyển sang tuần/tháng khác để xem lịch trống.
+            </>
+          )}
         </div>
       ) : (
         <>
@@ -472,7 +519,7 @@ export default function EventScheduleMatrix({
                                   );
                                 })}
                               </div>
-                            ) : !isPast || isAdmin ? (
+                            ) : !isPast ? (
                               <button
                                 type="button"
                                 className="evm-empty-slot-btn"
@@ -521,7 +568,7 @@ export default function EventScheduleMatrix({
                   {dayBookings.length === 0 ? (
                     <div className="evm-mob-empty">
                       <span>Trống toàn bộ vị trí</span>
-                      {(! (iso < todayIso) || isAdmin) && (onSelectEmptyDay || onSelectEmptyCell) && (
+                      {!(iso < todayIso) && (onSelectEmptyDay || onSelectEmptyCell) && (
                         <button
                           type="button"
                           className="evm-mob-add-btn"

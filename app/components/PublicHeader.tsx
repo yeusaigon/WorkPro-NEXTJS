@@ -168,6 +168,7 @@ export default function PublicHeader() {
   const [renderedGroupId, setRenderedGroupId] = useState<string>('su-kien');
   const [expandedMobileGroup, setExpandedMobileGroup] = useState<string | null>(() => {
     if (currentPath.startsWith('/led-nha-h')) return 'led';
+    if (currentPath.startsWith('/chup-hinh')) return 'chup-hinh';
     if (currentPath.startsWith('/gate-icc') || currentPath.startsWith('/admin')) return 'nghiep-vu';
     return 'su-kien';
   });
@@ -343,6 +344,36 @@ export default function PublicHeader() {
       ],
     },
     {
+      id: 'chup-hinh',
+      label: 'Chụp hình sự kiện',
+      icon: 'camera',
+      primaryColTitle: 'Thông tin',
+      primaryItems: [
+        {
+          label: 'Quy định phối hợp',
+          desc: 'Đăng ký qua web trước tối thiểu 7 ngày',
+          href: '/chup-hinh/?tab=guide',
+          icon: 'file',
+        },
+        {
+          label: 'Lịch chụp & Tra cứu',
+          desc: 'Xem lịch chụp và nhận Album ảnh',
+          href: '/chup-hinh/?tab=schedule',
+          icon: 'clock',
+        },
+      ],
+      secondaryColTitle: 'Thực hiện',
+      secondaryItems: [
+        {
+          label: 'Đăng ký chụp hình',
+          desc: 'Gửi lịch sự kiện trực tuyến (0 giấy tờ)',
+          href: '/chup-hinh/dang-ky/',
+          icon: 'plus',
+          accent: true,
+        },
+      ],
+    },
+    {
       id: 'nghiep-vu',
       label: 'Nghiệp vụ ICC',
       icon: 'briefcase',
@@ -394,6 +425,12 @@ export default function PublicHeader() {
               icon: 'tv',
             },
             {
+              label: 'Đặt lịch chụp hình',
+              desc: 'Duyệt & trả link Album',
+              href: '/admin/photo-booking/',
+              icon: 'camera',
+            },
+            {
               label: 'Nhiếp ảnh & Báo cáo',
               desc: 'Lịch tác nghiệp',
               href: '/admin/schedule/',
@@ -407,6 +444,7 @@ export default function PublicHeader() {
   const megaGroups = rawMegaGroups.filter((g) => {
     if (g.id === 'su-kien' && !portalConfig.general.enableEventMenu) return false;
     if (g.id === 'led' && !portalConfig.general.enableLedMenu) return false;
+    if (g.id === 'chup-hinh' && portalConfig.general.enablePhotoMenu === false) return false;
     return true;
   });
 
@@ -416,6 +454,9 @@ export default function PublicHeader() {
     }
     if (groupId === 'led') {
       return currentPath === '/led-nha-h' || currentPath.startsWith('/led-nha-h/');
+    }
+    if (groupId === 'chup-hinh') {
+      return currentPath === '/chup-hinh' || currentPath.startsWith('/chup-hinh/');
     }
     if (groupId === 'nghiep-vu') {
       return (

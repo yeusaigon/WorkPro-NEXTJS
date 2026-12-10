@@ -117,6 +117,19 @@ const ROUTE_GUIDES: Array<{ match: (path: string) => boolean; guide: RouteGuideS
     },
   },
   {
+    match: (p) => p.startsWith('/chup-hinh'),
+    guide: {
+      scopeLabel: 'Khoa / Viện / Đơn vị IUH',
+      title: 'Hướng dẫn Đăng ký Chụp hình Sự kiện Trực tuyến',
+      steps: [
+        'Khoa, Viện gửi đăng ký 100% trực tuyến trước tối thiểu 7 ngày so với ngày tổ chức sự kiện (không cần công văn bản cứng).',
+        'Điền chính xác thời gian bắt đầu, địa điểm và đầu mối liên hệ để Tổ Nhiếp ảnh ICC sắp xếp nhân sự.',
+        'Sau sự kiện, vào mục Lịch chụp & Tra cứu nhập SĐT hoặc Mã phiếu (ICC-CH-...) để mở link Album Google Photos.',
+      ],
+      tip: 'Trường hợp sự kiện phát sinh gấp dưới 7 ngày, vui lòng liên hệ trực tiếp ICC để kiểm tra nhân sự dự phòng.',
+    },
+  },
+  {
     match: (p) => p.startsWith('/gate-icc'),
     guide: {
       scopeLabel: 'Xác thực Nội bộ',
@@ -151,6 +164,18 @@ const ROUTE_GUIDES: Array<{ match: (path: string) => boolean; guide: RouteGuideS
         'Bấm Duyệt trình chiếu để khóa khung giờ công khai hoặc Yêu cầu chỉnh sửa kèm ghi chú cụ thể.',
       ],
       tip: 'Cán bộ có thể tự thêm lịch nội bộ khẩn cho Nhà trường trực tiếp tại bảng này.',
+    },
+  },
+  {
+    match: (p) => p.startsWith('/admin/photo-booking'),
+    guide: {
+      scopeLabel: 'Admin · Chụp hình Sự kiện',
+      title: 'Điều phối Lịch Chụp hình từ Khoa / Viện',
+      steps: [
+        'Tiếp nhận yêu cầu chụp hình trực tuyến (tối thiểu trước 7 ngày), kiểm tra cảnh báo trùng giờ và phân công nhiếp ảnh gia phụ trách.',
+        'Sau khi tác nghiệp xong, gắn link Album ảnh Google Photos và chuyển trạng thái Đã chụp & trả ảnh để đơn vị nhận link qua email & tra cứu.',
+      ],
+      tip: 'Có thể bấm + Tạo lịch chụp để nhập nhanh yêu cầu khẩn qua điện thoại hoặc bấm Đẩy sang Việc cá nhân để ghi nhận vào báo cáo tháng.',
     },
   },
   {

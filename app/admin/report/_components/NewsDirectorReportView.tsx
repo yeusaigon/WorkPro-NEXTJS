@@ -14,6 +14,9 @@ interface NewsDirectorReportViewProps {
   setSelMonth?: (m: number) => void;
   selYear: number;
   setSelYear?: (y: number) => void;
+  periodScope?: "month" | "year";
+  setPeriodScope?: (s: "month" | "year") => void;
+  availableYears?: number[];
   showToast: (message: string, type?: "success" | "error" | "warning" | "info") => void;
 }
 
@@ -30,22 +33,34 @@ export default function NewsDirectorReportView({
   setSelMonth,
   selYear,
   setSelYear,
+  periodScope = "month",
+  setPeriodScope,
+  availableYears = [2024, 2025, 2026, 2027],
   showToast,
 }: NewsDirectorReportViewProps) {
+  const isFullYear = periodScope === "year";
   const currentMonth = selMonth + 1;
   const currentYear = selYear;
+  const exportMonthArg = isFullYear ? 0 : currentMonth;
+  const periodTitleText = isFullYear
+    ? `Năm ${currentYear}`
+    : `Tháng ${currentMonth}/${currentYear}`;
 
   const [isExportingDocx, setIsExportingDocx] = useState(false);
   const [isExportingExcel, setIsExportingExcel] = useState(false);
   const [showPrintPreview, setShowPrintPreview] = useState(false);
 
-  // Previous month items for MoM comparison
+  // Previous period items for MoM or YoY comparison
   const prevMonthItems = useMemo(() => {
+    if (isFullYear) {
+      const prevYearPrefix = `${selYear - 1}-`;
+      return allItems.filter((i) => i.date && i.date.startsWith(prevYearPrefix));
+    }
     const prevM = selMonth === 0 ? 12 : selMonth;
     const prevY = selMonth === 0 ? selYear - 1 : selYear;
     const prevKey = `${prevY}-${String(prevM).padStart(2, "0")}`;
     return allItems.filter((i) => i.date && i.date.startsWith(prevKey));
-  }, [allItems, selMonth, selYear]);
+  }, [allItems, selMonth, selYear, isFullYear]);
 
   // Macro Metrics
   const totalArticles = monthItems.length;
@@ -202,11 +217,12 @@ export default function NewsDirectorReportView({
   const executiveSummaryText = useMemo(() => {
     const leaderPillar = pillarStats[0]?.pillar || "Chung";
     const topStory = topStories[0];
-    return `BÁO CÁO ĐẶC THÙ GIÁM ĐỐC TRUYỀN THÔNG - WEBSITE IUH THÁNG ${currentMonth}/${currentYear}
+    const compareSuffix = isFullYear ? `năm ${currentYear - 1}` : "tháng trước";
+    return `BÁO CÁO ĐẶC THÙ GIÁM ĐỐC TRUYỀN THÔNG - WEBSITE IUH ${periodTitleText.toUpperCase()}
 ────────────────────────────────────────────────────────────────
 1. QUY MÔ & TĂNG TRƯỞNG LƯU LƯỢNG:
-- Tổng sản lượng xuất bản: ${totalArticles} bài viết (bình quân ${(totalArticles / 4).toFixed(1)} bài/tuần).
-- Tổng lượt xem toàn cổng tin: ${totalViews.toLocaleString("vi-VN")} lượt${viewsGrowth !== null ? ` (${viewsGrowth >= 0 ? "+" : ""}${viewsGrowth}% so với tháng trước)` : ""}.
+- Tổng sản lượng xuất bản: ${totalArticles} bài viết (bình quân ${(totalArticles / (isFullYear ? 12 : 4)).toFixed(1)} bài/${isFullYear ? "tháng" : "tuần"}).
+- Tổng lượt xem toàn cổng tin: ${totalViews.toLocaleString("vi-VN")} lượt${viewsGrowth !== null ? ` (${viewsGrowth >= 0 ? "+" : ""}${viewsGrowth}% so với ${compareSuffix})` : ""}.
 - Lượt xem trung bình: ${avgViews.toLocaleString("vi-VN")} lượt/bài.
 - Tỷ lệ bài viết lan tỏa cao (> 3.000 lượt): ${viralCount}/${totalArticles} bài (${viralPct}%).
 
@@ -217,29 +233,29 @@ ${channelStats.map((c) => `- ${c.name}: ${c.count} bài (${c.pctCount}%) | ${c.v
 - Dẫn đầu lưu lượng: ${leaderPillar} (${pillarStats[0]?.views.toLocaleString("vi-VN")} lượt xem).
 - Bài viết có sức lan tỏa lớn nhất: "${topStory?.title || "—"}" (${(topStory?.views || 0).toLocaleString("vi-VN")} lượt xem).
 
-4. ĐỊNH HƯỚNG CHIẾN LƯỢC THÁNG TỚI:
+4. ĐỊNH HƯỚNG CHIẾN LƯỢC KỲ TỚI:
 - Tăng cường tuyến bài NCKH ứng dụng và Chuyển đổi số.
 - Tối ưu hóa tiêu đề chuẩn SEO Cổng thông tin và đa phương tiện hóa hình ảnh.
 - Phối hợp chặt chẽ với 18 Khoa/Viện tiếp nhận tin bài sớm trước 48 giờ.
 Nguồn: Trung tâm Thông tin và Truyền thông (ICC IUH) - iuh.edu.vn`;
-  }, [currentMonth, currentYear, totalArticles, totalViews, viewsGrowth, avgViews, viralCount, viralPct, channelStats, pillarStats, topStories]);
+  }, [periodTitleText, currentYear, isFullYear, totalArticles, totalViews, viewsGrowth, avgViews, viralCount, viralPct, channelStats, pillarStats, topStories]);
 
   // Action: Export Word (.docx)
   const handleExportDocx = async () => {
     if (monthItems.length === 0) {
-      showToast("Không có dữ liệu bài viết trong tháng này.", "warning");
+      showToast("Không có dữ liệu bài viết trong kỳ này.", "warning");
       return;
     }
     setIsExportingDocx(true);
     try {
       await exportDirectorSpecializedReportDocx({
-        month: currentMonth,
+        month: exportMonthArg,
         year: currentYear,
         directorName: user?.displayName || "Phan Minh Trí",
         items: monthItems,
         prevMonthItems,
       });
-      showToast("Đã tải xuống file Word Báo cáo Đặc thù Giám đốc (.docx)!", "success");
+      showToast(`Đã tải xuống file Word Báo cáo Đặc thù Giám đốc (${periodTitleText})!`, "success");
     } catch (err) {
       console.error("Lỗi xuất Word:", err);
       showToast("Không thể tạo file Word Báo cáo Đặc thù.", "error");
@@ -251,18 +267,18 @@ Nguồn: Trung tâm Thông tin và Truyền thông (ICC IUH) - iuh.edu.vn`;
   // Action: Export Excel (.xlsx)
   const handleExportExcel = async () => {
     if (monthItems.length === 0) {
-      showToast("Không có dữ liệu bài viết trong tháng này.", "warning");
+      showToast("Không có dữ liệu bài viết trong kỳ này.", "warning");
       return;
     }
     setIsExportingExcel(true);
     try {
       await exportDirectorExecutiveExcel(
         monthItems as NewsItemExcel[],
-        currentMonth,
+        exportMonthArg,
         currentYear,
         prevMonthItems as NewsItemExcel[]
       );
-      showToast("Đã tải xuống file Excel Báo cáo Chuyên sâu Đa chiều (.xlsx)!", "success");
+      showToast(`Đã tải xuống file Excel Báo cáo Chuyên sâu (${periodTitleText})!`, "success");
     } catch (err) {
       console.error("Lỗi xuất Excel:", err);
       showToast("Không thể tạo file Excel Báo cáo Chuyên sâu.", "error");
@@ -296,10 +312,19 @@ Nguồn: Trung tâm Thông tin và Truyền thông (ICC IUH) - iuh.edu.vn`;
               <div className="rp-select-group">
                 <select
                   className="rp-select"
-                  value={selMonth}
-                  onChange={(e) => setSelMonth(Number(e.target.value))}
-                  aria-label="Chọn tháng"
+                  value={isFullYear ? -1 : selMonth}
+                  onChange={(e) => {
+                    const val = Number(e.target.value);
+                    if (val === -1) {
+                      setPeriodScope?.("year");
+                    } else {
+                      setPeriodScope?.("month");
+                      setSelMonth(val);
+                    }
+                  }}
+                  aria-label="Chọn tháng hoặc cả năm"
                 >
+                  {setPeriodScope && <option value={-1}>Cả năm (12 tháng)</option>}
                   {MONTH_OPTIONS.map((m, idx) => (
                     <option key={idx} value={idx}>{m}</option>
                   ))}
@@ -310,7 +335,7 @@ Nguồn: Trung tâm Thông tin và Truyền thông (ICC IUH) - iuh.edu.vn`;
                   onChange={(e) => setSelYear(Number(e.target.value))}
                   aria-label="Chọn năm"
                 >
-                  {[2025, 2026, 2027].map((y) => (
+                  {availableYears.map((y) => (
                     <option key={y} value={y}>{y}</option>
                   ))}
                 </select>
@@ -318,7 +343,7 @@ Nguồn: Trung tâm Thông tin và Truyền thông (ICC IUH) - iuh.edu.vn`;
             )}
           </div>
           <h2 className="rp-director-heading">
-            Báo cáo Đặc thù Cổng thông tin IUH • Tháng {currentMonth}/{currentYear}
+            Báo cáo Đặc thù Cổng thông tin IUH • {periodTitleText}
           </h2>
         </div>
 
@@ -393,7 +418,7 @@ Nguồn: Trung tâm Thông tin và Truyền thông (ICC IUH) - iuh.edu.vn`;
             <span className="rp-director-kpi-label">TỔNG LƯỢT XEM CỔNG TIN</span>
             {viewsGrowth !== null && (
               <span className={`rp-director-growth-pill ${viewsGrowth >= 0 ? "positive" : "negative"}`}>
-                {viewsGrowth >= 0 ? "↑ +" : "↓ "}{viewsGrowth}% MoM
+                {viewsGrowth >= 0 ? "↑ +" : "↓ "}{viewsGrowth}% {isFullYear ? "YoY" : "MoM"}
               </span>
             )}
           </div>
@@ -408,7 +433,9 @@ Nguồn: Trung tâm Thông tin và Truyền thông (ICC IUH) - iuh.edu.vn`;
         <div className="rp-director-kpi-card">
           <div className="rp-director-kpi-header">
             <span className="rp-director-kpi-label">SẢN LƯỢNG XUẤT BẢN</span>
-            <span className="rp-director-kpi-badge">~{(totalArticles / 4).toFixed(1)} bài/tuần</span>
+            <span className="rp-director-kpi-badge">
+              ~{(totalArticles / (isFullYear ? 12 : 4)).toFixed(1)} bài/{isFullYear ? "tháng" : "tuần"}
+            </span>
           </div>
           <div className="rp-director-kpi-value">
             {totalArticles} <span className="rp-kpi-unit">bài</span>
@@ -429,7 +456,7 @@ Nguồn: Trung tâm Thông tin và Truyền thông (ICC IUH) - iuh.edu.vn`;
             {avgViews.toLocaleString("vi-VN")} <span className="rp-kpi-unit">lượt/bài</span>
           </div>
           <div className="rp-director-kpi-footer">
-            Tháng {currentMonth}/{currentYear}: {totalArticles} bài
+            {periodTitleText}: {totalArticles} bài
           </div>
         </div>
 
@@ -784,7 +811,9 @@ Nguồn: Trung tâm Thông tin và Truyền thông (ICC IUH) - iuh.edu.vn`;
                       <div style={{ fontSize: "12pt", fontWeight: "bold" }}>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
                       <div style={{ fontSize: "13pt", fontWeight: "bold" }}>Độc lập - Tự do - Hạnh phúc</div>
                       <div style={{ fontSize: "10pt", fontStyle: "italic", marginTop: "3px" }}>
-                        TP. Hồ Chí Minh, ngày 30 tháng {String(currentMonth).padStart(2, "0")} năm {currentYear}
+                        {isFullYear
+                          ? `TP. Hồ Chí Minh, ngày 31 tháng 12 năm ${currentYear}`
+                          : `TP. Hồ Chí Minh, ngày 30 tháng ${String(currentMonth).padStart(2, "0")} năm ${currentYear}`}
                       </div>
                     </td>
                   </tr>
@@ -797,7 +826,7 @@ Nguồn: Trung tâm Thông tin và Truyền thông (ICC IUH) - iuh.edu.vn`;
                   ĐÁNH GIÁ HIỆU QUẢ TRUYỀN THÔNG CỔNG THÔNG TIN ĐIỆN TỬ IUH
                 </div>
                 <div style={{ fontSize: "13pt", fontWeight: "bold", color: "#1E3A8A" }}>
-                  THÁNG {currentMonth} NĂM {currentYear}
+                  {isFullYear ? `CẢ NĂM ${currentYear}` : `THÁNG ${currentMonth} NĂM ${currentYear}`}
                 </div>
                 <div style={{ fontSize: "10.5pt", fontStyle: "italic", color: "#64748B", marginTop: "4px" }}>
                   (Báo cáo Chiến lược Phân tích Đa chiều dành cho Giám đốc Truyền thông & Ban Giám hiệu)
@@ -807,7 +836,7 @@ Nguồn: Trung tâm Thông tin và Truyền thông (ICC IUH) - iuh.edu.vn`;
               <div style={{ fontSize: "11pt", lineHeight: "1.6", textAlign: "justify" }}>
                 <strong>I. TỔNG QUAN HIỆU SUẤT TRUYỀN THÔNG SỐ:</strong>
                 <p style={{ margin: "6px 0 12px 0", textIndent: "1.27cm" }}>
-                  Trong tháng {currentMonth}/{currentYear}, Cổng thông tin điện tử Trường Đại học Công nghiệp TP. Hồ Chí Minh (iuh.edu.vn) ghi nhận tổng sản lượng <strong>{totalArticles} bài viết</strong>, thu hút <strong>{totalViews.toLocaleString("vi-VN")} lượt xem</strong>. Hiệu suất tiếp cận bình quân đạt <strong>{avgViews.toLocaleString("vi-VN")} lượt xem/bài</strong>{viewsGrowth !== null ? `, tăng trưởng ${viewsGrowth >= 0 ? "+" : ""}${viewsGrowth}% so với tháng trước` : ""}. Toàn trường có <strong>{viralCount} bài viết</strong> đạt trên 3.000 lượt xem (tỷ lệ {viralPct}%).
+                  Trong {isFullYear ? `năm ${currentYear}` : `tháng ${currentMonth}/${currentYear}`}, Cổng thông tin điện tử Trường Đại học Công nghiệp TP. Hồ Chí Minh (iuh.edu.vn) ghi nhận tổng sản lượng <strong>{totalArticles} bài viết</strong>, thu hút <strong>{totalViews.toLocaleString("vi-VN")} lượt xem</strong>. Hiệu suất tiếp cận bình quân đạt <strong>{avgViews.toLocaleString("vi-VN")} lượt xem/bài</strong>{viewsGrowth !== null ? `, tăng trưởng ${viewsGrowth >= 0 ? "+" : ""}${viewsGrowth}% so với ${isFullYear ? `năm ${currentYear - 1}` : "tháng trước"}` : ""}. Toàn trường có <strong>{viralCount} bài viết</strong> đạt trên 3.000 lượt xem (tỷ lệ {viralPct}%).
                 </p>
 
                 <strong>II. CƠ CẤU 4 NHÓM KÊNH TRUYỀN THÔNG:</strong>

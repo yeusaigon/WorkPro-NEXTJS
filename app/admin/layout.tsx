@@ -20,6 +20,7 @@ import {
   getTodayIso,
 } from '@/lib/event-booking-constants';
 import { LED_BOOKINGS_COLLECTION } from '@/lib/led-booking-constants';
+import { PHOTO_BOOKINGS_COLLECTION } from '@/lib/photo-booking-constants';
 import {
   STAFF_ROLE_LABELS,
   fetchMyStaffProfile,
@@ -62,6 +63,7 @@ const navGroups: NavGroup[] = [
     items: [
       { href: '/admin/business/', label: 'Sự kiện doanh nghiệp', icon: BusinessIcon, badgeKey: 'businessPending', moduleScope: 'business' },
       { href: '/admin/led/', label: 'Màn hình LED', icon: LedIcon, badgeKey: 'ledPending', moduleScope: 'led' },
+      { href: '/admin/photo-booking/', label: 'Đặt lịch chụp hình', icon: CameraIcon, badgeKey: 'photoPending', moduleScope: 'schedule' },
       { href: '/admin/schedule/', label: 'Nhiếp ảnh sự kiện', icon: CameraIcon, moduleScope: 'schedule' },
       { href: '/admin/news/', label: 'Tin tức & truyền thông', icon: NewsIcon, moduleScope: 'news' },
       { href: '/admin/union/', label: 'Tổ Công đoàn', icon: UnionIcon, moduleScope: 'union' },
@@ -242,7 +244,7 @@ function getHelpTopicForPath(pathname: string): string {
   const clean = (pathname || '').replace(/\/+$/, '');
   if (clean.startsWith('/admin/dashboard/extension')) return 'extension';
   if (clean.startsWith('/admin/business') || clean.startsWith('/admin/led')) return 'business_led';
-  if (clean.startsWith('/admin/schedule') || clean.startsWith('/admin/news')) return 'schedule_news';
+  if (clean.startsWith('/admin/photo-booking') || clean.startsWith('/admin/schedule') || clean.startsWith('/admin/news')) return 'schedule_news';
   if (clean.startsWith('/admin/report') || clean.startsWith('/admin/journal') || clean.startsWith('/admin/templates') || clean === '/admin') {
     return 'personal_report';
   }
@@ -277,6 +279,14 @@ interface PendingLedNotice {
   date: string;
 }
 
+interface PendingPhotoNotice {
+  id: string;
+  refCode: string;
+  unitName: string;
+  eventTitle: string;
+  date: string;
+}
+
 interface DueTaskNotice {
   id: string;
   title: string;
@@ -286,21 +296,21 @@ interface DueTaskNotice {
 /** Shared notification dropdown listing corporate events, LED requests, and due personal tasks. */
 function AdminBellDropdownContent({
   pendingEvents,
-  pendingReviews,
   pendingLeds,
+  pendingPhotos,
   dueTasks,
   onClose,
   onOpenHistory,
 }: {
   pendingEvents: PendingBizNotice[];
-  pendingReviews: PendingBizNotice[];
   pendingLeds: PendingLedNotice[];
+  pendingPhotos: PendingPhotoNotice[];
   dueTasks: DueTaskNotice[];
   onClose: () => void;
   onOpenHistory: () => void;
 }) {
   const totalCount =
-    pendingEvents.length + pendingReviews.length + pendingLeds.length + dueTasks.length;
+    pendingEvents.length + pendingLeds.length + pendingPhotos.length + dueTasks.length;
   return (
     <div className="admin-bell-dropdown">
       <div className="admin-bell-drop-head">
@@ -363,26 +373,6 @@ function AdminBellDropdownContent({
               </Link>
             ))}
 
-            {pendingReviews.length > 0 && (
-              <div style={{ padding: '6px 12px', background: '#fffbeb', fontSize: 11, fontWeight: 700, color: '#b45309', borderBottom: '1px solid #fde68a' }}>
-                CHỜ HẬU KIỂM ĐIỀU 9 ({pendingReviews.length})
-              </div>
-            )}
-            {pendingReviews.map((ev) => (
-              <Link
-                key={`rev_${ev.id}`}
-                href={`/admin/business/?ref=${encodeURIComponent(ev.refCode)}`}
-                className="admin-bell-drop-item"
-                onClick={onClose}
-              >
-                <div style={{ fontWeight: 700, color: '#0f172a' }}>{ev.companyName}</div>
-                <div style={{ color: '#475569', marginTop: 2 }}>{ev.eventTitle}</div>
-                <div style={{ fontSize: 11, color: '#b45309', marginTop: 2 }}>
-                  Đã diễn ra ngày {formatDisplayDate(ev.date)} — Cần nghiệm thu
-                </div>
-              </Link>
-            ))}
-
             {pendingLeds.length > 0 && (
               <div style={{ padding: '6px 12px', background: '#f8fafc', fontSize: 11, fontWeight: 700, color: '#92400e', borderBottom: '1px solid #e2e8f0' }}>
                 MÀN HÌNH LED NHÀ H CHỜ DUYỆT ({pendingLeds.length})
@@ -399,6 +389,26 @@ function AdminBellDropdownContent({
                 <div style={{ color: '#475569', marginTop: 2 }}>{led.programTitle}</div>
                 <div style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>
                   {led.refCode} | {formatDisplayDate(led.date)}
+                </div>
+              </Link>
+            ))}
+
+            {pendingPhotos.length > 0 && (
+              <div style={{ padding: '6px 12px', background: '#f8fafc', fontSize: 11, fontWeight: 700, color: '#0369a1', borderBottom: '1px solid #e2e8f0' }}>
+                ĐẶT LỊCH CHỤP HÌNH CHỜ TIẾP NHẬN ({pendingPhotos.length})
+              </div>
+            )}
+            {pendingPhotos.map((ph) => (
+              <Link
+                key={`photo_${ph.id}`}
+                href={`/admin/photo-booking/?ref=${encodeURIComponent(ph.refCode)}`}
+                className="admin-bell-drop-item"
+                onClick={onClose}
+              >
+                <div style={{ fontWeight: 700, color: '#0f172a' }}>{ph.unitName}</div>
+                <div style={{ color: '#475569', marginTop: 2 }}>{ph.eventTitle}</div>
+                <div style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>
+                  {ph.refCode} | {formatDisplayDate(ph.date)}
                 </div>
               </Link>
             ))}
@@ -475,8 +485,10 @@ export default function AdminLayout({
   const mobileBellRef = useRef<HTMLDivElement>(null);
   const bizInitRef = useRef(false);
   const ledInitRef = useRef(false);
+  const photoInitRef = useRef(false);
   const seenBizIdsRef = useRef<Set<string>>(new Set());
   const prevLedCountRef = useRef(0);
+  const prevPhotoCountRef = useRef(0);
   const toastRef = useRef(toast);
   const routerRef = useRef(router);
 
@@ -564,8 +576,8 @@ export default function AdminLayout({
 
   const [badgeCounts, setBadgeCounts] = useState<Record<string, number>>({});
   const [pendingEvents, setPendingEvents] = useState<PendingBizNotice[]>([]);
-  const [pendingReviews, setPendingReviews] = useState<PendingBizNotice[]>([]);
   const [pendingLeds, setPendingLeds] = useState<PendingLedNotice[]>([]);
+  const [pendingPhotos, setPendingPhotos] = useState<PendingPhotoNotice[]>([]);
   const [dueTasks, setDueTasks] = useState<DueTaskNotice[]>([]);
 
   useEffect(() => {
@@ -587,14 +599,14 @@ export default function AdminLayout({
     const auth = getFirebaseAuth();
     let unsubDoing: (() => void) | undefined;
     let unsubBusinessPending: (() => void) | undefined;
-    let unsubBusinessReview: (() => void) | undefined;
     let unsubLedPending: (() => void) | undefined;
+    let unsubPhotoPending: (() => void) | undefined;
 
     const offAuth = onAuthStateChanged(auth, (user) => {
       unsubDoing?.();
       unsubBusinessPending?.();
-      unsubBusinessReview?.();
       unsubLedPending?.();
+      unsubPhotoPending?.();
 
       if (!user || !isAuthorizedIccUser(user)) return;
       const db = getFirebaseDb();
@@ -679,42 +691,6 @@ export default function AdminLayout({
         }
       );
 
-      // Past active corporate events awaiting post-event Dieu 9 review
-      const qBizReview = query(
-        collection(db, EVENT_REGISTRATIONS_COLLECTION),
-        where('postEventStatus', '==', 'pending'),
-        limit(40)
-      );
-      unsubBusinessReview = onSnapshot(
-        qBizReview,
-        (snap) => {
-          const pastNeedReview: PendingBizNotice[] = [];
-          for (const d of snap.docs) {
-            const data = d.data() as Record<string, unknown>;
-            const date = String(data.date || '');
-            const status = String(data.status || '');
-            const isHoliday = Boolean(data.isHolidayBlock);
-            if (
-              !isHoliday &&
-              date &&
-              date < todayIso &&
-              (status === 'approved' || status === 'coordinating' || status === 'submitted_bgh')
-            ) {
-              pastNeedReview.push({
-                id: d.id,
-                refCode: String(data.refCode || d.id),
-                companyName: String(data.companyName || ''),
-                eventTitle: String(data.eventTitle || ''),
-                date,
-              });
-            }
-          }
-          setPendingReviews(pastNeedReview.slice(0, 8));
-        },
-        () => {
-          // ignore
-        }
-      );
       const qLedPending = query(
         collection(db, LED_BOOKINGS_COLLECTION),
         where('status', '==', 'pending'),
@@ -751,13 +727,50 @@ export default function AdminLayout({
           // Bỏ qua nhẹ nhàng nếu collection LED chưa bật quyền
         }
       );
+
+      const qPhotoPending = query(
+        collection(db, PHOTO_BOOKINGS_COLLECTION),
+        where('status', '==', 'pending'),
+        limit(25)
+      );
+      unsubPhotoPending = onSnapshot(
+        qPhotoPending,
+        (snap) => {
+          setBadgeCounts((prev) => ({ ...prev, photoPending: snap.size }));
+          const photoList: PendingPhotoNotice[] = snap.docs.map((d) => {
+            const data = d.data() as Record<string, unknown>;
+            return {
+              id: d.id,
+              refCode: String(data.refCode || d.id),
+              unitName: String(data.unitName || 'Đơn vị IUH'),
+              eventTitle: String(data.eventTitle || ''),
+              date: String(data.date || ''),
+            };
+          });
+          if (photoInitRef.current && photoList.length > prevPhotoCountRef.current) {
+            toastRef.current.info(
+              `Có ${photoList.length - prevPhotoCountRef.current} yêu cầu Chụp hình sự kiện mới chờ tiếp nhận.`,
+              {
+                actionLabel: 'Xử lý ngay',
+                onAction: () => routerRef.current.push('/admin/photo-booking/'),
+              }
+            );
+          }
+          photoInitRef.current = true;
+          prevPhotoCountRef.current = photoList.length;
+          setPendingPhotos(photoList);
+        },
+        () => {
+          // Bỏ qua nhẹ nhàng nếu collection chụp hình chưa bật quyền
+        }
+      );
     });
 
     return () => {
       unsubDoing?.();
       unsubBusinessPending?.();
-      unsubBusinessReview?.();
       unsubLedPending?.();
+      unsubPhotoPending?.();
       offAuth();
     };
   }, [isAuthenticated]);
@@ -1099,17 +1112,17 @@ export default function AdminLayout({
               >
                 <BellIcon />
                 <span>Thông báo</span>
-                {pendingEvents.length + pendingReviews.length + pendingLeds.length + dueTasks.length > 0 && (
+                {pendingEvents.length + pendingLeds.length + pendingPhotos.length + dueTasks.length > 0 && (
                   <span className="admin-bell-count">
-                    {pendingEvents.length + pendingReviews.length + pendingLeds.length + dueTasks.length}
+                    {pendingEvents.length + pendingLeds.length + pendingPhotos.length + dueTasks.length}
                   </span>
                 )}
               </button>
               {bellOpen && (
                 <AdminBellDropdownContent
                   pendingEvents={pendingEvents}
-                  pendingReviews={pendingReviews}
                   pendingLeds={pendingLeds}
+                  pendingPhotos={pendingPhotos}
                   dueTasks={dueTasks}
                   onClose={() => setBellOpen(false)}
                   onOpenHistory={() => openHelpCenter('history')}
@@ -1163,17 +1176,17 @@ export default function AdminLayout({
                 aria-label="Trung tâm thông báo điều hành"
               >
                 <BellIcon />
-                {pendingEvents.length + pendingReviews.length + pendingLeds.length + dueTasks.length > 0 && (
+                {pendingEvents.length + pendingLeds.length + pendingPhotos.length + dueTasks.length > 0 && (
                   <span className="admin-bell-count">
-                    {pendingEvents.length + pendingReviews.length + pendingLeds.length + dueTasks.length}
+                    {pendingEvents.length + pendingLeds.length + pendingPhotos.length + dueTasks.length}
                   </span>
                 )}
               </button>
               {bellOpen && (
                 <AdminBellDropdownContent
                   pendingEvents={pendingEvents}
-                  pendingReviews={pendingReviews}
                   pendingLeds={pendingLeds}
+                  pendingPhotos={pendingPhotos}
                   dueTasks={dueTasks}
                   onClose={() => setBellOpen(false)}
                   onOpenHistory={() => openHelpCenter('history')}

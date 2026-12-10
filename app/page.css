@@ -365,7 +365,7 @@
   box-shadow: 0 2px 6px rgba(33, 64, 154, 0.08);
 }
 
-/* ── 2. Service Portal Grid (2 Symmetrical Cards matching Dual Schedule below) ── */
+/* ── 2. Service Portal Grid (3 Symmetrical Cards) ── */
 .iuh-services-section {
   background: #f4f7fb;
   padding: 32px 0 34px;
@@ -374,7 +374,7 @@
 
 .iuh-services-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
   align-items: stretch;
 }
@@ -393,6 +393,10 @@
 
 .iuh-service-card.is-accent {
   border-top-color: #fdb924;
+}
+
+.iuh-service-card.is-teal {
+  border-top-color: #0284c7;
 }
 
 .iuh-service-card:hover {
@@ -422,6 +426,11 @@
 .iuh-service-card.is-accent .iuh-service-icon {
   background: #fef3c7;
   color: #92400e;
+}
+
+.iuh-service-card.is-teal .iuh-service-icon {
+  background: #e0f2fe;
+  color: #0369a1;
 }
 
 .iuh-service-tag {
