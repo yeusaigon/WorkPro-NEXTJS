@@ -1,6 +1,19 @@
 {
-  "totalCount": 914,
+  "totalCount": 915,
   "items": [
+    {
+      "id": 5937,
+      "title": "Hội thảo tổng kết Dự án thực chứng Chương trình đào tạo ô tô điện PIUS",
+      "raw_title": "[11-12-2026] Hội thảo tổng kết Dự án thực chứng Chương trình đào tạo ô tô điện PIUS",
+      "date": "2026-12-11",
+      "display_date": "11/12/2026",
+      "category": "Hội thảo & Khoa học Công nghệ",
+      "photo_link": "https://photos.app.goo.gl/HaMuifzfWmN79Fg76",
+      "web_link": "https://icc.iuh.edu.vn/web/11-12-2026-hoi-thao-tong-ket-du-an-thuc-chung-chuong-trinh-dao-tao-o-to-dien-pius/",
+      "thumbnail": "https://icc.iuh.edu.vn/web/wp-content/uploads/2026/12/416A3271.jpg",
+      "photo_count": 189,
+      "cover_image": "https://lh3.googleusercontent.com/pw/AP1GczM3P_wJs9wID1cc-Nz9gWtCOUhQWdCsdOXSJgTJhM66PiHYtJ2GjWJb21UJYrzMoZuFxP-FAIaVnj7g7ozHpE25Nvoy2MtQ-Sr3I78EGuKRrscqtjhy"
+    },
     {
       "id": 5933,
       "title": "Phiên bế mạc AUN-QA lần thứ 571 năm 2026",
@@ -182,19 +195,6 @@
       "thumbnail": "https://icc.iuh.edu.vn/web/wp-content/uploads/2026/11/IMG_9619.jpg",
       "photo_count": 797,
       "cover_image": "https://lh3.googleusercontent.com/pw/AP1GczOcQoy81TKMG8oVzLrHasyIikgztd8zHjsx29BL0BZ52FduEH0NVO--7tTZ6ZKAXR5ddhHuwhkDXNb8Z59MQnrRUOJxRi6vT-cSgkocNxHsGVjKatq7"
-    },
-    {
-      "id": 5873,
-      "title": "Lễ Bế giảng và Trao bằng Tốt nghiệp IUH năm 2026 Khoa Công nghệ Nhiệt lạnh",
-      "raw_title": "[29-11-2026] Lễ Bế giảng và Trao bằng Tốt nghiệp IUH năm 2026 Khoa Công nghệ Nhiệt lạnh",
-      "date": "2026-11-29",
-      "display_date": "29/11/2026",
-      "category": "Lễ Khai giảng & Tốt nghiệp",
-      "photo_link": "https://photos.app.goo.gl/BgYfkpWaga8RBWUF7",
-      "web_link": "https://icc.iuh.edu.vn/web/29-11-2026-le-be-giang-va-trao-bang-tot-nghiep-iuh-nam-2026-khoa-cong-nghe-nhiet-lanh/",
-      "thumbnail": "https://icc.iuh.edu.vn/web/wp-content/uploads/2026/11/IMG_9086.jpg",
-      "photo_count": 574,
-      "cover_image": "https://lh3.googleusercontent.com/pw/AP1GczMYTiSixichqSimUAkUkuywib7rMBWGTv_edQer8IXFzDNj73b7vRylyCI3AnwxPybzPzQysntEx5btoKnDwnQCZOIhgsaRyUparUErS62rPoBNd_8M"
     }
   ]
 }
