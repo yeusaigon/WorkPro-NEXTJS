@@ -1,6 +1,19 @@
 {
-  "totalCount": 920,
+  "totalCount": 921,
   "items": [
+    {
+      "id": 5955,
+      "title": "Lễ tiếp nhận tài trợ thiết bị phục vụ thực hành hệ thống điện năng lượng mặt trời",
+      "raw_title": "[15-12-2026] Lễ tiếp nhận tài trợ thiết bị phục vụ thực hành hệ thống điện năng lượng mặt trời",
+      "date": "2026-12-15",
+      "display_date": "15/12/2026",
+      "category": "Sự kiện & Hoạt động chung",
+      "photo_link": "https://photos.app.goo.gl/kYQ8iBF26jRArrRn6",
+      "web_link": "https://icc.iuh.edu.vn/web/15-12-2026-le-tiep-nhan-tai-tro-thiet-bi-phuc-vu-thuc-hanh-he-thong-dien-nang-luong-mat-troi/",
+      "thumbnail": "https://icc.iuh.edu.vn/web/wp-content/uploads/2026/12/ICC_4731.jpg",
+      "photo_count": 89,
+      "cover_image": "https://lh3.googleusercontent.com/pw/AP1GczP0I_47v0Ae4e7HzHUNEvW1IiHqn38Zqt9gZa62n1JcKwXEdpQ6WXN110hO6C_nONmK0e3Eit0x_g6H0Tm8TaP0MNeWRKUspPpGpgdUD0Avi6rDTfl7"
+    },
     {
       "id": 5952,
       "title": "Báo cáo tổng kết nhiệm vụ khoa học và công nghệ Cấp bộ",
@@ -182,19 +195,6 @@
       "thumbnail": "https://icc.iuh.edu.vn/web/wp-content/uploads/2026/12/ICC_1672.jpg",
       "photo_count": 41,
       "cover_image": "https://lh3.googleusercontent.com/pw/AP1GczNQ6dkX9U9X_X3LYdRU7FW9YK1LnbRsbu3S723osc-zdZ3DPgftOt8D14U9T6cNf-4p0C_Qk1LxUiGHrzU8yS5LSedf99WxKYE8tHYOY2jQsG_lzfYF"
-    },
-    {
-      "id": 5892,
-      "title": "Lễ Bế giảng và Trao bằng Tốt nghiệp IUH năm 2026 Khoa Quản trị kinh doanh",
-      "raw_title": "[01-12-2026] Lễ Bế giảng và Trao bằng Tốt nghiệp IUH năm 2026 Khoa Quản trị kinh doanh",
-      "date": "2026-12-01",
-      "display_date": "01/12/2026",
-      "category": "Lễ Khai giảng & Tốt nghiệp",
-      "photo_link": "https://photos.app.goo.gl/YsWdwyA5dLpVpegVA",
-      "web_link": "https://icc.iuh.edu.vn/web/01-12-2026-le-be-giang-va-trao-bang-tot-nghiep-iuh-nam-2026-khoa-quan-tri-kinh-doanh-buoi-sang/",
-      "thumbnail": "https://icc.iuh.edu.vn/web/wp-content/uploads/2026/12/IMG_9572.jpg",
-      "photo_count": 771,
-      "cover_image": "https://lh3.googleusercontent.com/pw/AP1GczPq8oDOhpFluu0fAc_1aS8DszYgiNLVBZwfqvi_u8gz0eduTf7mfameg31uUY9ypQx2nw3dJuW2Fq5pm0HwaMpV4lypKbN6cqg4M6Dq5f-xBdZRzh0p"
     }
   ]
 }
