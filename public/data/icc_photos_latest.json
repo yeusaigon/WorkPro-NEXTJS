@@ -1,6 +1,32 @@
 {
-  "totalCount": 910,
+  "totalCount": 600,
   "items": [
+    {
+      "id": 5962,
+      "title": "Giao lưu không gian quốc tế Nhịp cầu quốc tế – gắn kết tình bạn quốc tế",
+      "raw_title": "[16-12-2026] Giao lưu không gian quốc tế Nhịp cầu quốc tế – gắn kết tình bạn quốc tế",
+      "date": "2026-12-16",
+      "display_date": "16/12/2026",
+      "category": "Sự kiện & Hoạt động chung",
+      "photo_link": "https://photos.app.goo.gl/zTQb6Pb7oCtevDAU7",
+      "web_link": "https://icc.iuh.edu.vn/web/16-12-2026-giao-luu-khong-gian-quoc-te-nhip-cau-quoc-te-gan-ket-tinh-ban-quoc-te/",
+      "thumbnail": "https://icc.iuh.edu.vn/web/wp-content/uploads/2026/12/IMG_3860.jpg",
+      "photo_count": 66,
+      "cover_image": "https://lh3.googleusercontent.com/pw/AP1GczMAV-tRa5BJgBkYtsqVx6h1iv_B-Mtkj_66PTcyQEFaXRukJjkqhYuPR9f1-YQltQ6rNeSygHHI2hnemtnPt-3XO4ynI32iT1-uDmScjXUdXT-OEjlP"
+    },
+    {
+      "id": 5959,
+      "title": "Hội nghị Tổng kết Hoạt động Công đoàn năm 2026",
+      "raw_title": "[16-12-2026] Hội nghị Tổng kết Hoạt động Công đoàn năm 2026",
+      "date": "2026-12-16",
+      "display_date": "16/12/2026",
+      "category": "Hội nghị & Kết nối Doanh nghiệp",
+      "photo_link": "https://photos.app.goo.gl/TLuvwuSceNm4NB8CA",
+      "web_link": "https://icc.iuh.edu.vn/web/16-12-2026-hoi-nghi-tong-ket-hoat-dong-cong-doan-nam-2026/",
+      "thumbnail": "https://icc.iuh.edu.vn/web/wp-content/uploads/2026/12/416A5011.jpg",
+      "photo_count": 272,
+      "cover_image": "https://lh3.googleusercontent.com/pw/AP1GczM88IEmU-ndRUly-SmDfMNFuwTHPgl1IkDTeOdY9rKFMkNPvEtka-KyQefbqrwKmjX_dhhnYUQWm3KLqJr2reo9Dy7fzWKOqAs0R5dqcCiq3VQfZ-Sh"
+    },
     {
       "id": 5955,
       "title": "Lễ tiếp nhận tài trợ thiết bị phục vụ thực hành hệ thống điện năng lượng mặt trời",
@@ -169,32 +195,6 @@
       "thumbnail": "https://icc.iuh.edu.vn/web/wp-content/uploads/2026/12/IMG_3173.jpg",
       "photo_count": 37,
       "cover_image": "https://lh3.googleusercontent.com/pw/AP1GczN_5Z8UVH6GtR2WUqh3wLibSuiX83hhmNuAaFKRWvjgB0k3XR6-LtYkNjMQ6FRse2oxxFdUO_DfwHyqnb7f-v-725f21QlsDaUd3bCAI-tpLJbUGQX7"
-    },
-    {
-      "id": 5901,
-      "title": "Lễ bảo vệ LATS cấp trường – Võ Lê Quỳnh Lam",
-      "raw_title": "[02-12-2026] Lễ bảo vệ LATS cấp trường – Võ Lê Quỳnh Lam",
-      "date": "2026-12-02",
-      "display_date": "02/12/2026",
-      "category": "Sự kiện & Hoạt động chung",
-      "photo_link": "https://photos.app.goo.gl/ffxVXCTh4u6kM9Dd7",
-      "web_link": "https://icc.iuh.edu.vn/web/02-12-2026-le-bao-ve-lats-cap-truong-vo-le-quynh-lam/",
-      "thumbnail": "https://icc.iuh.edu.vn/web/wp-content/uploads/2026/12/ICC_1838.jpg",
-      "photo_count": 54,
-      "cover_image": "https://lh3.googleusercontent.com/pw/AP1GczOA82HVWI7E1vIIC-kVu3teqlXIU15gVdBk8nLGg6TOWuMcVC-7Qm0kV-V0eCqhpT_-9TnEQeOXYvwY-Qu7gPK1-Ib_MhgeATJdrnLSE3fAJ_mkR63N"
-    },
-    {
-      "id": 5898,
-      "title": "Làm việc với Tổng Công ty Công nghiệp Sài Gòn",
-      "raw_title": "[02-12-2026] Làm việc với Tổng Công ty Công nghiệp Sài Gòn",
-      "date": "2026-12-02",
-      "display_date": "02/12/2026",
-      "category": "Sự kiện & Hoạt động chung",
-      "photo_link": "https://photos.app.goo.gl/jRJiJFWFSYRNEjTe7",
-      "web_link": "https://icc.iuh.edu.vn/web/5898-2/",
-      "thumbnail": "https://icc.iuh.edu.vn/web/wp-content/uploads/2026/12/ICC_1672.jpg",
-      "photo_count": 41,
-      "cover_image": "https://lh3.googleusercontent.com/pw/AP1GczNQ6dkX9U9X_X3LYdRU7FW9YK1LnbRsbu3S723osc-zdZ3DPgftOt8D14U9T6cNf-4p0C_Qk1LxUiGHrzU8yS5LSedf99WxKYE8tHYOY2jQsG_lzfYF"
     }
   ]
 }
