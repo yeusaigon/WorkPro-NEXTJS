@@ -1,5 +1,17 @@
 [
   {
+    "id": "iuh-20261221-001",
+    "title": "Công đoàn IUH chăm lo người lao động, đồng hành cùng Nhà trường phát triển",
+    "date": "2026-12-21",
+    "display_date": "21/12/2026",
+    "link": "https://iuh.edu.vn/vi/tin-tuc/cong-doan-iuh-cham-lo-nguoi-lao-dong-dong-hanh-cung-nha-truong-phat-trien-2338.html",
+    "thumbnail": "https://iuh.edu.vn/upload/images/baiviet/2026/12/congdoan1.jpg",
+    "type": "tin_tuc",
+    "type_label": "Tin tức",
+    "category": "8. Đảng bộ & Công đoàn",
+    "views": 233
+  },
+  {
     "id": "iuh-20261219-001",
     "title": "Kế hoạch tổ chức Hội nghị Khoa học trẻ lần thứ 8 - năm 2027",
     "date": "2026-12-19",
@@ -9,10 +21,10 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 1684
+    "views": 1855
   },
   {
-    "id": "iuh-20261217-001",
+    "id": "iuh-20261217-002",
     "title": "Sau 15 năm, sinh viên IUH lần đầu giành giải Siêu cúp Olympic Tin học",
     "date": "2026-12-17",
     "display_date": "17/12/2026",
@@ -21,10 +33,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 2458
+    "views": 2561
   },
   {
-    "id": "iuh-20261217-002",
+    "id": "iuh-20261217-003",
     "title": "IUH tổ chức khóa đào tạo về thí nghiệm rơ le bảo vệ cho Nhà máy Đạm Cà Mau",
     "date": "2026-12-17",
     "display_date": "17/12/2026",
@@ -33,10 +45,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 1916
+    "views": 2008
   },
   {
-    "id": "iuh-20261216-003",
+    "id": "iuh-20261216-004",
     "title": "Giảng viên IUH đạt thành tích tại Hội thi Giảng viên dạy giỏi Giáo dục quốc phòng và an ninh toàn quốc 2026",
     "date": "2026-12-16",
     "display_date": "16/12/2026",
@@ -45,10 +57,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 2116
+    "views": 2203
   },
   {
-    "id": "iuh-20261215-004",
+    "id": "iuh-20261215-005",
     "title": "30 ngày luyện tập, sinh viên IUH vô địch Olympic AI 2026",
     "date": "2026-12-15",
     "display_date": "15/12/2026",
@@ -57,7 +69,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 2725
+    "views": 2818
   },
   {
     "id": "iuh-20261215-001",
@@ -69,10 +81,10 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 431
+    "views": 436
   },
   {
-    "id": "iuh-20261212-005",
+    "id": "iuh-20261212-006",
     "title": "Vô địch Procon Việt Nam 2026, sinh viên IUH hướng đến đấu trường Nhật Bản năm 2027",
     "date": "2026-12-12",
     "display_date": "12/12/2026",
@@ -81,10 +93,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 2788
+    "views": 2827
   },
   {
-    "id": "iuh-20261211-006",
+    "id": "iuh-20261211-007",
     "title": "Sinh viên IUH đưa công nghệ tiết kiệm điện vào mô hình nuôi tôm thông minh",
     "date": "2026-12-11",
     "display_date": "11/12/2026",
@@ -93,10 +105,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 1918
+    "views": 1937
   },
   {
-    "id": "iuh-20261211-007",
+    "id": "iuh-20261211-008",
     "title": "IUH có thêm 3 chương trình đào tạo đạt chuẩn AUN-QA chu kỳ 2",
     "date": "2026-12-11",
     "display_date": "11/12/2026",
@@ -105,10 +117,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 1962
+    "views": 1987
   },
   {
-    "id": "iuh-20261211-008",
+    "id": "iuh-20261211-009",
     "title": "IUH đánh giá chất lượng 4 chương trình đào tạo theo tiêu chuẩn AUN-QA lần thứ 571",
     "date": "2026-12-11",
     "display_date": "11/12/2026",
@@ -117,10 +129,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 1433
+    "views": 1435
   },
   {
-    "id": "iuh-20261210-009",
+    "id": "iuh-20261210-010",
     "title": "Đội tuyển IUH vô địch Olympic Trí tuệ nhân tạo sinh viên 2026",
     "date": "2026-12-10",
     "display_date": "10/12/2026",
@@ -129,10 +141,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 1989
+    "views": 1994
   },
   {
-    "id": "iuh-20261210-010",
+    "id": "iuh-20261210-011",
     "title": "IUH dành hơn 60 tỷ đồng học bổng sau đại học cho sinh viên tốt nghiệp năm 2026",
     "date": "2026-12-10",
     "display_date": "10/12/2026",
@@ -141,7 +153,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 1213
+    "views": 1220
   },
   {
     "id": "iuh-20261208-002",
@@ -153,7 +165,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 9471
+    "views": 9496
   },
   {
     "id": "iuh-20261208-003",
@@ -165,7 +177,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 2109
+    "views": 2129
   },
   {
     "id": "iuh-20261208-004",
@@ -177,10 +189,10 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 2901
+    "views": 2959
   },
   {
-    "id": "iuh-20261207-011",
+    "id": "iuh-20261207-012",
     "title": "IUH ký kết hợp tác với Metro số 1, trao 177 vé tháng cho sinh viên Lào",
     "date": "2026-12-07",
     "display_date": "07/12/2026",
@@ -189,10 +201,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 2043
+    "views": 2046
   },
   {
-    "id": "iuh-20261207-012",
+    "id": "iuh-20261207-013",
     "title": "IUH phối hợp Công an phường Hạnh Thông xây dựng môi trường ký túc xá không ma túy",
     "date": "2026-12-07",
     "display_date": "07/12/2026",
@@ -201,10 +213,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "6. CSVC & Chuyển đổi số",
-    "views": 1390
+    "views": 1392
   },
   {
-    "id": "iuh-20261204-013",
+    "id": "iuh-20261204-014",
     "title": "IUH đổi mới lễ phục, làm mới không gian tốt nghiệp năm 2026",
     "date": "2026-12-04",
     "display_date": "04/12/2026",
@@ -213,10 +225,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 1954
+    "views": 1960
   },
   {
-    "id": "iuh-20261203-014",
+    "id": "iuh-20261203-015",
     "title": "IUH là 1 trong 5 trường Việt Nam nhận giải thưởng từ AUN-QA 2026",
     "date": "2026-12-03",
     "display_date": "03/12/2026",
@@ -225,10 +237,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 1524
+    "views": 1526
   },
   {
-    "id": "iuh-20261202-015",
+    "id": "iuh-20261202-016",
     "title": "Tốt nghiệp IUH: Sau tấm bằng là những năm tháng không bỏ cuộc",
     "date": "2026-12-02",
     "display_date": "02/12/2026",
@@ -237,10 +249,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 2040
+    "views": 2043
   },
   {
-    "id": "iuh-20261202-016",
+    "id": "iuh-20261202-017",
     "title": "Nam sinh tốt nghiệp sớm một học kỳ, trở thành thủ khoa và giành học bổng tiến sĩ tại Hàn Quốc",
     "date": "2026-12-02",
     "display_date": "02/12/2026",
@@ -249,7 +261,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 1561
+    "views": 1566
   },
   {
     "id": "iuh-20261201-005",
@@ -261,7 +273,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 1875
+    "views": 1892
   },
   {
     "id": "iuh-20261130-006",
@@ -273,10 +285,10 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 6234
+    "views": 6277
   },
   {
-    "id": "iuh-20261127-017",
+    "id": "iuh-20261127-018",
     "title": "IUH tiếp nhận xe thực hành từ doanh nghiệp An Sương",
     "date": "2026-11-27",
     "display_date": "27/11/2026",
@@ -285,10 +297,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 4530
+    "views": 4533
   },
   {
-    "id": "iuh-20261126-018",
+    "id": "iuh-20261126-019",
     "title": "Sinh viên IUH ghi dấu tại cuộc thi thiết kế điều hòa không khí quốc tế Midea",
     "date": "2026-11-26",
     "display_date": "26/11/2026",
@@ -297,7 +309,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "5. Hợp tác Quốc tế",
-    "views": 4792
+    "views": 4796
   },
   {
     "id": "iuh-20261119-007",
@@ -309,10 +321,10 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 4582
+    "views": 4602
   },
   {
-    "id": "iuh-20261118-019",
+    "id": "iuh-20261118-020",
     "title": "IUH lần đầu góp mặt trong bảng xếp hạng khoa học liên ngành thế giới",
     "date": "2026-11-18",
     "display_date": "18/11/2026",
@@ -321,10 +333,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "9. Xếp hạng & Thành tựu",
-    "views": 9223
+    "views": 9234
   },
   {
-    "id": "iuh-20261118-020",
+    "id": "iuh-20261118-021",
     "title": "IUH vinh dự là một trong 4 trường đại học Việt Nam tham dự diễn đàn kết nối công nghệ và đổi mới sáng tạo giữa Việt Nam với Vùng Vịnh lớn Trung Quốc",
     "date": "2026-11-18",
     "display_date": "18/11/2026",
@@ -333,10 +345,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 6569
+    "views": 6576
   },
   {
-    "id": "iuh-20261117-021",
+    "id": "iuh-20261117-022",
     "title": "Không gian kỷ niệm 70 năm IUH: Nhìn lại lịch sử, giới thiệu thành tựu nghiên cứu",
     "date": "2026-11-17",
     "display_date": "17/11/2026",
@@ -345,10 +357,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 6583
+    "views": 6590
   },
   {
-    "id": "iuh-20261117-022",
+    "id": "iuh-20261117-023",
     "title": "Giảng đường cần gì để theo kịp nhịp chuyển động của doanh nghiệp?",
     "date": "2026-11-17",
     "display_date": "17/11/2026",
@@ -357,10 +369,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 6351
+    "views": 6355
   },
   {
-    "id": "iuh-20261117-023",
+    "id": "iuh-20261117-024",
     "title": "Bộ trưởng Bộ Công Thương gửi thư chúc mừng IUH nhân kỷ niệm 70 năm thành lập",
     "date": "2026-11-17",
     "display_date": "17/11/2026",
@@ -369,10 +381,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "9. Xếp hạng & Thành tựu",
-    "views": 5827
+    "views": 5834
   },
   {
-    "id": "iuh-20261117-024",
+    "id": "iuh-20261117-025",
     "title": "Thư chúc mừng của Bộ trưởng Bộ Công Thương Lê Mạnh Hùng nhân ngày Nhà giáo Việt Nam 20 tháng 11 năm 2026",
     "date": "2026-11-17",
     "display_date": "17/11/2026",
@@ -381,10 +393,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "8. Đảng bộ & Công đoàn",
-    "views": 3310
+    "views": 3319
   },
   {
-    "id": "iuh-20261112-025",
+    "id": "iuh-20261112-026",
     "title": "IUH gia hạn hợp tác với Đại học Quốc lập Nghi Lan, mở rộng cơ hội trao đổi quốc tế",
     "date": "2026-11-12",
     "display_date": "12/11/2026",
@@ -393,10 +405,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "5. Hợp tác Quốc tế",
-    "views": 7768
+    "views": 7778
   },
   {
-    "id": "iuh-20261112-026",
+    "id": "iuh-20261112-027",
     "title": "Từ mạng xã hội đến logistics bằng drone, IUH đặt vấn đề hoàn thiện pháp luật Việt Nam",
     "date": "2026-11-12",
     "display_date": "12/11/2026",
@@ -405,10 +417,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 4841
+    "views": 4851
   },
   {
-    "id": "iuh-20261112-027",
+    "id": "iuh-20261112-028",
     "title": "Giảng viên IUH chia sẻ kinh nghiệm kiểm định chất lượng giáo dục tại khóa bồi dưỡng của Bộ Công an",
     "date": "2026-11-12",
     "display_date": "12/11/2026",
@@ -417,10 +429,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 5434
+    "views": 5448
   },
   {
-    "id": "iuh-20261111-028",
+    "id": "iuh-20261111-029",
     "title": "Kỷ niệm 70 năm thành lập IUH: Vinh dự đón nhận Cờ thi đua của Thủ tướng Chính phủ và Cờ truyền thống của UBND TP.HCM",
     "date": "2026-11-11",
     "display_date": "11/11/2026",
@@ -429,10 +441,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 5387
+    "views": 5393
   },
   {
-    "id": "iuh-20261110-029",
+    "id": "iuh-20261110-030",
     "title": "15 năm chờ đợi, IUH lần đầu giành Huy chương Bạc ICPC quốc gia",
     "date": "2026-11-10",
     "display_date": "10/11/2026",
@@ -441,10 +453,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "7. Đoàn - Hội & Sinh viên",
-    "views": 8976
+    "views": 8987
   },
   {
-    "id": "iuh-20261109-030",
+    "id": "iuh-20261109-031",
     "title": "Sinh viên IUH đưa sản phẩm thực phẩm lên bàn giám khảo doanh nghiệp",
     "date": "2026-11-09",
     "display_date": "09/11/2026",
@@ -453,7 +465,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 11861
+    "views": 11886
   },
   {
     "id": "iuh-20261109-008",
@@ -465,10 +477,10 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 2743
+    "views": 2745
   },
   {
-    "id": "iuh-20261107-031",
+    "id": "iuh-20261107-032",
     "title": "Sinh viên TP.HCM thiết kế hệ thống HVAC cho bệnh viện, ứng dụng AI và tiết kiệm năng lượng",
     "date": "2026-11-07",
     "display_date": "07/11/2026",
@@ -477,10 +489,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 13330
+    "views": 13355
   },
   {
-    "id": "iuh-20261106-032",
+    "id": "iuh-20261106-033",
     "title": "IUH đào tạo sửa chữa bo mạch điện tử cho nhân sự sân bay Tân Sơn Nhất",
     "date": "2026-11-06",
     "display_date": "06/11/2026",
@@ -489,10 +501,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 11878
+    "views": 11882
   },
   {
-    "id": "iuh-20261105-033",
+    "id": "iuh-20261105-034",
     "title": "Trường Đại học Công nghiệp TP.HCM giữ vững vị thế Top 380 Châu Á: Hiệu quả từ chiến lược quốc tế hóa chiều sâu",
     "date": "2026-11-05",
     "display_date": "05/11/2026",
@@ -501,10 +513,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "5. Hợp tác Quốc tế",
-    "views": 11117
+    "views": 11134
   },
   {
-    "id": "iuh-20261104-034",
+    "id": "iuh-20261104-035",
     "title": "IUH nhận tài trợ nâng cấp phần mềm ETAP Power Lab trị giá 21,1 tỷ đồng",
     "date": "2026-11-04",
     "display_date": "04/11/2026",
@@ -513,10 +525,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 12483
+    "views": 12487
   },
   {
-    "id": "iuh-20261103-035",
+    "id": "iuh-20261103-036",
     "title": "IUH kết nối hơn 50 trường đại học tại hội nghị giáo dục QS châu Á - Thái Bình Dương",
     "date": "2026-11-03",
     "display_date": "03/11/2026",
@@ -525,10 +537,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 17047
+    "views": 17063
   },
   {
-    "id": "iuh-20261103-036",
+    "id": "iuh-20261103-037",
     "title": "IUH giành 4 giải thưởng tại Olympic AI 2026, hai đội vào Chung kết toàn quốc",
     "date": "2026-11-03",
     "display_date": "03/11/2026",
@@ -537,10 +549,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 9180
+    "views": 9182
   },
   {
-    "id": "iuh-20261103-037",
+    "id": "iuh-20261103-038",
     "title": "IUH tiếp nhận ô tô từ Agribank - Chi nhánh Sài Gòn",
     "date": "2026-11-03",
     "display_date": "03/11/2026",
@@ -549,10 +561,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 13863
+    "views": 13871
   },
   {
-    "id": "iuh-20261103-038",
+    "id": "iuh-20261103-039",
     "title": "IUH và Nam A Bank nâng cấp đào tạo nghiệp vụ ngân hàng",
     "date": "2026-11-03",
     "display_date": "03/11/2026",
@@ -561,7 +573,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 8329
+    "views": 8335
   },
   {
     "id": "iuh-20261103-001",
@@ -573,10 +585,10 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 1675
+    "views": 1681
   },
   {
-    "id": "iuh-20261102-039",
+    "id": "iuh-20261102-040",
     "title": "IUH được Bộ GD&ĐT ghi nhận điển hình về bảo đảm chất lượng đại học",
     "date": "2026-11-02",
     "display_date": "02/11/2026",
@@ -585,7 +597,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 7072
+    "views": 7078
   },
   {
     "id": "iuh-20261102-002",
@@ -597,7 +609,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 1447
+    "views": 1453
   },
   {
     "id": "iuh-20261102-002",
@@ -609,10 +621,10 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 1543
+    "views": 1551
   },
   {
-    "id": "iuh-20261030-040",
+    "id": "iuh-20261030-041",
     "title": "Thầy cô IUH hóa thân thành nghệ sĩ, kể chuyện đất nước và nghề giáo bằng lời ca",
     "date": "2026-10-30",
     "display_date": "30/10/2026",
@@ -621,10 +633,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 4622
+    "views": 4631
   },
   {
-    "id": "iuh-20261028-041",
+    "id": "iuh-20261028-042",
     "title": "700 đại biểu dự hội thảo khoa học toàn quốc về Kỹ thuật Phân tích Hóa, Lý và Sinh học tại Trường Đại học Công nghiệp TP HCM",
     "date": "2026-10-28",
     "display_date": "28/10/2026",
@@ -633,10 +645,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 6405
+    "views": 6426
   },
   {
-    "id": "iuh-20261026-042",
+    "id": "iuh-20261026-043",
     "title": "IUH mang giải pháp chuyển đổi xanh đến Diễn đàn Kinh tế Mùa thu 2026",
     "date": "2026-10-26",
     "display_date": "26/10/2026",
@@ -645,10 +657,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 9046
+    "views": 9063
   },
   {
-    "id": "iuh-20261022-043",
+    "id": "iuh-20261022-044",
     "title": "IUH hợp tác Würth Việt Nam, tăng cường đào tạo thực hành cho sinh viên",
     "date": "2026-10-22",
     "display_date": "22/10/2026",
@@ -657,10 +669,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 8175
+    "views": 8183
   },
   {
-    "id": "iuh-20261022-044",
+    "id": "iuh-20261022-045",
     "title": "Đội tuyển IUH giành Huy chương Vàng ICPC miền Nam, hướng đến vòng Quốc gia",
     "date": "2026-10-22",
     "display_date": "22/10/2026",
@@ -669,10 +681,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "7. Đoàn - Hội & Sinh viên",
-    "views": 5510
+    "views": 5520
   },
   {
-    "id": "iuh-20261020-045",
+    "id": "iuh-20261020-046",
     "title": "IUH chào mừng Ngày Phụ nữ Việt Nam 20/10 bằng chuỗi hoạt động ý nghĩa",
     "date": "2026-10-20",
     "display_date": "20/10/2026",
@@ -681,10 +693,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "8. Đảng bộ & Công đoàn",
-    "views": 5321
+    "views": 5323
   },
   {
-    "id": "iuh-20261016-046",
+    "id": "iuh-20261016-047",
     "title": "IUH trao tặng 20 bộ máy tính và 20 suất học bổng, tiếp sức học sinh vượt khó cho Trường THPT Nam Tiền Hải",
     "date": "2026-10-16",
     "display_date": "16/10/2026",
@@ -693,7 +705,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 7125
+    "views": 7129
   },
   {
     "id": "iuh-20261015-009",
@@ -705,10 +717,10 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 41478
+    "views": 41526
   },
   {
-    "id": "iuh-20261009-047",
+    "id": "iuh-20261009-048",
     "title": "ICATSD 2026 tại IUH: Kéo khoa học, công nghệ gần hơn với doanh nghiệp",
     "date": "2026-10-09",
     "display_date": "09/10/2026",
@@ -717,7 +729,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 16954
+    "views": 16963
   },
   {
     "id": "iuh-20261009-010",
@@ -729,10 +741,10 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 27801
+    "views": 27819
   },
   {
-    "id": "iuh-20260930-048",
+    "id": "iuh-20260930-049",
     "title": "Lần đầu tiên IUH xuất hiện trên bảng xếp hạng của THE World University Ranking 2027",
     "date": "2026-09-30",
     "display_date": "30/09/2026",
@@ -741,10 +753,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "9. Xếp hạng & Thành tựu",
-    "views": 86513
+    "views": 86524
   },
   {
-    "id": "iuh-20260929-049",
+    "id": "iuh-20260929-050",
     "title": "IUH ra mắt mô hình “Trường học không ma túy”",
     "date": "2026-09-29",
     "display_date": "29/09/2026",
@@ -753,7 +765,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 95518
+    "views": 95521
   },
   {
     "id": "iuh-20260928-011",
@@ -765,10 +777,10 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 5120
+    "views": 5122
   },
   {
-    "id": "iuh-20260925-050",
+    "id": "iuh-20260925-051",
     "title": "IUH tiếp nhận cơ sở mới, mở rộng không gian đào tạo và giáo dục quốc phòng",
     "date": "2026-09-25",
     "display_date": "25/09/2026",
@@ -777,10 +789,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 112456
+    "views": 112464
   },
   {
-    "id": "iuh-20260921-051",
+    "id": "iuh-20260921-052",
     "title": "IUH tổ chức Hội thảo khoa học quốc gia về hóa dược và phát triển thuốc mới",
     "date": "2026-09-21",
     "display_date": "21/09/2026",
@@ -789,10 +801,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 187773
+    "views": 187782
   },
   {
-    "id": "iuh-20260921-052",
+    "id": "iuh-20260921-053",
     "title": "IUH chọn 40 đề tài sinh viên vào vòng thành phố từ Giải thưởng Euréka 2026",
     "date": "2026-09-21",
     "display_date": "21/09/2026",
@@ -801,10 +813,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 181104
+    "views": 181115
   },
   {
-    "id": "iuh-20260915-053",
+    "id": "iuh-20260915-054",
     "title": "Tân sinh viên K22 Khoa Công nghệ Nhiệt lạnh - IUH nhận hơn 200 triệu đồng học bổng",
     "date": "2026-09-15",
     "display_date": "15/09/2026",
@@ -813,10 +825,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 132320
+    "views": 132323
   },
   {
-    "id": "iuh-20260915-054",
+    "id": "iuh-20260915-055",
     "title": "IUH đưa robot y tế Việt Nam đến sân chơi MECA toàn cầu",
     "date": "2026-09-15",
     "display_date": "15/09/2026",
@@ -825,7 +837,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 124983
+    "views": 124986
   },
   {
     "id": "iuh-20260915-003",
@@ -837,10 +849,10 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 3294
+    "views": 3301
   },
   {
-    "id": "iuh-20260914-055",
+    "id": "iuh-20260914-056",
     "title": "IUH triển khai chữ ký số công vụ cho toàn thể cán bộ, viên chức",
     "date": "2026-09-14",
     "display_date": "14/09/2026",
@@ -849,7 +861,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "8. Đảng bộ & Công đoàn",
-    "views": 96603
+    "views": 96606
   },
   {
     "id": "iuh-20260910-004",
@@ -861,7 +873,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 2865
+    "views": 2869
   },
   {
     "id": "iuh-20260909-005",
@@ -873,7 +885,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 2407
+    "views": 2414
   },
   {
     "id": "iuh-20260909-006",
@@ -885,7 +897,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 2424
+    "views": 2428
   },
   {
     "id": "iuh-20260909-007",
@@ -897,10 +909,10 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 15715
+    "views": 15717
   },
   {
-    "id": "iuh-20260905-056",
+    "id": "iuh-20260905-057",
     "title": "9 thủ khoa đầu vào IUH: Những gương mặt mới bắt đầu hành trình từ vị trí dẫn đầu",
     "date": "2026-09-05",
     "display_date": "05/09/2026",
@@ -909,10 +921,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 112957
+    "views": 112961
   },
   {
-    "id": "iuh-20260905-057",
+    "id": "iuh-20260905-058",
     "title": "IUH dành 80 tỉ đồng học bổng cho người học năm học 2026-2027",
     "date": "2026-09-05",
     "display_date": "05/09/2026",
@@ -921,10 +933,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 101575
+    "views": 101582
   },
   {
-    "id": "iuh-20260905-058",
+    "id": "iuh-20260905-059",
     "title": "Cùng cả nước khai giảng năm học mới, hơn 12.000 tân sinh viên IUH bước vào hành trình mới",
     "date": "2026-09-05",
     "display_date": "05/09/2026",
@@ -933,10 +945,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 54120
+    "views": 54129
   },
   {
-    "id": "iuh-20260904-059",
+    "id": "iuh-20260904-060",
     "title": "IUH ký kết với Tổng Công ty Công nghiệp Sài Gòn, mở rộng hợp tác đào tạo và chuyển giao công nghệ",
     "date": "2026-09-04",
     "display_date": "04/09/2026",
@@ -945,7 +957,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 45717
+    "views": 45720
   },
   {
     "id": "iuh-20260828-008",
@@ -957,7 +969,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "5. Hợp tác Quốc tế",
-    "views": 1938
+    "views": 1939
   },
   {
     "id": "iuh-20260824-009",
@@ -969,10 +981,10 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "5. Hợp tác Quốc tế",
-    "views": 31180
+    "views": 31189
   },
   {
-    "id": "iuh-20260821-060",
+    "id": "iuh-20260821-061",
     "title": "Tân sinh viên IUH hào hứng “diện” đồng phục mới trong tuần đầu nhập học",
     "date": "2026-08-21",
     "display_date": "21/08/2026",
@@ -981,7 +993,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 33454
+    "views": 33458
   },
   {
     "id": "iuh-20260820-012",
@@ -993,10 +1005,10 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 36108
+    "views": 36122
   },
   {
-    "id": "iuh-20260817-061",
+    "id": "iuh-20260817-062",
     "title": "IUH trao bằng cho 4 tân tiến sĩ, 51 tân thạc sĩ, tiếp sức hành trình học tập đợt tháng 4 2026",
     "date": "2026-08-17",
     "display_date": "17/08/2026",
@@ -1005,10 +1017,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 13766
+    "views": 13773
   },
   {
-    "id": "iuh-20260817-062",
+    "id": "iuh-20260817-063",
     "title": "IUH ký kết hợp tác, nhận thiết bị AIoT phục vụ đào tạo bán dẫn",
     "date": "2026-08-17",
     "display_date": "17/08/2026",
@@ -1017,7 +1029,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 20053
+    "views": 20064
   },
   {
     "id": "iuh-20260817-003",
@@ -1029,7 +1041,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "5. Hợp tác Quốc tế",
-    "views": 25694
+    "views": 25703
   },
   {
     "id": "iuh-20260810-013",
@@ -1041,7 +1053,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 30141
+    "views": 30147
   },
   {
     "id": "iuh-20260810-014",
@@ -1053,7 +1065,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 61431
+    "views": 61450
   },
   {
     "id": "iuh-20260810-010",
@@ -1065,10 +1077,10 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 3721
+    "views": 3723
   },
   {
-    "id": "iuh-20260804-063",
+    "id": "iuh-20260804-064",
     "title": "IUH hợp tác với đại học Mỹ, đẩy mạnh đào tạo nhân lực chăm sóc sức khỏe",
     "date": "2026-08-04",
     "display_date": "04/08/2026",
@@ -1077,7 +1089,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 5424
+    "views": 5431
   },
   {
     "id": "iuh-20260804-015",
@@ -1089,10 +1101,10 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 31658
+    "views": 31663
   },
   {
-    "id": "iuh-20260803-064",
+    "id": "iuh-20260803-065",
     "title": "Hai sinh viên IUH giành giải Nhất, Nhì tại sân chơi nghiên cứu quốc tế ở Đài Loan",
     "date": "2026-08-03",
     "display_date": "03/08/2026",
@@ -1101,7 +1113,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 5315
+    "views": 5316
   },
   {
     "id": "iuh-20260803-016",
@@ -1113,10 +1125,10 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 22908
+    "views": 22913
   },
   {
-    "id": "iuh-20260730-065",
+    "id": "iuh-20260730-066",
     "title": "Tổng kết Hội thao IUH 2026, phát động phong trào thi đua chào mừng 70 năm thành lập trường",
     "date": "2026-07-30",
     "display_date": "30/07/2026",
@@ -1125,10 +1137,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "7. Đoàn - Hội & Sinh viên",
-    "views": 41235
+    "views": 41240
   },
   {
-    "id": "iuh-20260728-066",
+    "id": "iuh-20260728-067",
     "title": "IUH continues its journey of honoring fallen heroes",
     "date": "2026-07-28",
     "display_date": "28/07/2026",
@@ -1137,10 +1149,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 60022
+    "views": 60029
   },
   {
-    "id": "iuh-20260725-067",
+    "id": "iuh-20260725-068",
     "title": "Diễn tập quy mô lớn ứng phó cháy, nổ tại Trường Đại học Công nghiệp TP.HCM",
     "date": "2026-07-25",
     "display_date": "25/07/2026",
@@ -1149,10 +1161,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 104421
+    "views": 104428
   },
   {
-    "id": "iuh-20260716-068",
+    "id": "iuh-20260716-069",
     "title": "Đảng bộ IUH sơ kết 6 tháng đầu năm, phát động thi đua hoàn thành nhiệm vụ năm 2026",
     "date": "2026-07-16",
     "display_date": "16/07/2026",
@@ -1161,10 +1173,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "8. Đảng bộ & Công đoàn",
-    "views": 72577
+    "views": 72583
   },
   {
-    "id": "iuh-20260716-069",
+    "id": "iuh-20260716-070",
     "title": "Robot y tế thông minh của IUH vô địch MECA 2026, giành vé đến Nhật Bản",
     "date": "2026-07-16",
     "display_date": "16/07/2026",
@@ -1173,10 +1185,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 74472
+    "views": 74476
   },
   {
-    "id": "iuh-20260710-070",
+    "id": "iuh-20260710-071",
     "title": "IUH lần đầu đăng cai MECA - Mitsubishi Electric Cup Vietnam 2026, 15 đội tranh vé đến Nhật Bản",
     "date": "2026-07-10",
     "display_date": "10/07/2026",
@@ -1185,7 +1197,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 51416
+    "views": 51421
   },
   {
     "id": "iuh-20260710-017",
@@ -1197,10 +1209,10 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 17331
+    "views": 17347
   },
   {
-    "id": "iuh-20260707-071",
+    "id": "iuh-20260707-072",
     "title": "IUH giữ vững QS Stars 4 Sao, lần đầu không còn hạng mục nào ở mức 3 Sao",
     "date": "2026-07-07",
     "display_date": "07/07/2026",
@@ -1209,10 +1221,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 36836
+    "views": 36840
   },
   {
-    "id": "iuh-20260707-072",
+    "id": "iuh-20260707-073",
     "title": "Sinh viên khối kỹ thuật IUH có cơ hội nhận học bổng thạc sĩ toàn phần tại Đài Loan",
     "date": "2026-07-07",
     "display_date": "07/07/2026",
@@ -1221,7 +1233,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 18248
+    "views": 18251
   },
   {
     "id": "iuh-20260707-018",
@@ -1233,7 +1245,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 12533
+    "views": 12549
   },
   {
     "id": "iuh-20260707-011",
@@ -1245,10 +1257,10 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 4703
+    "views": 4705
   },
   {
-    "id": "iuh-20260703-073",
+    "id": "iuh-20260703-074",
     "title": "IUH đưa Phòng thí nghiệm Siemens vào hoạt động, tăng tốc đào tạo nguồn nhân lực công nghiệp số",
     "date": "2026-07-03",
     "display_date": "03/07/2026",
@@ -1257,10 +1269,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "6. CSVC & Chuyển đổi số",
-    "views": 9216
+    "views": 9222
   },
   {
-    "id": "iuh-20260703-074",
+    "id": "iuh-20260703-075",
     "title": "Trường đại học Công nghiệp TP. HCM kết nạp 3 đảng viên trẻ nhân kỷ niệm 50 năm TP.HCM mang tên Bác",
     "date": "2026-07-03",
     "display_date": "03/07/2026",
@@ -1269,10 +1281,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "8. Đảng bộ & Công đoàn",
-    "views": 4453
+    "views": 4456
   },
   {
-    "id": "iuh-20260703-075",
+    "id": "iuh-20260703-076",
     "title": "Ba chương trình đào tạo của IUH bước vào đợt đánh giá AUN-QA chu kỳ 2",
     "date": "2026-07-03",
     "display_date": "03/07/2026",
@@ -1281,7 +1293,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 3697
+    "views": 3701
   },
   {
     "id": "iuh-20260703-019",
@@ -1293,10 +1305,10 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 10387
+    "views": 10389
   },
   {
-    "id": "iuh-20260630-076",
+    "id": "iuh-20260630-077",
     "title": "Cán bộ công đoàn IUH tập huấn nghiệp vụ và ứng dụng AI vào hoạt động thực tiễn",
     "date": "2026-06-30",
     "display_date": "30/06/2026",
@@ -1305,10 +1317,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "8. Đảng bộ & Công đoàn",
-    "views": 3612
+    "views": 3614
   },
   {
-    "id": "iuh-20260629-077",
+    "id": "iuh-20260629-078",
     "title": "Sinh viên Khoa Công nghệ Động lực IUH chinh phục đường đua xe điện thông minh",
     "date": "2026-06-29",
     "display_date": "29/06/2026",
@@ -1317,10 +1329,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 2721
+    "views": 2725
   },
   {
-    "id": "iuh-20260629-078",
+    "id": "iuh-20260629-079",
     "title": "Thêm cánh cửa quốc tế cho sinh viên IUH từ hợp tác với đại học Indonesia",
     "date": "2026-06-29",
     "display_date": "29/06/2026",
@@ -1329,10 +1341,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "5. Hợp tác Quốc tế",
-    "views": 3017
+    "views": 3018
   },
   {
-    "id": "iuh-20260629-079",
+    "id": "iuh-20260629-080",
     "title": "IUH đưa phòng thực hành thẩm mỹ vào vận hành, mở thêm cơ hội học nghề cho người yếu thế",
     "date": "2026-06-29",
     "display_date": "29/06/2026",
@@ -1341,10 +1353,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 2521
+    "views": 2522
   },
   {
-    "id": "iuh-20260622-080",
+    "id": "iuh-20260622-081",
     "title": "IUH đạt chuẩn kiểm định QAA của Vương quốc Anh, đáp ứng 10/10 tiêu chuẩn chất lượng châu Âu",
     "date": "2026-06-22",
     "display_date": "22/06/2026",
@@ -1353,10 +1365,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 3956
+    "views": 3963
   },
   {
-    "id": "iuh-20260622-081",
+    "id": "iuh-20260622-082",
     "title": "Lần đầu chinh phục trọn bộ giải cao nhất, IUH ghi dấu ấn tại Olympic Cơ học toàn quốc 2026",
     "date": "2026-06-22",
     "display_date": "22/06/2026",
@@ -1365,10 +1377,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 3328
+    "views": 3330
   },
   {
-    "id": "iuh-20260616-082",
+    "id": "iuh-20260616-083",
     "title": "IUH khởi động Chiến dịch tình nguyện hè 2026, tiên phong mô hình “Mùa hè số”",
     "date": "2026-06-16",
     "display_date": "16/06/2026",
@@ -1377,7 +1389,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "7. Đoàn - Hội & Sinh viên",
-    "views": 52944
+    "views": 52947
   },
   {
     "id": "iuh-20260616-012",
@@ -1389,10 +1401,10 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "5. Hợp tác Quốc tế",
-    "views": 46610
+    "views": 46613
   },
   {
-    "id": "iuh-20260611-083",
+    "id": "iuh-20260611-084",
     "title": "IUH- Nơi những ý tưởng hôm nay có thể trở thành doanh nghiệp ngày mai",
     "date": "2026-06-11",
     "display_date": "11/06/2026",
@@ -1401,10 +1413,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 3509
+    "views": 3512
   },
   {
-    "id": "iuh-20260604-084",
+    "id": "iuh-20260604-085",
     "title": "Đại hội XIV Công đoàn Việt Nam: Đại diện IUH đề xuất nhiều giải pháp đổi mới hoạt động công đoàn",
     "date": "2026-06-04",
     "display_date": "04/06/2026",
@@ -1413,10 +1425,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "8. Đảng bộ & Công đoàn",
-    "views": 3036
+    "views": 3040
   },
   {
-    "id": "iuh-20260529-085",
+    "id": "iuh-20260529-086",
     "title": "Hơn 7.000 thí sinh đăng ký dự kỳ thi đánh giá năng lực đợt 2 tại IUH",
     "date": "2026-05-29",
     "display_date": "29/05/2026",
@@ -1425,7 +1437,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 3664
+    "views": 3665
   },
   {
     "id": "iuh-20260528-013",
@@ -1437,10 +1449,10 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "5. Hợp tác Quốc tế",
-    "views": 1456
+    "views": 1458
   },
   {
-    "id": "iuh-20260525-086",
+    "id": "iuh-20260525-087",
     "title": "IUH mở rộng hợp tác với các đại học Nga, thúc đẩy kết nối nghiên cứu và đào tạo công nghệ cao",
     "date": "2026-05-25",
     "display_date": "25/05/2026",
@@ -1449,10 +1461,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 3255
+    "views": 3257
   },
   {
-    "id": "iuh-20260522-087",
+    "id": "iuh-20260522-088",
     "title": "Mở rộng hợp tác với Đại học Artois, IUH thêm cơ hội học tập tại Pháp cho sinh viên",
     "date": "2026-05-22",
     "display_date": "22/05/2026",
@@ -1461,10 +1473,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 3285
+    "views": 3287
   },
   {
-    "id": "iuh-20260522-088",
+    "id": "iuh-20260522-089",
     "title": "Mở rộng cánh cửa học tập tại châu Âu cho sinh viên IUH với đại học thiết kế hàng đầu Tây Ban Nha",
     "date": "2026-05-22",
     "display_date": "22/05/2026",
@@ -1473,7 +1485,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 3039
+    "views": 3044
   },
   {
     "id": "iuh-20260520-020",
@@ -1485,10 +1497,10 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 6141
+    "views": 6145
   },
   {
-    "id": "iuh-20260518-089",
+    "id": "iuh-20260518-090",
     "title": "Sôi nổi hội nghị tổng kết Tháng Thanh niên 2026 tại Trường đại học Công nghiệp TP. HCM",
     "date": "2026-05-18",
     "display_date": "18/05/2026",
@@ -1497,10 +1509,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 3806
+    "views": 3810
   },
   {
-    "id": "iuh-20260515-090",
+    "id": "iuh-20260515-091",
     "title": "Trường đại học Công nghiệp TP. HCM lan tỏa tinh thần sáng tạo trẻ tại sự kiện “Tuổi trẻ Sáng tạo phường Hạnh Thông”",
     "date": "2026-05-15",
     "display_date": "15/05/2026",
@@ -1509,10 +1521,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 87438
+    "views": 87447
   },
   {
-    "id": "iuh-20260512-091",
+    "id": "iuh-20260512-092",
     "title": "Khởi nghiệp xanh tại IUH: Khi sản phẩm sinh viên bước vào thị trường",
     "date": "2026-05-12",
     "display_date": "12/05/2026",
@@ -1521,10 +1533,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "7. Đoàn - Hội & Sinh viên",
-    "views": 81713
+    "views": 81722
   },
   {
-    "id": "iuh-20260511-092",
+    "id": "iuh-20260511-093",
     "title": "Giải Nhì EPICS 8: Sinh viên IUH ghi dấu ấn quốc tế với dự án AIoT",
     "date": "2026-05-11",
     "display_date": "11/05/2026",
@@ -1533,10 +1545,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "5. Hợp tác Quốc tế",
-    "views": 4129
+    "views": 4132
   },
   {
-    "id": "iuh-20260507-093",
+    "id": "iuh-20260507-094",
     "title": "Tăng tốc quốc tế hóa: IUH làm việc với QS",
     "date": "2026-05-07",
     "display_date": "07/05/2026",
@@ -1545,10 +1557,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "5. Hợp tác Quốc tế",
-    "views": 2807
+    "views": 2809
   },
   {
-    "id": "iuh-20260507-094",
+    "id": "iuh-20260507-095",
     "title": "IUH tuyển sinh chuyên ngành đường sắt: đón đầu cơn khát nhân lực metro",
     "date": "2026-05-07",
     "display_date": "07/05/2026",
@@ -1557,7 +1569,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 2899
+    "views": 2903
   },
   {
     "id": "iuh-20260505-021",
@@ -1569,10 +1581,10 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 28918
+    "views": 28923
   },
   {
-    "id": "iuh-20260429-095",
+    "id": "iuh-20260429-096",
     "title": "95% doanh nghiệp hài lòng tại ngày hội việc làm tại IUH",
     "date": "2026-04-29",
     "display_date": "29/04/2026",
@@ -1581,10 +1593,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 3635
+    "views": 3637
   },
   {
-    "id": "iuh-20260428-096",
+    "id": "iuh-20260428-097",
     "title": "5 chương trình thạc sĩ STEM của Trường đại học Công nghiệp TP. HCM vào đề án đào tạo nhân lực công nghệ cao",
     "date": "2026-04-28",
     "display_date": "28/04/2026",
@@ -1593,7 +1605,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 3648
+    "views": 3651
   },
   {
     "id": "iuh-20260428-022",
@@ -1605,10 +1617,10 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "8. Đảng bộ & Công đoàn",
-    "views": 2232
+    "views": 2234
   },
   {
-    "id": "iuh-20260424-097",
+    "id": "iuh-20260424-098",
     "title": "Trao học bổng cho lưu học sinh Lào, IUH thúc đẩy nguồn nhân lực chất lượng cao",
     "date": "2026-04-24",
     "display_date": "24/04/2026",
@@ -1617,7 +1629,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 2568
+    "views": 2569
   },
   {
     "id": "iuh-20260424-014",
@@ -1629,10 +1641,10 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 3927
+    "views": 3929
   },
   {
-    "id": "iuh-20260422-098",
+    "id": "iuh-20260422-099",
     "title": "IUH lan tỏa văn hóa đọc trong cộng đồng học đường",
     "date": "2026-04-22",
     "display_date": "22/04/2026",
@@ -1641,7 +1653,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 2592
+    "views": 2595
   },
   {
     "id": "iuh-20260422-004",
@@ -1653,10 +1665,10 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "5. Hợp tác Quốc tế",
-    "views": 26532
+    "views": 26539
   },
   {
-    "id": "iuh-20260417-099",
+    "id": "iuh-20260417-100",
     "title": "IUH nâng cao vai trò Toán học - Vật lý trong đào tạo sinh viên kỹ thuật",
     "date": "2026-04-17",
     "display_date": "17/04/2026",
@@ -1665,7 +1677,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 3789
+    "views": 3791
   },
   {
     "id": "iuh-20260417-024",
@@ -1677,7 +1689,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 8807
+    "views": 8811
   },
   {
     "id": "iuh-20260417-025",
@@ -1689,7 +1701,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 39803
+    "views": 39810
   },
   {
     "id": "iuh-20260417-015",
@@ -1701,7 +1713,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 2367
+    "views": 2369
   },
   {
     "id": "iuh-20260415-026",
@@ -1713,10 +1725,10 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 17947
+    "views": 17949
   },
   {
-    "id": "iuh-20260411-100",
+    "id": "iuh-20260411-101",
     "title": "IUH bắt tay ông lớn khách sạn Marriott, đưa sinh viên thực tập trong môi trường 5 sao",
     "date": "2026-04-11",
     "display_date": "11/04/2026",
@@ -1725,7 +1737,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 3358
+    "views": 3361
   },
   {
     "id": "iuh-20260411-005",
@@ -1737,10 +1749,10 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 25921
+    "views": 25927
   },
   {
-    "id": "iuh-20260406-101",
+    "id": "iuh-20260406-102",
     "title": "Gần 99% thí sinh dự thi tại cụm IUH",
     "date": "2026-04-06",
     "display_date": "06/04/2026",
@@ -1749,10 +1761,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 3062
+    "views": 3066
   },
   {
-    "id": "iuh-20260401-102",
+    "id": "iuh-20260401-103",
     "title": "IUH thúc đẩy đào tạo nhân lực số trong lĩnh vực fintech, blockchain và AI",
     "date": "2026-04-01",
     "display_date": "01/04/2026",
@@ -1761,7 +1773,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 3947
+    "views": 3950
   },
   {
     "id": "iuh-20260401-028",
@@ -1773,7 +1785,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 24041
+    "views": 24044
   },
   {
     "id": "iuh-20260401-006",
@@ -1785,10 +1797,10 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 26195
+    "views": 26201
   },
   {
-    "id": "iuh-20260330-103",
+    "id": "iuh-20260330-104",
     "title": "Sôi nổi Tháng Thanh niên, khởi động Hội thao toàn trường 2026 tại Trường đại học Công nghiệp TP. HCM",
     "date": "2026-03-30",
     "display_date": "30/03/2026",
@@ -1797,10 +1809,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "7. Đoàn - Hội & Sinh viên",
-    "views": 3817
+    "views": 3818
   },
   {
-    "id": "iuh-20260330-104",
+    "id": "iuh-20260330-105",
     "title": "IUH lần đầu có 3 ngành vào bảng xếp hạng QS, nổi bật nhóm 101-150",
     "date": "2026-03-30",
     "display_date": "30/03/2026",
@@ -1809,10 +1821,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "9. Xếp hạng & Thành tựu",
-    "views": 3968
+    "views": 3972
   },
   {
-    "id": "iuh-20260324-105",
+    "id": "iuh-20260324-106",
     "title": "IUH lần đầu bước vào kiểm định QAA của Vương quốc Anh",
     "date": "2026-03-24",
     "display_date": "24/03/2026",
@@ -1821,10 +1833,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 3076
+    "views": 3078
   },
   {
-    "id": "iuh-20260324-106",
+    "id": "iuh-20260324-107",
     "title": "IUH miễn học phí, hỗ trợ toàn diện học viên Lào học cao học",
     "date": "2026-03-24",
     "display_date": "24/03/2026",
@@ -1833,10 +1845,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 2431
+    "views": 2433
   },
   {
-    "id": "iuh-20260323-107",
+    "id": "iuh-20260323-108",
     "title": "IUH chi hơn 1 tỉ đồng học bổng cho học viên sau đại học",
     "date": "2026-03-23",
     "display_date": "23/03/2026",
@@ -1845,7 +1857,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 3413
+    "views": 3416
   },
   {
     "id": "iuh-20260323-029",
@@ -1857,7 +1869,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 3360
+    "views": 3364
   },
   {
     "id": "iuh-20260318-030",
@@ -1869,7 +1881,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 13553
+    "views": 13560
   },
   {
     "id": "iuh-20260318-016",
@@ -1881,7 +1893,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 3194
+    "views": 3195
   },
   {
     "id": "iuh-20260317-017",
@@ -1893,10 +1905,10 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 21266
+    "views": 21269
   },
   {
-    "id": "iuh-20260316-108",
+    "id": "iuh-20260316-109",
     "title": "Lá phiếu đầu tiên của sinh viên IUH",
     "date": "2026-03-16",
     "display_date": "16/03/2026",
@@ -1905,7 +1917,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 2582
+    "views": 2585
   },
   {
     "id": "iuh-20260316-031",
@@ -1917,10 +1929,10 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 11902
+    "views": 11910
   },
   {
-    "id": "iuh-20260312-109",
+    "id": "iuh-20260312-110",
     "title": "Trường đại học Công nghiệp TP.HCM góp ý dự thảo Thông tư về khai thác, sử dụng tài nguyên giáo dục mở",
     "date": "2026-03-12",
     "display_date": "12/03/2026",
@@ -1929,7 +1941,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 16802
+    "views": 16805
   },
   {
     "id": "iuh-20260311-032",
@@ -1941,10 +1953,10 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "5. Hợp tác Quốc tế",
-    "views": 9566
+    "views": 9567
   },
   {
-    "id": "iuh-20260310-110",
+    "id": "iuh-20260310-111",
     "title": "Sinh viên IUH chính thức “login” lại giảng đường sau kỳ nghỉ Tết",
     "date": "2026-03-10",
     "display_date": "10/03/2026",
@@ -1953,7 +1965,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "6. CSVC & Chuyển đổi số",
-    "views": 1765
+    "views": 1768
   },
   {
     "id": "iuh-20260305-033",
@@ -1965,10 +1977,10 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 2191
+    "views": 2192
   },
   {
-    "id": "iuh-20260302-111",
+    "id": "iuh-20260302-112",
     "title": "Hội nghị đại biểu viên chức, người lao động IUH năm 2026: Bước vào năm thứ 70 với áp lực đổi mới",
     "date": "2026-03-02",
     "display_date": "02/03/2026",
@@ -1977,10 +1989,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "8. Đảng bộ & Công đoàn",
-    "views": 3294
+    "views": 3296
   },
   {
-    "id": "iuh-20260206-112",
+    "id": "iuh-20260206-113",
     "title": "IUH ký kết hợp tác với tập đoàn hàng đầu lĩnh vực cơ khí xây dựng và kết cấu thép tại Việt Nam",
     "date": "2026-02-06",
     "display_date": "06/02/2026",
@@ -1989,7 +2001,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 3495
+    "views": 3497
   },
   {
     "id": "iuh-20260206-018",
@@ -2001,10 +2013,10 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 2374
+    "views": 2376
   },
   {
-    "id": "iuh-20260205-113",
+    "id": "iuh-20260205-114",
     "title": "Sinh viên IUH hưởng lợi từ hệ thống phòng học tiếng Trung hiện đại trị giá hơn 1 tỷ đồng",
     "date": "2026-02-05",
     "display_date": "05/02/2026",
@@ -2013,10 +2025,10 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 16460
+    "views": 16462
   },
   {
-    "id": "iuh-20260204-114",
+    "id": "iuh-20260204-115",
     "title": "IUH ra quân Chiến dịch “Xuân tình nguyện” 2026 với hơn 1.000 chiến sĩ trẻ",
     "date": "2026-02-04",
     "display_date": "04/02/2026",
@@ -2025,7 +2037,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "7. Đoàn - Hội & Sinh viên",
-    "views": 2977
+    "views": 2979
   },
   {
     "id": "iuh-20260204-007",
@@ -2037,7 +2049,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 26630
+    "views": 26635
   },
   {
     "id": "iuh-20260204-019",
@@ -2049,10 +2061,10 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 2656
+    "views": 2658
   },
   {
-    "id": "iuh-20260129-115",
+    "id": "iuh-20260129-116",
     "title": "Hội nghị tổng kết công tác Đảng bộ IUH năm 2025: Sẵn sàng cho giai đoạn phát triển mới",
     "date": "2026-01-29",
     "display_date": "29/01/2026",
@@ -2061,7 +2073,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "8. Đảng bộ & Công đoàn",
-    "views": 2341
+    "views": 2342
   },
   {
     "id": "iuh-20260129-020",
@@ -2073,10 +2085,10 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 2457
+    "views": 2459
   },
   {
-    "id": "iuh-20260126-116",
+    "id": "iuh-20260126-117",
     "title": "CHINT Việt Nam trao tặng IUH gói thiết bị điện hơn 1 tỷ đồng",
     "date": "2026-01-26",
     "display_date": "26/01/2026",
@@ -2085,7 +2097,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 20461
+    "views": 20463
   },
   {
     "id": "iuh-20260126-021",
@@ -2097,10 +2109,10 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 22979
+    "views": 22983
   },
   {
-    "id": "iuh-20260115-117",
+    "id": "iuh-20260115-118",
     "title": "Nâng tầm chất lượng giảng dạy: Hội thi giảng viên dạy giỏi GDQP&AN - GDTC tại IUH năm học 2025 - 2026",
     "date": "2026-01-15",
     "display_date": "15/01/2026",
@@ -2109,7 +2121,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 2319
+    "views": 2320
   },
   {
     "id": "iuh-20260115-022",
@@ -2121,10 +2133,10 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 2372
+    "views": 2374
   },
   {
-    "id": "iuh-20260113-118",
+    "id": "iuh-20260113-119",
     "title": "Nhiều sinh viên IUH đạt danh hiệu “Sinh viên 5 tốt” cấp Trung ương và Thành phố",
     "date": "2026-01-13",
     "display_date": "13/01/2026",
@@ -2133,7 +2145,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "7. Đoàn - Hội & Sinh viên",
-    "views": 2460
+    "views": 2461
   },
   {
     "id": "iuh-20260113-008",
@@ -2145,10 +2157,10 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 10218
+    "views": 10221
   },
   {
-    "id": "iuh-20260112-119",
+    "id": "iuh-20260112-120",
     "title": "IUH thiết lập hợp tác dài hạn với Trung tâm Hỗ trợ Cộng đồng Giáo dục, TP. Iksan",
     "date": "2026-01-12",
     "display_date": "12/01/2026",
@@ -2157,19 +2169,7 @@
     "type": "tin_tuc",
     "type_label": "Tin tức",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 2508
-  },
-  {
-    "id": "iuh-20260106-120",
-    "title": "IUH BASS 2025: Nhiều nghiên cứu sinh viên phản ánh vấn đề thời sự trong quản trị kinh doanh",
-    "date": "2026-01-06",
-    "display_date": "06/01/2026",
-    "link": "https://iuh.edu.vn/vi/tin-tuc/iuh-bass-2025-nhieu-nghien-cuu-sinh-vien-phan-anh-van-de-thoi-su-trong-quan-tri-kinh-doanh-2120.html",
-    "thumbnail": "https://iuh.edu.vn/upload/images/baiviet/2026/01/BASS1.JPG",
-    "type": "tin_tuc",
-    "type_label": "Tin tức",
-    "category": "3. Nghiên cứu & ĐMST",
-    "views": 3587
+    "views": 2511
   },
   {
     "id": "iuh-20251226-023",
@@ -2181,7 +2181,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 2745
+    "views": 2747
   },
   {
     "id": "iuh-20251225-034",
@@ -2193,7 +2193,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 5611
+    "views": 5614
   },
   {
     "id": "iuh-20251209-035",
@@ -2205,7 +2205,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 15885
+    "views": 15892
   },
   {
     "id": "iuh-20251208-009",
@@ -2217,7 +2217,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 11769
+    "views": 11772
   },
   {
     "id": "iuh-20251203-010",
@@ -2229,7 +2229,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 1862
+    "views": 1864
   },
   {
     "id": "iuh-20251127-024",
@@ -2241,7 +2241,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 2354
+    "views": 2356
   },
   {
     "id": "iuh-20251126-025",
@@ -2253,7 +2253,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "5. Hợp tác Quốc tế",
-    "views": 1821
+    "views": 1824
   },
   {
     "id": "iuh-20251124-036",
@@ -2265,7 +2265,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 10742
+    "views": 10745
   },
   {
     "id": "iuh-20251122-037",
@@ -2277,7 +2277,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 13825
+    "views": 13826
   },
   {
     "id": "iuh-20251118-012",
@@ -2289,7 +2289,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 1776
+    "views": 1777
   },
   {
     "id": "iuh-20251114-011",
@@ -2301,7 +2301,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 2295
+    "views": 2296
   },
   {
     "id": "iuh-20251113-038",
@@ -2313,7 +2313,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 14824
+    "views": 14828
   },
   {
     "id": "iuh-20251111-026",
@@ -2325,7 +2325,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 1554
+    "views": 1555
   },
   {
     "id": "iuh-20251110-027",
@@ -2337,7 +2337,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 1254
+    "views": 1256
   },
   {
     "id": "iuh-20251105-028",
@@ -2349,7 +2349,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 1169
+    "views": 1171
   },
   {
     "id": "iuh-20251103-039",
@@ -2361,7 +2361,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "8. Đảng bộ & Công đoàn",
-    "views": 1452
+    "views": 1455
   },
   {
     "id": "iuh-20251103-013",
@@ -2373,7 +2373,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 2638
+    "views": 2642
   },
   {
     "id": "iuh-20251103-029",
@@ -2385,7 +2385,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 1088
+    "views": 1089
   },
   {
     "id": "iuh-20251031-030",
@@ -2397,7 +2397,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 849
+    "views": 852
   },
   {
     "id": "iuh-20251024-031",
@@ -2409,7 +2409,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 1672
+    "views": 1674
   },
   {
     "id": "iuh-20251022-014",
@@ -2421,7 +2421,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 1050
+    "views": 1051
   },
   {
     "id": "iuh-20251022-032",
@@ -2433,7 +2433,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 1740
+    "views": 1741
   },
   {
     "id": "iuh-20251021-040",
@@ -2445,7 +2445,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 13339
+    "views": 13342
   },
   {
     "id": "iuh-20251020-041",
@@ -2457,7 +2457,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 2299
+    "views": 2302
   },
   {
     "id": "iuh-20251018-015",
@@ -2469,7 +2469,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "5. Hợp tác Quốc tế",
-    "views": 1190
+    "views": 1191
   },
   {
     "id": "iuh-20251013-033",
@@ -2481,7 +2481,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 1353
+    "views": 1357
   },
   {
     "id": "iuh-20251010-016",
@@ -2493,7 +2493,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 1036
+    "views": 1037
   },
   {
     "id": "iuh-20250925-047",
@@ -2505,7 +2505,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 941
+    "views": 942
   },
   {
     "id": "iuh-20250918-042",
@@ -2517,7 +2517,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 2035
+    "views": 2038
   },
   {
     "id": "iuh-20250918-017",
@@ -2529,7 +2529,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "5. Hợp tác Quốc tế",
-    "views": 740
+    "views": 741
   },
   {
     "id": "iuh-20250910-043",
@@ -2541,7 +2541,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 1883
+    "views": 1884
   },
   {
     "id": "iuh-20250910-044",
@@ -2553,7 +2553,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 1264
+    "views": 1266
   },
   {
     "id": "iuh-20250908-048",
@@ -2565,7 +2565,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "6. CSVC & Chuyển đổi số",
-    "views": 1098
+    "views": 1100
   },
   {
     "id": "iuh-20250905-049",
@@ -2577,7 +2577,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 1875
+    "views": 1878
   },
   {
     "id": "iuh-20250904-045",
@@ -2589,7 +2589,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 1529
+    "views": 1532
   },
   {
     "id": "iuh-20250904-018",
@@ -2601,7 +2601,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 755
+    "views": 756
   },
   {
     "id": "iuh-20250904-034",
@@ -2613,7 +2613,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 558
+    "views": 561
   },
   {
     "id": "iuh-20250828-046",
@@ -2625,7 +2625,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 4847
+    "views": 4850
   },
   {
     "id": "iuh-20250827-050",
@@ -2637,7 +2637,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 1066
+    "views": 1069
   },
   {
     "id": "iuh-20250826-074",
@@ -2649,7 +2649,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 579
+    "views": 580
   },
   {
     "id": "iuh-20250820-051",
@@ -2661,7 +2661,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 1293
+    "views": 1295
   },
   {
     "id": "iuh-20250820-052",
@@ -2673,7 +2673,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 1877
+    "views": 1879
   },
   {
     "id": "iuh-20250811-053",
@@ -2685,7 +2685,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 10058
+    "views": 10060
   },
   {
     "id": "iuh-20250811-019",
@@ -2697,7 +2697,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 820
+    "views": 822
   },
   {
     "id": "iuh-20250811-035",
@@ -2709,7 +2709,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 528
+    "views": 530
   },
   {
     "id": "iuh-20250806-020",
@@ -2721,7 +2721,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 565
+    "views": 567
   },
   {
     "id": "iuh-20250806-036",
@@ -2733,7 +2733,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "5. Hợp tác Quốc tế",
-    "views": 587
+    "views": 590
   },
   {
     "id": "iuh-20250805-054",
@@ -2745,7 +2745,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 800
+    "views": 801
   },
   {
     "id": "iuh-20250805-055",
@@ -2757,7 +2757,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 573
+    "views": 574
   },
   {
     "id": "iuh-20250801-056",
@@ -2769,7 +2769,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 907
+    "views": 908
   },
   {
     "id": "iuh-20250801-057",
@@ -2781,7 +2781,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 1204
+    "views": 1205
   },
   {
     "id": "iuh-20250801-058",
@@ -2793,7 +2793,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 1756
+    "views": 1757
   },
   {
     "id": "iuh-20250728-021",
@@ -2817,7 +2817,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 639
+    "views": 641
   },
   {
     "id": "iuh-20250708-037",
@@ -2829,7 +2829,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 508
+    "views": 509
   },
   {
     "id": "iuh-20250617-059",
@@ -2841,7 +2841,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 1399
+    "views": 1400
   },
   {
     "id": "iuh-20250613-024",
@@ -2853,7 +2853,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 6898
+    "views": 6901
   },
   {
     "id": "iuh-20250605-023",
@@ -2865,7 +2865,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 6551
+    "views": 6555
   },
   {
     "id": "iuh-20250527-060",
@@ -2877,7 +2877,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 473
+    "views": 474
   },
   {
     "id": "iuh-20250524-038",
@@ -2889,7 +2889,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 9464
+    "views": 9466
   },
   {
     "id": "iuh-20250519-025",
@@ -2901,7 +2901,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "5. Hợp tác Quốc tế",
-    "views": 557
+    "views": 559
   },
   {
     "id": "iuh-20250517-026",
@@ -2925,7 +2925,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 575
+    "views": 577
   },
   {
     "id": "iuh-20250513-040",
@@ -2937,7 +2937,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 582
+    "views": 584
   },
   {
     "id": "iuh-20250512-061",
@@ -2949,7 +2949,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 1105
+    "views": 1106
   },
   {
     "id": "iuh-20250429-062",
@@ -2961,7 +2961,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 2421
+    "views": 2422
   },
   {
     "id": "iuh-20250429-063",
@@ -2973,7 +2973,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 2512
+    "views": 2514
   },
   {
     "id": "iuh-20250424-064",
@@ -2985,7 +2985,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 2725
+    "views": 2726
   },
   {
     "id": "iuh-20250422-065",
@@ -2997,7 +2997,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 3142
+    "views": 3143
   },
   {
     "id": "iuh-20250422-027",
@@ -3009,7 +3009,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "5. Hợp tác Quốc tế",
-    "views": 2266
+    "views": 2268
   },
   {
     "id": "iuh-20250331-066",
@@ -3033,7 +3033,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 2440
+    "views": 2441
   },
   {
     "id": "iuh-20250324-028",
@@ -3045,7 +3045,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 2313
+    "views": 2315
   },
   {
     "id": "iuh-20250324-041",
@@ -3057,7 +3057,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "5. Hợp tác Quốc tế",
-    "views": 2294
+    "views": 2295
   },
   {
     "id": "iuh-20250324-042",
@@ -3069,7 +3069,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 2622
+    "views": 2625
   },
   {
     "id": "iuh-20250320-068",
@@ -3081,7 +3081,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 2186
+    "views": 2187
   },
   {
     "id": "iuh-20250318-069",
@@ -3093,7 +3093,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 3188
+    "views": 3189
   },
   {
     "id": "iuh-20250317-070",
@@ -3105,7 +3105,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "5. Hợp tác Quốc tế",
-    "views": 2296
+    "views": 2297
   },
   {
     "id": "iuh-20250313-071",
@@ -3117,7 +3117,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 2137
+    "views": 2138
   },
   {
     "id": "iuh-20250313-072",
@@ -3129,7 +3129,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "6. CSVC & Chuyển đổi số",
-    "views": 811
+    "views": 812
   },
   {
     "id": "iuh-20250109-043",
@@ -3141,7 +3141,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 2760
+    "views": 2762
   },
   {
     "id": "iuh-20250108-075",
@@ -3153,7 +3153,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 396
+    "views": 397
   },
   {
     "id": "iuh-20241224-044",
@@ -3165,7 +3165,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 6071
+    "views": 6073
   },
   {
     "id": "iuh-20241224-045",
@@ -3177,7 +3177,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 4067
+    "views": 4068
   },
   {
     "id": "iuh-20241204-073",
@@ -3189,7 +3189,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 6657
+    "views": 6658
   },
   {
     "id": "iuh-20241203-046",
@@ -3201,7 +3201,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 2944
+    "views": 2946
   },
   {
     "id": "iuh-20241125-076",
@@ -3213,7 +3213,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 4955
+    "views": 4957
   },
   {
     "id": "iuh-20241112-047",
@@ -3225,7 +3225,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 1500
+    "views": 1501
   },
   {
     "id": "iuh-20241106-077",
@@ -3237,7 +3237,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 16521
+    "views": 16522
   },
   {
     "id": "iuh-20241028-078",
@@ -3249,7 +3249,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 4450
+    "views": 4452
   },
   {
     "id": "iuh-20241023-079",
@@ -3261,7 +3261,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 1557
+    "views": 1558
   },
   {
     "id": "iuh-20241022-080",
@@ -3273,7 +3273,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 10992
+    "views": 10993
   },
   {
     "id": "iuh-20241016-081",
@@ -3285,7 +3285,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 4145
+    "views": 4146
   },
   {
     "id": "iuh-20241015-082",
@@ -3297,7 +3297,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "7. Đoàn - Hội & Sinh viên",
-    "views": 1273
+    "views": 1274
   },
   {
     "id": "iuh-20241007-083",
@@ -3309,7 +3309,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 2817
+    "views": 2818
   },
   {
     "id": "iuh-20241007-084",
@@ -3321,7 +3321,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 3792
+    "views": 3793
   },
   {
     "id": "iuh-20241002-085",
@@ -3333,7 +3333,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 3096
+    "views": 3097
   },
   {
     "id": "iuh-20240926-086",
@@ -3345,7 +3345,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 3248
+    "views": 3249
   },
   {
     "id": "iuh-20240923-087",
@@ -3357,7 +3357,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 5663
+    "views": 5664
   },
   {
     "id": "iuh-20240922-088",
@@ -3369,7 +3369,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "2. Tuyển sinh & Khảo thí",
-    "views": 2064
+    "views": 2065
   },
   {
     "id": "iuh-20240917-089",
@@ -3381,7 +3381,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 3724
+    "views": 3725
   },
   {
     "id": "iuh-20240913-048",
@@ -3393,7 +3393,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 2282
+    "views": 2284
   },
   {
     "id": "iuh-20240912-090",
@@ -3405,7 +3405,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 2988
+    "views": 2989
   },
   {
     "id": "iuh-20240906-049",
@@ -3417,7 +3417,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 1452
+    "views": 1454
   },
   {
     "id": "iuh-20240827-050",
@@ -3429,7 +3429,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "5. Hợp tác Quốc tế",
-    "views": 3183
+    "views": 3187
   },
   {
     "id": "iuh-20240822-051",
@@ -3441,7 +3441,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 2998
+    "views": 3001
   },
   {
     "id": "iuh-20240816-052",
@@ -3453,7 +3453,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 1950
+    "views": 1952
   },
   {
     "id": "iuh-20240812-053",
@@ -3465,7 +3465,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 2111
+    "views": 2113
   },
   {
     "id": "iuh-20240606-054",
@@ -3477,7 +3477,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "1. Đào tạo & ĐBCL",
-    "views": 3138
+    "views": 3139
   },
   {
     "id": "iuh-20240327-055",
@@ -3489,7 +3489,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 3653
+    "views": 3656
   },
   {
     "id": "iuh-20240119-056",
@@ -3501,7 +3501,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 3197
+    "views": 3199
   },
   {
     "id": "iuh-20240102-057",
@@ -3513,7 +3513,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "6. CSVC & Chuyển đổi số",
-    "views": 3826
+    "views": 3829
   },
   {
     "id": "iuh-20231202-058",
@@ -3525,7 +3525,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 1764
+    "views": 1766
   },
   {
     "id": "iuh-20231122-059",
@@ -3537,7 +3537,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 2121
+    "views": 2123
   },
   {
     "id": "iuh-20230913-060",
@@ -3549,7 +3549,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "5. Hợp tác Quốc tế",
-    "views": 4584
+    "views": 4586
   },
   {
     "id": "iuh-20230706-061",
@@ -3561,7 +3561,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 2781
+    "views": 2783
   },
   {
     "id": "iuh-20230630-029",
@@ -3573,7 +3573,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 8642
+    "views": 8644
   },
   {
     "id": "iuh-20230623-062",
@@ -3585,7 +3585,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 1997
+    "views": 1999
   },
   {
     "id": "iuh-20230527-030",
@@ -3597,7 +3597,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 6167
+    "views": 6169
   },
   {
     "id": "iuh-20230523-063",
@@ -3609,7 +3609,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "5. Hợp tác Quốc tế",
-    "views": 4293
+    "views": 4295
   },
   {
     "id": "iuh-20230519-064",
@@ -3621,7 +3621,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 3528
+    "views": 3529
   },
   {
     "id": "iuh-20230414-065",
@@ -3633,7 +3633,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 3650
+    "views": 3651
   },
   {
     "id": "iuh-20230224-066",
@@ -3645,7 +3645,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 3805
+    "views": 3806
   },
   {
     "id": "iuh-20221114-067",
@@ -3657,7 +3657,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 5091
+    "views": 5092
   },
   {
     "id": "iuh-20221016-031",
@@ -3669,7 +3669,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 7340
+    "views": 7343
   },
   {
     "id": "iuh-20220925-068",
@@ -3681,7 +3681,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 5012
+    "views": 5013
   },
   {
     "id": "iuh-20220712-069",
@@ -3693,7 +3693,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 5886
+    "views": 5887
   },
   {
     "id": "iuh-20220605-070",
@@ -3705,7 +3705,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 2945
+    "views": 2947
   },
   {
     "id": "iuh-20220426-071",
@@ -3717,7 +3717,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 5406
+    "views": 5407
   },
   {
     "id": "iuh-20220415-072",
@@ -3729,7 +3729,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 6663
+    "views": 6664
   },
   {
     "id": "iuh-20220322-073",
@@ -3741,7 +3741,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "7. Đoàn - Hội & Sinh viên",
-    "views": 1820
+    "views": 1821
   },
   {
     "id": "iuh-20220316-074",
@@ -3753,7 +3753,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 1841
+    "views": 1842
   },
   {
     "id": "iuh-20220215-075",
@@ -3765,7 +3765,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "6. CSVC & Chuyển đổi số",
-    "views": 1156
+    "views": 1157
   },
   {
     "id": "iuh-20211229-032",
@@ -3777,7 +3777,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 9864
+    "views": 9866
   },
   {
     "id": "iuh-20211226-033",
@@ -3789,7 +3789,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 5997
+    "views": 6000
   },
   {
     "id": "iuh-20211201-076",
@@ -3801,7 +3801,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "5. Hợp tác Quốc tế",
-    "views": 1412
+    "views": 1413
   },
   {
     "id": "iuh-20211104-077",
@@ -3813,7 +3813,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 6579
+    "views": 6580
   },
   {
     "id": "iuh-20210929-034",
@@ -3825,7 +3825,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 7912
+    "views": 7915
   },
   {
     "id": "iuh-20210823-035",
@@ -3837,7 +3837,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 8132
+    "views": 8135
   },
   {
     "id": "iuh-20210822-036",
@@ -3849,7 +3849,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 6787
+    "views": 6789
   },
   {
     "id": "iuh-20210806-037",
@@ -3861,7 +3861,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 7243
+    "views": 7245
   },
   {
     "id": "iuh-20210625-038",
@@ -3873,7 +3873,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 6741
+    "views": 6742
   },
   {
     "id": "iuh-20210624-039",
@@ -3885,7 +3885,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 6602
+    "views": 6605
   },
   {
     "id": "iuh-20210323-078",
@@ -3897,7 +3897,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 9276
+    "views": 9278
   },
   {
     "id": "iuh-20210305-040",
@@ -3909,7 +3909,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 7617
+    "views": 7620
   },
   {
     "id": "iuh-20210112-041",
@@ -3921,7 +3921,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 3651
+    "views": 3653
   },
   {
     "id": "iuh-20201009-079",
@@ -3933,7 +3933,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 8441
+    "views": 8442
   },
   {
     "id": "iuh-20200903-042",
@@ -3945,7 +3945,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 19413
+    "views": 19417
   },
   {
     "id": "iuh-20200724-043",
@@ -3957,7 +3957,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 11601
+    "views": 11603
   },
   {
     "id": "iuh-20200712-044",
@@ -3969,7 +3969,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 14764
+    "views": 14767
   },
   {
     "id": "iuh-20191129-045",
@@ -3981,7 +3981,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 3755
+    "views": 3756
   },
   {
     "id": "iuh-20191022-080",
@@ -3993,7 +3993,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 10870
+    "views": 10871
   },
   {
     "id": "iuh-20191003-081",
@@ -4005,7 +4005,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 11969
+    "views": 11970
   },
   {
     "id": "iuh-20190919-046",
@@ -4017,7 +4017,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 8443
+    "views": 8445
   },
   {
     "id": "iuh-20190919-082",
@@ -4029,7 +4029,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 8459
+    "views": 8460
   },
   {
     "id": "iuh-20190909-047",
@@ -4041,7 +4041,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "7. Đoàn - Hội & Sinh viên",
-    "views": 10888
+    "views": 10890
   },
   {
     "id": "iuh-20190830-083",
@@ -4053,7 +4053,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 8181
+    "views": 8182
   },
   {
     "id": "iuh-20190816-084",
@@ -4065,7 +4065,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 14494
+    "views": 14497
   },
   {
     "id": "iuh-20190801-048",
@@ -4077,7 +4077,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 7367
+    "views": 7370
   },
   {
     "id": "iuh-20190715-049",
@@ -4089,7 +4089,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 5978
+    "views": 5979
   },
   {
     "id": "iuh-20190528-085",
@@ -4101,7 +4101,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 9304
+    "views": 9305
   },
   {
     "id": "iuh-20190422-086",
@@ -4113,7 +4113,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 8974
+    "views": 8975
   },
   {
     "id": "iuh-20190330-050",
@@ -4125,7 +4125,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 17217
+    "views": 17219
   },
   {
     "id": "iuh-20190330-087",
@@ -4137,7 +4137,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 17088
+    "views": 17089
   },
   {
     "id": "iuh-20190315-051",
@@ -4149,7 +4149,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 32234
+    "views": 32236
   },
   {
     "id": "iuh-20190222-088",
@@ -4161,7 +4161,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 16027
+    "views": 16028
   },
   {
     "id": "iuh-20190116-089",
@@ -4173,7 +4173,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 8805
+    "views": 8807
   },
   {
     "id": "iuh-20181203-090",
@@ -4185,7 +4185,7 @@
     "type": "hop_tac",
     "type_label": "Hợp tác",
     "category": "4. Hợp tác Doanh nghiệp",
-    "views": 5039
+    "views": 5041
   },
   {
     "id": "iuh-20180822-052",
@@ -4197,7 +4197,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 4384
+    "views": 4386
   },
   {
     "id": "iuh-20180228-053",
@@ -4209,7 +4209,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 11944
+    "views": 11948
   },
   {
     "id": "iuh-20180130-054",
@@ -4221,7 +4221,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 10636
+    "views": 10638
   },
   {
     "id": "iuh-20171123-055",
@@ -4233,7 +4233,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "5. Hợp tác Quốc tế",
-    "views": 10415
+    "views": 10417
   },
   {
     "id": "iuh-20171020-056",
@@ -4245,7 +4245,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 11667
+    "views": 11669
   },
   {
     "id": "iuh-20170901-057",
@@ -4257,7 +4257,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 11021
+    "views": 11024
   },
   {
     "id": "iuh-20170801-058",
@@ -4269,7 +4269,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 15525
+    "views": 15527
   },
   {
     "id": "iuh-20170201-059",
@@ -4281,7 +4281,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 15724
+    "views": 15725
   },
   {
     "id": "iuh-20161214-060",
@@ -4293,7 +4293,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 11019
+    "views": 11021
   },
   {
     "id": "iuh-20160823-061",
@@ -4305,7 +4305,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 13799
+    "views": 13801
   },
   {
     "id": "iuh-20160801-062",
@@ -4317,7 +4317,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 16957
+    "views": 16958
   },
   {
     "id": "iuh-20160616-063",
@@ -4329,7 +4329,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 31743
+    "views": 31745
   },
   {
     "id": "iuh-20151231-064",
@@ -4341,7 +4341,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 22353
+    "views": 22355
   },
   {
     "id": "iuh-20151127-065",
@@ -4353,7 +4353,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 14405
+    "views": 14406
   },
   {
     "id": "iuh-20150728-066",
@@ -4365,7 +4365,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 11294
+    "views": 11296
   },
   {
     "id": "iuh-20150116-067",
@@ -4377,7 +4377,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 7482
+    "views": 7485
   },
   {
     "id": "iuh-20140910-068",
@@ -4389,7 +4389,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "9. Xếp hạng & Thành tựu",
-    "views": 8575
+    "views": 8577
   },
   {
     "id": "iuh-20140715-069",
@@ -4401,7 +4401,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "9. Xếp hạng & Thành tựu",
-    "views": 13711
+    "views": 13713
   },
   {
     "id": "iuh-20140627-070",
@@ -4413,7 +4413,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 27265
+    "views": 27268
   },
   {
     "id": "iuh-20131219-071",
@@ -4425,7 +4425,7 @@
     "type": "nghien_cuu",
     "type_label": "Nghiên cứu",
     "category": "3. Nghiên cứu & ĐMST",
-    "views": 5057
+    "views": 5058
   },
   {
     "id": "iuh-19561111-023",
@@ -4437,7 +4437,7 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 38767
+    "views": 38768
   },
   {
     "id": "iuh-19561111-027",
@@ -4449,6 +4449,6 @@
     "type": "thong_bao",
     "type_label": "Thông báo",
     "category": "10. Dấu ấn 70 năm & Trách nhiệm XH",
-    "views": 2841
+    "views": 2844
   }
 ]
