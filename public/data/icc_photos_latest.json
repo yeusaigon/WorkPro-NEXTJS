@@ -1,6 +1,32 @@
 {
-  "totalCount": 931,
+  "totalCount": 932,
   "items": [
+    {
+      "id": 6105,
+      "title": "Ngày hội cho giảng viên, sinh viên IUH, sinh viên quốc  tế trải nghiệm các trang phục truyền thống Việt, Nhật, Hàn, Lào,",
+      "raw_title": "[24-12-2026] Ngày hội cho giảng viên, sinh viên IUH, sinh viên quốc  tế trải nghiệm các trang phục truyền thống Việt, Nhật, Hàn, Lào,",
+      "date": "2026-12-24",
+      "display_date": "24/12/2026",
+      "category": "Đoàn - Hội & Sinh viên",
+      "photo_link": "https://photos.app.goo.gl/LRTdDJgVeQc6rJcYA",
+      "web_link": "https://icc.iuh.edu.vn/web/24-12-2026-ngay-hoi-cho-giang-vien-sinh-vien-iuh-sinh-vien-quoc-te-trai-nghiem-cac-trang-phuc-truyen-thong-viet-nhat-han-lao/",
+      "thumbnail": "",
+      "photo_count": 93,
+      "cover_image": "https://lh3.googleusercontent.com/pw/AP1GczMK5ieHRbXwu4uTZtv7XIyz6Qx5fA8xPQFa_44RDzjztIezvzbCuD_UPjaCGSpRzhjwykMEZpFIPF1_tK0Dda8CITWTbeRBwZMhyNgWO5IOTwngDZaD"
+    },
+    {
+      "id": 6109,
+      "title": "Đêm nhạc Acoustic Noel IUH",
+      "raw_title": "[23-12-2026] Đêm nhạc Acoustic Noel IUH",
+      "date": "2026-12-23",
+      "display_date": "23/12/2026",
+      "category": "Sự kiện & Hoạt động chung",
+      "photo_link": "https://photos.app.goo.gl/y9HiHPCogeouAoe4A",
+      "web_link": "https://icc.iuh.edu.vn/web/23-12-2026-dem-nhac-acoustic-noel-iuh/",
+      "thumbnail": "https://icc.iuh.edu.vn/web/wp-content/uploads/2026/12/416A5272.jpg",
+      "photo_count": 486,
+      "cover_image": "https://lh3.googleusercontent.com/pw/AP1GczMRG_Qt0Vi5P2mhGIpEDN0oRYN6LeuzzHdy6DD7vgGHZ4orwef9udmgNeqi8yzXT8L1q5rYf2rTKU4VxV_9gP-BNYRJXuIRGJISsvApAz353Q62iYxn"
+    },
     {
       "id": 6085,
       "title": "XMAS IUH 2026",
@@ -169,32 +195,6 @@
       "thumbnail": "https://icc.iuh.edu.vn/web/wp-content/uploads/2026/12/ICC_4667.jpg",
       "photo_count": 20,
       "cover_image": "https://lh3.googleusercontent.com/pw/AP1GczPzVbCAmXy2_NK95HUol8ejvQxtNHoqh-RjgbrCcO7q2wciCKljd19-cAVzA81izh1v0ju_8D0aMOPeqFeN8XbZK_T5wOM3D6EaXbPB0H7LqVdRFRUo"
-    },
-    {
-      "id": 5946,
-      "title": "Đón tiếp đoàn tham quan Trường THPT Lạc Long Quân (Vĩnh Long) và Trường THPT Chàm Chim (Đồng Tháp)",
-      "raw_title": "[13-12-2026] Đón tiếp đoàn tham quan Trường THPT Lạc Long Quân (Vĩnh Long) và Trường THPT Chàm Chim (Đồng Tháp)",
-      "date": "2026-12-13",
-      "display_date": "13/12/2026",
-      "category": "Đoàn - Hội & Sinh viên",
-      "photo_link": "https://photos.app.goo.gl/b8X8DNFYb84kGZdg6",
-      "web_link": "https://icc.iuh.edu.vn/web/13-12-2026-don-tiep-doan-tham-quan-truong-thpt-lac-long-quan-vinh-long-va-truong-thpt-cham-chim-dong-thap/",
-      "thumbnail": "https://icc.iuh.edu.vn/web/wp-content/uploads/2026/12/ICC_4454.jpg",
-      "photo_count": 173,
-      "cover_image": "https://lh3.googleusercontent.com/pw/AP1GczO66u199udjKKlr5ih1KOpb4ExlRfj8ZKL_LegRHbmYxfOTCOkrj3p70LOw9A4jt0epjXCxrz0XZorzVKmcCz230n-YvVrzOOGhuJ_LZNCdYEbUWfQn"
-    },
-    {
-      "id": 5943,
-      "title": "Hội thảo Các xu hướng, phương pháp, cách tiếp cận nghiên cứu và công bố quốc tế trong nghiên cứu khoa học khối ngành Kinh tế",
-      "raw_title": "[12-12-2026] Hội thảo Các xu hướng, phương pháp, cách tiếp cận nghiên cứu và công bố quốc tế trong nghiên cứu khoa học khối ngành Kinh tế",
-      "date": "2026-12-12",
-      "display_date": "12/12/2026",
-      "category": "Hội thảo & Khoa học Công nghệ",
-      "photo_link": "https://photos.app.goo.gl/jvzfuaYXfMkweTFj8",
-      "web_link": "https://icc.iuh.edu.vn/web/12-12-2026-hoi-thao-cac-xu-huong-phuong-phap-cach-tiep-can-nghien-cuu-va-cong-bo-quoc-te-trong-nghien-cuu-khoa-hoc-khoi-nganh-kinh-te/",
-      "thumbnail": "",
-      "photo_count": 96,
-      "cover_image": "https://lh3.googleusercontent.com/pw/AP1GczN4wXTxJcjbXmsekLHt1n1M7PDrqMGMeBdsWyIofnVNGYvzqtfYh4Iks67Bfb7xtpQxn3GS_Pa2Y6tod0zFFN0waQfFM3RpdsDJgbLmB85dzn0k-a_d"
     }
   ]
 }
