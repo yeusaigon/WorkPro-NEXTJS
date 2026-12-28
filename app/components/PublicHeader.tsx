@@ -18,7 +18,6 @@ type IconKey =
   | 'calendar'
   | 'tv'
   | 'map'
-  | 'search'
   | 'file'
   | 'plus'
   | 'clock'
@@ -79,13 +78,6 @@ function NavIcon({ name, size = 16 }: { name: IconKey; size?: number }) {
           <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
           <line x1="8" y1="2" x2="8" y2="18" />
           <line x1="16" y1="6" x2="16" y2="22" />
-        </svg>
-      );
-    case 'search':
-      return (
-        <svg {...common}>
-          <circle cx="11" cy="11" r="7" />
-          <line x1="21" y1="21" x2="16.65" y2="16.65" />
         </svg>
       );
     case 'file':
@@ -248,12 +240,6 @@ export default function PublicHeader() {
           href: '/su-kien/?tab=map',
           icon: 'map',
         },
-        {
-          label: 'Tra cứu hồ sơ',
-          desc: 'Theo SĐT hoặc đơn vị',
-          href: '/su-kien/?tab=lookup',
-          icon: 'search',
-        },
       ],
       secondaryColTitle: 'Thực hiện',
       secondaryItems: [
@@ -310,13 +296,13 @@ export default function PublicHeader() {
       primaryItems: [
         {
           label: 'Quy định phối hợp',
-          desc: 'Đăng ký qua web trước tối thiểu 7 ngày',
+          desc: 'Trước tối thiểu 7 ngày',
           href: '/chup-hinh/?tab=guide',
           icon: 'file',
         },
         {
           label: 'Lịch chụp & Tra cứu',
-          desc: 'Xem lịch chụp và nhận Album ảnh',
+          desc: 'Lịch chụp và link Album',
           href: '/chup-hinh/?tab=schedule',
           icon: 'clock',
         },
@@ -325,7 +311,7 @@ export default function PublicHeader() {
       secondaryItems: [
         {
           label: 'Đăng ký chụp hình',
-          desc: 'Gửi lịch sự kiện trực tuyến (0 giấy tờ)',
+          desc: 'Gửi lịch trực tuyến (0 giấy tờ)',
           href: '/chup-hinh/dang-ky/',
           icon: 'plus',
           accent: true,
