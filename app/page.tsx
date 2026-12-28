@@ -42,6 +42,7 @@ const LEGACY_HERO_DESCS = new Set([
   'Tra cứu lịch mặt bằng sự kiện, khai thác Màn hình LED và cập nhật phóng sự ảnh hoạt động tại IUH.',
   'Đặt lịch 22 vị trí mặt bằng sự kiện, đăng ký phát sóng Màn hình LED Nhà H và tra cứu lịch công tác tại IUH.',
   'Cổng điều phối sự kiện, màn hình LED và lịch hoạt động trực tuyến tại IUH.',
+  'Cổng điều phối sự kiện, màn hình LED và lịch tác nghiệp sự kiện',
 ]);
 
 export default function HomePage() {
@@ -205,7 +206,7 @@ export default function HomePage() {
     <div className="iuh-portal-root">
       <PublicHeader />
 
-      {/* ─── 1. Hero Banner 2 Cột (Trạm Truyền thông ICC) ─── */}
+      {/* ─── 1. Hero Banner 2 Cột (Đăng ký Sự kiện & Truyền thông) ─── */}
       <section className="iuh-hero">
         <div
           className="iuh-hero-bg"

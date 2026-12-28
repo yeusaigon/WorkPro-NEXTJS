@@ -10,7 +10,7 @@ import {
 import { getSitePortalConfig } from "./site-config-service";
 
 /**
- * Live Data Fetcher for Trạm Truyền thông ICC
+ * Live Data Fetcher for Đăng ký Sự kiện & Truyền thông
  * Synchronizes photo albums (icc.iuh.edu.vn/web/data/hinhanh/), photography calendar
  * (Google Sheet), and JSON datasets in real time with bundled static fallback.
  */

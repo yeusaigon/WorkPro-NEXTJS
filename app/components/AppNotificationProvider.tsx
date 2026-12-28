@@ -67,14 +67,14 @@ const ROUTE_GUIDES: Array<{ match: (path: string) => boolean; guide: RouteGuideS
   {
     match: (p) => p === '/' || p === '',
     guide: {
-      scopeLabel: 'Cổng công khai ICC',
-      title: 'Hướng dẫn sử dụng Trang chủ Trạm Truyền thông ICC',
+      scopeLabel: 'Đăng ký Sự kiện & Truyền thông',
+      title: 'Hướng dẫn sử dụng Cổng Đăng ký Sự kiện & Truyền thông',
       steps: [
-        'Bấm nút Đăng ký sự kiện hoặc Đăng ký Màn hình LED ngay tại Banner chính để gửi hồ sơ trực tuyến.',
+        'Bấm Đăng ký sự kiện, Đăng ký Màn hình LED hoặc chọn thẻ dịch vụ (Mặt bằng, LED Nhà H, Chụp hình) để gửi hồ sơ trực tuyến.',
         'Mục Sự kiện hôm nay hiển thị lịch công tác và sự kiện diễn ra trong ngày (đồng bộ theo tuần).',
-        'Mục Lịch mặt bằng hiển thị các lịch giữ chỗ sắp tới và liên kết tra cứu chi tiết toàn bộ 22 vị trí.',
+        'Mục Lịch giữ chỗ sắp tới tổng hợp lịch Mặt bằng, Màn hình LED Nhà H và Chụp hình sự kiện để tra cứu nhanh.',
       ],
-      tip: 'Cán bộ ICC bấm mục Nghiệp vụ ICC trên menu để đăng nhập cổng làm việc nội bộ.',
+      tip: 'Mỗi phân hệ (Mặt bằng sự kiện, Màn hình LED Nhà H, Chụp hình sự kiện) đều có trang tra cứu lịch trống và hướng dẫn quy chuẩn riêng.',
     },
   },
   {

@@ -17,16 +17,12 @@ import TopBarFlashNews from './TopBarFlashNews';
 type IconKey =
   | 'calendar'
   | 'tv'
-  | 'briefcase'
   | 'map'
   | 'search'
   | 'file'
   | 'plus'
   | 'clock'
-  | 'list'
-  | 'shield'
-  | 'camera'
-  | 'logout';
+  | 'camera';
 
 type MegaItem = {
   label: string;
@@ -35,16 +31,12 @@ type MegaItem = {
   icon: IconKey;
   external?: boolean;
   accent?: boolean;
-  danger?: boolean;
-  onAction?: () => void;
 };
 
 type MegaGroup = {
   id: string;
   label: string;
   icon: IconKey;
-  directHref?: string;
-  badgeDot?: boolean;
   primaryColTitle: string;
   primaryItems: MegaItem[];
   secondaryColTitle: string;
@@ -79,13 +71,6 @@ function NavIcon({ name, size = 16 }: { name: IconKey; size?: number }) {
         <svg {...common}>
           <rect x="2" y="4" width="20" height="13" rx="2" />
           <path d="M8 21h8M12 17v4" />
-        </svg>
-      );
-    case 'briefcase':
-      return (
-        <svg {...common}>
-          <rect x="2" y="7" width="20" height="14" rx="2" />
-          <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
         </svg>
       );
     case 'map':
@@ -125,36 +110,11 @@ function NavIcon({ name, size = 16 }: { name: IconKey; size?: number }) {
           <polyline points="12 7 12 12 15.5 14" />
         </svg>
       );
-    case 'list':
-      return (
-        <svg {...common}>
-          <line x1="8" y1="6" x2="21" y2="6" />
-          <line x1="8" y1="12" x2="21" y2="12" />
-          <line x1="8" y1="18" x2="21" y2="18" />
-          <line x1="3" y1="6" x2="3.01" y2="6" />
-          <line x1="3" y1="12" x2="3.01" y2="12" />
-          <line x1="3" y1="18" x2="3.01" y2="18" />
-        </svg>
-      );
-    case 'shield':
-      return (
-        <svg {...common}>
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-        </svg>
-      );
     case 'camera':
       return (
         <svg {...common}>
           <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
           <circle cx="12" cy="13" r="4" />
-        </svg>
-      );
-    case 'logout':
-      return (
-        <svg {...common}>
-          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-          <polyline points="16 17 21 12 16 7" />
-          <line x1="21" y1="12" x2="9" y2="12" />
         </svg>
       );
   }
@@ -169,7 +129,6 @@ export default function PublicHeader() {
   const [expandedMobileGroup, setExpandedMobileGroup] = useState<string | null>(() => {
     if (currentPath.startsWith('/led-nha-h')) return 'led';
     if (currentPath.startsWith('/chup-hinh')) return 'chup-hinh';
-    if (currentPath.startsWith('/gate-icc') || currentPath.startsWith('/admin')) return 'nghiep-vu';
     return 'su-kien';
   });
   const [user, setUser] = useState<User | null>(null);
@@ -291,7 +250,7 @@ export default function PublicHeader() {
         },
         {
           label: 'Tra cứu hồ sơ',
-          desc: 'Theo SĐT người đăng ký',
+          desc: 'Theo SĐT hoặc đơn vị',
           href: '/su-kien/?tab=lookup',
           icon: 'search',
         },
@@ -373,72 +332,6 @@ export default function PublicHeader() {
         },
       ],
     },
-    {
-      id: 'nghiep-vu',
-      label: 'Nghiệp vụ ICC',
-      icon: 'briefcase',
-      directHref: user ? undefined : '/gate-icc/',
-      badgeDot: Boolean(user),
-      primaryColTitle: 'Điều hành',
-      primaryItems: user
-        ? [
-            {
-              label: 'Vào hệ thống',
-              desc: 'Mở bảng điều khiển /admin/',
-              href: '/admin/',
-              icon: 'briefcase',
-              accent: true,
-            },
-            ...(isSuperAdmin
-              ? [
-                  {
-                    label: 'Quản trị hệ thống',
-                    desc: 'Phân hệ Super Admin',
-                    href: '/system-admin/',
-                    icon: 'shield' as const,
-                  },
-                ]
-              : []),
-            {
-              label: 'Đăng xuất',
-              desc: staffName ? `Thoát tài khoản ${staffName}` : 'Kết thúc phiên làm việc',
-              href: '#logout',
-              icon: 'logout',
-              danger: true,
-              onAction: handleLogout,
-            },
-          ]
-        : [],
-      secondaryColTitle: 'Phân hệ',
-      secondaryItems: user
-        ? [
-            {
-              label: 'Sự kiện doanh nghiệp',
-              desc: 'Quản lý hồ sơ',
-              href: '/admin/business/',
-              icon: 'calendar',
-            },
-            {
-              label: 'Màn hình LED',
-              desc: 'Duyệt lịch chiếu',
-              href: '/admin/led/',
-              icon: 'tv',
-            },
-            {
-              label: 'Đặt lịch chụp hình',
-              desc: 'Duyệt & trả link Album',
-              href: '/admin/photo-booking/',
-              icon: 'camera',
-            },
-            {
-              label: 'Nhiếp ảnh & Báo cáo',
-              desc: 'Lịch tác nghiệp',
-              href: '/admin/schedule/',
-              icon: 'camera',
-            },
-          ]
-        : [],
-    },
   ];
 
   const megaGroups = rawMegaGroups.filter((g) => {
@@ -457,13 +350,6 @@ export default function PublicHeader() {
     }
     if (groupId === 'chup-hinh') {
       return currentPath === '/chup-hinh' || currentPath.startsWith('/chup-hinh/');
-    }
-    if (groupId === 'nghiep-vu') {
-      return (
-        currentPath.startsWith('/gate-icc') ||
-        currentPath.startsWith('/admin') ||
-        currentPath.startsWith('/system-admin')
-      );
     }
     return false;
   };
@@ -494,25 +380,8 @@ export default function PublicHeader() {
       </>
     );
 
-    const cls = `iuh-nav-sublink ${item.accent ? 'is-accent' : ''} ${item.danger ? 'is-danger' : ''}`;
+    const cls = `iuh-nav-sublink ${item.accent ? 'is-accent' : ''}`;
     const closeMenu = () => setOpenDesktopGroup(null);
-
-    if (item.onAction) {
-      return (
-        <button
-          key={item.label}
-          type="button"
-          role="menuitem"
-          className={cls}
-          onClick={() => {
-            closeMenu();
-            item.onAction?.();
-          }}
-        >
-          {inner}
-        </button>
-      );
-    }
 
     if (item.external) {
       return (
@@ -554,9 +423,11 @@ export default function PublicHeader() {
   return (
     <>
       <TopBarFlashNews
+        isSignedIn={Boolean(user)}
         accountName={staffName}
         accountEmail={user?.email || null}
         isSuperAdmin={isSuperAdmin}
+        onLogout={handleLogout}
       />
       {notice.portalNoticeEnabled && notice.portalNoticeText.trim() && (
         <div
@@ -589,7 +460,7 @@ export default function PublicHeader() {
       )}
       <header className="iuh-site-header">
         <div className="iuh-site-header-inner">
-        <Link href="/" className="iuh-logo-link" aria-label="Về trang chủ Trạm Truyền thông ICC" title="Về Trang chủ">
+        <Link href="/" className="iuh-logo-link" aria-label="Về trang chủ Đăng ký Sự kiện & Truyền thông" title="Về Trang chủ">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/brand/logo-icc-web.png"
@@ -607,38 +478,14 @@ export default function PublicHeader() {
         >
           {megaGroups.map((group) => {
             const active = isGroupActive(group.id);
-            if (group.directHref) {
-              return (
-                <Link
-                  key={group.id}
-                  href={group.directHref}
-                  className={`iuh-nav-trigger ${active ? 'active' : ''}`}
-                  onMouseEnter={() => {
-                    clearHoverTimers();
-                    setOpenDesktopGroup(null);
-                  }}
-                  onClick={() => setOpenDesktopGroup(null)}
-                >
-                  <span className="iuh-nav-trigger-icon">
-                    <NavIcon name={group.icon} size={15} />
-                  </span>
-                  <span>{group.label}</span>
-                </Link>
-              );
-            }
             const isOpen = openDesktopGroup === group.id;
             return (
               <button
                 key={group.id}
                 type="button"
-                className={`iuh-nav-trigger ${active ? 'active' : ''} ${isOpen ? 'is-open' : ''} ${group.badgeDot ? 'is-signed-in' : ''}`}
+                className={`iuh-nav-trigger ${active ? 'active' : ''} ${isOpen ? 'is-open' : ''}`}
                 aria-expanded={isOpen}
                 aria-haspopup="menu"
-                title={
-                  group.badgeDot && staffName
-                    ? `Đã đăng nhập: ${staffName}`
-                    : undefined
-                }
                 onMouseEnter={() => handleGroupMouseEnter(group.id)}
                 onClick={() => handleGroupClickToggle(group.id)}
               >
@@ -646,12 +493,6 @@ export default function PublicHeader() {
                   <NavIcon name={group.icon} size={15} />
                 </span>
                 <span>{group.label}</span>
-                {group.badgeDot && (
-                  <span
-                    className="iuh-staff-dot"
-                    aria-label="Đã đăng nhập"
-                  />
-                )}
                 <svg
                   width="12"
                   height="12"
@@ -728,22 +569,6 @@ export default function PublicHeader() {
           <div className="iuh-mobile-drawer">
             {megaGroups.map((group) => {
               const active = isGroupActive(group.id);
-              if (group.directHref) {
-                return (
-                  <div key={group.id} className="iuh-mobile-group">
-                    <Link
-                      href={group.directHref}
-                      className={`iuh-mobile-acc-btn ${active ? 'active' : ''}`}
-                      onClick={() => setMobileOpen(false)}
-                    >
-                      <span className="iuh-mobile-acc-lead">
-                        <NavIcon name={group.icon} size={16} />
-                        <span>{group.label}</span>
-                      </span>
-                    </Link>
-                  </div>
-                );
-              }
               const isExpanded = expandedMobileGroup === group.id;
               const allItems = [...group.primaryItems, ...group.secondaryItems];
               return (
@@ -759,9 +584,6 @@ export default function PublicHeader() {
                     <span className="iuh-mobile-acc-lead">
                       <NavIcon name={group.icon} size={16} />
                       <span>{group.label}</span>
-                      {group.badgeDot && (
-                        <span className="iuh-staff-dot" aria-label="Đã đăng nhập" />
-                      )}
                     </span>
                     <svg
                       width="15"
@@ -788,18 +610,6 @@ export default function PublicHeader() {
                               <span>{sub.label}</span>
                             </>
                           );
-                          if (sub.onAction) {
-                            return (
-                              <button
-                                key={sub.label}
-                                type="button"
-                                className={`iuh-mobile-sublink ${sub.danger ? 'is-danger' : ''}`}
-                                onClick={sub.onAction}
-                              >
-                                {subContent}
-                              </button>
-                            );
-                          }
                           return sub.external ? (
                             <a
                               key={`${sub.href}_${sub.label}`}

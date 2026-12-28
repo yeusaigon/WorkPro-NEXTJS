@@ -12,9 +12,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: 'Trạm Truyền thông ICC',
+  title: 'Đăng ký Sự kiện & Truyền thông | ICC - IUH',
   description:
-    'Tra cứu lịch mặt bằng sự kiện, đăng ký Màn hình LED và cập nhật phóng sự ảnh hoạt động - Trung tâm Thông tin - Truyền thông (ICC), Trường Đại học Công nghiệp TP.HCM.',
+    'Đặt lịch mặt bằng sự kiện, phát sóng Màn hình LED Nhà H, đăng ký chụp hình sự kiện và theo dõi lịch tác nghiệp - Trung tâm Thông tin - Truyền thông (ICC), Trường Đại học Công nghiệp TP.HCM.',
   manifest: '/manifest.json',
   icons: {
     icon: '/logo.svg',

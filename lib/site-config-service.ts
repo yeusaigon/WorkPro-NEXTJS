@@ -124,9 +124,9 @@ export const DEFAULT_SITE_PORTAL_CONFIG: SitePortalConfig = {
     enablePhotoMenu: true,
   },
   home: {
-    heroTitle: 'Trạm Truyền thông ICC',
+    heroTitle: 'Đăng ký Sự kiện & Truyền thông',
     heroDesc:
-      'Cổng điều phối sự kiện, màn hình LED và lịch tác nghiệp sự kiện',
+      'Đặt lịch mặt bằng sự kiện, phát sóng Màn hình LED Nhà H, chụp hình sự kiện và theo dõi lịch tác nghiệp tại IUH.',
     heroBgUrl: '/brand/iuh-campus-pano.webp',
     heroPrimaryBtnLabel: 'Đăng ký sự kiện',
     heroPrimaryBtnHref: '/su-kien/dang-ky/',
@@ -194,7 +194,7 @@ export const DEFAULT_SITE_PORTAL_CONFIG: SitePortalConfig = {
     phoneHref: '02838940390',
     email: 'dhcn@iuh.edu.vn',
     copyrightOwner: 'Trung tâm Thông tin - Truyền thông',
-    creditText: 'Trạm Truyền thông · Phát triển: Phan Minh Trí',
+    creditText: 'Đăng ký Sự kiện & Truyền thông · Phát triển: Phan Minh Trí',
     links: [
       { label: 'Kho Biểu mẫu sự kiện', href: ICC_EVENT_DRIVE_FOLDER_URL },
       { label: 'Cổng thông tin IUH', href: 'https://www.iuh.edu.vn' },
@@ -208,6 +208,27 @@ export const DEFAULT_SITE_PORTAL_CONFIG: SitePortalConfig = {
 };
 
 let memoryConfigCache: { value: SitePortalConfig; fetchedAt: number } | null = null;
+
+const LEGACY_HERO_TITLES = new Set(['Trạm Truyền thông ICC']);
+const LEGACY_HERO_DESCS = new Set([
+  'Tra cứu lịch mặt bằng sự kiện, khai thác Màn hình LED và cập nhật phóng sự ảnh hoạt động tại IUH.',
+  'Đặt lịch 22 vị trí mặt bằng sự kiện, đăng ký phát sóng Màn hình LED Nhà H và tra cứu lịch công tác tại IUH.',
+  'Cổng điều phối sự kiện, màn hình LED và lịch hoạt động trực tuyến tại IUH.',
+  'Cổng điều phối sự kiện, màn hình LED và lịch tác nghiệp sự kiện',
+]);
+const LEGACY_CREDIT_TEXTS = new Set([
+  'Trạm Truyền thông · Phát triển: Phan Minh Trí',
+]);
+
+function normalizeLegacyText(
+  val: string | undefined,
+  legacySet: Set<string>,
+  nextDefault: string
+): string {
+  const trimmed = (val || '').trim();
+  if (!trimmed || legacySet.has(trimmed)) return nextDefault;
+  return trimmed;
+}
 
 function sanitizeNavTarget(url: string, fallback: string): string {
   const trimmed = (url || '').trim();
@@ -233,6 +254,16 @@ export function mergeSitePortalConfig(
     home: {
       ...def.home,
       ...(r.home || {}),
+      heroTitle: normalizeLegacyText(
+        r.home?.heroTitle,
+        LEGACY_HERO_TITLES,
+        def.home.heroTitle
+      ),
+      heroDesc: normalizeLegacyText(
+        r.home?.heroDesc,
+        LEGACY_HERO_DESCS,
+        def.home.heroDesc
+      ),
       heroBgUrl: sanitizeNavTarget(r.home?.heroBgUrl || def.home.heroBgUrl, def.home.heroBgUrl),
       heroPrimaryBtnHref: sanitizeNavTarget(
         r.home?.heroPrimaryBtnHref || def.home.heroPrimaryBtnHref,
@@ -326,6 +357,11 @@ export function mergeSitePortalConfig(
     footer: {
       ...def.footer,
       ...(r.footer || {}),
+      creditText: normalizeLegacyText(
+        r.footer?.creditText,
+        LEGACY_CREDIT_TEXTS,
+        def.footer.creditText
+      ),
       links:
         Array.isArray(r.footer?.links) && r.footer.links.length > 0
           ? r.footer.links

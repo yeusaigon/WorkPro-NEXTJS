@@ -60,54 +60,188 @@
   user-select: none;
 }
 
-.iuh-topbar-user-group {
+.iuh-topbar-icc-wrap {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
   flex-shrink: 0;
-  min-width: 0;
   margin-left: auto;
 }
 
-.iuh-topbar-user {
-  display: inline-block;
-  flex-shrink: 0;
-  color: #ffe293;
+.iuh-topbar-icc-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 0;
+  border: none;
+  background: transparent;
+  color: #e2e8f0;
+  font-family: var(--font-sans);
   font-size: 12px;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.14s ease;
+}
+
+.iuh-topbar-icc-trigger:hover,
+.iuh-topbar-icc-trigger.is-open,
+.iuh-topbar-icc-trigger.is-active {
+  color: #ffe293;
+  text-decoration: underline;
+}
+
+.iuh-topbar-icc-trigger.is-signed-in {
+  color: #ffe293;
+}
+
+.iuh-topbar-icc-trigger.is-signed-in:hover,
+.iuh-topbar-icc-trigger.is-signed-in.is-open {
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.iuh-topbar-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.25);
+  flex-shrink: 0;
+}
+
+.iuh-topbar-icc-chevron {
+  opacity: 0.85;
+  transition: transform 0.18s ease;
+}
+
+.iuh-topbar-icc-trigger.is-open .iuh-topbar-icc-chevron {
+  transform: rotate(180deg);
+}
+
+.iuh-topbar-icc-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 248px;
+  max-width: calc(100vw - 24px);
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  box-shadow: 0 18px 42px rgba(15, 33, 86, 0.2);
+  padding: 6px;
+  z-index: 1200;
+  color: #0f172a;
+}
+
+.iuh-topbar-icc-greeting {
+  padding: 9px 10px 8px;
+  margin-bottom: 4px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+  border: 1px solid #e2e8f0;
+}
+
+.iuh-topbar-icc-greeting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.iuh-topbar-icc-hello {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  color: #1e3a8a;
+  line-height: 1.3;
+}
+
+.iuh-topbar-icc-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+  flex-shrink: 0;
+}
+
+.iuh-topbar-icc-email {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: #64748b;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 220px;
-  transition: color 0.14s ease;
-}
-
-.iuh-topbar-user:hover {
-  color: #ffffff;
-  text-decoration: underline;
-}
-
-.iuh-topbar-user-sep {
-  color: rgba(226, 232, 240, 0.45);
-  font-size: 11px;
-  user-select: none;
-}
-
-.iuh-topbar-superadmin {
-  display: inline-block;
-  flex-shrink: 0;
-  color: #e0f2fe;
-  font-size: 12px;
-  font-weight: 600;
-  text-decoration: none;
   white-space: nowrap;
-  transition: color 0.14s ease;
 }
 
-.iuh-topbar-superadmin:hover {
-  color: #ffe293;
-  text-decoration: underline;
+.iuh-topbar-icc-section {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.iuh-topbar-icc-section-title {
+  padding: 4px 10px 2px;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #94a3b8;
+}
+
+.iuh-topbar-icc-divider {
+  height: 1px;
+  background: #e2e8f0;
+  margin: 5px 4px;
+}
+
+.iuh-topbar-icc-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #1e293b;
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.iuh-topbar-icc-item:hover {
+  background: #f1f5f9;
+  color: #21409a;
+}
+
+.iuh-topbar-icc-item.is-primary {
+  color: #21409a;
+  font-weight: 700;
+}
+
+.iuh-topbar-icc-item-hint {
+  font-size: 11px;
+  font-weight: 500;
+  color: #64748b;
+}
+
+.iuh-topbar-icc-item.is-danger {
+  color: #dc2626;
+}
+
+.iuh-topbar-icc-item.is-danger:hover {
+  background: #fef2f2;
+  color: #b91c1c;
 }
 
 /* ── Main Header Bar (Sticky Liquid Glass Light + Gold Bottom Border) ── */
@@ -231,8 +365,9 @@
 .iuh-mega-bridge {
   position: absolute;
   top: 100%;
-  left: 0;
+  left: auto;
   right: 0;
+  width: max(100%, 480px);
   padding-top: 10px;
   z-index: 1050;
   opacity: 0;
@@ -761,14 +896,10 @@ button.iuh-nav-sublink {
     font-size: 11.5px;
   }
 
-  .iuh-topbar-user {
-    max-width: 120px;
+  .iuh-topbar-icc-trigger {
+    padding: 0;
     font-size: 11.5px;
-  }
-
-  .iuh-topbar-user-sep,
-  .iuh-topbar-superadmin {
-    display: none;
+    gap: 4px;
   }
 }
 
