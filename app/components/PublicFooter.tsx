@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { IuhThreeArrowsSvg } from './IuhMotifs';
 import {
   DEFAULT_SITE_PORTAL_CONFIG,
   subscribeSitePortalConfig,
@@ -24,7 +23,7 @@ export default function PublicFooter() {
 
   return (
     <footer className="iuh-site-footer">
-      <IuhThreeArrowsSvg className="iuh-footer-motif-bg" opacity={0.07} />
+      <div className="iuh-footer-bg" aria-hidden="true" />
 
       <div className="iuh-footer-inner">
         <div className="iuh-footer-grid">

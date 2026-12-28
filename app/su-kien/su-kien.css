@@ -1190,7 +1190,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.15s ease;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
 }
 
 .ev-slot-empty-btn:hover {
@@ -1238,18 +1238,6 @@
   border-color: #93c5fd;
   box-shadow: 0 6px 18px rgba(33, 64, 154, 0.08);
   transform: translateY(-1px);
-}
-
-.ev-card-foot-hint {
-  margin-top: 2px;
-  padding-top: 8px;
-  border-top: 1px solid #f1f5f9;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: #21409a;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
 }
 
 .ev-card-title {

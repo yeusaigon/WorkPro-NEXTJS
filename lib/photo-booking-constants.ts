@@ -66,10 +66,9 @@ export const PHOTO_CREW_PRESETS: string[] = [
 ];
 
 export const PHOTO_BOOKING_RULES: string[] = [
-  'Đăng ký 100% trực tuyến qua Cổng thông tin ICC — không cần nộp công văn hay giấy tờ bản cứng.',
-  'Khoa, Viện, Đơn vị gửi lịch trước tối thiểu 7 ngày so với ngày tổ chức sự kiện để ICC chủ động sắp xếp nhân sự chụp hình.',
-  'Cung cấp chính xác thời gian bắt đầu đón khách/khai mạc, địa điểm cụ thể và SĐT đầu mối tại hiện trường.',
-  'Sau khi sự kiện kết thúc và biên tập xong, link Album ảnh Google Photos sẽ được cập nhật trực tiếp tại mục Tra cứu hồ sơ (theo SĐT hoặc Mã phiếu ICC-CH-...) và gửi qua email liên hệ.',
+  'Khoa, Viện, Đơn vị đăng ký trực tuyến trước tối thiểu 7 ngày so với ngày tổ chức để ICC chủ động sắp xếp nhân sự chụp hình.',
+  'Cung cấp chính xác thời gian đón khách/khai mạc, địa điểm cụ thể và SĐT đầu mối tại hiện trường.',
+  'Sau khi biên tập xong, link Album ảnh Google Photos được cập nhật tại mục Lịch chụp hình & Tra cứu (theo SĐT hoặc Mã phiếu ICC-CH-...) và gửi qua email liên hệ.',
 ];
 
 export function generatePhotoRefCode(now = new Date()): string {

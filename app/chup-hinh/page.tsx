@@ -49,8 +49,9 @@ const PHOTO_STATUS_BADGE_STYLES: Record<
 };
 
 function resolvePhotoTab(param: string | null, refParam: string | null): PhotoTab {
-  if (param === 'schedule' || (refParam && refParam.trim())) return 'schedule';
-  return 'guide';
+  if (refParam && refParam.trim()) return 'schedule';
+  if (param === 'guide') return 'guide';
+  return 'schedule';
 }
 
 function PhotoPortalContent() {
@@ -78,7 +79,7 @@ function PhotoPortalContent() {
   const selectWorkspaceTab = useCallback(
     (nextTab: PhotoTab) => {
       setActiveTab(nextTab);
-      const nextUrl = nextTab === 'guide' ? '/chup-hinh/' : `/chup-hinh/?tab=${nextTab}`;
+      const nextUrl = nextTab === 'schedule' ? '/chup-hinh/' : `/chup-hinh/?tab=${nextTab}`;
       router.replace(nextUrl, { scroll: false });
     },
     [router]
@@ -235,28 +236,6 @@ function PhotoPortalContent() {
               <button
                 type="button"
                 role="tab"
-                aria-selected={activeTab === 'guide'}
-                className={`ev-ws-ribbon-tab ${activeTab === 'guide' ? 'is-active' : ''}`}
-                onClick={() => selectWorkspaceTab('guide')}
-              >
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.1"
-                  aria-hidden="true"
-                >
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                  <polyline points="14 2 14 8 20 8" />
-                </svg>
-                <span>Hướng dẫn &amp; Quy định</span>
-              </button>
-
-              <button
-                type="button"
-                role="tab"
                 aria-selected={activeTab === 'schedule'}
                 className={`ev-ws-ribbon-tab ${activeTab === 'schedule' ? 'is-active' : ''}`}
                 onClick={() => selectWorkspaceTab('schedule')}
@@ -276,120 +255,57 @@ function PhotoPortalContent() {
                 </svg>
                 <span>Lịch chụp hình &amp; Tra cứu ({upcomingCount})</span>
               </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'guide'}
+                className={`ev-ws-ribbon-tab ${activeTab === 'guide' ? 'is-active' : ''}`}
+                onClick={() => selectWorkspaceTab('guide')}
+              >
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.1"
+                  aria-hidden="true"
+                >
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                </svg>
+                <span>Hướng dẫn &amp; Quy định</span>
+              </button>
             </nav>
           </div>
 
           <div className="ev-body">
             {activeTab === 'guide' && (
               <div className="wp-tab-fade" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                <div className="ev-alert ev-alert-info" style={{ margin: 0 }}>
-                  <strong>Đăng ký 100% trực tuyến — Không cần giấy tờ bản cứng:</strong> Các Khoa,
-                  Viện, Phòng, Trung tâm có nhu cầu hỗ trợ chụp hình hội nghị, hội thảo, lễ ký kết,
-                  đón đoàn khách vui lòng đăng ký trực tiếp qua web{' '}
-                  <strong>trước tối thiểu {minAdvanceDays} ngày</strong>
-                  {earliestEligibleDate
-                    ? ` (hôm nay có thể đăng ký cho sự kiện từ ngày ${formatDisplayDate(
-                        earliestEligibleDate
-                      )} trở đi).`
-                    : '.'}
-                </div>
-
-                <div className="ev-grid-2">
-                  <section className="ev-section-card led-card-tight" style={{ marginBottom: 0 }}>
-                    <h2 className="ev-section-title">
-                      <span>Quy định Phối hợp Tác nghiệp Ảnh</span>
-                      <span
-                        className="ev-badge"
-                        style={{
-                          background: '#eff6ff',
-                          color: '#21409a',
-                          borderColor: '#bfdbfe',
-                        }}
-                      >
-                        Trước {minAdvanceDays} ngày
-                      </span>
-                    </h2>
-
-                    <ul className="ev-rule-list" style={{ marginBottom: 0 }}>
-                      {rules.map((rule, idx) => (
-                        <li key={idx}>{rule}</li>
-                      ))}
-                    </ul>
-                  </section>
-
-                  <section className="ev-section-card led-card-tight" style={{ marginBottom: 0 }}>
-                    <h2 className="ev-section-title">
-                      <span>Nhận link Album ảnh &amp; Tra cứu nhanh</span>
-                    </h2>
-
-                    <p style={{ fontSize: 13, lineHeight: 1.55, color: '#475569', marginTop: 0 }}>
-                      Sau khi hoàn tất tác nghiệp và biên tập, Tổ Nhiếp ảnh ICC cập nhật link{' '}
-                      <strong>Album Google Photos</strong> trực tiếp lên hệ thống và gửi thông báo
-                      qua email người đăng ký.
-                    </p>
-
-                    <div
-                      style={{
-                        display: 'flex',
-                        flexWrap: 'wrap',
-                        gap: 8,
-                        marginBottom: 14,
-                      }}
-                    >
-                      <Link href="/chup-hinh/dang-ky/" className="ev-btn ev-btn-primary">
-                        Mở phiếu đăng ký chụp hình
-                      </Link>
-                      <button
-                        type="button"
-                        className="ev-btn"
-                        onClick={() => selectWorkspaceTab('schedule')}
-                      >
-                        Xem lịch &amp; Tra cứu hồ sơ
-                      </button>
-                    </div>
-
-                    <div className="ev-assist-line" style={{ marginBottom: 0 }}>
-                      <div className="ev-assist-main-copy">
-                        <span className="ev-assist-dot" aria-hidden="true" />
-                        <span>
-                          Trường hợp sự kiện phát sinh gấp dưới {minAdvanceDays} ngày, đơn vị vui
-                          lòng liên hệ trực tiếp Trung tâm Thông tin - Truyền thông (ICC) để kiểm
-                          tra nhân sự dự phòng.
-                        </span>
-                      </div>
-                    </div>
-                  </section>
-                </div>
-
-                <section
-                  className="ev-section-card led-card-tight"
-                  aria-label="Quy trình đăng ký và trả ảnh sự kiện"
-                >
+                <section className="ev-section-card led-card-tight" style={{ marginBottom: 0 }}>
                   <h2 className="ev-section-title">
-                    <span>Quy trình 3 Bước Trực tuyến (Không giấy tờ)</span>
+                    <span>Quy định Phối hợp Tác nghiệp Ảnh</span>
                   </h2>
 
-                  <div className="ev-grid-3">
-                    <div className="led-workflow-item">
-                      <span className="led-step-badge">1. Gửi phiếu qua Web</span>
-                      <p>
-                        Chọn Khoa/Viện, ngày giờ, địa điểm và đầu mối liên hệ trước tối thiểu{' '}
-                        {minAdvanceDays} ngày — hoàn toàn không cần công văn giấy.
-                      </p>
-                    </div>
-                    <div className="led-workflow-item">
-                      <span className="led-step-badge">2. ICC Xác nhận lịch</span>
-                      <p>
-                        ICC tiếp nhận hồ sơ, điều phối nhiếp ảnh gia phụ trách và tự động gửi thông
-                        báo trạng thái về email đơn vị.
-                      </p>
-                    </div>
-                    <div className="led-workflow-item">
-                      <span className="led-step-badge is-icc">3. Chụp hình &amp; Trả Album</span>
-                      <p>
-                        Nhiếp ảnh gia tác nghiệp đúng giờ và trả link Album ảnh Google Photos ngay
-                        tại mục Tra cứu hồ sơ.
-                      </p>
+                  <ul className="ev-rule-list" style={{ marginBottom: 14 }}>
+                    {rules.map((rule, idx) => (
+                      <li key={idx}>{rule}</li>
+                    ))}
+                  </ul>
+
+                  <div className="ev-assist-line" style={{ marginBottom: 0 }}>
+                    <div className="ev-assist-main-copy">
+                      <span className="ev-assist-dot" aria-hidden="true" />
+                      <span>
+                        {earliestEligibleDate
+                          ? `Đăng ký chuẩn áp dụng cho sự kiện từ ngày ${formatDisplayDate(
+                              earliestEligibleDate
+                            )} trở đi (trước tối thiểu ${minAdvanceDays} ngày). `
+                          : ''}
+                        Trường hợp phát sinh gấp dưới {minAdvanceDays} ngày, vui lòng liên hệ trực
+                        tiếp ICC để kiểm tra nhân sự dự phòng.
+                      </span>
                     </div>
                   </div>
                 </section>
@@ -455,7 +371,7 @@ function PhotoPortalContent() {
                                 key={item.id}
                                 style={{
                                   border: '1px solid #cbd5e1',
-                                  borderRadius: 10,
+                                  borderRadius: 8,
                                   padding: '12px 14px',
                                   background: '#f8fafc',
                                   display: 'flex',
@@ -599,11 +515,11 @@ function PhotoPortalContent() {
                   >
                     <p style={{ fontSize: 13.5, color: '#475569', margin: '0 0 14px' }}>
                       {showPastDates
-                        ? 'Chưa có lịch đăng ký chụp hình sự kiện nào.'
-                        : 'Hiện chưa có lịch đăng ký chụp hình sự kiện nào từ hôm nay.'}
+                        ? 'Chưa có lịch chụp hình sự kiện nào.'
+                        : 'Chưa có lịch chụp hình sự kiện nào từ hôm nay.'}
                     </p>
                     <Link href="/chup-hinh/dang-ky/" className="ev-btn ev-btn-primary">
-                      Đăng ký lịch chụp hình đầu tiên
+                      Đăng ký chụp hình
                     </Link>
                   </div>
                 ) : (

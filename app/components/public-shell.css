@@ -566,12 +566,14 @@ button.iuh-nav-sublink {
   padding: 40px 20px 20px;
 }
 
-.iuh-footer-motif-bg {
+.iuh-footer-bg {
   position: absolute;
-  right: -20px;
-  bottom: 0;
-  width: 360px;
-  max-width: 70%;
+  inset: 0;
+  background-image: url('/brand/footer-vietnam-landmarks.webp');
+  background-repeat: no-repeat;
+  background-position: right bottom;
+  background-size: min(100%, 1080px) auto;
+  opacity: 0.44;
   pointer-events: none;
   z-index: 0;
 }
@@ -688,7 +690,7 @@ button.iuh-nav-sublink {
   gap: 12px;
   flex-wrap: wrap;
   font-size: 12.5px;
-  color: #94a3b8;
+  color: #cbd5e1;
 }
 
 .iuh-footer-bottom a {
@@ -858,6 +860,12 @@ button.iuh-nav-sublink {
   .iuh-mobile-sublink.is-danger,
   .iuh-mobile-sublink.is-danger .iuh-sublink-icon {
     color: #dc2626;
+  }
+
+  .iuh-footer-bg {
+    background-size: cover;
+    background-position: 78% bottom;
+    opacity: 0.24;
   }
 
   .iuh-footer-grid {

@@ -427,21 +427,10 @@ function PublicEventsContent() {
                 </span>
                 <div>
                   <h1 className="ev-page-title">Lịch Mặt bằng Sự kiện</h1>
-                  <p className="ev-page-sub">
-                    22 vị trí đặt Bàn, Booth &amp; Backdrop tại IUH
-                  </p>
                 </div>
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                <button
-                  type="button"
-                  className="ev-ws-tool-btn"
-                  onClick={() => appNotify.openHelpCenter('guide')}
-                  title="Mở hướng dẫn tra cứu & đặt lịch"
-                >
-                  Hướng dẫn
-                </button>
                 <Link href="/su-kien/dang-ky/" className="ev-cmd-cta-gold">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
                     <line x1="12" y1="5" x2="12" y2="19" />
@@ -836,9 +825,6 @@ function PublicEventsContent() {
                                 : ''}
                             </div>
                           </div>
-                          <span className="ev-card-foot-hint">
-                            Bấm để xem chi tiết &amp; theo dõi tiến độ
-                          </span>
                         </button>
                       );
                     })}
@@ -917,27 +903,26 @@ function PublicEventsContent() {
                 </div>
 
                 <div className="ev-section-card">
-                  <h2 className="ev-section-title">Danh mục 22 vị trí &amp; quy cách chuẩn</h2>
-                  <div style={{ fontSize: 12.5, color: '#334155', lineHeight: 1.55 }}>
-                    <p style={{ marginTop: 0 }}>
-                      <strong>1. Khu vực Đặt Bàn / Booth (12 vị trí):</strong>
-                    </p>
-                    <ul className="ev-rule-list" style={{ marginBottom: 10 }}>
-                      <li>Nhà H (Phía nhà A, Phía nhà B): tối đa 02 bàn (1,2 x 2m).</li>
-                      <li>Nhà D (Phía nhà X, Phía nhà VHSV): tối đa 02 bàn (1,2 x 2m).</li>
-                      <li>Nhà F (Phía nhà VHSV, Phía nhà C): tối đa 02 bàn (1,2 x 2m).</li>
-                      <li>Nhà VHSV (Phía nhà D, Phía nhà F): tối đa 02 bàn (1,2 x 2m) hoặc 01 booth.</li>
-                      <li>Sự kiện (A7, E4), NVD (CS Nguyễn Văn Dung) và Trước/Sau Nhà E (Booth 3x3m — Cạnh đầu thang cuốn).</li>
+                  <h2 className="ev-section-title">Quy cách chuẩn 22 vị trí</h2>
+                  <div style={{ fontSize: 13, color: '#334155', lineHeight: 1.55 }}>
+                    <ul className="ev-rule-list" style={{ marginBottom: 14 }}>
+                      <li>
+                        <strong>Đặt Bàn (Nhà H, D, F, VHSV, A7, E4, CS Nguyễn Văn Dung):</strong> Tối đa 02 bàn (1,2 × 2 m) mỗi vị trí.
+                      </li>
+                      <li>
+                        <strong>Đặt Booth (Trước/Sau Nhà E, VHSV):</strong> Kích thước tiêu chuẩn 3 × 3 m (hoặc 01 booth/vị trí).
+                      </li>
+                      <li>
+                        <strong>Đặt Backdrop (10 vị trí tại Nhà H, E, D, Nhà xe Trung tâm, Nhà B):</strong> Lắp đặt đúng kích thước khung từng khu vực và hoàn trả nguyên trạng sau sự kiện.
+                      </li>
                     </ul>
-                    <p style={{ marginBottom: 4 }}>
-                      <strong>2. Khu vực Đặt Backdrop (10 vị trí):</strong>
-                    </p>
-                    <ul className="ev-rule-list">
-                      <li>Nhà H: Sảnh chính, Tường Alu (Hướng nhà B).</li>
-                      <li>Nhà E: Xéo (Hướng nhà B), Giữa, Xéo (Hướng nhà F).</li>
-                      <li>Nhà D: Tường Alu (Hướng nhà E), Cầu thang (Hướng Nhà VHSV).</li>
-                      <li>Nhà xe Trung tâm (Phía nhà F, Phía nhà H) &amp; Nhà B (Vách Phòng NC3).</li>
-                    </ul>
+                    <button
+                      type="button"
+                      className="ev-btn"
+                      onClick={() => selectWorkspaceTab('map')}
+                    >
+                      Xem sơ đồ 22 vị trí theo tòa nhà &rarr;
+                    </button>
                   </div>
                 </div>
               </div>

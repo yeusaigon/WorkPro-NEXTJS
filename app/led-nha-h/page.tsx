@@ -46,7 +46,7 @@ const LED_STATUS_BADGE_STYLES: Record<
 };
 
 function resolveLedTab(param: string | null): LedTab {
-  return param === 'schedule' ? 'schedule' : 'specs';
+  return param === 'specs' ? 'specs' : 'schedule';
 }
 
 function classifyDimensions(
@@ -95,7 +95,7 @@ function LedPageContent() {
   const selectWorkspaceTab = useCallback(
     (nextTab: LedTab) => {
       setActiveTab(nextTab);
-      const nextUrl = nextTab === 'specs' ? '/led-nha-h/' : `/led-nha-h/?tab=${nextTab}`;
+      const nextUrl = nextTab === 'schedule' ? '/led-nha-h/' : `/led-nha-h/?tab=${nextTab}`;
       router.replace(nextUrl, { scroll: false });
     },
     [router]
@@ -286,6 +286,29 @@ function LedPageContent() {
               <button
                 type="button"
                 role="tab"
+                aria-selected={activeTab === 'schedule'}
+                className={`ev-ws-ribbon-tab ${activeTab === 'schedule' ? 'is-active' : ''}`}
+                onClick={() => selectWorkspaceTab('schedule')}
+              >
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.1"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="4" width="18" height="18" rx="2" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                  <line x1="9" y1="4" x2="9" y2="22" />
+                </svg>
+                <span>Lịch Phát LED ({upcomingSlots.length})</span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
                 aria-selected={activeTab === 'specs'}
                 className={`ev-ws-ribbon-tab ${activeTab === 'specs' ? 'is-active' : ''}`}
                 onClick={() => selectWorkspaceTab('specs')}
@@ -304,105 +327,38 @@ function LedPageContent() {
                 </svg>
                 <span>Quy chuẩn &amp; Sơ đồ Kỹ thuật</span>
               </button>
-
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'schedule'}
-                className={`ev-ws-ribbon-tab ${activeTab === 'schedule' ? 'is-active' : ''}`}
-                onClick={() => selectWorkspaceTab('schedule')}
-              >
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.1"
-                  aria-hidden="true"
-                >
-                  <rect x="3" y="4" width="18" height="18" rx="2" />
-                  <line x1="3" y1="10" x2="21" y2="10" />
-                  <line x1="9" y1="4" x2="9" y2="22" />
-                </svg>
-                <span>Lịch Phát LED Hiện hành ({upcomingSlots.length})</span>
-              </button>
             </nav>
           </div>
 
           <div className="ev-body">
             {activeTab === 'specs' && (
               <div className="wp-tab-fade">
-                <div className="led-specs-hero-grid">
-                  {/* Cột trái: Sơ đồ 2 vùng + Ảnh thực tế */}
+                <div className="led-specs-hero-grid" style={{ marginBottom: 0 }}>
+                  {/* Cột trái: Ảnh chú thích thực tế tại sảnh Nhà H */}
                   <section className="ev-section-card led-card-tight">
                     <h2 className="ev-section-title">
-                      <span>Sơ đồ 2 Vùng Hiển thị</span>
-                      <span
-                        className="ev-badge"
-                        style={{
-                          background: '#eff6ff',
-                          color: '#21409a',
-                          borderColor: '#bfdbfe',
-                        }}
-                      >
-                        3328 × 832 px
-                      </span>
+                      <span>Thực tế Màn hình LED Nhà H</span>
                     </h2>
 
-                    <div className="led-blueprint-wrap">
-                      <div className="led-screen-stack">
-                        <div className="led-wing-alu" aria-label="Vách ngăn Alu cố định bên trái">
-                          <span>Vách Alu</span>
-                        </div>
-
-                        <div className="led-screen-center">
-                          <div className="led-screen-top">
-                            <span className="led-screen-badge">MHL lớn (trên)</span>
-                            <div className="led-screen-res">3328 × 768 px</div>
-                            <div className="led-screen-note">
-                              Đồ họa &amp; nội dung chính (Y: 0–768 px)
-                            </div>
-                          </div>
-
-                          <div className="led-screen-bottom">
-                            <span>MHL NHỎ: 3328 × 64 PX · CHỈ CHẠY 1 DÒNG</span>
-                            <strong>Y: 769–832 px</strong>
-                          </div>
-                        </div>
-
-                        <div
-                          className="led-wing-alu is-right"
-                          aria-label="Vách ngăn Alu cố định bên phải"
-                        >
-                          <span>Vách Alu</span>
-                        </div>
-                      </div>
-
-                      <div className="led-venue-photo-card">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src="/images/led-nha-h-real.jpg?v=2"
-                          alt="Sơ đồ chú thích thực tế Màn hình LED Nhà H: 2 vách ngăn Alu hai bên, MHL lớn 3328 × 768 px ở trên và dải MHL nhỏ 3328 × 64 px chỉ chạy 1 dòng ở mép dưới"
-                          className="led-venue-photo"
-                        />
-                        <div className="led-venue-caption">
-                          <strong>Thực tế tại sảnh Nhà H:</strong> Hai bên là vách ngăn Alu cố
-                          định; cụm giữa là MHL lớn (3328 × 768 px) và dải MHL nhỏ ở mép dưới (3328
-                          × 64 px · Chỉ chạy 1 dòng).
-                        </div>
+                    <div className="led-venue-photo-card">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/images/led-nha-h-real.jpg?v=2"
+                        alt="Sơ đồ chú thích thực tế Màn hình LED Nhà H: 2 vách ngăn Alu hai bên, MHL lớn 3328 × 768 px ở trên và dải MHL nhỏ 3328 × 64 px chỉ chạy 1 dòng ở mép dưới"
+                        className="led-venue-photo"
+                      />
+                      <div className="led-venue-caption">
+                        MHL lớn trên <strong>3328 × 768 px</strong> · Dải MHL nhỏ mép dưới{' '}
+                        <strong>3328 × 64 px</strong> (chỉ chạy 1 dòng) · Hai cánh xanh là vách Alu cố định.
                       </div>
                     </div>
                   </section>
 
-                  {/* Cột phải: Thông số Chuẩn + 3 Lưu ý thiết kế + Kiểm tra kích thước file */}
+                  {/* Cột phải: Thông số Chuẩn + Lưu ý thiết kế + Kiểm tra kích thước file */}
                   <div className="led-right-stack">
                     <section className="ev-section-card led-card-tight">
                       <h2 className="ev-section-title">
                         <span>Thông số Xuất file</span>
-                        <span style={{ fontSize: 11.5, fontWeight: 600, color: '#64748b' }}>
-                          Tỉ lệ 4:1 · No Audio
-                        </span>
                       </h2>
 
                       <div className="led-spec-rows">
@@ -444,27 +400,12 @@ function LedPageContent() {
                     <section className="ev-section-card led-card-tight">
                       <h2 className="ev-section-title">
                         <span>Lưu ý Thiết kế</span>
-                        <span
-                          className="ev-badge"
-                          style={{
-                            background: '#fffbeb',
-                            color: '#92400e',
-                            borderColor: '#fcd34d',
-                          }}
-                        >
-                          Màn cong
-                        </span>
                       </h2>
 
-                      <ul className="ev-rule-list">
+                      <ul className="ev-rule-list" style={{ marginBottom: 0 }}>
                         <li>
-                          <strong>Đặt nội dung ở giữa:</strong> Chữ và logo chính kích thước lớn,
-                          tương phản cao, tránh sát hai mép vì màn lắp uốn cong.
-                        </li>
-                        <li>
-                          <strong>Tách riêng 2 vùng LED:</strong> MHL lớn (3328 × 768 px) chiếu đồ
-                          họa chính; dải MHL nhỏ mép dưới (3328 × 64 px) chỉ chạy 1 dòng ngắn. Hai
-                          cánh xanh bên ngoài là vách ngăn Alu cố định.
+                          <strong>Bố cục màn cong:</strong> Đặt chữ và logo chính ở vùng trung tâm,
+                          tương phản cao, tránh sát hai mép trái/phải.
                         </li>
                         <li>
                           <strong>Nhận diện IUH 2025:</strong> Ưu tiên font SF Pro Display, giữ
@@ -515,40 +456,6 @@ function LedPageContent() {
                     </section>
                   </div>
                 </div>
-
-                {/* Hàng 2: Quy trình 3 bước gọn, dễ hiểu cho Khoa / Viện */}
-                <section
-                  className="ev-section-card led-card-tight"
-                  aria-label="Quy trình đăng ký và phát Màn hình LED Nhà H"
-                >
-                  <h2 className="ev-section-title">
-                    <span>Quy trình 3 Bước cho Khoa / Viện</span>
-                  </h2>
-
-                  <div className="ev-grid-3">
-                    <div className="led-workflow-item">
-                      <span className="led-step-badge">1. Thiết kế &amp; Kiểm tra</span>
-                      <p>
-                        Đơn vị tự thiết kế file ghép 3328 × 832 px theo sơ đồ trên và kiểm tra
-                        kích thước trước khi nộp.
-                      </p>
-                    </div>
-                    <div className="led-workflow-item">
-                      <span className="led-step-badge">2. Gửi Đăng ký</span>
-                      <p>
-                        Chọn ngày trống trên Lịch Phát LED, bấm Đăng ký và dán link Google
-                        Drive chứa file.
-                      </p>
-                    </div>
-                    <div className="led-workflow-item">
-                      <span className="led-step-badge is-icc">3. ICC duyệt &amp; Phát</span>
-                      <p>
-                        ICC kiểm tra kỹ thuật, phê duyệt lịch và trực tiếp trình chiếu tại sảnh
-                        Nhà H.
-                      </p>
-                    </div>
-                  </div>
-                </section>
               </div>
             )}
 
@@ -594,11 +501,10 @@ function LedPageContent() {
                     style={{ textAlign: 'center', padding: '28px 18px' }}
                   >
                     <p style={{ fontSize: 13.5, color: '#475569', margin: '0 0 14px' }}>
-                      Hiện chưa có lịch trình chiếu Màn hình LED khu vực Nhà H (Phòng Truyền
-                      thống) nào được đặt từ hôm nay.
+                      Chưa có lịch phát Màn hình LED Nhà H nào từ hôm nay.
                     </p>
                     <Link href="/led-nha-h/dang-ky/" className="ev-btn ev-btn-primary">
-                      Đăng ký lịch trình chiếu đầu tiên
+                      Đăng ký Màn hình LED
                     </Link>
                   </div>
                 ) : (
@@ -672,7 +578,7 @@ export default function LedNhaHPage() {
           <div className="ev-container">
             <div className="ev-shell" style={{ padding: 20 }}>
               <p style={{ fontSize: 14, color: '#475569', margin: 0 }}>
-                Đang tải thông tin Màn hình LED khu vực Nhà H (Phòng Truyền thống)...
+                Đang tải Màn hình LED Nhà H...
               </p>
             </div>
           </div>

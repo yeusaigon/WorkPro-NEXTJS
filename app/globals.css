@@ -125,6 +125,19 @@ body {
 a {
   color: inherit;
   text-decoration: none;
+  text-underline-offset: 3px;
+}
+
+::selection {
+  background: #21409a;
+  color: #ffffff;
+}
+
+.iuh-topbar ::selection,
+.iuh-hero ::selection,
+.iuh-site-footer ::selection {
+  background: #fdb924;
+  color: #0f2156;
 }
 
 button,
@@ -221,7 +234,7 @@ svg {
   bottom: 20px;
   z-index: 40;
   padding: 14px 16px;
-  border-radius: 14px;
+  border-radius: 8px;
   color: #fff;
   background: rgba(225, 29, 72, 0.88);
   backdrop-filter: var(--glass-blur-md);

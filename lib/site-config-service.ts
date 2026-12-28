@@ -127,7 +127,7 @@ export const DEFAULT_SITE_PORTAL_CONFIG: SitePortalConfig = {
     heroTitle: 'Đăng ký Sự kiện & Truyền thông',
     heroDesc:
       'Đặt lịch mặt bằng sự kiện, phát sóng Màn hình LED Nhà H, chụp hình sự kiện và theo dõi lịch tác nghiệp tại IUH.',
-    heroBgUrl: '/brand/iuh-campus-pano.webp',
+    heroBgUrl: '/brand/hero-halftone-wave.svg',
     heroPrimaryBtnLabel: 'Đăng ký sự kiện',
     heroPrimaryBtnHref: '/su-kien/dang-ky/',
     heroSecondaryBtnLabel: 'Đăng ký Màn hình LED',
@@ -219,6 +219,10 @@ const LEGACY_HERO_DESCS = new Set([
 const LEGACY_CREDIT_TEXTS = new Set([
   'Trạm Truyền thông · Phát triển: Phan Minh Trí',
 ]);
+const LEGACY_HERO_BGS = new Set([
+  '/brand/iuh-campus-pano.webp',
+  '/brand/hero-halftone-wave.webp',
+]);
 
 function normalizeLegacyText(
   val: string | undefined,
@@ -264,7 +268,11 @@ export function mergeSitePortalConfig(
         LEGACY_HERO_DESCS,
         def.home.heroDesc
       ),
-      heroBgUrl: sanitizeNavTarget(r.home?.heroBgUrl || def.home.heroBgUrl, def.home.heroBgUrl),
+      heroBgUrl: normalizeLegacyText(
+        sanitizeNavTarget(r.home?.heroBgUrl || def.home.heroBgUrl, def.home.heroBgUrl),
+        LEGACY_HERO_BGS,
+        def.home.heroBgUrl
+      ),
       heroPrimaryBtnHref: sanitizeNavTarget(
         r.home?.heroPrimaryBtnHref || def.home.heroPrimaryBtnHref,
         def.home.heroPrimaryBtnHref

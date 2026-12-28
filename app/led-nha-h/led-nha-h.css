@@ -23,106 +23,6 @@
   margin-bottom: 0;
 }
 
-/* ── Sơ đồ Tỷ lệ Vật lý 2 Vùng LED ── */
-.led-blueprint-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.led-screen-stack {
-  display: grid;
-  grid-template-columns: 58px minmax(0, 1fr) 58px;
-  border: 1.5px solid #162c6e;
-  border-radius: 8px;
-  overflow: hidden;
-  background: #0f2156;
-  font-variant-numeric: tabular-nums;
-}
-
-.led-wing-alu {
-  background: linear-gradient(180deg, #1d4ed8 0%, #21409a 100%);
-  color: #dbeafe;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 8px 4px;
-  font-size: 10.5px;
-  font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: 0.02em;
-  border-right: 1px solid rgba(255, 255, 255, 0.25);
-}
-
-.led-wing-alu.is-right {
-  border-right: none;
-  border-left: 1px solid rgba(255, 255, 255, 0.25);
-}
-
-.led-screen-center {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.led-screen-top {
-  min-height: 136px;
-  padding: 14px 12px;
-  background: radial-gradient(ellipse at 50% 0%, #2d55c7 0%, #21409a 55%, #162c6e 100%);
-  color: #ffffff;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  gap: 4px;
-}
-
-.led-screen-badge {
-  padding: 2px 8px;
-  border-radius: 4px;
-  background: #fdb924;
-  color: #0f2156;
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.led-screen-res {
-  font-family: var(--font-display, var(--font-sans, sans-serif));
-  font-size: 18px;
-  font-weight: 700;
-  color: #ffffff;
-  letter-spacing: -0.01em;
-}
-
-.led-screen-note {
-  font-size: 11.5px;
-  color: #e2e8f0;
-  font-weight: 600;
-}
-
-.led-screen-bottom {
-  min-height: 28px;
-  padding: 5px 10px;
-  background: #0f2156;
-  border-top: 1px solid #93c5fd;
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-}
-
-.led-screen-bottom strong {
-  color: #fde68a;
-}
-
 .led-venue-photo-card {
   border-radius: 8px;
   overflow: hidden;
@@ -133,7 +33,6 @@
 .led-venue-photo {
   width: 100%;
   aspect-ratio: 16 / 10;
-  max-height: 390px;
   object-fit: cover;
   object-position: center 35%;
   display: block;
@@ -226,38 +125,6 @@
   color: #991b1b;
 }
 
-/* ── Quy trình 3 bước ngang cho Khoa / Viện ── */
-.led-workflow-item {
-  padding: 11px 13px;
-  border-radius: 6px;
-  border: 1px solid #e2e8f0;
-  background: #f8fafc;
-}
-
-.led-workflow-item p {
-  margin: 6px 0 0;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: #334155;
-}
-
-.led-step-badge {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 4px;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  color: #21409a;
-  font-size: 11.5px;
-  font-weight: 700;
-}
-
-.led-step-badge.is-icc {
-  background: #fffbeb;
-  border-color: #fde68a;
-  color: #92400e;
-}
-
 @media (max-width: 960px) {
   .led-specs-hero-grid {
     grid-template-columns: 1fr;
@@ -265,15 +132,6 @@
 }
 
 @media (max-width: 640px) {
-  .led-screen-stack {
-    grid-template-columns: 44px minmax(0, 1fr) 44px;
-  }
-
-  .led-wing-alu {
-    font-size: 9.5px;
-    padding: 6px 3px;
-  }
-
   .led-spec-row {
     grid-template-columns: 1fr;
     gap: 2px;

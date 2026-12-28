@@ -224,7 +224,7 @@ export default function PublicHeader() {
   const rawMegaGroups: MegaGroup[] = [
     {
       id: 'su-kien',
-      label: 'Mặt bằng sự kiện',
+      label: 'Sự kiện',
       icon: 'calendar',
       primaryColTitle: 'Tra cứu',
       primaryItems: [
@@ -265,16 +265,16 @@ export default function PublicHeader() {
       primaryColTitle: 'Thông tin',
       primaryItems: [
         {
+          label: 'Lịch trình chiếu',
+          desc: 'Theo dõi ngày phát LED',
+          href: '/led-nha-h/',
+          icon: 'clock',
+        },
+        {
           label: 'Quy chuẩn kỹ thuật',
           desc: 'File 3328 × 832 px',
           href: '/led-nha-h/?tab=specs',
           icon: 'file',
-        },
-        {
-          label: 'Lịch trình chiếu',
-          desc: 'Theo dõi ngày phát LED',
-          href: '/led-nha-h/?tab=schedule',
-          icon: 'clock',
         },
       ],
       secondaryColTitle: 'Thực hiện',
@@ -290,28 +290,28 @@ export default function PublicHeader() {
     },
     {
       id: 'chup-hinh',
-      label: 'Chụp hình sự kiện',
+      label: 'Chụp hình',
       icon: 'camera',
       primaryColTitle: 'Thông tin',
       primaryItems: [
+        {
+          label: 'Lịch chụp & Tra cứu',
+          desc: 'Lịch chụp và link Album',
+          href: '/chup-hinh/',
+          icon: 'clock',
+        },
         {
           label: 'Quy định phối hợp',
           desc: 'Trước tối thiểu 7 ngày',
           href: '/chup-hinh/?tab=guide',
           icon: 'file',
         },
-        {
-          label: 'Lịch chụp & Tra cứu',
-          desc: 'Lịch chụp và link Album',
-          href: '/chup-hinh/?tab=schedule',
-          icon: 'clock',
-        },
       ],
       secondaryColTitle: 'Thực hiện',
       secondaryItems: [
         {
           label: 'Đăng ký chụp hình',
-          desc: 'Gửi lịch trực tuyến (0 giấy tờ)',
+          desc: 'Gửi lịch sự kiện trực tuyến',
           href: '/chup-hinh/dang-ky/',
           icon: 'plus',
           accent: true,
