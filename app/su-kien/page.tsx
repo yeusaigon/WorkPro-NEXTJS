@@ -48,7 +48,7 @@ import type {
   EventSpaceCategory,
 } from '@/lib/event-booking-types';
 
-type PublicTab = 'calendar' | 'rules' | 'map';
+type PublicTab = 'calendar' | 'rules';
 type ViewType = 'matrix' | 'list';
 
 function dedupeSortRecords(items: EventPublicSlotRecord[]): EventPublicSlotRecord[] {
@@ -69,8 +69,9 @@ function PublicEventsContent() {
   const todayIso = useClientTodayIso();
 
   const [activeTab, setActiveTab] = useState<PublicTab>(
-    initialTab === 'map' ? 'map' : initialTab === 'rules' ? 'rules' : 'calendar'
+    initialTab === 'map' || initialTab === 'rules' ? 'rules' : 'calendar'
   );
+  const [showRulesModal, setShowRulesModal] = useState(false);
   const [spaceCategory, setSpaceCategory] = useState<EventSpaceCategory>('ban_booth');
   // Mặc định hiển thị lịch theo tháng, có nút chuyển nhanh sang tuần ngay bên ngoài
   const [periodMode, setPeriodMode] = useState<MatrixPeriodMode>('month');
@@ -212,11 +213,7 @@ function PublicEventsContent() {
   // Đồng bộ URL (?tab=rules | ?tab=map | ?tab=lookup)
   useEffect(() => {
     const target: PublicTab =
-      initialTab === 'map'
-        ? 'map'
-        : initialTab === 'rules'
-        ? 'rules'
-        : 'calendar';
+      initialTab === 'map' || initialTab === 'rules' ? 'rules' : 'calendar';
     const rafId = requestAnimationFrame(() => {
       setActiveTab(target);
       if (initialTab === 'lookup') {
@@ -224,10 +221,23 @@ function PublicEventsContent() {
         searchInputRef.current?.focus();
       }
     });
+    const mapScrollTimer =
+      initialTab === 'map'
+        ? window.setTimeout(() => {
+            document
+              .getElementById('so-do-22-vi-tri')
+              ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 80)
+        : null;
     const highlightTimer =
       initialTab === 'lookup'
         ? window.setTimeout(() => setLookupHighlight(false), 1800)
         : null;
+    return () => {
+      cancelAnimationFrame(rafId);
+      if (mapScrollTimer !== null) clearTimeout(mapScrollTimer);
+      if (highlightTimer !== null) clearTimeout(highlightTimer);
+    };
     return () => {
       cancelAnimationFrame(rafId);
       if (highlightTimer) window.clearTimeout(highlightTimer);
@@ -468,22 +478,7 @@ function PublicEventsContent() {
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                   <polyline points="14 2 14 8 20 8" />
                 </svg>
-                <span>Quy định &amp; Biểu mẫu</span>
-              </button>
-
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'map'}
-                className={`ev-ws-ribbon-tab ${activeTab === 'map' ? 'is-active' : ''}`}
-                onClick={() => selectWorkspaceTab('map')}
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
-                  <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
-                  <line x1="8" y1="2" x2="8" y2="18" />
-                  <line x1="16" y1="6" x2="16" y2="22" />
-                </svg>
-                <span>Sơ đồ 22 vị trí</span>
+                <span>Quy định &amp; Sơ đồ 22 vị trí</span>
               </button>
             </nav>
           </div>
@@ -835,96 +830,190 @@ function PublicEventsContent() {
               </>
             )}
 
-            {activeTab === 'map' && (
-              <div className="wp-tab-fade">
-                <CampusVenueMapPanel
-                  activeCategory={spaceCategory}
-                  variant="inline"
-                  onFilterByBuilding={(keyword, cat) => {
-                    setSpaceCategory(cat);
-                    setSearchText(keyword);
-                    selectWorkspaceTab('calendar');
-                    pushToast(`Đang lọc lịch khu vực ${keyword}.`, 'info');
-                  }}
-                  onBookLocation={(locId) =>
-                    router.push(`/su-kien/dang-ky/?loc=${encodeURIComponent(locId)}`)
-                  }
-                />
-              </div>
-            )}
-
             {activeTab === 'rules' && (
-              <div className="ev-grid-2">
-                <div className="ev-section-card">
-                  <h2 className="ev-section-title">Quy trình Đăng ký &amp; Bộ hồ sơ bản scan ICC</h2>
-                  <ul className="ev-rule-list">
-                    <li>
-                      <strong>Bước 1 — Kiểm tra lịch trống:</strong> Tra cứu vị trí trống theo ngày trên Cổng Sự kiện trước khi gửi phiếu (khuyến nghị gửi sớm trước ngày tổ chức, lịch chuẩn từ{' '}
-                      <strong>{earliestStandardDate ? formatDisplayDate(earliestStandardDate) : '...'}</strong>).
-                    </li>
-                    <li>
-                      <strong>Bước 2 — Chuẩn bị hồ sơ bản scan theo loại hình:</strong>
-                      <div style={{ marginTop: 4, display: 'flex', flexDirection: 'column', gap: 3 }}>
-                        <div>
-                          • <strong>Đặt bàn:</strong> Thư ngỏ, Danh sách nhân sự.
-                        </div>
-                        <div>
-                          • <strong>Đặt Booth / Backdrop:</strong> Thư ngỏ, Biên bản phối hợp cho đối tác vào trường, Mẫu cam kết an toàn thi công, Danh sách nhân sự.
-                        </div>
-                        <div>
-                          • <strong>Phát sản phẩm dùng thử:</strong> Hóa mỹ phẩm cần <em>Bản công bố &amp; Kiểm định chất lượng</em>; Đồ ăn / Thức uống cần <em>Bản công bố &amp; Kiểm định an toàn thực phẩm</em>.
-                        </div>
-                      </div>
-                    </li>
-                    <li>
-                      <strong>Bước 3 — Gửi bản scan &amp; Theo dõi duyệt:</strong> Toàn bộ hồ sơ nộp dưới dạng <strong>bản scan</strong> qua <strong>Link Google Drive công khai</strong> (dán ngay trên phiếu đăng ký). Hệ thống khóa giữ chỗ theo từng vị trí/khung giờ và cho phép tra cứu tiến độ bằng SĐT đã đăng ký.
-                    </li>
-                    <li>
-                      <strong>Nguyên tắc tuân thủ:</strong> Không bán vé trái phép, không chuyển nhượng bên thứ ba, đảm bảo an toàn trong thời gian thực hiện và hoàn trả nguyên trạng mặt bằng sau sự kiện.
-                    </li>
-                  </ul>
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
+              <div className="wp-tab-fade ev-rules-stage">
+                <div className="ev-rules-topbar">
+                  <p className="ev-rules-topbar-summary">
+                    Lịch chuẩn từ{' '}
+                    <strong>{earliestStandardDate ? formatDisplayDate(earliestStandardDate) : '...'}</strong>
+                    {' · '}Nộp toàn bộ hồ sơ bản scan qua <strong>Link Google Drive công khai</strong> trên phiếu đăng ký.
+                  </p>
+                  <div className="ev-rules-strip-actions">
+                    <button
+                      type="button"
+                      className="ev-btn"
+                      onClick={() => setShowRulesModal(true)}
+                    >
+                      Quy định &amp; Danh mục hồ sơ
+                    </button>
                     <a
                       href={portalConfig.eventPortal.driveFolderUrl || ICC_EVENT_DRIVE_FOLDER_URL}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="ev-btn ev-btn-primary"
                     >
-                      Mở Kho Hồ sơ, Quy định &amp; Biểu mẫu (Google Drive)
+                      Kho Biểu mẫu (Drive)
                     </a>
-                    <button
-                      type="button"
-                      className="ev-btn"
-                      onClick={() => selectWorkspaceTab('map')}
-                    >
-                      Xem sơ đồ 22 vị trí
-                    </button>
                   </div>
                 </div>
 
-                <div className="ev-section-card">
-                  <h2 className="ev-section-title">Quy cách chuẩn 22 vị trí</h2>
-                  <div style={{ fontSize: 13, color: '#334155', lineHeight: 1.55 }}>
-                    <ul className="ev-rule-list" style={{ marginBottom: 14 }}>
-                      <li>
-                        <strong>Đặt Bàn (Nhà H, D, F, VHSV, A7, E4, CS Nguyễn Văn Dung):</strong> Tối đa 02 bàn (1,2 × 2 m) mỗi vị trí.
-                      </li>
-                      <li>
-                        <strong>Đặt Booth (Trước/Sau Nhà E, VHSV):</strong> Kích thước tiêu chuẩn 3 × 3 m (hoặc 01 booth/vị trí).
-                      </li>
-                      <li>
-                        <strong>Đặt Backdrop (10 vị trí tại Nhà H, E, D, Nhà xe Trung tâm, Nhà B):</strong> Lắp đặt đúng kích thước khung từng khu vực và hoàn trả nguyên trạng sau sự kiện.
-                      </li>
-                    </ul>
-                    <button
-                      type="button"
-                      className="ev-btn"
-                      onClick={() => selectWorkspaceTab('map')}
-                    >
-                      Xem sơ đồ 22 vị trí theo tòa nhà &rarr;
-                    </button>
-                  </div>
+                <div id="so-do-22-vi-tri" className="ev-rules-map-col">
+                  <CampusVenueMapPanel
+                    activeCategory={spaceCategory}
+                    variant="inline"
+                    onFilterByBuilding={(keyword, cat) => {
+                      setSpaceCategory(cat);
+                      setSearchText(keyword);
+                      selectWorkspaceTab('calendar');
+                      pushToast(`Đang lọc lịch khu vực ${keyword}.`, 'info');
+                    }}
+                    onBookLocation={(locId) =>
+                      router.push(`/su-kien/dang-ky/?loc=${encodeURIComponent(locId)}`)
+                    }
+                  />
                 </div>
+
+                <p className="ev-rules-foot-note">
+                  <strong>Nguyên tắc tuân thủ:</strong> Không bán vé trái phép, không chuyển nhượng bên thứ ba, đảm bảo an toàn thi công và hoàn trả nguyên trạng mặt bằng sau sự kiện.
+                </p>
+
+                {showRulesModal && (
+                  <div
+                    className="ev-modal-backdrop"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="ev-rules-modal-title"
+                    onClick={() => setShowRulesModal(false)}
+                  >
+                    <div
+                      className="ev-modal ev-modal-wide ev-rules-dossier-modal"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <div className="ev-modal-head ev-dossier-head">
+                        <div>
+                          <div className="ev-dossier-kicker">QUY CHUẨN TIẾP NHẬN HỒ SƠ · ICC IUH</div>
+                          <h3 id="ev-rules-modal-title" className="ev-modal-title">
+                            Quy trình đăng ký &amp; Danh mục hồ sơ bản scan
+                          </h3>
+                        </div>
+                        <button
+                          type="button"
+                          className="ev-modal-icon-close"
+                          aria-label="Đóng"
+                          onClick={() => setShowRulesModal(false)}
+                        >
+                          &times;
+                        </button>
+                      </div>
+
+                      <div className="ev-modal-body ev-dossier-body">
+                        <div className="ev-dossier-steps" role="list" aria-label="Quy trình 3 bước">
+                          <div className="ev-dossier-step" role="listitem">
+                            <span className="ev-dossier-step-num" aria-hidden="true">01</span>
+                            <div>
+                              <strong className="ev-dossier-step-title">Kiểm tra lịch trống</strong>
+                              <p className="ev-dossier-step-desc">
+                                Chọn vị trí trên sơ đồ (lịch chuẩn từ{' '}
+                                <strong>{earliestStandardDate ? formatDisplayDate(earliestStandardDate) : '...'}</strong>).
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="ev-dossier-step" role="listitem">
+                            <span className="ev-dossier-step-num" aria-hidden="true">02</span>
+                            <div>
+                              <strong className="ev-dossier-step-title">Chuẩn bị đủ bản scan</strong>
+                              <p className="ev-dossier-step-desc">
+                                Đối chiếu đúng cột loại hình trong bảng danh mục bên dưới.
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="ev-dossier-step" role="listitem">
+                            <span className="ev-dossier-step-num" aria-hidden="true">03</span>
+                            <div>
+                              <strong className="ev-dossier-step-title">Nộp link Drive &amp; theo dõi</strong>
+                              <p className="ev-dossier-step-desc">
+                                Dán <strong>Link Google Drive công khai</strong> trên phiếu; tra cứu bằng SĐT.
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div>
+                          <div className="ev-dossier-section-title">
+                            Bảng đối chiếu hồ sơ bản scan theo loại hình đăng ký
+                          </div>
+                          <div className="ev-dossier-matrix">
+                            <div className="ev-dossier-col is-table">
+                              <div className="ev-dossier-col-head">
+                                <span className="ev-dossier-col-title">Đặt bàn</span>
+                                <span className="ev-dossier-col-sub">2 giấy tờ</span>
+                              </div>
+                              <ul className="ev-dossier-checklist">
+                                <li>Thư ngỏ</li>
+                                <li>Danh sách nhân sự</li>
+                              </ul>
+                            </div>
+
+                            <div className="ev-dossier-col is-booth">
+                              <div className="ev-dossier-col-head">
+                                <span className="ev-dossier-col-title">Đặt Booth / Backdrop</span>
+                                <span className="ev-dossier-col-sub">4 giấy tờ</span>
+                              </div>
+                              <ul className="ev-dossier-checklist">
+                                <li>Thư ngỏ</li>
+                                <li>Biên bản phối hợp</li>
+                                <li>Cam kết an toàn thi công</li>
+                                <li>Danh sách nhân sự</li>
+                              </ul>
+                            </div>
+
+                            <div className="ev-dossier-col is-sample">
+                              <div className="ev-dossier-col-head">
+                                <span className="ev-dossier-col-title">Phát sản phẩm dùng thử</span>
+                                <span className="ev-dossier-col-sub">Bổ sung theo hàng</span>
+                              </div>
+                              <ul className="ev-dossier-checklist">
+                                <li>
+                                  <strong>Hóa mỹ phẩm:</strong> Công bố &amp; kiểm định chất lượng
+                                </li>
+                                <li>
+                                  <strong>Đồ ăn / Thức uống:</strong> Công bố &amp; kiểm định ATTP
+                                </li>
+                              </ul>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="ev-dossier-principle">
+                          <span className="ev-dossier-principle-tag">Nguyên tắc bắt buộc</span>
+                          <span>
+                            Không bán vé trái phép, không chuyển nhượng bên thứ ba, đảm bảo an toàn trong suốt thời gian thực hiện và hoàn trả nguyên trạng mặt bằng sau sự kiện.
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="ev-modal-foot">
+                        <button
+                          type="button"
+                          className="ev-btn"
+                          onClick={() => setShowRulesModal(false)}
+                        >
+                          Đóng
+                        </button>
+                        <a
+                          href={portalConfig.eventPortal.driveFolderUrl || ICC_EVENT_DRIVE_FOLDER_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="ev-btn ev-btn-primary"
+                        >
+                          Mở Kho Hồ sơ &amp; Biểu mẫu (Drive)
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </div>

@@ -1680,6 +1680,420 @@
   gap: 6px;
 }
 
+/* Phương án 1: Bố cục 2 cột bất đối xứng (35% Quy trình · 65% Sơ đồ 22 vị trí) */
+.ev-rules-split {
+  display: grid;
+  grid-template-columns: minmax(310px, 34%) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.ev-rules-split .ev-section-card {
+  margin-bottom: 0;
+}
+
+.ev-rules-sidebar {
+  position: sticky;
+  top: 84px;
+}
+
+.ev-rules-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ev-rules-step {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+
+.ev-rules-step-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: #eff6ff;
+  color: #21409a;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #dbeafe;
+  margin-top: 1px;
+}
+
+.ev-rules-step-body {
+  font-size: 12.5px;
+  line-height: 1.52;
+  color: #334155;
+}
+
+.ev-rules-step-title {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 2px;
+}
+
+.ev-rules-doc-mini {
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 1.48;
+  color: #334155;
+}
+
+.ev-rules-note {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #f1f5f9;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #475569;
+}
+
+.ev-rules-map-col {
+  scroll-margin-top: 84px;
+  min-width: 0;
+}
+
+/* Phương án 2: Dải 3 bước ngang gọn + Sơ đồ 22 vị trí làm trung tâm */
+.ev-rules-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ev-rules-strip {
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 14px 16px;
+}
+
+.ev-rules-strip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.ev-rules-strip-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.ev-rules-strip-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ev-rules-strip-actions .ev-btn.is-active {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #21409a;
+}
+
+.ev-rules-strip-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  padding-top: 12px;
+}
+
+.ev-rules-strip-item {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+
+.ev-rules-doc-drawer {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed #cbd5e1;
+}
+
+.ev-rules-doc-cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ev-rules-doc-card {
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 1.48;
+  color: #334155;
+}
+
+.ev-rules-doc-card strong {
+  color: #0f172a;
+  font-size: 12.5px;
+}
+
+.ev-rules-drawer-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #475569;
+}
+
+/* Phương án 3: Sơ đồ làm trung tâm + Thanh tóm tắt gọn & Modal Quy định */
+.ev-rules-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.ev-rules-topbar-summary {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #334155;
+}
+
+.ev-rules-foot-note {
+  margin: 0;
+  padding: 2px 4px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #64748b;
+}
+
+/* Modal Quy chuẩn Hồ sơ — Phong cách Dossier Biên tập IUH (không card pastel AI) */
+.ev-rules-dossier-modal {
+  border-top: 3px solid #21409a;
+}
+
+.ev-dossier-head {
+  align-items: flex-start;
+  background: #ffffff;
+}
+
+.ev-dossier-kicker {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #21409a;
+  margin-bottom: 3px;
+}
+
+.ev-dossier-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.ev-dossier-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid #cbd5e1;
+  border-bottom: 1px solid #cbd5e1;
+  background: #f8fafc;
+}
+
+.ev-dossier-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+}
+
+.ev-dossier-step + .ev-dossier-step {
+  border-left: 1px solid #e2e8f0;
+}
+
+.ev-dossier-step-num {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: #21409a;
+  padding-top: 1px;
+  border-bottom: 2px solid #fdb924;
+}
+
+.ev-dossier-step-title {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 2px;
+}
+
+.ev-dossier-step-desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.48;
+  color: #475569;
+}
+
+.ev-dossier-section-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 8px;
+}
+
+.ev-dossier-matrix {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.ev-dossier-col + .ev-dossier-col {
+  border-left: 1px solid #cbd5e1;
+}
+
+.ev-dossier-col-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border-bottom: 1px solid #cbd5e1;
+}
+
+.ev-dossier-col-title {
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.ev-dossier-col-sub {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.85;
+  white-space: nowrap;
+}
+
+.ev-dossier-col.is-table .ev-dossier-col-head {
+  background: #21409a;
+  color: #ffffff;
+}
+
+.ev-dossier-col.is-booth .ev-dossier-col-head {
+  background: #fdb924;
+  color: #0f2156;
+}
+
+.ev-dossier-col.is-sample .ev-dossier-col-head {
+  background: #162c6e;
+  color: #ffffff;
+}
+
+.ev-dossier-checklist {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ev-dossier-checklist li {
+  position: relative;
+  padding: 8px 12px 8px 28px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #1e293b;
+}
+
+.ev-dossier-checklist li + li {
+  border-top: 1px solid #f1f5f9;
+}
+
+.ev-dossier-checklist li::before {
+  content: '✓';
+  position: absolute;
+  left: 11px;
+  top: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #21409a;
+}
+
+.ev-dossier-col.is-booth .ev-dossier-checklist li::before {
+  color: #b45309;
+}
+
+.ev-dossier-col.is-sample .ev-dossier-checklist li::before {
+  color: #166534;
+}
+
+.ev-dossier-principle {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #334155;
+}
+
+.ev-dossier-principle-tag {
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: #0f2156;
+  color: #fdb924;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 900px) {
+  .ev-rules-strip-grid,
+  .ev-dossier-steps,
+  .ev-dossier-matrix,
+  .ev-rules-doc-cols {
+    grid-template-columns: 1fr;
+  }
+
+  .ev-dossier-step + .ev-dossier-step,
+  .ev-dossier-col + .ev-dossier-col {
+    border-left: none;
+    border-top: 1px solid #cbd5e1;
+  }
+
+  .ev-dossier-principle {
+    flex-direction: column;
+    gap: 6px;
+  }
+}
+
 /* Modal (Liquid Glass Overlay - z-index trên sticky header 1000) */
 .ev-modal-backdrop {
   position: fixed;
