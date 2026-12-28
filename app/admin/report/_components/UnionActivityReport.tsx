@@ -10,6 +10,7 @@ import {
   type UnionMember,
   buildUnionReportString,
   exportUnionReportDocx,
+  exportUnionReportExcel,
 } from "@/lib/union-report-exporter";
 
 interface UnionActivityReportProps {
@@ -48,7 +49,11 @@ export default function UnionActivityReport({
 
   const [loading, setLoading] = useState(false);
   const [isExportingWord, setIsExportingWord] = useState(false);
+  const [isExportingExcel, setIsExportingExcel] = useState(false);
   const [isPushingToTasks, setIsPushingToTasks] = useState(false);
+  const [periodScope, setPeriodScope] = useState<"month" | "year">("month");
+  const isFullYear = periodScope === "year";
+  const periodTitle = isFullYear ? `Năm ${unionYear}` : `Tháng ${unionMonth}/${unionYear}`;
 
   const [activities, setActivities] = useState<UnionActivityItem[]>([]);
   const [members, setMembers] = useState<UnionMember[]>([]);
@@ -77,11 +82,15 @@ export default function UnionActivityReport({
 
       actSnap.docs.forEach((d) => {
         const data = d.data();
-        if (data.year === unionYear && data.month === unionMonth) {
+        const matchPeriod = isFullYear
+          ? data.year === unionYear
+          : data.year === unionYear && data.month === unionMonth;
+        if (matchPeriod) {
           list.push({
             id: d.id,
             title: data.title,
             date: data.date,
+            month: typeof data.month === "number" ? data.month : undefined,
             category: data.category,
             categoryLabel: data.categoryLabel,
             cost: data.cost,
@@ -117,7 +126,7 @@ export default function UnionActivityReport({
     } finally {
       setLoading(false);
     }
-  }, [db, user, unionYear, unionMonth, showToast]);
+  }, [db, user, unionYear, unionMonth, isFullYear, showToast]);
 
   useEffect(() => {
     loadData();
@@ -219,7 +228,7 @@ export default function UnionActivityReport({
 
       const blob = await exportUnionReportDocx({
         year: unionYear,
-        month: unionMonth,
+        month: isFullYear ? 0 : unionMonth,
         totalMembers,
         femaleMembers,
         docDate,
@@ -236,15 +245,48 @@ export default function UnionActivityReport({
       const a = document.createElement("a");
       a.href = url;
       const mStr = String(unionMonth).padStart(2, "0");
-      a.download = `Bao_Cao_Cong_Doan_Thang_${mStr}_${unionYear}.docx`;
+      a.download = isFullYear
+        ? `Bao_Cao_Cong_Doan_Nam_${unionYear}.docx`
+        : `Bao_Cao_Cong_Doan_Thang_${mStr}_${unionYear}.docx`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast("Đã xuất file Word Báo cáo Công đoàn thành công!", "success");
+      showToast(`Đã xuất file Word Báo cáo Công đoàn (${periodTitle}) thành công!`, "success");
     } catch (err) {
       console.error("Lỗi xuất file Word Công đoàn:", err);
       showToast("Có lỗi xảy ra khi tạo file Word. Vui lòng thử lại!", "error");
     } finally {
       setIsExportingWord(false);
+    }
+  };
+
+  // Export Excel
+  const handleExportExcel = async () => {
+    setIsExportingExcel(true);
+    try {
+      const totalMembers = members.length || 7;
+      const femaleMembers = members.filter((m) => m.gender === "Nữ").length || 3;
+      const blob = await exportUnionReportExcel({
+        year: unionYear,
+        month: isFullYear ? 0 : unionMonth,
+        totalMembers,
+        femaleMembers,
+        activities: selectedList,
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      const mStr = String(unionMonth).padStart(2, "0");
+      a.download = isFullYear
+        ? `Thong_Ke_Cong_Doan_Nam_${unionYear}.xlsx`
+        : `Thong_Ke_Cong_Doan_Thang_${mStr}_${unionYear}.xlsx`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Đã xuất file Excel Công đoàn (${periodTitle}) thành công!`, "success");
+    } catch (err) {
+      console.error("Lỗi xuất file Excel Công đoàn:", err);
+      showToast("Có lỗi xảy ra khi tạo file Excel!", "error");
+    } finally {
+      setIsExportingExcel(false);
     }
   };
 
@@ -330,6 +372,23 @@ export default function UnionActivityReport({
 
           <button
             type="button"
+            className="rp-btn-action rp-btn-download"
+            onClick={handleExportExcel}
+            disabled={isExportingExcel || selectedList.length === 0}
+            title="Xuất file Excel thống kê hoạt động & kinh phí Công đoàn (.xlsx)"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="8" y1="13" x2="16" y2="13" />
+              <line x1="8" y1="17" x2="16" y2="17" />
+              <line x1="10" y1="9" x2="8" y2="9" />
+            </svg>
+            <span>{isExportingExcel ? "Đang xuất..." : "Xuất Excel (.xlsx)"}</span>
+          </button>
+
+          <button
+            type="button"
             className="rp-btn-action rp-btn-push"
             onClick={handlePushToTasks}
             disabled={isPushingToTasks || selectedList.length === 0}
@@ -352,9 +411,19 @@ export default function UnionActivityReport({
           <div className="rp-select-group">
             <select
               className="rp-select"
-              value={selMonth}
-              onChange={(e) => setSelMonth(Number(e.target.value))}
+              value={isFullYear ? -1 : selMonth}
+              onChange={(e) => {
+                const val = Number(e.target.value);
+                if (val === -1) {
+                  setPeriodScope("year");
+                } else {
+                  setPeriodScope("month");
+                  setSelMonth(val);
+                }
+              }}
+              aria-label="Chọn tháng hoặc cả năm"
             >
+              <option value={-1}>Cả năm (12 tháng)</option>
               {MONTH_LABELS.map((m, idx) => (
                 <option key={idx} value={idx}>{m}</option>
               ))}
@@ -363,8 +432,9 @@ export default function UnionActivityReport({
               className="rp-select"
               value={selYear}
               onChange={(e) => setSelYear(Number(e.target.value))}
+              aria-label="Chọn năm"
             >
-              {[2025, 2026, 2027].map((y) => (
+              {Array.from(new Set([2024, 2025, 2026, 2027, unionYear])).sort().map((y) => (
                 <option key={y} value={y}>{y}</option>
               ))}
             </select>
@@ -401,7 +471,7 @@ export default function UnionActivityReport({
         {subTab === "list" && (
           <div className="rp-card">
             <div className="rp-card-header">
-              <h3 className="rp-card-title">Hoạt động Công đoàn Tháng {unionMonth}/{unionYear}</h3>
+              <h3 className="rp-card-title">Hoạt động Công đoàn {periodTitle}</h3>
               <div className="rp-card-actions">
                 <button
                   type="button"
@@ -427,7 +497,7 @@ export default function UnionActivityReport({
               </div>
             ) : filteredActivities.length === 0 ? (
               <div className="rp-empty-state">
-                <span>Không có hoạt động công đoàn nào trong Tháng {unionMonth}/{unionYear}.</span>
+                <span>Không có hoạt động công đoàn nào trong {periodTitle}.</span>
               </div>
             ) : (
               <div className="rp-table-wrapper">

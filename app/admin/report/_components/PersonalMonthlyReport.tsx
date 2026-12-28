@@ -35,6 +35,7 @@ import {
 } from "@/lib/icc";
 import { sanitizeHtml } from "@/lib/security";
 import { fetchMyStaffProfile } from "@/lib/staff-management-service";
+import { exportPersonalReportExcel } from "@/lib/personal-excel-export";
 import { useAppNotify } from "@/app/components/AppNotificationProvider";
 
 /* ─── Types ─── */
@@ -273,8 +274,13 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
   }, []);
 
   const [loading, setLoading] = useState(true);
+  const [periodScope, setPeriodScope] = useState<"month" | "year">("month");
   const [isExportingWord, setIsExportingWord] = useState(false);
+  const [isExportingExcel, setIsExportingExcel] = useState(false);
   const [layoutMode, setLayoutMode] = useState<"icc" | "table">("icc");
+  const isFullYear = periodScope === "year";
+  const periodLayoutKey = isFullYear ? `${selYear}-all` : `${selYear}-${selMonth}`;
+  const snapStorageKey = `aworkpro_report_snaps_${selYear}_${isFullYear ? "all" : selMonth}`;
 
   // Đọc config và tự động làm sạch tàn dư Thư viện cũ nếu còn lưu trong cache
   const [config, setConfig] = useState<ReportConfig>(() => {
@@ -399,16 +405,19 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
         if (parts.length >= 2) {
           const y = parseInt(parts[0], 10);
           const m = parseInt(parts[1], 10) - 1;
-          return m === selMonth && y === selYear;
+          return isFullYear ? y === selYear : m === selMonth && y === selYear;
         }
         const d = new Date(dateStr);
-        return !isNaN(d.getTime()) && d.getMonth() === selMonth && d.getFullYear() === selYear;
+        return (
+          !isNaN(d.getTime()) &&
+          (isFullYear ? d.getFullYear() === selYear : d.getMonth() === selMonth && d.getFullYear() === selYear)
+        );
       });
 
       // Tự động gom các sự kiện cùng nội dung nhưng diễn ra liên tiếp nhiều ngày
       const mergedMonthTasks = mergeMultiDayEvents(monthTasks);
 
-      const layoutRef = doc(db, "users", user.uid, "report_layouts", `${selYear}-${selMonth}`);
+      const layoutRef = doc(db, "users", user.uid, "report_layouts", periodLayoutKey);
       const layoutSnap = await getDoc(layoutRef);
       let items: ReportItem[];
 
@@ -585,7 +594,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
         showToast("Đã tải lại dữ liệu mới nhất từ hệ thống!", "info");
       }
     },
-    [user, db, selMonth, selYear, showToast]
+    [user, db, selMonth, selYear, isFullYear, periodLayoutKey, showToast]
   );
 
   useEffect(() => {
@@ -655,16 +664,16 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
 
       setCloudSaving(true);
       try {
-        await setDoc(doc(db, "users", user.uid, "report_layouts", `${selYear}-${selMonth}`), data, { merge: true });
+        await setDoc(doc(db, "users", user.uid, "report_layouts", periodLayoutKey), data, { merge: true });
         const nowStr = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
         setCloudSyncedTime(nowStr);
       } catch (err) {
-        console.error("Lỗi lưu dữ liệu tháng lên Firebase:", err);
+        console.error("Lỗi lưu dữ liệu kỳ báo cáo lên Firebase:", err);
       } finally {
         setCloudSaving(false);
       }
     },
-    [user, db, selYear, selMonth]
+    [user, db, periodLayoutKey]
   );
 
   /* ── Save General Agency & Signer config to Firebase ── */
@@ -803,13 +812,13 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
     const nowTime = Date.now();
     let localSnaps: ReportSnapshot[] = [];
     try {
-      const raw = localStorage.getItem(`aworkpro_report_snaps_${selYear}_${selMonth}`);
+      const raw = localStorage.getItem(snapStorageKey);
       if (raw) localSnaps = JSON.parse(raw);
     } catch {}
 
     let cloudSnaps: ReportSnapshot[] = [];
     try {
-      const snapDoc = await getDoc(doc(db, "users", user.uid, "report_snapshots", `${selYear}-${selMonth}`));
+      const snapDoc = await getDoc(doc(db, "users", user.uid, "report_snapshots", periodLayoutKey));
       if (snapDoc.exists()) {
         cloudSnaps = snapDoc.data().snapshots || [];
       }
@@ -828,7 +837,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
     setSnapshots(merged);
     undoStackRef.current = [...merged].reverse();
     setCanUndo(undoStackRef.current.length > 1);
-  }, [user, db, selYear, selMonth]);
+  }, [user, db, snapStorageKey, periodLayoutKey]);
 
   useEffect(() => {
     loadSnapshots();
@@ -863,11 +872,11 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
         }
         const updated = [snap, ...prev].filter((s) => nowTime - s.timestamp <= ONE_DAY).slice(0, 20);
         try {
-          localStorage.setItem(`aworkpro_report_snaps_${selYear}_${selMonth}`, JSON.stringify(updated));
+          localStorage.setItem(snapStorageKey, JSON.stringify(updated));
         } catch {}
         if (user) {
           setDoc(
-            doc(db, "users", user.uid, "report_snapshots", `${selYear}-${selMonth}`),
+            doc(db, "users", user.uid, "report_snapshots", periodLayoutKey),
             {
               snapshots: updated,
               updatedAt: new Date().toISOString(),
@@ -882,7 +891,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
       if (undoStackRef.current.length > 20) undoStackRef.current.shift();
       setCanUndo(true);
     },
-    [user, db, selYear, selMonth]
+    [user, db, snapStorageKey, periodLayoutKey]
   );
 
   const restoreSnapshot = useCallback(
@@ -941,7 +950,8 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
 
       const foreignTasks = allTasks.filter((t) => {
         const dateStr = t.endDate || t.startDate || t.dueDate || "";
-        if (!dateStr.startsWith(`${yStr}-${mStr}`)) return false;
+        const prefix = isFullYear ? `${yStr}-` : `${yStr}-${mStr}`;
+        if (!dateStr.startsWith(prefix)) return false;
         return !snapIds.has(t.id);
       });
 
@@ -973,7 +983,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
       showToast(`Đã xóa vĩnh viễn ${count} công việc nạp nhầm khỏi hệ thống!`, "success");
       fetchData(true);
     },
-    [user, db, selMonth, selYear, allTasks, showToast, fetchData]
+    [user, db, selMonth, selYear, isFullYear, allTasks, showToast, appNotify, fetchData]
   );
 
   useEffect(() => {
@@ -1127,10 +1137,13 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
         if (parts.length >= 2) {
           const y = parseInt(parts[0], 10);
           const m = parseInt(parts[1], 10) - 1;
-          return m === selMonth && y === selYear;
+          return isFullYear ? y === selYear : m === selMonth && y === selYear;
         }
         const d = new Date(dateStr);
-        return !isNaN(d.getTime()) && d.getMonth() === selMonth && d.getFullYear() === selYear;
+        return (
+          !isNaN(d.getTime()) &&
+          (isFullYear ? d.getFullYear() === selYear : d.getMonth() === selMonth && d.getFullYear() === selYear)
+        );
       });
 
       monthTasks.forEach((t) => taskMap.set(t.id, t));
@@ -1194,12 +1207,46 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
       return newItems;
     });
     showToast("Đã áp dụng Khung chuẩn ICC và tự động gom lịch nhiều ngày!", "success");
-  }, [allTasks, selMonth, selYear, saveMonthDataToFirebase, showToast]);
+  }, [allTasks, selMonth, selYear, isFullYear, saveMonthDataToFirebase, showToast]);
 
   const generateSuggestions = useCallback(() => {
-    const val = `- Hoàn thành tốt các nhiệm vụ tác nghiệp chụp ảnh sự kiện, viết bài đăng website và phục vụ Lễ tốt nghiệp trong tháng ${selMonth + 1}/${selYear}.\n- Đề xuất Ban Giám đốc tiếp tục tạo điều kiện trang bị thêm phụ kiện thẻ nhớ tốc độ cao phục vụ các đợt tác nghiệp lớn sắp tới.`;
+    const periodText = isFullYear ? `năm ${selYear}` : `tháng ${selMonth + 1}/${selYear}`;
+    const val = `- Hoàn thành tốt các nhiệm vụ tác nghiệp chụp ảnh sự kiện, viết bài đăng website và phục vụ các sự kiện trọng tâm trong ${periodText}.\n- Đề xuất Ban Giám đốc tiếp tục tạo điều kiện trang bị thêm phụ kiện thẻ nhớ tốc độ cao phục vụ các đợt tác nghiệp lớn sắp tới.`;
     handleSuggestionsChange(val);
-  }, [selMonth, selYear, handleSuggestionsChange]);
+  }, [selMonth, selYear, isFullYear, handleSuggestionsChange]);
+
+  /* ── Export Excel (.xlsx) Công việc cá nhân (Tháng hoặc Cả năm) ── */
+  const handleExportExcel = useCallback(async () => {
+    setIsExportingExcel(true);
+    try {
+      const staffName = config.creatorName.trim() || accountDisplayName || "Chuyen_vien_ICC";
+      const blob = await exportPersonalReportExcel({
+        items: reportItems,
+        month: isFullYear ? 0 : selMonth + 1,
+        year: selYear,
+        staffName,
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      const slug = staffName.replace(/\s+/g, "_");
+      const mLabel = String(selMonth + 1).padStart(2, "0");
+      a.download = isFullYear
+        ? `Thong_Ke_Cong_Viec_Nam_${selYear}_${slug}.xlsx`
+        : `Thong_Ke_Cong_Viec_Thang_${mLabel}_${selYear}_${slug}.xlsx`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(
+        `Đã xuất file Excel Công việc cá nhân (${isFullYear ? `Năm ${selYear}` : `Tháng ${mLabel}/${selYear}`})!`,
+        "success"
+      );
+    } catch (err) {
+      console.error("Lỗi xuất Excel công việc cá nhân:", err);
+      showToast("Có lỗi xảy ra khi tạo file Excel.", "error");
+    } finally {
+      setIsExportingExcel(false);
+    }
+  }, [reportItems, isFullYear, selMonth, selYear, config.creatorName, accountDisplayName, showToast]);
 
   /* ── Export Word (.docx) trực tiếp trên Web chuẩn ICC ── */
   const handleExportWord = useCallback(async () => {
@@ -1210,7 +1257,11 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
       const nextYear = selMonth + 2 > 12 ? selYear + 1 : selYear;
       const now = new Date();
       const reportDateStr = config.customDate || `TP. Hồ Chí Minh, ngày ${now.getDate()} tháng ${now.getMonth() + 1} năm ${now.getFullYear()}`;
-      const reportDocNo = config.customDocNumber || `Số:       /BC-  ${monthLabel} /${selYear}`;
+      const reportDocNo = config.customDocNumber || `Số:       /BC-  ${isFullYear ? "TỔNG KẾT" : monthLabel} /${selYear}`;
+      const docMainTitle = config.customTitle || (isFullYear ? `BÁO CÁO HOẠT ĐỘNG NĂM ${selYear}` : `BÁO CÁO HOẠT ĐỘNG THÁNG ${monthLabel}/${selYear}`);
+      const docNextTitle = isFullYear ? `VÀ KẾ HOẠCH NĂM ${selYear + 1}` : `VÀ KẾ HOẠCH THÁNG ${nextMonthLabel}/${nextYear}`;
+      const sec1Title = isFullYear ? `I. BÁO CÁO KẾT QUẢ HOẠT ĐỘNG NĂM ${selYear}` : `I. BÁO CÁO KẾT QUẢ HOẠT ĐỘNG THÁNG ${monthLabel}/${selYear}`;
+      const sec2Title = isFullYear ? `II. KẾ HOẠCH CÔNG TÁC NĂM ${selYear + 1}` : `II. KẾ HOẠCH CÔNG TÁC THÁNG ${nextMonthLabel} NĂM ${nextYear}`;
 
       // Bảng đầu trang 1x2 chuẩn
       const headerTable = new Table({
@@ -1253,15 +1304,15 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
         new Paragraph({ children: [] }), // Khoảng cách
         new Paragraph({
           alignment: AlignmentType.CENTER,
-          children: [new TextRun({ text: config.customTitle || `BÁO CÁO HOẠT ĐỘNG THÁNG ${monthLabel}/${selYear}`, bold: true, font: "Times New Roman", size: 28 })],
+          children: [new TextRun({ text: docMainTitle, bold: true, font: "Times New Roman", size: 28 })],
         }),
         new Paragraph({
           alignment: AlignmentType.CENTER,
-          children: [new TextRun({ text: `VÀ KẾ HOẠCH THÁNG ${nextMonthLabel}/${nextYear}`, bold: true, font: "Times New Roman", size: 26 })],
+          children: [new TextRun({ text: docNextTitle, bold: true, font: "Times New Roman", size: 26 })],
         }),
         new Paragraph({ children: [] }),
         new Paragraph({
-          children: [new TextRun({ text: `I. BÁO CÁO KẾT QUẢ HOẠT ĐỘNG THÁNG ${monthLabel}/${selYear}`, bold: true, font: "Times New Roman", size: 26 })],
+          children: [new TextRun({ text: sec1Title, bold: true, font: "Times New Roman", size: 26 })],
         }),
       ];
 
@@ -1316,7 +1367,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
         new Paragraph({ children: [] }),
         new Paragraph({
           spacing: { before: 200, after: 100 },
-          children: [new TextRun({ text: `II. KẾ HOẠCH CÔNG TÁC THÁNG ${nextMonthLabel} NĂM ${nextYear}`, bold: true, font: "Times New Roman", size: 26 })],
+          children: [new TextRun({ text: sec2Title, bold: true, font: "Times New Roman", size: 26 })],
         })
       );
 
@@ -1473,7 +1524,10 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `Bao_Cao_Thang_${monthLabel}_${selYear}_${(config.creatorName.trim() || accountDisplayName || "Ca_Nhan").replace(/\s+/g, "_")}.docx`;
+      const authorSlug = (config.creatorName.trim() || accountDisplayName || "Ca_Nhan").replace(/\s+/g, "_");
+      a.download = isFullYear
+        ? `Bao_Cao_Nam_${selYear}_${authorSlug}.docx`
+        : `Bao_Cao_Thang_${monthLabel}_${selYear}_${authorSlug}.docx`;
       a.click();
       URL.revokeObjectURL(url);
       showToast("Đã xuất file Word (.docx) chuẩn ICC thành công!", "success");
@@ -1483,7 +1537,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
     } finally {
       setIsExportingWord(false);
     }
-  }, [reportItems, selMonth, selYear, config, accountDisplayName, suggestions, planNotes, showToast]);
+  }, [reportItems, selMonth, selYear, isFullYear, config, accountDisplayName, suggestions, planNotes, showToast]);
 
   /* ── Print / PDF chuẩn Nghị định 30 ── */
   const handlePrint = useCallback(() => {
@@ -1492,7 +1546,9 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
     const nextYear = selMonth + 2 > 12 ? selYear + 1 : selYear;
     const now = new Date();
     const reportDateStr = config.customDate || `TP. Hồ Chí Minh, ngày ${now.getDate()} tháng ${now.getMonth() + 1} năm ${now.getFullYear()}`;
-    const reportDocNo = config.customDocNumber || `Số:       /BC-  ${monthLabel} /${selYear}`;
+    const reportDocNo = config.customDocNumber || `Số:       /BC-  ${isFullYear ? "TỔNG KẾT" : monthLabel} /${selYear}`;
+    const printMainTitle = config.customTitle || (isFullYear ? `BÁO CÁO HOẠT ĐỘNG NĂM ${selYear}` : `BÁO CÁO HOẠT ĐỘNG THÁNG ${monthLabel}/${selYear}`);
+    const printNextTitle = isFullYear ? `VÀ KẾ HOẠCH NĂM ${selYear + 1}` : `VÀ KẾ HOẠCH THÁNG ${nextMonthLabel}/${nextYear}`;
 
     const recipientLines = (config.recipients || "- Ban Giám đốc ICC (để b/c);\n- Lưu: VT, Hồ sơ cá nhân.")
       .split("\n")
@@ -1542,7 +1598,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
 
     if (layoutMode === "icc") {
       // 1. Thể thức Hành chính Liền mạch chuẩn ICC
-      bodyHtml += `<div class="sec-title">I. BÁO CÁO KẾT QUẢ HOẠT ĐỘNG THÁNG ${monthLabel}/${selYear}</div>`;
+      bodyHtml += `<div class="sec-title">${isFullYear ? `I. BÁO CÁO KẾT QUẢ HOẠT ĐỘNG NĂM ${selYear}` : `I. BÁO CÁO KẾT QUẢ HOẠT ĐỘNG THÁNG ${monthLabel}/${selYear}`}</div>`;
       reportItems.forEach((item) => {
         if (!item.reportInclude) return;
         if (item.isGroup) {
@@ -1568,7 +1624,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
 
       const plannedTasks = reportItems.filter((item) => item.reportInclude && !item.isGroup && item.category === "ke_hoach");
 
-      bodyHtml += `<div class="sec-title" style="margin-top:16px;">II. KẾ HOẠCH CÔNG TÁC THÁNG ${nextMonthLabel} NĂM ${nextYear}</div>`;
+      bodyHtml += `<div class="sec-title" style="margin-top:16px;">${isFullYear ? `II. KẾ HOẠCH CÔNG TÁC NĂM ${selYear + 1}` : `II. KẾ HOẠCH CÔNG TÁC THÁNG ${nextMonthLabel} NĂM ${nextYear}`}</div>`;
       if (planNotes && planNotes.trim()) {
         const lines = planNotes.split("\n").map((l) => l.trim()).filter(Boolean);
         lines.forEach((line) => {
@@ -1610,7 +1666,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
       bodyHtml += `<div class="sec-title">II. Đề xuất/Kiến nghị:</div><div class="suggest-text">${sanitizeHtml(suggestions || "Không có.")}</div>`;
     }
 
-    const printHtml = `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>Báo cáo tháng ${monthLabel}/${selYear}</title><style>@page{size:A4;margin:20mm 18mm 20mm 20mm}*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Times New Roman',serif;font-size:13pt;line-height:1.35;color:#000;padding:0}.header-tbl{width:100%;border-collapse:collapse;margin-bottom:16px;border:none!important;outline:none!important}.header-tbl tr, .header-tbl td{border:none!important;outline:none!important;vertical-align:top;padding:2px}.unit{font-size:11pt;text-align:center}.dept{font-size:11pt;font-weight:700;text-align:center}.country{font-size:11.5pt;font-weight:700;text-align:center}.motto{font-size:12pt;font-weight:700;text-align:center}.line{width:110px;height:1px;background:#000;margin:2px auto 4px auto}.so{font-size:11pt;font-style:italic;text-align:center}.date{font-size:11.5pt;font-style:italic;text-align:center}.title-wrap{text-align:center;margin:16px 0 10px}.title{font-size:14pt;font-weight:700}.subtitle{font-size:13pt;font-weight:700}.sec-title{font-weight:700;font-size:13pt;margin:12px 0 4px}.group-title{font-weight:700;font-size:13pt;margin:8px 0 2px}.item-line{margin:3px 0 3px 20px;text-align:justify;font-size:13pt;font-weight:normal}.data-tbl{width:100%;border-collapse:collapse;border:1px solid #000;margin:10px 0;font-size:11pt}.data-tbl th{border:1px solid #000;padding:6px;background:#f3f4f6;font-weight:700}.data-tbl td{border:1px solid #000;padding:6px;vertical-align:top}.col-stt{width:40px;text-align:center}.col-desc{text-align:justify}.col-date{width:96px;text-align:center}.col-note{width:112px;text-align:center}.group-cell{font-weight:700;background:#f8fafc;text-align:left}.sig-tbl{width:100%;border-collapse:collapse;margin-top:32px;page-break-inside:avoid;border:none!important;outline:none!important}.sig-tbl tr, .sig-tbl td{border:none!important;outline:none!important;vertical-align:top}</style></head><body><table class="header-tbl" style="border:none!important;outline:none!important;"><tr><td style="width:48%;border:none!important;"><div class="unit">${sanitizeHtml(config.unit || "")}</div><div class="dept">${sanitizeHtml(config.dept || "")}</div><div class="line"></div><div class="so">${sanitizeHtml(reportDocNo)}</div></td><td style="width:52%;border:none!important;"><div class="country">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div><div class="motto">Độc lập - Tự do - Hạnh phúc</div><div class="line"></div><div class="date">${sanitizeHtml(reportDateStr)}</div></td></tr></table><div class="title-wrap"><div class="title">${sanitizeHtml(config.customTitle || `BÁO CÁO HOẠT ĐỘNG THÁNG ${monthLabel}/${selYear}`)}</div><div class="subtitle">VÀ KẾ HOẠCH THÁNG ${nextMonthLabel}/${nextYear}</div></div><div class="body-content">${bodyHtml}</div>${sigHtml}</body></html>`;
+    const printHtml = `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>${isFullYear ? `Báo cáo năm ${selYear}` : `Báo cáo tháng ${monthLabel}/${selYear}`}</title><style>@page{size:A4;margin:20mm 18mm 20mm 20mm}*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Times New Roman',serif;font-size:13pt;line-height:1.35;color:#000;padding:0}.header-tbl{width:100%;border-collapse:collapse;margin-bottom:16px;border:none!important;outline:none!important}.header-tbl tr, .header-tbl td{border:none!important;outline:none!important;vertical-align:top;padding:2px}.unit{font-size:11pt;text-align:center}.dept{font-size:11pt;font-weight:700;text-align:center}.country{font-size:11.5pt;font-weight:700;text-align:center}.motto{font-size:12pt;font-weight:700;text-align:center}.line{width:110px;height:1px;background:#000;margin:2px auto 4px auto}.so{font-size:11pt;font-style:italic;text-align:center}.date{font-size:11.5pt;font-style:italic;text-align:center}.title-wrap{text-align:center;margin:16px 0 10px}.title{font-size:14pt;font-weight:700}.subtitle{font-size:13pt;font-weight:700}.sec-title{font-weight:700;font-size:13pt;margin:12px 0 4px}.group-title{font-weight:700;font-size:13pt;margin:8px 0 2px}.item-line{margin:3px 0 3px 20px;text-align:justify;font-size:13pt;font-weight:normal}.data-tbl{width:100%;border-collapse:collapse;border:1px solid #000;margin:10px 0;font-size:11pt}.data-tbl th{border:1px solid #000;padding:6px;background:#f3f4f6;font-weight:700}.data-tbl td{border:1px solid #000;padding:6px;vertical-align:top}.col-stt{width:40px;text-align:center}.col-desc{text-align:justify}.col-date{width:96px;text-align:center}.col-note{width:112px;text-align:center}.group-cell{font-weight:700;background:#f8fafc;text-align:left}.sig-tbl{width:100%;border-collapse:collapse;margin-top:32px;page-break-inside:avoid;border:none!important;outline:none!important}.sig-tbl tr, .sig-tbl td{border:none!important;outline:none!important;vertical-align:top}</style></head><body><table class="header-tbl" style="border:none!important;outline:none!important;"><tr><td style="width:48%;border:none!important;"><div class="unit">${sanitizeHtml(config.unit || "")}</div><div class="dept">${sanitizeHtml(config.dept || "")}</div><div class="line"></div><div class="so">${sanitizeHtml(reportDocNo)}</div></td><td style="width:52%;border:none!important;"><div class="country">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div><div class="motto">Độc lập - Tự do - Hạnh phúc</div><div class="line"></div><div class="date">${sanitizeHtml(reportDateStr)}</div></td></tr></table><div class="title-wrap"><div class="title">${sanitizeHtml(printMainTitle)}</div><div class="subtitle">${sanitizeHtml(printNextTitle)}</div></div><div class="body-content">${bodyHtml}</div>${sigHtml}</body></html>`;
 
     const printWindow = window.open("", "_blank");
     if (printWindow) {
@@ -1624,7 +1680,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
     } else {
       showToast("Trình duyệt đang chặn Pop-up. Vui lòng cho phép Pop-up trên thanh địa chỉ URL để In!", "warning");
     }
-  }, [reportItems, selMonth, selYear, config, accountDisplayName, suggestions, layoutMode, planNotes, showToast]);
+  }, [reportItems, selMonth, selYear, isFullYear, config, accountDisplayName, suggestions, layoutMode, planNotes, showToast]);
 
   /* ── Computed values for preview ── */
   const now = new Date();
@@ -1763,10 +1819,19 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
             </svg>
             <select
               className="rp-toolbar-select"
-              value={selMonth}
-              onChange={(e) => setSelMonth(Number(e.target.value))}
-              aria-label="Chọn tháng báo cáo"
+              value={isFullYear ? -1 : selMonth}
+              onChange={(e) => {
+                const val = Number(e.target.value);
+                if (val === -1) {
+                  setPeriodScope("year");
+                } else {
+                  setPeriodScope("month");
+                  setSelMonth(val);
+                }
+              }}
+              aria-label="Chọn tháng hoặc cả năm báo cáo"
             >
+              <option value={-1}>Cả năm (12 tháng)</option>
               {MONTHS.map((m, i) => (
                 <option key={i} value={i}>
                   {m}
@@ -1864,6 +1929,24 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
             <span>{isExportingWord ? "Đang xuất..." : "Xuất Word (.docx)"}</span>
           </button>
 
+          {/* Nút Xuất Excel (.xlsx) */}
+          <button
+            className="rp-btn-action rp-btn-download"
+            onClick={handleExportExcel}
+            disabled={isExportingExcel}
+            type="button"
+            title="Xuất thống kê công việc cá nhân (.xlsx)"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="8" y1="13" x2="16" y2="13" />
+              <line x1="8" y1="17" x2="16" y2="17" />
+              <line x1="10" y1="9" x2="8" y2="9" />
+            </svg>
+            <span>{isExportingExcel ? "Đang xuất..." : "Xuất Excel (.xlsx)"}</span>
+          </button>
+
           {/* Nút In báo cáo / PDF */}
           <button
             className="rp-btn-print-toolbar"
@@ -1890,7 +1973,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
           <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
             <h2 className="rp-panel-header-title">Tùy chỉnh báo cáo</h2>
             <span style={{ fontSize: "12px", background: "#e0e7ff", color: "#3730a3", padding: "3px 8px", borderRadius: "4px", fontWeight: "700" }}>
-              Tháng {monthLabel}/{selYear}
+              {isFullYear ? `Cả năm ${selYear}` : `Tháng ${monthLabel}/${selYear}`}
             </span>
           </div>
 
@@ -2541,7 +2624,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
                         <div style={{ fontSize: "11pt", fontWeight: "bold" }}>{config.dept}</div>
                         <div className="rp-icc-line" />
                         <div style={{ fontSize: "11pt", fontStyle: "italic" }}>
-                          {config.customDocNumber || `Số:       /BC-  ${monthLabel} /${selYear}`}
+                          {config.customDocNumber || `Số:       /BC-  ${isFullYear ? "TỔNG KẾT" : monthLabel} /${selYear}`}
                         </div>
                       </td>
                       <td style={{ width: "52%", textAlign: "center" }}>
@@ -2558,12 +2641,16 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
 
                 <div style={{ textAlign: "center", margin: "16px 0 12px" }}>
                   <div style={{ fontSize: "14.5pt", fontWeight: "bold" }}>
-                    {config.customTitle || `BÁO CÁO HOẠT ĐỘNG THÁNG ${monthLabel}/${selYear}`}
+                    {config.customTitle || (isFullYear ? `BÁO CÁO HOẠT ĐỘNG NĂM ${selYear}` : `BÁO CÁO HOẠT ĐỘNG THÁNG ${monthLabel}/${selYear}`)}
                   </div>
-                  <div style={{ fontSize: "14pt", fontWeight: "bold" }}>VÀ KẾ HOẠCH THÁNG {nextMonthLabel}/{nextYear}</div>
+                  <div style={{ fontSize: "14pt", fontWeight: "bold" }}>
+                    {isFullYear ? `VÀ KẾ HOẠCH NĂM ${selYear + 1}` : `VÀ KẾ HOẠCH THÁNG ${nextMonthLabel}/${nextYear}`}
+                  </div>
                 </div>
 
-                <div className="rp-icc-sec-title">I. BÁO CÁO KẾT QUẢ HOẠT ĐỘNG THÁNG {monthLabel}/{selYear}</div>
+                <div className="rp-icc-sec-title">
+                  {isFullYear ? `I. BÁO CÁO KẾT QUẢ HOẠT ĐỘNG NĂM ${selYear}` : `I. BÁO CÁO KẾT QUẢ HOẠT ĐỘNG THÁNG ${monthLabel}/${selYear}`}
+                </div>
 
                 {reportItems.map((item, idx) => {
                   if (!item.reportInclude) return null;
@@ -2599,7 +2686,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
                 })}
 
                 <div className="rp-icc-sec-title" style={{ marginTop: "16px" }}>
-                  II. KẾ HOẠCH CÔNG TÁC THÁNG {nextMonthLabel} NĂM {nextYear}
+                  {isFullYear ? `II. KẾ HOẠCH CÔNG TÁC NĂM ${selYear + 1}` : `II. KẾ HOẠCH CÔNG TÁC THÁNG ${nextMonthLabel} NĂM ${nextYear}`}
                 </div>
 
                 {planNotes && planNotes.trim() ? (
@@ -2705,12 +2792,12 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
                 </div>
 
                 <div className="rp-paper-meta">
-                  <p>Số: {monthLabel}/{config.suffix}</p>
+                  <p>Số: {isFullYear ? `NAM-${selYear}` : monthLabel}/{config.suffix}</p>
                   <p>TP. Hồ Chí Minh, ngày {now.getDate()} tháng {now.getMonth() + 1} năm {now.getFullYear()}</p>
                 </div>
 
                 <h1 className="rp-paper-title">
-                  BÁO CÁO CÔNG VIỆC THÁNG {monthLabel}/{selYear}
+                  {isFullYear ? `BÁO CÁO CÔNG VIỆC NĂM ${selYear}` : `BÁO CÁO CÔNG VIỆC THÁNG ${monthLabel}/${selYear}`}
                 </h1>
 
                 <p className="rp-paper-recipient">Kính gửi: {config.recipient}</p>

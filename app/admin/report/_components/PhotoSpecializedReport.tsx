@@ -7,9 +7,11 @@ import { collection, doc, getDocs, query, where, writeBatch } from "firebase/fir
 import { getFirebaseDb } from "@/lib/firebase";
 import {
   fetchMonthEventsFromGoogleSheet,
+  fetchYearEventsFromGoogleSheet,
   processPhotoEvents,
   buildPhotoReportParagraph,
   exportPhotoReportDocx,
+  exportPhotoReportExcel,
   type PhotoGroupedItem,
   type PhotoReportConfig,
 } from "@/lib/photo-report-exporter";
@@ -50,7 +52,12 @@ export default function PhotoSpecializedReport({
 
   const [loading, setLoading] = useState(false);
   const [isExportingWord, setIsExportingWord] = useState(false);
+  const [isExportingExcel, setIsExportingExcel] = useState(false);
   const [isPushingToTasks, setIsPushingToTasks] = useState(false);
+  const [periodScope, setPeriodScope] = useState<"month" | "year">("month");
+  const isFullYear = periodScope === "year";
+  const periodLabel = isFullYear ? `Năm ${photoYear}` : `Tháng ${photoMonth}/${photoYear}`;
+  const reportMonthArg = isFullYear ? 0 : photoMonth;
 
   // Data states
   const photoAlbumsRef = useRef<ICCPhotoAlbum[]>([]);
@@ -61,15 +68,23 @@ export default function PhotoSpecializedReport({
     return () => unsub();
   }, []);
 
+  const webBookingPeriodItems = useMemo(() => {
+    const prefix = isFullYear
+      ? `${photoYear}-`
+      : `${photoYear}-${String(photoMonth).padStart(2, "0")}`;
+    return webPhotoBookings
+      .filter((b) => b.date?.startsWith(prefix))
+      .sort((a, b) => a.date.localeCompare(b.date));
+  }, [webPhotoBookings, photoMonth, photoYear, isFullYear]);
+
   const webBookingMonthStats = useMemo(() => {
-    const prefix = `${photoYear}-${String(photoMonth).padStart(2, "0")}`;
-    const inMonth = webPhotoBookings.filter((b) => b.date?.startsWith(prefix));
+    const inPeriod = webBookingPeriodItems;
     return {
-      total: inMonth.length,
-      approvedOrCompleted: inMonth.filter((b) => b.status === "approved" || b.status === "completed").length,
-      completedWithAlbum: inMonth.filter((b) => b.status === "completed" || Boolean(b.albumUrl)).length,
+      total: inPeriod.length,
+      approvedOrCompleted: inPeriod.filter((b) => b.status === "approved" || b.status === "completed").length,
+      completedWithAlbum: inPeriod.filter((b) => b.status === "completed" || Boolean(b.albumUrl)).length,
     };
-  }, [webPhotoBookings, photoMonth, photoYear]);
+  }, [webBookingPeriodItems]);
   const [groupedItems, setGroupedItems] = useState<PhotoGroupedItem[]>([]);
   const [photoParagraph, setPhotoParagraph] = useState("");
   const [includeLinks, setIncludeLinks] = useState(false);
@@ -123,7 +138,7 @@ export default function PhotoSpecializedReport({
         setGroupedItems((prev) => {
           if (prev.length === 0) return prev;
           const matched = attachAlbumMatches(prev, data);
-          setPhotoParagraph(buildPhotoReportParagraph(matched, photoMonth, photoYear, includeLinks));
+          setPhotoParagraph(buildPhotoReportParagraph(matched, reportMonthArg, photoYear, includeLinks));
           return matched;
         });
       } catch (err) {
@@ -134,26 +149,32 @@ export default function PhotoSpecializedReport({
     return () => {
       isMounted = false;
     };
-  }, [attachAlbumMatches, photoMonth, photoYear, includeLinks]);
+  }, [attachAlbumMatches, reportMonthArg, photoYear, includeLinks]);
 
-  // Scan all month events from Google Sheet (all staff)
+  // Scan month or full-year events from Google Sheet (all staff)
   const handleScanEvents = useCallback(
     async (notify = true) => {
       setLoading(true);
       try {
-        const rawEvents = await fetchMonthEventsFromGoogleSheet(photoYear, photoMonth);
-        const rawItems = processPhotoEvents(rawEvents, photoYear, photoMonth, "all");
+        const rawEvents = isFullYear
+          ? await fetchYearEventsFromGoogleSheet(photoYear)
+          : await fetchMonthEventsFromGoogleSheet(photoYear, photoMonth);
+        const rawItems = processPhotoEvents(rawEvents, photoYear, reportMonthArg, "all");
         const items = attachAlbumMatches(rawItems, photoAlbumsRef.current);
 
         setGroupedItems(items);
-        setPhotoParagraph(buildPhotoReportParagraph(items, photoMonth, photoYear, includeLinks));
+        setPhotoParagraph(buildPhotoReportParagraph(items, reportMonthArg, photoYear, includeLinks));
 
-        const nextM = photoMonth === 12 ? 1 : photoMonth + 1;
-        const nextY = photoMonth === 12 ? photoYear + 1 : photoYear;
-        setDocDate(`TP. Hồ Chí Minh, ngày 02 tháng ${String(nextM).padStart(2, "0")} năm ${nextY}`);
+        if (isFullYear) {
+          setDocDate(`TP. Hồ Chí Minh, ngày 31 tháng 12 năm ${photoYear}`);
+        } else {
+          const nextM = photoMonth === 12 ? 1 : photoMonth + 1;
+          const nextY = photoMonth === 12 ? photoYear + 1 : photoYear;
+          setDocDate(`TP. Hồ Chí Minh, ngày 02 tháng ${String(nextM).padStart(2, "0")} năm ${nextY}`);
+        }
 
         if (notify) {
-          showToast(`Đã nhận diện ${items.length} sự kiện trong Tháng ${photoMonth}/${photoYear}.`, "success");
+          showToast(`Đã nhận diện ${items.length} sự kiện trong ${periodLabel}.`, "success");
         }
       } catch (err) {
         console.error("Lỗi quét lịch chụp ảnh Google Sheet:", err);
@@ -162,13 +183,16 @@ export default function PhotoSpecializedReport({
         setLoading(false);
       }
     },
-    [photoMonth, photoYear, attachAlbumMatches, includeLinks, showToast]
+    [photoMonth, photoYear, isFullYear, reportMonthArg, periodLabel, attachAlbumMatches, includeLinks, showToast]
   );
 
-  // Auto scan on month/year change
+  // Auto scan on period change
   useEffect(() => {
-    handleScanEvents(false);
-  }, [photoMonth, photoYear]); // eslint-disable-line react-hooks/exhaustive-deps
+    const rafId = requestAnimationFrame(() => {
+      void handleScanEvents(false);
+    });
+    return () => cancelAnimationFrame(rafId);
+  }, [photoMonth, photoYear, periodScope]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Derived filtered list
   const filteredItems = useMemo(() => {
@@ -190,7 +214,7 @@ export default function PhotoSpecializedReport({
   const handleToggleItem = (id: string) => {
     setGroupedItems((prev) => {
       const updated = prev.map((it) => (it.id === id ? { ...it, selected: !it.selected } : it));
-      setPhotoParagraph(buildPhotoReportParagraph(updated, photoMonth, photoYear, includeLinks));
+      setPhotoParagraph(buildPhotoReportParagraph(updated, reportMonthArg, photoYear, includeLinks));
       return updated;
     });
   };
@@ -199,7 +223,7 @@ export default function PhotoSpecializedReport({
     const visibleIds = new Set(filteredItems.map((it) => it.id));
     setGroupedItems((prev) => {
       const updated = prev.map((it) => (visibleIds.has(it.id) ? { ...it, selected: selectAll } : it));
-      setPhotoParagraph(buildPhotoReportParagraph(updated, photoMonth, photoYear, includeLinks));
+      setPhotoParagraph(buildPhotoReportParagraph(updated, reportMonthArg, photoYear, includeLinks));
       return updated;
     });
   };
@@ -283,7 +307,7 @@ export default function PhotoSpecializedReport({
     try {
       const config: PhotoReportConfig = {
         year: photoYear,
-        month: photoMonth,
+        month: reportMonthArg,
         staffKeyword: "all",
         authorName,
         authorTitle,
@@ -300,7 +324,7 @@ export default function PhotoSpecializedReport({
       };
 
       const blob = await exportPhotoReportDocx({
-        month: photoMonth,
+        month: reportMonthArg,
         year: photoYear,
         photoParagraph,
         config,
@@ -311,15 +335,46 @@ export default function PhotoSpecializedReport({
       a.href = url;
       const mStr = String(photoMonth).padStart(2, "0");
       const authorSlug = (authorName || "Chuyen_Vien_Nhiep_Anh").replace(/\s+/g, "_");
-      a.download = `Bao_Cao_Nhiep_Anh_Thang_${mStr}_${photoYear}_${authorSlug}.docx`;
+      a.download = isFullYear
+        ? `Bao_Cao_Nhiep_Anh_Nam_${photoYear}_${authorSlug}.docx`
+        : `Bao_Cao_Nhiep_Anh_Thang_${mStr}_${photoYear}_${authorSlug}.docx`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast("Đã xuất file Word Báo cáo Nhiếp ảnh đặc thù thành công!", "success");
+      showToast(`Đã xuất file Word Báo cáo Nhiếp ảnh (${periodLabel}) thành công!`, "success");
     } catch (err) {
       console.error("Lỗi xuất file Word:", err);
       showToast("Đã xảy ra lỗi khi tạo file Word. Vui lòng thử lại!", "error");
     } finally {
       setIsExportingWord(false);
+    }
+  };
+
+  // Export Excel (.xlsx)
+  const handleExportExcel = async () => {
+    setIsExportingExcel(true);
+    try {
+      const selectedItems = groupedItems.filter((it) => it.selected);
+      const blob = await exportPhotoReportExcel({
+        month: reportMonthArg,
+        year: photoYear,
+        items: selectedItems,
+        webBookings: webBookingPeriodItems,
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      const mStr = String(photoMonth).padStart(2, "0");
+      a.download = isFullYear
+        ? `Thong_Ke_Nhiep_Anh_Nam_${photoYear}.xlsx`
+        : `Thong_Ke_Nhiep_Anh_Thang_${mStr}_${photoYear}.xlsx`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Đã xuất file Excel Nhiếp ảnh (${periodLabel}) thành công!`, "success");
+    } catch (err) {
+      console.error("Lỗi xuất file Excel Nhiếp ảnh:", err);
+      showToast("Không thể tạo file Excel Nhiếp ảnh!", "error");
+    } finally {
+      setIsExportingExcel(false);
     }
   };
 
@@ -408,6 +463,23 @@ export default function PhotoSpecializedReport({
 
           <button
             type="button"
+            className="rp-btn-action rp-btn-download"
+            onClick={handleExportExcel}
+            disabled={isExportingExcel || (groupedItems.length === 0 && webBookingPeriodItems.length === 0)}
+            title="Xuất bảng tính Excel (.xlsx) thống kê Nhiếp ảnh & Đặt lịch Web"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="8" y1="13" x2="16" y2="13" />
+              <line x1="8" y1="17" x2="16" y2="17" />
+              <line x1="10" y1="9" x2="8" y2="9" />
+            </svg>
+            <span>{isExportingExcel ? "Đang xuất..." : "Xuất Excel (.xlsx)"}</span>
+          </button>
+
+          <button
+            type="button"
             className="rp-btn-action rp-btn-push"
             onClick={handlePushToTasks}
             disabled={isPushingToTasks || selectedCount === 0}
@@ -430,9 +502,19 @@ export default function PhotoSpecializedReport({
           <div className="rp-select-group">
             <select
               className="rp-select"
-              value={selMonth}
-              onChange={(e) => setSelMonth(Number(e.target.value))}
+              value={isFullYear ? -1 : selMonth}
+              onChange={(e) => {
+                const val = Number(e.target.value);
+                if (val === -1) {
+                  setPeriodScope("year");
+                } else {
+                  setPeriodScope("month");
+                  setSelMonth(val);
+                }
+              }}
+              aria-label="Chọn tháng hoặc cả năm"
             >
+              <option value={-1}>Cả năm (12 tháng)</option>
               {MONTH_LABELS.map((m, idx) => (
                 <option key={idx} value={idx}>{m}</option>
               ))}
@@ -441,8 +523,9 @@ export default function PhotoSpecializedReport({
               className="rp-select"
               value={selYear}
               onChange={(e) => setSelYear(Number(e.target.value))}
+              aria-label="Chọn năm"
             >
-              {[2025, 2026, 2027].map((y) => (
+              {Array.from(new Set([2024, 2025, 2026, 2027, photoYear])).sort().map((y) => (
                 <option key={y} value={y}>{y}</option>
               ))}
             </select>
@@ -516,7 +599,7 @@ export default function PhotoSpecializedReport({
           }}
         >
           <span>
-            <strong>Đặt lịch chụp hình qua Web (Tháng {photoMonth}/{photoYear}):</strong>{" "}
+            <strong>Đặt lịch chụp hình qua Web ({periodLabel}):</strong>{" "}
             {webBookingMonthStats.total} phiếu đăng ký ·{" "}
             <strong style={{ color: "#1d4ed8" }}>{webBookingMonthStats.approvedOrCompleted}</strong> đã xếp lịch / hoàn tất ·{" "}
             <strong style={{ color: "#15803d" }}>{webBookingMonthStats.completedWithAlbum}</strong> đã gắn Album ảnh
@@ -529,7 +612,7 @@ export default function PhotoSpecializedReport({
         {activeTab === "events" && (
           <div className="rp-card">
             <div className="rp-card-header">
-              <h3 className="rp-card-title">Sự kiện Nhiếp ảnh Tháng {photoMonth}/{photoYear}</h3>
+              <h3 className="rp-card-title">Sự kiện Nhiếp ảnh {periodLabel}</h3>
               <div className="rp-card-actions">
                 <button
                   type="button"
@@ -557,7 +640,7 @@ export default function PhotoSpecializedReport({
               </div>
             ) : filteredItems.length === 0 ? (
               <div className="rp-empty-state">
-                <span>Không có sự kiện nào phù hợp trong Tháng {photoMonth}/{photoYear}.</span>
+                <span>Không có sự kiện nào phù hợp trong {periodLabel}.</span>
               </div>
             ) : (
               <div className="rp-table-wrapper">
@@ -644,10 +727,10 @@ export default function PhotoSpecializedReport({
                 <input
                   type="checkbox"
                   checked={includeLinks}
-                  onChange={(e) => {
+                    onChange={(e) => {
                     const next = e.target.checked;
                     setIncludeLinks(next);
-                    setPhotoParagraph(buildPhotoReportParagraph(groupedItems, photoMonth, photoYear, next));
+                    setPhotoParagraph(buildPhotoReportParagraph(groupedItems, reportMonthArg, photoYear, next));
                   }}
                 />
                 <span>Đính kèm liên kết Google Photos</span>

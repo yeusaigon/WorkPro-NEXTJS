@@ -91,6 +91,26 @@ export function cleanEventTitle(rawTitle: string): string {
 }
 
 /**
+ * Tìm tất cả các tuần trong danh mục Google Sheet thuộc năm chỉ định.
+ */
+export function getWeeksForYear(
+  year: number,
+  catalog: SheetWeekInfo[] = ICC_WEEKS_CATALOG
+): SheetWeekInfo[] {
+  const yStr = String(year);
+  return catalog.filter((w) => {
+    const startParts = w.startDate?.split('/') || [];
+    const endParts = w.endDate?.split('/') || [];
+    const sYear = startParts[2];
+    const eYear = endParts[2];
+    if (sYear || eYear) {
+      return sYear === yStr || eYear === yStr;
+    }
+    return true;
+  });
+}
+
+/**
  * Tải toàn bộ dữ liệu từ Google Sheet của các tuần trong tháng/năm
  */
 export async function fetchMonthEventsFromGoogleSheet(
@@ -134,6 +154,50 @@ export async function fetchMonthEventsFromGoogleSheet(
 }
 
 /**
+ * Tải dữ liệu cả năm từ Google Sheet theo batch nhỏ (tránh quá tải request)
+ */
+export async function fetchYearEventsFromGoogleSheet(
+  year: number
+): Promise<ScheduleEvent[]> {
+  const [catalog, portalCfg] = await Promise.all([
+    fetchLiveSheetWeeks(),
+    getSitePortalConfig().catch(() => null),
+  ]);
+  const activeSheetId = portalCfg?.dataSources?.scheduleSheetId || SHEET_ID;
+  const weeks = getWeeksForYear(year, catalog);
+  if (weeks.length === 0) return [];
+
+  const allEvents: ScheduleEvent[] = [];
+  const seenIds = new Set<string>();
+  const BATCH_SIZE = 6;
+
+  for (let i = 0; i < weeks.length; i += BATCH_SIZE) {
+    const batch = weeks.slice(i, i + BATCH_SIZE);
+    const results = await Promise.all(
+      batch.map(async (w) => {
+        try {
+          const url = `https://docs.google.com/spreadsheets/d/${activeSheetId}/gviz/tq?tqx=out:csv&gid=${w.gid}&_t=${Date.now()}`;
+          const res = await fetch(url);
+          if (!res.ok) return [];
+          const text = await res.text();
+          return parseScheduleCSV(text, w.gid).events;
+        } catch {
+          return [];
+        }
+      })
+    );
+    results.flat().forEach((ev) => {
+      if (ev.date && !seenIds.has(ev.id)) {
+        seenIds.add(ev.id);
+        allEvents.push(ev);
+      }
+    });
+  }
+
+  return allEvents.sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/**
  * Lọc sự kiện theo nhân sự & tháng/năm, sau đó gom nhóm sự kiện trùng tên
  */
 export function processPhotoEvents(
@@ -142,6 +206,7 @@ export function processPhotoEvents(
   month: number,
   staffKeyword: string = 'all'
 ): PhotoGroupedItem[] {
+  const isFullYear = month === 0;
   const mStr = String(month).padStart(2, '0');
   const yStr = String(year);
   const normKeyword = normalizeNoAccent(staffKeyword).trim();
@@ -151,7 +216,9 @@ export function processPhotoEvents(
 
   events.forEach((ev) => {
     const [evYear, evMonth] = ev.date.split('-');
-    if (evMonth === mStr && (!evYear || evYear === yStr)) {
+    const yearMatches = !evYear || evYear === yStr;
+    const monthMatches = isFullYear || evMonth === mStr;
+    if (yearMatches && monthMatches) {
       const normTitle = normalizeNoAccent(ev.title);
       if (!normTitle.includes('DON DEP 5S') && !normTitle.includes('5S VAN PHONG')) {
         const cleaned = cleanEventTitle(ev.title);

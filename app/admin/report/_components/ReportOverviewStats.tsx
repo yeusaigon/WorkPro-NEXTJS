@@ -3,13 +3,18 @@
 import "../report.css";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { collection, getDocs, query, where } from "firebase/firestore";
+import ExcelJS from "exceljs";
 import { getFirebaseDb } from "@/lib/firebase";
 import { EVENT_REGISTRATIONS_COLLECTION } from "@/lib/event-booking-constants";
 import { LED_BOOKINGS_COLLECTION } from "@/lib/led-booking-constants";
-import { fetchMonthEventsFromGoogleSheet, processPhotoEvents } from "@/lib/photo-report-exporter";
+import { PHOTO_BOOKINGS_COLLECTION } from "@/lib/photo-booking-constants";
+import {
+  fetchMonthEventsFromGoogleSheet,
+  fetchYearEventsFromGoogleSheet,
+  processPhotoEvents,
+} from "@/lib/photo-report-exporter";
 import { fetchLiveJsonData } from "@/lib/live-data-fetcher";
 import type { IUHNewsItem } from "./NewsWebsiteReport";
-import type { UnionActivityItem, UnionMember } from "@/lib/union-report-exporter";
 
 type OverviewTargetTab = "personal" | "business" | "led" | "photo" | "news" | "union";
 
@@ -42,10 +47,14 @@ export default function ReportOverviewStats({
   const yNum = selYear;
 
   const [loading, setLoading] = useState(false);
+  const [periodScope, setPeriodScope] = useState<"month" | "year">("month");
+  const [isExportingExcel, setIsExportingExcel] = useState(false);
+  const isFullYear = periodScope === "year";
+  const periodLabel = isFullYear ? `Năm ${yNum}` : `Tháng ${String(mNum).padStart(2, "0")}/${yNum}`;
 
   // Stats states
   const [personalTasksCount, setPersonalTasksCount] = useState({ total: 0, completed: 0 });
-  const [photoEventsCount, setPhotoEventsCount] = useState({ total: 0, sessions: 0 });
+  const [photoEventsCount, setPhotoEventsCount] = useState({ total: 0, sessions: 0, webBookings: 0 });
   const [newsCount, setNewsCount] = useState({ total: 0, news: 0, notify: 0, research: 0, coop: 0, views: 0 });
   const [unionCount, setUnionCount] = useState({ total: 0, cost: 0, members: 0 });
   const [businessCount, setBusinessCount] = useState({ total: 0, approved: 0 });
@@ -53,6 +62,12 @@ export default function ReportOverviewStats({
 
   const loadAllStats = useCallback(async () => {
     setLoading(true);
+    const mStr = String(mNum).padStart(2, "0");
+    const yStr = String(yNum);
+    const datePrefix = isFullYear ? `${yStr}-` : `${yStr}-${mStr}`;
+    const rangeStart = isFullYear ? `${yStr}-01-01` : `${yStr}-${mStr}-01`;
+    const rangeEnd = isFullYear ? `${yStr}-12-31` : `${yStr}-${mStr}-31`;
+
     try {
       // 1. Personal Tasks Stats
       if (user) {
@@ -61,13 +76,11 @@ export default function ReportOverviewStats({
           const snap = await getDocs(tasksCol);
           let total = 0;
           let completed = 0;
-          const mStr = String(mNum).padStart(2, "0");
-          const yStr = String(yNum);
 
           snap.docs.forEach((d) => {
             const data = d.data();
             const dateStr = data.endDate || data.startDate || data.dueDate || "";
-            if (dateStr.startsWith(`${yStr}-${mStr}`)) {
+            if (dateStr.startsWith(datePrefix)) {
               total++;
               if (data.status === "done" || data.status === "completed") {
                 completed++;
@@ -80,11 +93,24 @@ export default function ReportOverviewStats({
         }
       }
 
-      // 2. Photo Events Stats from Google Sheet
+      // 2. Photo Events Stats (Google Sheet + Web photo bookings)
       try {
-        const rawEvents = await fetchMonthEventsFromGoogleSheet(yNum, mNum);
-        const processed = processPhotoEvents(rawEvents, yNum, mNum, "all");
-        setPhotoEventsCount({ total: processed.length, sessions: rawEvents.length });
+        const [rawEvents, webSnap] = await Promise.all([
+          isFullYear ? fetchYearEventsFromGoogleSheet(yNum) : fetchMonthEventsFromGoogleSheet(yNum, mNum),
+          getDocs(
+            query(
+              collection(db, PHOTO_BOOKINGS_COLLECTION),
+              where("date", ">=", rangeStart),
+              where("date", "<=", rangeEnd)
+            )
+          ).catch(() => null),
+        ]);
+        const processed = processPhotoEvents(rawEvents, yNum, isFullYear ? 0 : mNum, "all");
+        setPhotoEventsCount({
+          total: processed.length,
+          sessions: rawEvents.length,
+          webBookings: webSnap ? webSnap.size : 0,
+        });
       } catch (err) {
         console.warn("Lỗi tải photo events stats:", err);
       }
@@ -92,9 +118,7 @@ export default function ReportOverviewStats({
       // 3. News Stats from Live JSON
       try {
         const allNews = await fetchLiveJsonData<IUHNewsItem>("iuh_news.json");
-        const mStr = String(mNum).padStart(2, "0");
-        const yStr = String(yNum);
-        const filtered = allNews.filter((i) => i.date?.startsWith(`${yStr}-${mStr}`));
+        const filtered = allNews.filter((i) => i.date?.startsWith(datePrefix));
         const totalViews = filtered.reduce((acc, i) => acc + (i.views || 0), 0);
         setNewsCount({
           total: filtered.length,
@@ -117,7 +141,10 @@ export default function ReportOverviewStats({
           let uCost = 0;
           actSnap.docs.forEach((d) => {
             const data = d.data();
-            if (data.year === yNum && data.month === mNum) {
+            const matched = isFullYear
+              ? data.year === yNum
+              : data.year === yNum && data.month === mNum;
+            if (matched) {
               uTotal++;
               uCost += Number(data.cost || 0);
             }
@@ -131,15 +158,13 @@ export default function ReportOverviewStats({
         }
       }
 
-      // 5. Business Events Stats (chỉ đọc hồ sơ trong tháng đang chọn)
+      // 5. Business Events Stats
       try {
-        const mStr = String(mNum).padStart(2, "0");
-        const prefix = `${String(yNum)}-${mStr}`;
         const bizSnap = await getDocs(
           query(
             collection(db, EVENT_REGISTRATIONS_COLLECTION),
-            where("date", ">=", `${prefix}-01`),
-            where("date", "<=", `${prefix}-31`)
+            where("date", ">=", rangeStart),
+            where("date", "<=", rangeEnd)
           )
         );
         let bTotal = 0;
@@ -148,7 +173,7 @@ export default function ReportOverviewStats({
           const data = d.data();
           if (data.isHolidayBlock) return;
           const dateStr = String(data.date || "");
-          if (dateStr.startsWith(prefix)) {
+          if (dateStr.startsWith(datePrefix)) {
             bTotal++;
             if (data.status === "approved" || data.status === "completed") {
               bApproved++;
@@ -160,15 +185,13 @@ export default function ReportOverviewStats({
         console.warn("Lỗi tải business stats:", err);
       }
 
-      // 6. LED Bookings Stats (chỉ đọc lượt đăng ký trong tháng đang chọn)
+      // 6. LED Bookings Stats
       try {
-        const mStr = String(mNum).padStart(2, "0");
-        const prefix = `${String(yNum)}-${mStr}`;
         const ledSnap = await getDocs(
           query(
             collection(db, LED_BOOKINGS_COLLECTION),
-            where("date", ">=", `${prefix}-01`),
-            where("date", "<=", `${prefix}-31`)
+            where("date", ">=", rangeStart),
+            where("date", "<=", rangeEnd)
           )
         );
         let lTotal = 0;
@@ -176,7 +199,7 @@ export default function ReportOverviewStats({
         ledSnap.docs.forEach((d) => {
           const data = d.data();
           const dateStr = String(data.date || "");
-          if (dateStr.startsWith(prefix)) {
+          if (dateStr.startsWith(datePrefix)) {
             lTotal++;
             if (data.status === "approved") {
               lApproved++;
@@ -192,7 +215,93 @@ export default function ReportOverviewStats({
     } finally {
       setLoading(false);
     }
-  }, [db, user, mNum, yNum]);
+  }, [db, user, mNum, yNum, isFullYear]);
+
+  const handleExportOverviewExcel = async () => {
+    setIsExportingExcel(true);
+    try {
+      const wb = new ExcelJS.Workbook();
+      wb.creator = "Trung tâm Thông tin và Truyền thông - ICC IUH";
+      wb.created = new Date();
+      const ws = wb.addWorksheet("Tổng hợp 6 Phân hệ", { views: [{ showGridLines: true }] });
+      ws.columns = [
+        { width: 8 },
+        { width: 32 },
+        { width: 18 },
+        { width: 22 },
+        { width: 36 },
+      ];
+
+      ws.mergeCells("A1:E1");
+      ws.getCell("A1").value = "TRƯỜNG ĐẠI HỌC CÔNG NGHIỆP TP.HCM - TRUNG TÂM THÔNG TIN TRUYỀN THÔNG (ICC)";
+      ws.getCell("A1").font = { name: "Arial", size: 10, bold: true, color: { argb: "FF1E3A8A" } };
+      ws.getCell("A1").alignment = { horizontal: "center", vertical: "middle" };
+      ws.getRow(1).height = 22;
+
+      ws.mergeCells("A2:E2");
+      ws.getCell("A2").value = `BÁO CÁO TỔNG HỢP SỐ LIỆU 6 PHÂN HỆ ICC - ${periodLabel.toUpperCase()}`;
+      ws.getCell("A2").font = { name: "Arial", size: 13, bold: true, color: { argb: "FF1E3A8A" } };
+      ws.getCell("A2").alignment = { horizontal: "center", vertical: "middle" };
+      ws.getRow(2).height = 26;
+
+      const header = ws.getRow(4);
+      header.values = ["STT", "Phân hệ nghiệp vụ", "Chỉ tiêu chính", "Số lượng hoàn thành / duyệt", "Chi tiết bổ sung"];
+      header.height = 24;
+      header.eachCell((cell) => {
+        cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1E3A8A" } };
+        cell.font = { name: "Arial", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+        cell.alignment = { horizontal: "center", vertical: "middle" };
+      });
+
+      const rowsData = [
+        [1, "Công việc Cá nhân", `${personalTasksCount.total} đầu việc`, personalTasksCount.completed, "Công việc hoàn thành"],
+        [2, "Nhiếp ảnh Sự kiện", `${photoEventsCount.total} sự kiện Sheet`, photoEventsCount.webBookings, `${photoEventsCount.sessions} buổi tác nghiệp; ${photoEventsCount.webBookings} phiếu đặt web`],
+        [3, "Website & Truyền thông IUH", `${newsCount.total} bài viết`, newsCount.views, `${newsCount.news} Tin, ${newsCount.notify} TB, ${newsCount.research} NCKH, ${newsCount.coop} Hợp tác`],
+        [4, "Hoạt động Tổ Công đoàn", `${unionCount.total} hoạt động`, unionCount.members, `Kinh phí: ${unionCount.cost.toLocaleString("vi-VN")} đ`],
+        [5, "Sự kiện Doanh nghiệp (Mặt bằng)", `${businessCount.total} hồ sơ`, businessCount.approved, "Hồ sơ đã duyệt / hoàn tất"],
+        [6, "Màn hình LED Nhà H", `${ledCount.total} lượt đăng ký`, ledCount.approved, "Lượt đã duyệt phát sóng"],
+      ];
+
+      rowsData.forEach((vals, idx) => {
+        const r = ws.getRow(5 + idx);
+        r.values = vals;
+        r.height = 22;
+        r.eachCell((cell, col) => {
+          cell.font = { name: "Arial", size: 10 };
+          cell.border = {
+            top: { style: "thin", color: { argb: "FFCBD5E1" } },
+            left: { style: "thin", color: { argb: "FFCBD5E1" } },
+            bottom: { style: "thin", color: { argb: "FFCBD5E1" } },
+            right: { style: "thin", color: { argb: "FFCBD5E1" } },
+          };
+          if (col === 1) cell.alignment = { horizontal: "center", vertical: "middle" };
+          else if (col === 4) {
+            cell.alignment = { horizontal: "right", vertical: "middle" };
+            cell.numFmt = "#,##0";
+          } else cell.alignment = { horizontal: "left", vertical: "middle" };
+        });
+      });
+
+      const buffer = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buffer], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = isFullYear
+        ? `Tong_hop_6_phan_he_ICC_Nam_${yNum}.xlsx`
+        : `Tong_hop_6_phan_he_ICC_T${String(mNum).padStart(2, "0")}_${yNum}.xlsx`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Đã xuất file Excel Tổng hợp 6 phân hệ (${periodLabel})!`, "success");
+    } catch (err) {
+      console.error("Lỗi xuất Excel tổng quan:", err);
+      showToast("Không thể tạo file Excel tổng hợp!", "error");
+    } finally {
+      setIsExportingExcel(false);
+    }
+  };
 
   useEffect(() => {
     const rafId = requestAnimationFrame(() => {
@@ -216,9 +325,19 @@ export default function ReportOverviewStats({
           <div className="rp-select-group">
             <select
               className="rp-select"
-              value={selMonth}
-              onChange={(e) => setSelMonth(Number(e.target.value))}
+              value={isFullYear ? -1 : selMonth}
+              onChange={(e) => {
+                const val = Number(e.target.value);
+                if (val === -1) {
+                  setPeriodScope("year");
+                } else {
+                  setPeriodScope("month");
+                  setSelMonth(val);
+                }
+              }}
+              aria-label="Chọn tháng hoặc cả năm"
             >
+              <option value={-1}>Cả năm (12 tháng)</option>
               {MONTH_LABELS.map((m, idx) => (
                 <option key={idx} value={idx}>{m}</option>
               ))}
@@ -227,8 +346,9 @@ export default function ReportOverviewStats({
               className="rp-select"
               value={selYear}
               onChange={(e) => setSelYear(Number(e.target.value))}
+              aria-label="Chọn năm"
             >
-              {[2025, 2026, 2027].map((y) => (
+              {Array.from(new Set([2024, 2025, 2026, 2027, yNum])).sort().map((y) => (
                 <option key={y} value={y}>{y}</option>
               ))}
             </select>
@@ -251,8 +371,24 @@ export default function ReportOverviewStats({
           </button>
         </div>
 
-        <div className="rp-sub-toolbar-right">
-          <span style={{ fontSize: 12, color: '#64748b' }}>6 phân hệ đang hoạt động</span>
+        <div className="rp-sub-toolbar-right" style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <span style={{ fontSize: 12, color: '#64748b' }}>6 phân hệ ({periodLabel})</span>
+          <button
+            type="button"
+            className="rp-btn-action rp-btn-download"
+            onClick={handleExportOverviewExcel}
+            disabled={loading || isExportingExcel}
+            title="Xuất bảng tổng hợp số liệu 6 phân hệ (.xlsx)"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="8" y1="13" x2="16" y2="13" />
+              <line x1="8" y1="17" x2="16" y2="17" />
+              <line x1="10" y1="9" x2="8" y2="9" />
+            </svg>
+            <span>{isExportingExcel ? "Đang xuất..." : "Xuất Excel Tổng hợp (.xlsx)"}</span>
+          </button>
         </div>
       </div>
 
@@ -289,7 +425,7 @@ export default function ReportOverviewStats({
             <div className="rp-kpi-value">{photoEventsCount.total}</div>
             <div className="rp-kpi-label">Sự kiện chụp ảnh</div>
             <div className="rp-kpi-footer">
-              <span>Buổi tác nghiệp sheet: <strong>{photoEventsCount.sessions}</strong></span>
+              <span>Sheet: <strong>{photoEventsCount.sessions}</strong> &bull; Web: <strong>{photoEventsCount.webBookings}</strong></span>
               <span className="rp-kpi-link">Mở báo cáo &rarr;</span>
             </div>
           </div>
