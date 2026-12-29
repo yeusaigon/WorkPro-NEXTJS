@@ -1,6 +1,45 @@
 {
-  "totalCount": 921,
+  "totalCount": 935,
   "items": [
+    {
+      "id": 6136,
+      "title": "Huấn luyện, bồi dưỡng nghiệp vụ phòng cháy, chữa cháy và cứu nạn, cứu hộ năm 2026",
+      "raw_title": "[26-12-2026] Huấn luyện, bồi dưỡng nghiệp vụ phòng cháy, chữa cháy và cứu nạn, cứu hộ năm 2026",
+      "date": "2026-12-26",
+      "display_date": "26/12/2026",
+      "category": "Sự kiện & Hoạt động chung",
+      "photo_link": "https://photos.app.goo.gl/p6wb56Qk3BDQ87x9A",
+      "web_link": "https://icc.iuh.edu.vn/web/26-12-2026-huan-luyen-boi-duong-nghiep-vu-phong-chay-chua-chay-va-cuu-nan-cuu-ho-nam-2026/",
+      "thumbnail": "https://icc.iuh.edu.vn/web/wp-content/uploads/2026/12/IMG_8403.jpg",
+      "photo_count": 206,
+      "cover_image": "https://lh3.googleusercontent.com/pw/AP1GczOygpT8QPihu2P1DVuGCTqaMf7sZTH3rbq8ymmU9OBiNnVvG960rSApn0LwDFD0bqnPF9aWlTPLR8soLg3jLROI5JikV-aOX07qNWdTePYOZABOXfwM"
+    },
+    {
+      "id": 6133,
+      "title": "Công ty TNHH Fluid Control (Việt Nam) tổ chức phỏng vấn trực tiếp sinh viên khóa 8 và khóa 19 của Khoa Công nghệ Điện",
+      "raw_title": "[25-12-2026] Công ty TNHH Fluid Control (Việt Nam) tổ chức phỏng vấn trực tiếp sinh viên khóa 8 và khóa 19 của Khoa Công nghệ Điện",
+      "date": "2026-12-25",
+      "display_date": "25/12/2026",
+      "category": "Hội thảo & Khoa học Công nghệ",
+      "photo_link": "https://photos.app.goo.gl/QvS9AUAk3Dv7VLjs6",
+      "web_link": "https://icc.iuh.edu.vn/web/25-12-2026-cong-ty-tnhh-fluid-control-viet-nam-to-chuc-phong-van-truc-tiep-sinh-vien-khoa-8-va-khoa-19-cua-khoa-cong-nghe-dien/",
+      "thumbnail": "https://icc.iuh.edu.vn/web/wp-content/uploads/2026/12/IMG_7015.jpg",
+      "photo_count": 57,
+      "cover_image": "https://lh3.googleusercontent.com/pw/AP1GczOeFk52plWdI00Ex49fEnNRiEYVM1F0vXlRYQoIO3vZ_YKtWvWEjiEwcGWZx1S2ByXEuRaCDFQEqhQ_CYx_rXw5Ukc5leGrEa5R5qgms8SsFC72J72a"
+    },
+    {
+      "id": 6130,
+      "title": "Lễ bảo vệ LATS cấp đơn vị chuyên môn – NCS Đoàn Thị Thùy Anh",
+      "raw_title": "[24-12-2026] Lễ bảo vệ LATS cấp đơn vị chuyên môn – NCS Đoàn Thị Thùy Anh",
+      "date": "2026-12-24",
+      "display_date": "24/12/2026",
+      "category": "Đoàn - Hội & Sinh viên",
+      "photo_link": "https://photos.app.goo.gl/2Z5JCHixbyzvtzDz9",
+      "web_link": "https://icc.iuh.edu.vn/web/24-12-2026-le-bao-ve-lats-cap-don-vi-chuyen-mon-ncs-doan-thi-thuy-anh/",
+      "thumbnail": "https://icc.iuh.edu.vn/web/wp-content/uploads/2026/12/IMG_6320-1.jpg",
+      "photo_count": 22,
+      "cover_image": "https://lh3.googleusercontent.com/pw/AP1GczMqMBGYoWwiazT70jhCwm2JJ0dMgckjnJjWizi2wB8lRl4IK3okxdibwlZsu7Ww6Xt7YOq4oMab_1vxyLrsLYdsdcfF81AFrU8NSYG3l61hE3JBbcVM"
+    },
     {
       "id": 6105,
       "title": "Ngày hội cho giảng viên, sinh viên IUH, sinh viên quốc  tế trải nghiệm các trang phục truyền thống Việt, Nhật, Hàn, Lào,",
@@ -156,45 +195,6 @@
       "thumbnail": "https://icc.iuh.edu.vn/web/wp-content/uploads/2026/12/416A5011.jpg",
       "photo_count": 272,
       "cover_image": "https://lh3.googleusercontent.com/pw/AP1GczM88IEmU-ndRUly-SmDfMNFuwTHPgl1IkDTeOdY9rKFMkNPvEtka-KyQefbqrwKmjX_dhhnYUQWm3KLqJr2reo9Dy7fzWKOqAs0R5dqcCiq3VQfZ-Sh"
-    },
-    {
-      "id": 5955,
-      "title": "Lễ tiếp nhận tài trợ thiết bị phục vụ thực hành hệ thống điện năng lượng mặt trời",
-      "raw_title": "[15-12-2026] Lễ tiếp nhận tài trợ thiết bị phục vụ thực hành hệ thống điện năng lượng mặt trời",
-      "date": "2026-12-15",
-      "display_date": "15/12/2026",
-      "category": "Sự kiện & Hoạt động chung",
-      "photo_link": "https://photos.app.goo.gl/kYQ8iBF26jRArrRn6",
-      "web_link": "https://icc.iuh.edu.vn/web/15-12-2026-le-tiep-nhan-tai-tro-thiet-bi-phuc-vu-thuc-hanh-he-thong-dien-nang-luong-mat-troi/",
-      "thumbnail": "https://icc.iuh.edu.vn/web/wp-content/uploads/2026/12/ICC_4731.jpg",
-      "photo_count": 89,
-      "cover_image": "https://lh3.googleusercontent.com/pw/AP1GczP0I_47v0Ae4e7HzHUNEvW1IiHqn38Zqt9gZa62n1JcKwXEdpQ6WXN110hO6C_nONmK0e3Eit0x_g6H0Tm8TaP0MNeWRKUspPpGpgdUD0Avi6rDTfl7"
-    },
-    {
-      "id": 5952,
-      "title": "Báo cáo tổng kết nhiệm vụ khoa học và công nghệ Cấp bộ",
-      "raw_title": "[14-12-2026] Báo cáo tổng kết nhiệm vụ khoa học và công nghệ Cấp bộ",
-      "date": "2026-12-14",
-      "display_date": "14/12/2026",
-      "category": "Hội thảo & Khoa học Công nghệ",
-      "photo_link": "https://photos.app.goo.gl/AUvv1JRGNmZFDPEH8",
-      "web_link": "https://icc.iuh.edu.vn/web/14-12-2026-bao-cao-tong-ket-nhiem-vu-khoa-hoc-va-cong-nghe-cap-bo/",
-      "thumbnail": "https://icc.iuh.edu.vn/web/wp-content/uploads/2026/12/ICC_4625.jpg",
-      "photo_count": 18,
-      "cover_image": "https://lh3.googleusercontent.com/pw/AP1GczPY6-3BOaFB51zNQM9jMp6hd8lU6NQKiOG4Ouuhw4c8utcdlbnPoEnzjPEqO7yMiIFR98JzH9NmhLS6srFkg15treZ9pTC48o5orvid6MwJQzU0fEPF"
-    },
-    {
-      "id": 5949,
-      "title": "Lễ trao tặng giấy khen Khoa Công nghệ Điện",
-      "raw_title": "[14-12-2026] Lễ trao tặng giấy khen Khoa Công nghệ Điện",
-      "date": "2026-12-14",
-      "display_date": "14/12/2026",
-      "category": "Hội thảo & Khoa học Công nghệ",
-      "photo_link": "https://photos.app.goo.gl/1nUFXxhKGWzGxag87",
-      "web_link": "https://icc.iuh.edu.vn/web/14-12-2026-le-trao-tang-giay-khen-khoa-cong-nghe-dien/",
-      "thumbnail": "https://icc.iuh.edu.vn/web/wp-content/uploads/2026/12/ICC_4667.jpg",
-      "photo_count": 20,
-      "cover_image": "https://lh3.googleusercontent.com/pw/AP1GczPzVbCAmXy2_NK95HUol8ejvQxtNHoqh-RjgbrCcO7q2wciCKljd19-cAVzA81izh1v0ju_8D0aMOPeqFeN8XbZK_T5wOM3D6EaXbPB0H7LqVdRFRUo"
     }
   ]
 }
