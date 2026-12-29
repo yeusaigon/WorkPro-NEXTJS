@@ -442,12 +442,22 @@ export async function fetchTodayPhotographyEvents(
     const todayEvents: PublicTodayPhotoEvent[] = parsed.events
       .filter((ev) => ev.date === todayIso && ev.title.trim().length > 0)
       .sort((a, b) => (a.start || "99:99").localeCompare(b.start || "99:99"))
-      .map((ev) => ({
-        id: ev.id,
-        title: ev.title.replace(/\s+/g, " ").trim(),
-        timeLabel: ev.start ? ev.start : "Trong ngày",
-        location: ev.location || "Khuôn viên IUH",
-      }));
+      .map((ev) => {
+        let timeLabel = "Trong ngày";
+        if (ev.start) {
+          timeLabel =
+            ev.hasExplicitEnd && ev.end ? `${ev.start}–${ev.end}` : ev.start;
+        } else if (ev.rawTimeText) {
+          const t = ev.rawTimeText.trim();
+          if (t && t.length <= 16) timeLabel = t;
+        }
+        return {
+          id: ev.id,
+          title: ev.title.replace(/\s+/g, " ").trim(),
+          timeLabel,
+          location: ev.location || "Khuôn viên IUH",
+        };
+      });
 
     return {
       dateIso: todayIso,

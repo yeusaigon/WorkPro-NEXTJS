@@ -4,6 +4,8 @@ export interface ScheduleEvent {
   weekday: string;
   start: string | null;
   end: string | null;
+  hasExplicitEnd?: boolean;
+  rawTimeText?: string;
   allDay: boolean;
   location: string;
   title: string;
@@ -213,24 +215,43 @@ export function checkIsMyEvent(assigned: string[], registered: string[]): boolea
   );
 }
 
+function formatHourMinute(h: number, m: number): string | null {
+  if (h < 0 || h >= 24 || m < 0 || m >= 60) return null;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+
+export function parseTimeRange(val: string): {
+  start: string | null;
+  end: string | null;
+  hasExplicitEnd: boolean;
+} {
+  const text = cleanText(val);
+  if (!text) return { start: null, end: null, hasExplicitEnd: false };
+
+  const matches: string[] = [];
+  const tokenRegex = /(?:^|[^\d])(\d{1,2})\s*(?:[:hH.]\s*(\d{2})|[hH](?!\d))/g;
+  let m: RegExpExecArray | null;
+  while ((m = tokenRegex.exec(text)) !== null) {
+    const formatted = formatHourMinute(
+      parseInt(m[1], 10),
+      m[2] !== undefined ? parseInt(m[2], 10) : 0
+    );
+    if (formatted) {
+      matches.push(formatted);
+    }
+  }
+
+  if (matches.length >= 2) {
+    return { start: matches[0], end: matches[1], hasExplicitEnd: true };
+  }
+  if (matches.length === 1) {
+    return { start: matches[0], end: null, hasExplicitEnd: false };
+  }
+  return { start: null, end: null, hasExplicitEnd: false };
+}
+
 export function parseTime(val: string): string | null {
-  const text = cleanText(val).replace('.', ':');
-  const matchColon = text.match(/^(\d{1,2})\s*[:hH]\s*(\d{2})$/);
-  if (matchColon) {
-    const h = parseInt(matchColon[1], 10);
-    const m = parseInt(matchColon[2], 10);
-    if (h >= 0 && h < 24 && m >= 0 && m < 60) {
-      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-    }
-  }
-  const matchH = text.match(/^(\d{1,2})\s*[hH]$/);
-  if (matchH) {
-    const h = parseInt(matchH[1], 10);
-    if (h >= 0 && h < 24) {
-      return `${String(h).padStart(2, '0')}:00`;
-    }
-  }
-  return null;
+  return parseTimeRange(val).start;
 }
 
 export function parseScheduleCSV(csvText: string, gid = DEFAULT_GID): {
@@ -342,9 +363,10 @@ export function parseScheduleCSV(csvText: string, gid = DEFAULT_GID): {
     const periodNorm = normalizeNoAccent(timeText);
 
     if (program) {
-      const startTime = parseTime(timeText);
-      let endTime: string | null = null;
-      if (startTime) {
+      const parsedRange = parseTimeRange(timeText);
+      const startTime = parsedRange.start;
+      let endTime = parsedRange.end;
+      if (startTime && !endTime) {
         const [h, min] = startTime.split(':').map(Number);
         const endH = (h + 2) % 24;
         endTime = `${String(endH).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
@@ -361,6 +383,8 @@ export function parseScheduleCSV(csvText: string, gid = DEFAULT_GID): {
         weekday: currentWeekday,
         start: startTime,
         end: endTime,
+        hasExplicitEnd: parsedRange.hasExplicitEnd,
+        rawTimeText: timeText || undefined,
         allDay: startTime === null,
         location,
         title: program,

@@ -8,17 +8,16 @@
   position: relative;
   z-index: 1001;
   flex-shrink: 0;
-  background: linear-gradient(90deg, #0f2156 0%, #162c6e 58%, #21409a 100%);
-  border-bottom: 1px solid rgba(253, 185, 36, 0.25);
+  background: #204195;
   color: #e2e8f0;
-  height: 30px;
+  height: 33px;
 }
 
 .iuh-topbar-inner {
-  max-width: 1180px;
+  max-width: 1140px;
   height: 100%;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 15px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -42,7 +41,7 @@
 
 .iuh-topbar-link {
   color: #e2e8f0;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
@@ -56,7 +55,7 @@
 
 .iuh-topbar-link-sep {
   color: rgba(226, 232, 240, 0.42);
-  font-size: 12px;
+  font-size: 13px;
   user-select: none;
 }
 
@@ -77,7 +76,7 @@
   background: transparent;
   color: #e2e8f0;
   font-family: var(--font-sans);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
@@ -244,12 +243,13 @@
   color: #b91c1c;
 }
 
-/* ── Main Header Bar (Sticky Liquid Glass Light + Gold Bottom Border) ── */
+/* ── Main Header Bar (Khớp chiều cao 107px vùng Logo web chính ICC + Gold Bottom Border) ── */
 .iuh-site-header {
   position: sticky;
   top: 0;
   z-index: 1000;
   flex-shrink: 0;
+  min-height: 107px;
   background: rgba(255, 255, 255, 0.98);
   backdrop-filter: var(--glass-blur-lg, blur(22px) saturate(180%));
   -webkit-backdrop-filter: var(--glass-blur-lg, blur(22px) saturate(180%));
@@ -260,9 +260,10 @@
 }
 
 .iuh-site-header-inner {
-  max-width: 1180px;
+  max-width: 1140px;
+  min-height: 104px;
   margin: 0 auto;
-  padding: 6px 20px;
+  padding: 16px 15px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -563,7 +564,7 @@ button.iuh-nav-sublink {
   background: linear-gradient(180deg, #21409a 0%, #162c6e 100%);
   color: #e2e8f0;
   border-top: 4px solid #fdb924;
-  padding: 40px 20px 20px;
+  padding: 40px 15px 20px;
 }
 
 .iuh-footer-bg {
@@ -581,7 +582,7 @@ button.iuh-nav-sublink {
 .iuh-footer-inner {
   position: relative;
   z-index: 1;
-  max-width: 1180px;
+  max-width: 1110px;
   margin: 0 auto;
 }
 
@@ -704,6 +705,15 @@ button.iuh-nav-sublink {
 
 /* ── Responsive ── */
 @media (max-width: 960px) {
+  .iuh-site-header {
+    min-height: 0;
+  }
+
+  .iuh-site-header-inner {
+    min-height: 0;
+    padding: 8px 15px;
+  }
+
   .iuh-nav {
     display: none;
   }
@@ -886,6 +896,10 @@ button.iuh-nav-sublink {
   .iuh-site-header-inner {
     padding: 8px 14px;
     gap: 10px;
+  }
+
+  .iuh-site-footer {
+    padding: 32px 14px 20px;
   }
 
   .iuh-logo-img {

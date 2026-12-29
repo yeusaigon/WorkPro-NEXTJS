@@ -16,7 +16,7 @@
 .iuh-hero {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(100deg, #0c1a46 0%, #162c6e 48%, #21409a 100%);
+  background: linear-gradient(180deg, #204195 0%, #1c3985 52%, #162c6e 100%);
   color: #ffffff;
   border-bottom: 1px solid rgba(253, 185, 36, 0.35);
 }
@@ -35,8 +35,8 @@
   inset: 0;
   background: linear-gradient(
     95deg,
-    rgba(12, 26, 70, 0.45) 0%,
-    rgba(12, 26, 70, 0.14) 42%,
+    rgba(22, 44, 110, 0.26) 0%,
+    rgba(22, 44, 110, 0.08) 42%,
     transparent 74%
   );
   pointer-events: none;
@@ -45,9 +45,9 @@
 .iuh-hero-inner {
   position: relative;
   z-index: 2;
-  max-width: 1180px;
+  max-width: 1140px;
   margin: 0 auto;
-  padding: 58px 20px 64px;
+  padding: 58px 15px 64px;
 }
 
 .iuh-hero-grid {
@@ -143,7 +143,7 @@
 
 /* ── Hero Right Column: Quick Lookup & Shortcuts Card ── */
 .iuh-hero-quickcard {
-  background: rgba(12, 26, 70, 0.72);
+  background: rgba(16, 35, 90, 0.68);
   backdrop-filter: blur(16px) saturate(165%);
   -webkit-backdrop-filter: blur(16px) saturate(165%);
   border: 1px solid rgba(255, 255, 255, 0.22);
@@ -234,9 +234,9 @@
 
 /* ── Shared Container & Section Headings ── */
 .iuh-section-container {
-  max-width: 1180px;
+  max-width: 1140px;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 15px;
 }
 
 .iuh-section-head {
@@ -585,10 +585,10 @@
 .iuh-today-row {
   position: relative;
   display: grid;
-  grid-template-columns: 54px 14px minmax(0, 1fr);
+  grid-template-columns: 86px 14px minmax(0, 1fr);
   gap: 10px;
   align-items: start;
-  padding: 15px 0;
+  padding: 11px 0;
   border-bottom: 1px solid #f1f5f9;
 }
 
@@ -646,14 +646,13 @@
   -webkit-line-clamp: 2;
   line-clamp: 2;
   overflow: hidden;
-  min-height: calc(2 * 1.45em);
 }
 
 .iuh-today-location {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  margin-top: 4px;
+  margin-top: 3px;
   font-size: 12.5px;
   font-weight: 500;
   color: #475569;
@@ -789,9 +788,9 @@
   }
 
   .iuh-today-row {
-    grid-template-columns: 48px 10px minmax(0, 1fr);
+    grid-template-columns: 78px 10px minmax(0, 1fr);
     gap: 8px;
-    padding: 13px 0;
+    padding: 10px 0;
   }
 
   .iuh-venue-row {

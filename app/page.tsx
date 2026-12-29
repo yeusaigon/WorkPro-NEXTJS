@@ -302,8 +302,8 @@ export default function HomePage() {
                 <Link href="/su-kien/" className="iuh-service-btn-primary">
                   Xem lịch 22 vị trí
                 </Link>
-                <Link href="/su-kien/?tab=map" className="iuh-service-link">
-                  <span>Sơ đồ mặt bằng</span>
+                <Link href="/su-kien/?tab=rules" className="iuh-service-link">
+                  <span>Sơ đồ &amp; Quy định</span>
                   <span aria-hidden="true">&rarr;</span>
                 </Link>
               </div>
@@ -397,8 +397,8 @@ export default function HomePage() {
                       </div>
                     ) : (
                       <div className="iuh-timeline-list">
-                        {todayPhotoEvents.map((ev) => (
-                          <div key={ev.id} className="iuh-today-row">
+                        {todayPhotoEvents.map((ev, idx) => (
+                          <div key={`${ev.id}-${idx}`} className="iuh-today-row">
                             <div className="iuh-today-time">{ev.timeLabel}</div>
                             <div className="iuh-today-marker" aria-hidden="true" />
                             <div className="iuh-today-main">

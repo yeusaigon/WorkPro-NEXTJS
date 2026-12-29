@@ -226,7 +226,7 @@ export default function PublicHeader() {
       id: 'su-kien',
       label: 'Sự kiện',
       icon: 'calendar',
-      primaryColTitle: 'Tra cứu',
+      primaryColTitle: 'Thông tin',
       primaryItems: [
         {
           label: 'Lịch mặt bằng',
@@ -235,9 +235,9 @@ export default function PublicHeader() {
           icon: 'calendar',
         },
         {
-          label: 'Sơ đồ vị trí',
-          desc: 'Bản đồ các khu vực',
-          href: '/su-kien/?tab=map',
+          label: 'Quy định & Sơ đồ 22 vị trí',
+          desc: 'Bản đồ khu vực và hồ sơ',
+          href: '/su-kien/?tab=rules',
           icon: 'map',
         },
       ],
@@ -249,12 +249,6 @@ export default function PublicHeader() {
           href: '/su-kien/dang-ky/',
           icon: 'plus',
           accent: true,
-        },
-        {
-          label: 'Quy định & Biểu mẫu',
-          desc: 'Hướng dẫn và tài liệu',
-          href: '/su-kien/?tab=rules',
-          icon: 'file',
         },
       ],
     },
