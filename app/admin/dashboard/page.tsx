@@ -259,8 +259,8 @@ export default function ExecutiveDashboardPage() {
           id: `biz_${r.id}`,
           priorityScore: r.isRushRequest ? 100 : 85,
           module: 'biz',
-          moduleLabel: 'Doanh nghiệp',
-          tagLabel: r.isRushRequest ? 'Gấp <10n · Chờ duyệt' : STATUS_LABELS.pending,
+          moduleLabel: 'Đặt bàn sự kiện',
+          tagLabel: r.isRushRequest ? 'Gấp (<10 ngày) · Chờ duyệt' : STATUS_LABELS.pending,
           tagTone: r.isRushRequest ? 'danger' : 'warn',
           title: `${r.companyName} — ${r.eventTitle}`,
           subtitle: `${r.refCode} · ${formatDisplayDate(r.date)} (${r.timeStart}–${r.timeEnd})`,
@@ -272,7 +272,7 @@ export default function ExecutiveDashboardPage() {
           id: `biz_coord_${r.id}`,
           priorityScore: 70,
           module: 'biz',
-          moduleLabel: 'Doanh nghiệp',
+          moduleLabel: 'Đặt bàn sự kiện',
           tagLabel: STATUS_LABELS[r.status],
           tagTone: 'info',
           title: `${r.companyName} — ${r.eventTitle}`,
@@ -285,7 +285,7 @@ export default function ExecutiveDashboardPage() {
           id: `biz_today_${r.id}`,
           priorityScore: 90,
           module: 'biz',
-          moduleLabel: 'Doanh nghiệp',
+          moduleLabel: 'Đặt bàn sự kiện',
           tagLabel: 'Diễn ra hôm nay',
           tagTone: 'success',
           title: `${r.companyName} — ${r.eventTitle}`,
@@ -396,11 +396,11 @@ export default function ExecutiveDashboardPage() {
         <div className="dash-toolbar">
           <div className="dash-toolbar-left">
             <div className="dash-title-wrap">
-              <h1 className="dash-title">Tổng quan Hệ thống &amp; Luồng Điều hành ICC</h1>
+              <h1 className="dash-title">Bảng điều hành công việc</h1>
               <p className="dash-subtitle">
                 <span className="dash-live-dot" aria-hidden="true" />
                 <span>
-                  Giám sát hồ sơ &amp; tác nghiệp thời gian thực · Hôm nay {formatDisplayDate(todayIso)}
+                  Cập nhật trực tiếp · Hôm nay {formatDisplayDate(todayIso)}
                 </span>
               </p>
             </div>
@@ -439,26 +439,25 @@ export default function ExecutiveDashboardPage() {
         </div>
 
         <div className="dash-body">
-          {/* BLOCK 1: Live Operational Pipelines */}
-          <section aria-label="Luồng dữ liệu thời gian thực">
+          {/* BLOCK 1: Operational Summary */}
+          <section aria-label="Tình hình xử lý theo mảng">
             <div className="dash-section-head">
-              <h2 className="dash-section-title">Luồng hồ sơ &amp; tác nghiệp đang vận hành</h2>
-              <span className="dash-section-note">Cập nhật tự động từ Firestore</span>
+              <h2 className="dash-section-title">Tình hình xử lý tháng {monthStr}/{yearStr}</h2>
+              <span className="dash-section-note">Số liệu cập nhật trực tiếp</span>
             </div>
 
             <div className="dash-pipeline-grid">
-              {/* Pipeline 1: Business Events */}
+              {/* Card 1: Đặt bàn sự kiện */}
               <div className="dash-pipe-card">
                 <div className="dash-pipe-top">
                   <div>
-                    <h3 className="dash-pipe-name">Sự kiện Doanh nghiệp</h3>
+                    <h3 className="dash-pipe-name">Đặt bàn sự kiện</h3>
                     <div className="dash-pipe-meta">
-                      Tiếp nhận &rarr; Phối hợp BGH &rarr; Phê duyệt · Xử lý T{monthStr}:{' '}
-                      <strong>{metrics.biz.monthProcessedPct}%</strong>
+                      Đã xử lý tháng {monthStr}: <strong>{metrics.biz.monthProcessedPct}%</strong>
                     </div>
                   </div>
                   <Link href="/admin/business/" className="dash-pipe-link">
-                    Điều phối &rarr;
+                    Mở trang &rarr;
                   </Link>
                 </div>
 
@@ -502,18 +501,17 @@ export default function ExecutiveDashboardPage() {
                 </div>
               </div>
 
-              {/* Pipeline 2: LED Screen */}
+              {/* Card 2: Màn hình LED Nhà H */}
               <div className="dash-pipe-card">
                 <div className="dash-pipe-top">
                   <div>
-                    <h3 className="dash-pipe-name">Màn hình LED Nhà H (3328×832)</h3>
+                    <h3 className="dash-pipe-name">Màn hình LED Nhà H</h3>
                     <div className="dash-pipe-meta">
-                      Nhận file Drive &rarr; Kiểm chuẩn &rarr; Xử lý T{monthStr}:{' '}
-                      <strong>{metrics.led.monthProcessedPct}%</strong>
+                      Đã xử lý tháng {monthStr}: <strong>{metrics.led.monthProcessedPct}%</strong>
                     </div>
                   </div>
                   <Link href="/admin/led/" className="dash-pipe-link">
-                    Kiểm duyệt &rarr;
+                    Mở trang &rarr;
                   </Link>
                 </div>
 
@@ -543,11 +541,11 @@ export default function ExecutiveDashboardPage() {
 
                 <div className="dash-pipe-stages">
                   <div className="dash-stage-pill">
-                    <span>Chờ tiếp nhận</span>
+                    <span>Chờ duyệt</span>
                     <strong style={{ color: '#b45309' }}>{metrics.led.pending}</strong>
                   </div>
                   <div className={`dash-stage-pill ${metrics.led.rejected > 0 ? 'is-alert' : ''}`}>
-                    <span>Yêu cầu chỉnh file</span>
+                    <span>Cần sửa file</span>
                     <strong style={{ color: metrics.led.rejected > 0 ? '#dc2626' : '#475569' }}>
                       {metrics.led.rejected}
                     </strong>
@@ -563,18 +561,17 @@ export default function ExecutiveDashboardPage() {
                 </div>
               </div>
 
-              {/* Pipeline 3: Photo Booking */}
+              {/* Card 3: Đặt lịch chụp hình */}
               <div className="dash-pipe-card">
                 <div className="dash-pipe-top">
                   <div>
-                    <h3 className="dash-pipe-name">Đặt lịch Chụp hình Sự kiện</h3>
+                    <h3 className="dash-pipe-name">Đặt lịch chụp hình</h3>
                     <div className="dash-pipe-meta">
-                      Khoa/Viện đặt web (tối thiểu 7 ngày) · Xử lý T{monthStr}:{' '}
-                      <strong>{metrics.photo.monthProcessedPct}%</strong>
+                      Đã xử lý tháng {monthStr}: <strong>{metrics.photo.monthProcessedPct}%</strong>
                     </div>
                   </div>
                   <Link href="/admin/photo-booking/" className="dash-pipe-link">
-                    Phân công &rarr;
+                    Mở trang &rarr;
                   </Link>
                 </div>
 
@@ -604,7 +601,7 @@ export default function ExecutiveDashboardPage() {
 
                 <div className="dash-pipe-stages">
                   <div className={`dash-stage-pill ${metrics.photo.pending > 0 ? 'is-alert' : ''}`}>
-                    <span>Chờ tiếp nhận</span>
+                    <span>Chờ duyệt</span>
                     <strong style={{ color: '#b45309' }}>{metrics.photo.pending}</strong>
                   </div>
                   <div className="dash-stage-pill">
@@ -618,20 +615,20 @@ export default function ExecutiveDashboardPage() {
                 </div>
               </div>
 
-              {/* Pipeline 4: Staff Personal Tasks */}
+              {/* Card 4: Công việc cá nhân */}
               <div className="dash-pipe-card">
                 <div className="dash-pipe-top">
                   <div>
-                    <h3 className="dash-pipe-name">Tiến độ Công việc Cá nhân</h3>
+                    <h3 className="dash-pipe-name">Công việc cá nhân</h3>
                     <div className="dash-pipe-meta">
-                      Hoàn thành T{monthStr}/{yearStr}: <strong>{taskPct}%</strong> · Đúng tiến độ:{' '}
+                      Hoàn thành T{monthStr}: <strong>{taskPct}%</strong> · Đúng hạn:{' '}
                       <strong>
                         {metrics.tasks.monthCompleted > 0 ? `${taskOnTimePct}%` : '--'}
                       </strong>
                     </div>
                   </div>
                   <Link href="/admin/" className="dash-pipe-link">
-                    Cập nhật việc &rarr;
+                    Mở trang &rarr;
                   </Link>
                 </div>
 
@@ -647,7 +644,7 @@ export default function ExecutiveDashboardPage() {
 
                 <div className="dash-pipe-stages">
                   <div className="dash-stage-pill">
-                    <span>Đúng tiến độ</span>
+                    <span>Đúng hạn</span>
                     <strong style={{ color: '#15803d' }}>{metrics.tasks.monthOnTime}</strong>
                   </div>
                   <div className={`dash-stage-pill ${metrics.tasks.monthOverdue > 0 ? 'is-alert' : ''}`}>
@@ -657,7 +654,7 @@ export default function ExecutiveDashboardPage() {
                     </strong>
                   </div>
                   <div className="dash-stage-pill">
-                    <span>Đang thực hiện</span>
+                    <span>Đang làm</span>
                     <strong style={{ color: '#1d4ed8' }}>{metrics.tasks.doing}</strong>
                   </div>
                   <div className="dash-stage-pill">
@@ -671,21 +668,21 @@ export default function ExecutiveDashboardPage() {
             </div>
           </section>
 
-          {/* BLOCK 2: Compact Attention Queue */}
-          <section aria-label="Hàng đợi ưu tiên cần xử lý">
+          {/* BLOCK 2: Attention Queue */}
+          <section aria-label="Hồ sơ chờ xử lý và lịch hôm nay">
             <div className="rp-card">
               <div className="rp-card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <h3 className="rp-card-title">
-                  Cần xử lý &amp; Hôm nay ({attentionQueue.length})
+                  Hồ sơ chờ duyệt &amp; lịch hôm nay ({attentionQueue.length})
                 </h3>
-                <Link href="/admin/business/" className="dash-pipe-link">
-                  Mở hàng đợi &rarr;
+                <Link href="/admin/dashboard/logs/" className="dash-pipe-link">
+                  Nhật ký hệ thống &rarr;
                 </Link>
               </div>
               <div className="dash-feed-list">
                 {attentionQueue.length === 0 ? (
                   <div style={{ padding: 16, fontSize: 12.5, color: '#64748b', textAlign: 'center' }}>
-                    Không có hồ sơ tồn đọng hoặc cảnh báo khẩn nào.
+                    Hiện chưa có hồ sơ chờ duyệt hay lịch hôm nay.
                   </div>
                 ) : (
                   attentionQueue.map((item) => (
