@@ -174,7 +174,7 @@ export default function SystemAdminLayout({
 
   const pageTitle = useMemo(() => {
     const activeMod = SYSTEM_MODULES.find((m) => isActive(m.href));
-    return activeMod?.label || 'Quản trị Hệ thống';
+    return activeMod?.label || 'Super Admin';
   }, [isActive]);
 
   const userLabel = useMemo(() => {
@@ -194,7 +194,7 @@ export default function SystemAdminLayout({
       <div className="fixed inset-0 flex items-center justify-center bg-slate-50 z-50">
         <div className="flex flex-col items-center gap-4">
           <div className="w-12 h-12 border-4 border-cyan-600 border-t-transparent rounded-full animate-spin" />
-          <p className="text-slate-600 font-medium">Đang xác thực quyền Quản trị Hệ thống...</p>
+          <p className="text-slate-600 font-medium">Đang kiểm tra quyền truy cập...</p>
         </div>
       </div>
     );
@@ -227,12 +227,12 @@ export default function SystemAdminLayout({
         </button>
         <div className="admin-sidebar-inner">
           <div className="admin-sidebar-header">
-            <Link href="/system-admin/" className="admin-sidebar-brand" title="Tổng quan System Admin">
+            <Link href="/system-admin/" className="admin-sidebar-brand" title="Tổng quan Super Admin">
               <span className="admin-sidebar-brand-mark">
                 <Image src="/logo.svg" alt="" width={22} height={22} priority />
               </span>
               <span className="admin-sidebar-brand-copy">
-                <span className="admin-sidebar-brand-title">System Admin</span>
+                <span className="admin-sidebar-brand-title">Super Admin</span>
               </span>
             </Link>
             <button
@@ -328,9 +328,9 @@ export default function SystemAdminLayout({
             <Link
               href="/admin/dashboard/"
               className="admin-sidebar-superadmin-link"
-              title="Chuyển sang bàn làm việc chuyên viên ICC"
+              title="Sang khu vực Admin"
             >
-              <span className="admin-sidebar-superadmin-text">Khu vực Chuyên viên</span>
+              <span className="admin-sidebar-superadmin-text">Khu vực Admin</span>
               <span aria-hidden="true">&rarr;</span>
             </Link>
             <span className="admin-sidebar-footer-copy">
@@ -344,7 +344,7 @@ export default function SystemAdminLayout({
         <div className="admin-bell-bar">
           <div className="admin-topbar-actions">
             <Link href="/admin/dashboard/" className="admin-topbar-link">
-              Khu vực Chuyên viên
+              Khu vực Admin
             </Link>
             <Link href="/" className="admin-topbar-link">
               Trang chủ
@@ -365,12 +365,12 @@ export default function SystemAdminLayout({
             <span />
           </button>
 
-          <Link href="/system-admin/" className="admin-mobile-brand" aria-label="Tổng quan System Admin">
+          <Link href="/system-admin/" className="admin-mobile-brand" aria-label="Tổng quan Super Admin">
             <span className="admin-mobile-brand-mark">
               <Image src="/logo.svg" alt="" width={20} height={20} priority />
             </span>
             <span className="admin-mobile-brand-copy">
-              <span className="admin-mobile-brand-title">System Admin</span>
+              <span className="admin-mobile-brand-title">Super Admin</span>
             </span>
           </Link>
 

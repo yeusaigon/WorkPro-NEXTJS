@@ -86,7 +86,7 @@ export default function SystemAdminUnitsPage() {
     setUnits((prev) => [...prev, nextItem]);
     setNewName('');
     setDirty(true);
-    appNotify.toast.info(`Đã thêm "${trimmed}" vào danh sách tạm. Nhớ bấm "Lưu Danh mục lên Firestore".`);
+    appNotify.toast.info(`Đã thêm "${trimmed}" vào danh sách. Bấm "Lưu danh mục" để hoàn tất.`);
   };
 
   const handleBatchAdd = () => {
@@ -137,14 +137,13 @@ export default function SystemAdminUnitsPage() {
   const handleRestoreDefaults = async () => {
     const ok = await appNotify.confirm({
       title: 'Khôi phục danh mục gốc IUH',
-      message:
-        'Khôi phục lại đủ 45 Khoa / Viện / Phòng ban / Trung tâm chuẩn đồng bộ từ lib.iuh.edu.vn/research-room/booking?',
-      confirmLabel: 'Khôi phục 45 đơn vị chuẩn',
+      message: 'Khôi phục đủ 45 Khoa / Viện / Phòng ban / Trung tâm mặc định của IUH?',
+      confirmLabel: 'Khôi phục 45 đơn vị',
     });
     if (!ok) return;
     setUnits(DEFAULT_IUH_UNITS);
     setDirty(true);
-    appNotify.toast.info('Đã nạp lại 45 đơn vị chuẩn. Bấm Lưu để ghi lên Firestore.');
+    appNotify.toast.info('Đã nạp lại 45 đơn vị chuẩn. Bấm Lưu để áp dụng.');
   };
 
   const handleSave = async () => {
@@ -155,10 +154,10 @@ export default function SystemAdminUnitsPage() {
       const saved = await saveIuhUnitsDirectory(units, actor);
       setUnits(saved);
       setDirty(false);
-      appNotify.toast.success(`Đã lưu ${saved.length} đơn vị lên Firestore. Các biểu mẫu công khai và admin sẽ tự động cập nhật.`);
+      appNotify.toast.success(`Đã lưu ${saved.length} đơn vị.`);
     } catch (err) {
       appNotify.toast.error(
-        err instanceof Error ? `Lỗi lưu Firestore (${err.message}).` : 'Không lưu được danh mục đơn vị.'
+        err instanceof Error ? `Không lưu được danh mục (${err.message}).` : 'Không lưu được danh mục đơn vị.'
       );
     } finally {
       setSaving(false);
@@ -179,10 +178,10 @@ export default function SystemAdminUnitsPage() {
             className="sa-btn"
             onClick={() => setBatchOpen((v) => !v)}
           >
-            {batchOpen ? 'Đóng nhập hàng loạt' : 'Dán danh sách hàng loạt'}
+            {batchOpen ? 'Đóng nhập nhanh' : 'Dán nhiều dòng'}
           </button>
           <button type="button" className="sa-btn" onClick={handleRestoreDefaults}>
-            Khôi phục 45 đơn vị chuẩn
+            Khôi phục mặc định
           </button>
           <button
             type="button"
@@ -190,41 +189,28 @@ export default function SystemAdminUnitsPage() {
             onClick={handleSave}
             disabled={saving || !loaded}
           >
-            {saving ? 'Đang lưu...' : 'Lưu Danh mục lên Firestore'}
+            {saving ? 'Đang lưu...' : 'Lưu danh mục'}
           </button>
         </div>
       </header>
-
-      <div className="sa-alert sa-alert-info">
-        <div>
-          <strong>Đồng bộ trực tiếp toàn hệ thống:</strong> Danh mục chuẩn được khởi tạo từ hệ thống{' '}
-          <span className="sa-mono">lib.iuh.edu.vn/research-room/booking</span> và dùng chung cho các biểu mẫu:
-          <strong> Đăng ký Màn hình LED Nhà H</strong> (`/led-nha-h/dang-ky/`),{' '}
-          <strong>Đăng ký Sự kiện</strong> (khi chọn đơn vị nội bộ IUH tại `/su-kien/dang-ky/`), và khu vực
-          điều phối <strong>/admin/led/</strong>, <strong>/admin/business/</strong>.
-        </div>
-      </div>
 
       <section className="sa-kpi-grid" aria-label="Thống kê danh mục đơn vị">
         <div className="sa-kpi-card">
           <span className="sa-kpi-label">Tổng đơn vị</span>
           <span className="sa-kpi-value is-navy">{stats.total}</span>
-          <span className="sa-kpi-sub">{stats.activeCount} đang bật hiển thị</span>
+          <span className="sa-kpi-sub">{stats.activeCount} đang hiển thị</span>
         </div>
         <div className="sa-kpi-card">
           <span className="sa-kpi-label">Khoa &amp; Viện</span>
           <span className="sa-kpi-value">{stats.khoaCount}</span>
-          <span className="sa-kpi-sub">Đào tạo &amp; nghiên cứu</span>
         </div>
         <div className="sa-kpi-card">
           <span className="sa-kpi-label">Phòng / Ban</span>
           <span className="sa-kpi-value">{stats.deptCount}</span>
-          <span className="sa-kpi-sub">Chức năng &amp; hành chính</span>
         </div>
         <div className="sa-kpi-card">
           <span className="sa-kpi-label">Trung tâm</span>
           <span className="sa-kpi-value is-navy">{stats.centerCount}</span>
-          <span className="sa-kpi-sub">Trực thuộc Trường</span>
         </div>
       </section>
 
@@ -232,8 +218,7 @@ export default function SystemAdminUnitsPage() {
         <section className="sa-card">
           <div className="sa-card-head">
             <div>
-              <h2 className="sa-card-title">Thêm hàng loạt Khoa / Viện / Trung tâm</h2>
-              <p className="sa-card-desc">Dán mỗi tên đơn vị trên một dòng. Hệ thống tự phân loại theo tiền tố (Khoa, Viện, Phòng, Trung tâm) và tự lọc trùng.</p>
+              <h2 className="sa-card-title">Dán danh sách đơn vị (mỗi dòng 1 tên)</h2>
             </div>
           </div>
           <div className="sa-card-body">
@@ -256,8 +241,7 @@ export default function SystemAdminUnitsPage() {
       <section className="sa-card">
         <div className="sa-card-head">
           <div>
-            <h2 className="sa-card-title">Thêm nhanh 1 đơn vị mới</h2>
-            <p className="sa-card-desc">Bổ sung đơn vị mới thành lập hoặc đổi tên mà không cần can thiệp code.</p>
+            <h2 className="sa-card-title">Thêm 1 đơn vị mới</h2>
           </div>
         </div>
         <form onSubmit={handleAddOne} className="sa-card-body">
@@ -306,8 +290,7 @@ export default function SystemAdminUnitsPage() {
       <section className="sa-card">
         <div className="sa-card-head">
           <div>
-            <h2 className="sa-card-title">Danh sách Đơn vị đang quản lý ({filteredUnits.length})</h2>
-            <p className="sa-card-desc">Có thể sửa tên trực tiếp, đổi nhóm hoặc tắt hiển thị các đơn vị đã sáp nhập.</p>
+            <h2 className="sa-card-title">Danh sách đơn vị ({filteredUnits.length})</h2>
           </div>
           <div className="sa-header-actions">
             <select

@@ -18,7 +18,7 @@ export default function SystemAdminLogsPage() {
       setLogs(items);
     } catch (err) {
       appNotify.toast.error(
-        err instanceof Error ? err.message : 'Không tải được nhật ký hoạt động từ Firestore.'
+        err instanceof Error ? err.message : 'Không tải được nhật ký hệ thống.'
       );
     } finally {
       setLoading(false);
@@ -35,7 +35,7 @@ export default function SystemAdminLogsPage() {
       .catch((err) => {
         if (!active) return;
         appNotify.toast.error(
-          err instanceof Error ? err.message : 'Không tải được nhật ký hoạt động từ Firestore.'
+          err instanceof Error ? err.message : 'Không tải được nhật ký hệ thống.'
         );
       });
     return () => {
@@ -59,7 +59,7 @@ export default function SystemAdminLogsPage() {
     <div className="sa-wrap">
       <header className="sa-header">
         <div className="sa-title-group">
-          <h1>Nhật ký Vận hành Hệ thống</h1>
+          <h1>Nhật ký hệ thống</h1>
           <span className="sa-pill">{filteredLogs.length} bản ghi</span>
         </div>
         <div className="sa-header-actions">
@@ -82,8 +82,8 @@ export default function SystemAdminLogsPage() {
         {filteredLogs.length === 0 ? (
           <div className="sa-empty">
             {logs.length === 0
-              ? 'Chưa có nhật ký hoạt động nào trong icc_event_activity_logs.'
-              : 'Không tìm thấy bản ghi khớp với từ khóa lọc.'}
+              ? 'Chưa có bản ghi nhật ký nào.'
+              : 'Không tìm thấy bản ghi phù hợp.'}
           </div>
         ) : (
           <div className="sa-table-wrap">

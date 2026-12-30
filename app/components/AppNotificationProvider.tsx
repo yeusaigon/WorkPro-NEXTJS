@@ -229,13 +229,13 @@ const ROUTE_GUIDES: Array<{ match: (path: string) => boolean; guide: RouteGuideS
   {
     match: (p) => p.startsWith('/system-admin'),
     guide: {
-      scopeLabel: 'Quản trị hệ thống',
-      title: 'Cấu hình chung, Nhật ký & Phân quyền',
+      scopeLabel: 'Super Admin',
+      title: 'Hướng dẫn khu vực Super Admin',
       steps: [
-        'Cập nhật số Hotline, quy định gửi hồ sơ trước 10 ngày làm việc và cấu hình gửi email.',
-        'Xem nhật ký hoạt động, kiểm tra phân quyền và xử lý dữ liệu khi cần.',
+        'Cấp/khóa tài khoản cán bộ, cập nhật danh mục Khoa/Viện và chỉnh cấu hình các cổng đăng ký.',
+        'Kiểm tra nhật ký hệ thống và phân quyền truy cập theo từng nhóm tài khoản.',
       ],
-      tip: 'Trang này chỉ mở cho tài khoản quản trị cấp cao; số Hotline sẽ hiển thị trực tiếp trên cổng công khai /su-kien/.',
+      tip: 'Chỉ mở cho tài khoản Google thuộc danh sách Super Admin; số Hotline cập nhật thẳng sang cổng công khai.',
     },
   },
   {

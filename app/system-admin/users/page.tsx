@@ -96,8 +96,8 @@ export default function SystemAdminUsersPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'disabled' | 'pending_pw'>('all');
 
-  // Create form state
-  const [createExpanded, setCreateExpanded] = useState(true);
+  // Create form state (mặc định thu gọn để vào trang thấy ngay danh sách tài khoản)
+  const [createExpanded, setCreateExpanded] = useState(false);
   const [fullName, setFullName] = useState('');
   const [emailInput, setEmailInput] = useState('');
   const [emailManuallyEdited, setEmailManuallyEdited] = useState(false);
@@ -487,16 +487,16 @@ export default function SystemAdminUsersPage() {
     <div className="sa-wrap">
       <header className="sa-header">
         <div className="sa-title-group">
-          <h1>Quản lý Người dùng ICC</h1>
+          <h1>Quản lý người dùng</h1>
           <span className="sa-pill">{stats.total} tài khoản</span>
         </div>
         <div className="sa-header-actions">
           <button
             type="button"
-            className="sa-btn"
+            className={`sa-btn ${createExpanded ? '' : 'sa-btn-primary'}`}
             onClick={() => setCreateExpanded((v) => !v)}
           >
-            {createExpanded ? 'Thu gọn form tạo' : '+ Cấp tài khoản mới'}
+            {createExpanded ? 'Đóng form tạo' : '+ Cấp tài khoản mới'}
           </button>
           <button type="button" className="sa-btn" onClick={loadUsers} disabled={loading}>
             {loading ? 'Đang tải...' : 'Làm mới'}
@@ -507,11 +507,7 @@ export default function SystemAdminUsersPage() {
       {rulesBlocked && (
         <div className="sa-alert sa-alert-warn" role="status">
           <div style={{ flex: 1, minWidth: 260 }}>
-            <strong>Lưu ý đồng bộ Firestore Rules (`icc_staff_users`):</strong> Tài khoản{' '}
-            <span className="sa-mono">hoten@iuh.edu.vn</span> vẫn tạo được trực tiếp trên Firebase Auth để
-            người dùng đăng nhập và tự đổi mật khẩu ngay lập tức. Tuy nhiên, để lưu danh bạ tập trung và
-            bật tính năng khóa/mở quyền từ Firestore, hãy cập nhật nội dung mới trong file{' '}
-            <span className="sa-mono">firestore.rules</span> lên Firebase Console.
+            <strong>Cần cập nhật Firestore Rules:</strong> Tài khoản vẫn tạo được, nhưng cần publish rules mới để lưu danh bạ và bật tính năng khóa/mở quyền.
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <button
@@ -527,43 +523,36 @@ export default function SystemAdminUsersPage() {
               onClick={handleSyncLocalDrafts}
               disabled={syncingDrafts}
             >
-              {syncingDrafts ? 'Đang đồng bộ...' : 'Kiểm tra & Đồng bộ'}
+              {syncingDrafts ? 'Đang kiểm tra...' : 'Kiểm tra lại'}
             </button>
           </div>
         </div>
       )}
 
-      <section className="sa-kpi-grid" aria-label="Thống kê người dùng">
+      <section className="sa-kpi-grid" aria-label="Thống kê tài khoản">
         <div className="sa-kpi-card">
-          <span className="sa-kpi-label">Tổng tài khoản cấp</span>
+          <span className="sa-kpi-label">Tổng tài khoản</span>
           <span className="sa-kpi-value is-navy">{stats.total}</span>
-          <span className="sa-kpi-sub">Định dạng chuẩn @iuh.edu.vn</span>
         </div>
         <div className="sa-kpi-card">
           <span className="sa-kpi-label">Đang hoạt động</span>
           <span className="sa-kpi-value">{stats.activeCount}</span>
-          <span className="sa-kpi-sub">Được phép truy cập /admin/</span>
         </div>
         <div className="sa-kpi-card">
           <span className="sa-kpi-label">Đã tạm khóa</span>
           <span className="sa-kpi-value">{stats.disabledCount}</span>
-          <span className="sa-kpi-sub">Bị chặn tại cổng &amp; Firestore</span>
         </div>
         <div className="sa-kpi-card">
-          <span className="sa-kpi-label">Đã tự đổi mật khẩu</span>
+          <span className="sa-kpi-label">Đã đổi mật khẩu</span>
           <span className="sa-kpi-value is-navy">{stats.changedPwCount}</span>
-          <span className="sa-kpi-sub">Người dùng tự cập nhật từ /admin/</span>
         </div>
       </section>
 
       {createExpanded && (
-        <section className="sa-card" aria-label="Cấp tài khoản nhân sự mới">
+        <section className="sa-card" aria-label="Cấp tài khoản mới">
           <div className="sa-card-head">
             <div>
-              <h2 className="sa-card-title">Cấp tài khoản Chuyên viên ICC mới</h2>
-              <p className="sa-card-desc">
-                Tạo trực tiếp trên Firebase Auth mà không làm gián đoạn phiên Super Admin. Mật khẩu ban đầu chỉ hiển thị 1 lần để bạn bàn giao cho người dùng.
-              </p>
+              <h2 className="sa-card-title">Cấp tài khoản mới</h2>
             </div>
             <span className="sa-badge">Chuẩn * @iuh.edu.vn</span>
           </div>
@@ -583,9 +572,6 @@ export default function SystemAdminUsersPage() {
                   placeholder="Ví dụ: Nguyễn Văn An"
                   required
                 />
-                <span className="sa-help">
-                  Hệ thống tự gợi ý tiền tố email không dấu nếu bạn chưa tự nhập email.
-                </span>
               </div>
 
               <div className="sa-field">
@@ -651,7 +637,7 @@ export default function SystemAdminUsersPage() {
                   </button>
                 </div>
                 <span className="sa-help">
-                  Độ mạnh: <strong>{passwordStrength.label}</strong> · Không lưu mật khẩu thô lên Firestore.
+                  Độ mạnh: <strong>{passwordStrength.label}</strong>
                 </span>
               </div>
 
@@ -673,7 +659,6 @@ export default function SystemAdminUsersPage() {
                     <option key={u.id} value={u.name} />
                   ))}
                 </datalist>
-                <span className="sa-help">Hiển thị trong hồ sơ chuyên viên và báo cáo.</span>
               </div>
 
               <div className="sa-field">
@@ -704,7 +689,7 @@ export default function SystemAdminUsersPage() {
                   className="sa-input"
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
-                  placeholder="Ví dụ: Đợt test sản phẩm 07/12/2026"
+                  placeholder="Ví dụ: Tổ Nhiếp ảnh"
                 />
               </div>
 
@@ -782,10 +767,7 @@ export default function SystemAdminUsersPage() {
       <section className="sa-card" aria-label="Danh sách tài khoản nội bộ">
         <div className="sa-card-head">
           <div>
-            <h2 className="sa-card-title">Danh sách Tài khoản đã cấp</h2>
-            <p className="sa-card-desc">
-              Theo dõi trạng thái sử dụng, lịch sử tự đổi mật khẩu và phân quyền nhanh theo từng chuyên viên.
-            </p>
+            <h2 className="sa-card-title">Danh sách tài khoản ({filteredUsers.length})</h2>
           </div>
           <div className="sa-header-actions">
             <select
@@ -993,7 +975,7 @@ export default function SystemAdminUsersPage() {
                 className="sa-btn sa-btn-primary"
                 onClick={() =>
                   handleCopyText(
-                    `Chào ${handout.fullName},\nTài khoản dùng thử hệ thống ICC WorkFlow đã được cấp:\n- Đường dẫn đăng nhập: ${loginGateUrl}\n- Email: ${handout.email}\n- Mật khẩu: ${handout.password}\nSau khi đăng nhập, anh/chị có thể chủ động đổi mật khẩu tại mục "Tài khoản & Mật khẩu" ở góc trên hoặc cuối thanh menu.`,
+                    `Chào ${handout.fullName},\nTài khoản phần mềm ICC đã được cấp:\n- Đường dẫn đăng nhập: ${loginGateUrl}\n- Email: ${handout.email}\n- Mật khẩu: ${handout.password}\nSau khi đăng nhập, anh/chị có thể đổi mật khẩu tại mục "Tài khoản cá nhân" (/admin/account/).`,
                     'tin nhắn bàn giao'
                   )
                 }

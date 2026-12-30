@@ -144,13 +144,11 @@ export default function SystemAdminConfigPage() {
 
       setEventConfig(nextEventCfg);
       setPortalConfig(savedPortal);
-      appNotify.toast.success(
-        'Đã lưu toàn bộ Cấu hình Hệ thống & Cổng Công khai lên Firestore.'
-      );
+      appNotify.toast.success('Đã lưu cấu hình hệ thống.');
     } catch (err) {
       appNotify.toast.error(
         err instanceof Error
-          ? `Không thể lưu lên Firestore (${err.message}). Kiểm tra Firestore Rules.`
+          ? `Không lưu được cấu hình (${err.message}).`
           : 'Lỗi khi lưu cấu hình hệ thống.'
       );
     } finally {
@@ -237,8 +235,7 @@ export default function SystemAdminConfigPage() {
     <div className="sa-wrap">
       <header className="sa-header">
         <div className="sa-title-group">
-          <h1>Cấu hình Hệ thống &amp; Cổng Công khai</h1>
-          <span className="sa-pill">icc_event_config</span>
+          <h1>Cấu hình hệ thống</h1>
         </div>
         <div className="sa-header-actions">
           <Link href="/system-admin/units/" className="sa-btn">
@@ -250,7 +247,7 @@ export default function SystemAdminConfigPage() {
             onClick={() => handleSaveAll()}
             disabled={saving || !configLoaded}
           >
-            {saving ? 'Đang lưu...' : 'Lưu toàn bộ Cấu hình'}
+            {saving ? 'Đang lưu...' : 'Lưu cấu hình'}
           </button>
         </div>
       </header>
@@ -263,7 +260,7 @@ export default function SystemAdminConfigPage() {
           className={`sa-tab-btn${activeTab === 'portal' ? ' is-active' : ''}`}
           onClick={() => setActiveTab('portal')}
         >
-          1. Trang chủ, Tin chạy &amp; Footer
+          1. Trang chủ &amp; Chân trang
         </button>
         <button
           type="button"
@@ -281,7 +278,7 @@ export default function SystemAdminConfigPage() {
           className={`sa-tab-btn${activeTab === 'event' ? ' is-active' : ''}`}
           onClick={() => setActiveTab('event')}
         >
-          3. Sự kiện DN &amp; EmailJS
+          3. Đặt bàn sự kiện &amp; EmailJS
         </button>
         <button
           type="button"
@@ -299,7 +296,7 @@ export default function SystemAdminConfigPage() {
           className={`sa-tab-btn${activeTab === 'photo' ? ' is-active' : ''}`}
           onClick={() => setActiveTab('photo')}
         >
-          5. Chụp hình Sự kiện
+          5. Chụp hình sự kiện
         </button>
       </div>
 
@@ -309,10 +306,7 @@ export default function SystemAdminConfigPage() {
             <section className="sa-card">
               <div className="sa-card-head">
                 <div>
-                  <h2 className="sa-card-title">Banner Thông báo toàn cổng &amp; Thanh điều hướng</h2>
-                  <p className="sa-card-desc">
-                    Hiển thị thông báo khẩn/bảo trì hoặc bật tắt thanh tin mới IUH trên mọi trang công khai.
-                  </p>
+                  <h2 className="sa-card-title">Banner thông báo &amp; Menu công khai</h2>
                 </div>
                 <label style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 12.5, fontWeight: 600, cursor: 'pointer' }}>
                   <input
@@ -431,10 +425,7 @@ export default function SystemAdminConfigPage() {
             <section className="sa-card">
               <div className="sa-card-head">
                 <div>
-                  <h2 className="sa-card-title">Trang chủ · Hero Banner &amp; Các khối nội dung</h2>
-                  <p className="sa-card-desc">
-                    Thay đổi tiêu đề, ảnh nền, nút hành động CTA và ẩn/hiện từng khối trên `/`.
-                  </p>
+                  <h2 className="sa-card-title">Nội dung Trang chủ (/)</h2>
                 </div>
               </div>
               <div className="sa-card-body">
@@ -592,8 +583,7 @@ export default function SystemAdminConfigPage() {
             <section className="sa-card">
               <div className="sa-card-head">
                 <div>
-                  <h2 className="sa-card-title">Chân trang chung (PublicFooter)</h2>
-                  <p className="sa-card-desc">Địa chỉ, số điện thoại, email liên hệ và danh sách liên kết ở cuối tất cả các trang công khai.</p>
+                  <h2 className="sa-card-title">Chân trang (Footer)</h2>
                 </div>
               </div>
               <div className="sa-card-body">
@@ -762,10 +752,7 @@ export default function SystemAdminConfigPage() {
           <section className="sa-card">
             <div className="sa-card-head">
               <div>
-                <h2 className="sa-card-title">Google Sheet Lịch công tác &amp; Nguồn dữ liệu Live</h2>
-                <p className="sa-card-desc">
-                  Cập nhật ID Google Sheet mới khi sang năm học hoặc bổ sung tuần mới mà không cần sửa code.
-                </p>
+                <h2 className="sa-card-title">Google Sheet lịch công tác &amp; Nguồn ảnh/tin</h2>
               </div>
             </div>
             <div className="sa-card-body">
@@ -921,10 +908,7 @@ export default function SystemAdminConfigPage() {
             <section className="sa-card">
               <div className="sa-card-head">
                 <div>
-                  <h2 className="sa-card-title">Trạng thái Cổng, Quy chế &amp; Mặt bằng Sự kiện</h2>
-                  <p className="sa-card-desc">
-                    Điều khiển nhận đơn tại `/su-kien/dang-ky/`, tài liệu hướng dẫn và khóa tạm từng vị trí sân trường.
-                  </p>
+                  <h2 className="sa-card-title">Cổng Đặt bàn sự kiện (/su-kien/)</h2>
                 </div>
                 <label style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 12.5, fontWeight: 600, cursor: 'pointer' }}>
                   <input
@@ -1145,10 +1129,7 @@ export default function SystemAdminConfigPage() {
             <section className="sa-card">
               <div className="sa-card-head">
                 <div>
-                  <h2 className="sa-card-title">Cấu hình EmailJS Gửi thông báo Tự động</h2>
-                  <p className="sa-card-desc">
-                    Kích hoạt gửi email khi có hồ sơ đăng ký sự kiện doanh nghiệp mới cần điều phối.
-                  </p>
+                  <h2 className="sa-card-title">EmailJS thông báo tự động</h2>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <button
@@ -1261,10 +1242,7 @@ export default function SystemAdminConfigPage() {
           <section className="sa-card">
             <div className="sa-card-head">
               <div>
-                <h2 className="sa-card-title">Cổng Màn hình LED Nhà H</h2>
-                <p className="sa-card-desc">
-                  Quản lý trạng thái nhận đơn `/led-nha-h/dang-ky/`, thông số kỹ thuật hiển thị và quy định bắt buộc.
-                </p>
+                <h2 className="sa-card-title">Cổng Màn hình LED Nhà H (/led-nha-h/)</h2>
               </div>
               <label style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 12.5, fontWeight: 600, cursor: 'pointer' }}>
                 <input
@@ -1396,10 +1374,7 @@ export default function SystemAdminConfigPage() {
           <section className="sa-card">
             <div className="sa-card-head">
               <div>
-                <h2 className="sa-card-title">Cổng Đăng ký Chụp hình Sự kiện Trực tuyến</h2>
-                <p className="sa-card-desc">
-                  Quản lý trạng thái tiếp nhận `/chup-hinh/dang-ky/`, quy định đặt trước tối thiểu (mặc định 7 ngày) và email nhận thông báo.
-                </p>
+                <h2 className="sa-card-title">Cổng Đặt lịch Chụp hình (/chup-hinh/)</h2>
               </div>
               <label style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 12.5, fontWeight: 600, cursor: 'pointer' }}>
                 <input
@@ -1503,16 +1478,6 @@ export default function SystemAdminConfigPage() {
             </div>
           </section>
         )}
-
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-          <button
-            type="submit"
-            className="sa-btn sa-btn-primary"
-            disabled={saving || !configLoaded}
-          >
-            {saving ? 'Đang lưu...' : 'Lưu toàn bộ Cấu hình Hệ thống'}
-          </button>
-        </div>
       </form>
     </div>
   );

@@ -43,17 +43,16 @@ export default function SystemAdminDataPage() {
     <div className="sa-wrap">
       <header className="sa-header">
         <div className="sa-title-group">
-          <h1>Quản trị Dữ liệu Hệ thống</h1>
-          <span className="sa-pill sa-pill-warn">Thao tác nhạy cảm</span>
+          <h1>Quản trị dữ liệu</h1>
         </div>
       </header>
 
       <section className="sa-card">
         <div className="sa-card-head">
           <div>
-            <h2 className="sa-card-title">Dọn dữ liệu đầu việc cá nhân của tài khoản quản trị</h2>
+            <h2 className="sa-card-title">Xóa việc cá nhân của tài khoản đang đăng nhập</h2>
             <p className="sa-card-desc">
-              Chỉ tác động tới collection users/&lt;uid&gt;/tasks của chính tài khoản Super Admin đang đăng nhập; hoàn toàn không ảnh hưởng dữ liệu sự kiện, LED hay nhật ký của chuyên viên.
+              Chỉ xóa danh sách công việc cá nhân của chính tài khoản Super Admin hiện tại, không ảnh hưởng tới dữ liệu sự kiện, LED, chụp hình hay nhân sự khác.
             </p>
           </div>
           <button
@@ -61,7 +60,7 @@ export default function SystemAdminDataPage() {
             className="sa-btn sa-btn-danger"
             onClick={() => setResetModalOpen(true)}
           >
-            Đặt lại dữ liệu công việc cá nhân
+            Xóa việc cá nhân
           </button>
         </div>
       </section>
@@ -69,68 +68,38 @@ export default function SystemAdminDataPage() {
       <section className="sa-card">
         <div className="sa-card-head">
           <div>
-            <h2 className="sa-card-title">Danh mục Collection Firestore đang vận hành</h2>
-            <p className="sa-card-desc">Tham chiếu phục vụ sao lưu và mở rộng các công cụ kiểm kê dữ liệu về sau.</p>
+            <h2 className="sa-card-title">Phân chia vùng dữ liệu trên hệ thống</h2>
           </div>
         </div>
         <div className="sa-table-wrap">
           <table className="sa-table">
             <thead>
               <tr>
-                <th>Tên Collection</th>
-                <th>Mục đích</th>
-                <th>Chính sách ghi</th>
+                <th>Nhóm dữ liệu</th>
+                <th>Nội dung lưu trữ</th>
+                <th>Ai được cập nhật</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td className="sa-mono">icc_staff_users</td>
-                <td>Danh bạ chuyên viên ICC (@iuh.edu.vn), trạng thái khóa/mở và phạm vi phân hệ</td>
-                <td>
-                  <span className="sa-badge sa-badge-danger">Super Admin quản trị · Cá nhân cập nhật trạng thái MK</span>
-                </td>
+                <td style={{ fontWeight: 700, color: '#0f172a' }}>Hồ sơ &amp; lịch đăng ký</td>
+                <td>Đặt bàn sự kiện, Màn hình LED Nhà H và Đặt lịch chụp hình</td>
+                <td>Khách gửi mới · Cán bộ ICC duyệt</td>
               </tr>
               <tr>
-                <td className="sa-mono">icc_event_config</td>
-                <td>Cấu hình quy chế 10 ngày, Hotline hỗ trợ và thông số EmailJS</td>
-                <td>
-                  <span className="sa-badge sa-badge-danger">Chỉ Super Admin</span>
-                </td>
+                <td style={{ fontWeight: 700, color: '#0f172a' }}>Cấu hình &amp; danh mục</td>
+                <td>Trang chủ, Hotline, quy chế, EmailJS và danh sách Khoa/Viện</td>
+                <td>Chỉ Super Admin</td>
               </tr>
               <tr>
-                <td className="sa-mono">icc_event_slots</td>
-                <td>Lịch công khai mặt bằng Sự kiện Doanh nghiệp (không chứa PII)</td>
-                <td>
-                  <span className="sa-badge">Khách gửi mới · Chuyên viên xử lý</span>
-                </td>
+                <td style={{ fontWeight: 700, color: '#0f172a' }}>Tài khoản nội bộ</td>
+                <td>Danh bạ chuyên viên @iuh.edu.vn, trạng thái khóa/mở và quyền mảng</td>
+                <td>Super Admin · Tự đổi mật khẩu cá nhân</td>
               </tr>
               <tr>
-                <td className="sa-mono">icc_event_registrations</td>
-                <td>Hồ sơ đăng ký sự kiện doanh nghiệp &amp; thông tin liên hệ đầy đủ</td>
-                <td>
-                  <span className="sa-badge">Khách gửi mới · Chuyên viên xử lý</span>
-                </td>
-              </tr>
-              <tr>
-                <td className="sa-mono">icc_event_activity_logs</td>
-                <td>Nhật ký lịch sử tạo/duyệt/thay đổi cấu hình hệ thống</td>
-                <td>
-                  <span className="sa-badge">Ghi nhận theo tác vụ nội bộ (Bất biến)</span>
-                </td>
-              </tr>
-              <tr>
-                <td className="sa-mono">icc_led_slots</td>
-                <td>Lịch công khai khung giờ Màn hình LED Nhà H (không chứa PII)</td>
-                <td>
-                  <span className="sa-badge">Khách gửi mới · Chuyên viên duyệt</span>
-                </td>
-              </tr>
-              <tr>
-                <td className="sa-mono">icc_led_bookings</td>
-                <td>Hồ sơ đăng ký và duyệt trình chiếu Màn hình LED Nhà H</td>
-                <td>
-                  <span className="sa-badge">Khách gửi mới · Chuyên viên duyệt</span>
-                </td>
+                <td style={{ fontWeight: 700, color: '#0f172a' }}>Việc cá nhân &amp; Công đoàn</td>
+                <td>Đầu việc hàng tháng, việc định kỳ và sổ đoàn viên theo từng tài khoản</td>
+                <td>Chủ tài khoản đang đăng nhập</td>
               </tr>
             </tbody>
           </table>
@@ -147,11 +116,10 @@ export default function SystemAdminDataPage() {
         >
           <div className="sa-modal-card" onClick={(e) => e.stopPropagation()}>
             <h3 id="sa-reset-title" className="sa-modal-title">
-              Xác nhận xóa toàn bộ đầu việc cá nhân
+              Xác nhận xóa việc cá nhân
             </h3>
             <p className="sa-modal-desc">
-              Thao tác này không thể hoàn tác trên Firebase. Nhập chính xác{' '}
-              <strong className="sa-mono">XÓA TẤT CẢ</strong> vào ô dưới để xác nhận.
+              Thao tác này không thể hoàn tác. Nhập <strong className="sa-mono">XÓA TẤT CẢ</strong> vào ô dưới để xác nhận.
             </p>
             <input
               type="text"
