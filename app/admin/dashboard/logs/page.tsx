@@ -19,12 +19,22 @@ import { subscribeLedBookingsAdmin, type LedBookingRecord } from '@/lib/led-book
 import { fetchLiveJsonData } from '@/lib/live-data-fetcher';
 import { fetchMonthEventsFromGoogleSheet } from '@/lib/photo-sheet-fetcher';
 import type { ScheduleEvent } from '@/lib/schedule-parser';
-import { useReportPeriodState } from '../../report/_components/ReportSectionShell';
 import type { IUHNewsItem } from '../../report/_components/NewsWebsiteReport';
 
 type LogModuleFilter = 'all' | 'biz' | 'led' | 'photo' | 'news';
-type LogScopeMode = 'month' | 'today' | 'all';
+type LogScopeMode = '7d' | '3d' | 'today';
 type LogSignalFilter = 'all' | 'attention' | 'completed';
+
+const MAX_LOG_DAYS = 7;
+
+function shiftIsoDays(baseIso: string, deltaDays: number): string {
+  const [y, m, d] = baseIso.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, (m || 1) - 1, (d || 1) + deltaDays));
+  const yyyy = dt.getUTCFullYear();
+  const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+  const dd = String(dt.getUTCDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+}
 
 interface UnifiedLogRow {
   id: string;
@@ -40,8 +50,6 @@ interface UnifiedLogRow {
   timeDisplay: string;
   href: string;
 }
-
-const MONTH_OPTIONS = Array.from({ length: 12 }, (_, idx) => `Tháng ${String(idx + 1).padStart(2, '0')}`);
 
 const BIZ_ACTION_LABELS: Record<EventActivityLog['action'], string> = {
   CREATE_REGISTRATION: 'Tiếp nhận hồ sơ mới',
@@ -77,11 +85,10 @@ function extractIsoDate(raw?: string): string {
   return `${yyyy}-${mm}-${dd}`;
 }
 
-export default function WorkflowLogsPage() {
+export default function SystemLogsPage() {
   const todayIso = getTodayIso();
-  const { selMonth, setSelMonth, selYear, setSelYear } = useReportPeriodState();
-  const mNum = selMonth + 1;
-  const monthPrefix = `${selYear}-${String(mNum).padStart(2, '0')}`;
+  const min7DaysIso = useMemo(() => shiftIsoDays(todayIso, -(MAX_LOG_DAYS - 1)), [todayIso]);
+  const min3DaysIso = useMemo(() => shiftIsoDays(todayIso, -2), [todayIso]);
 
   const [user, setUser] = useState<User | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
@@ -91,7 +98,7 @@ export default function WorkflowLogsPage() {
   const [photoEvents, setPhotoEvents] = useState<ScheduleEvent[]>([]);
   const [newsList, setNewsList] = useState<IUHNewsItem[]>([]);
 
-  const [scopeMode, setScopeMode] = useState<LogScopeMode>('month');
+  const [scopeMode, setScopeMode] = useState<LogScopeMode>('7d');
   const [moduleFilter, setModuleFilter] = useState<LogModuleFilter>('all');
   const [signalFilter, setSignalFilter] = useState<LogSignalFilter>('all');
   const [searchText, setSearchText] = useState('');
@@ -139,23 +146,37 @@ export default function WorkflowLogsPage() {
     };
   }, [authChecked, user]);
 
-  // Period-aware Photo Schedule fetch from Google Sheet
+  // Photo Schedule fetch covering the 7-day window (handles cross-month boundary)
   useEffect(() => {
     if (!authChecked || !user) return;
     let cancelled = false;
-    const targetYear = scopeMode === 'today' ? Number(todayIso.slice(0, 4)) : selYear;
-    const targetMonth = scopeMode === 'today' ? Number(todayIso.slice(5, 7)) : mNum;
+    const endYear = Number(todayIso.slice(0, 4));
+    const endMonth = Number(todayIso.slice(5, 7));
+    const startYear = Number(min7DaysIso.slice(0, 4));
+    const startMonth = Number(min7DaysIso.slice(5, 7));
 
-    fetchMonthEventsFromGoogleSheet(targetYear, targetMonth)
-      .then((events) => {
-        if (!cancelled) setPhotoEvents(events);
+    const requests: Array<Promise<ScheduleEvent[]>> = [
+      fetchMonthEventsFromGoogleSheet(endYear, endMonth),
+    ];
+    if (startYear !== endYear || startMonth !== endMonth) {
+      requests.push(fetchMonthEventsFromGoogleSheet(startYear, startMonth));
+    }
+
+    Promise.allSettled(requests)
+      .then((results) => {
+        if (cancelled) return;
+        const merged: ScheduleEvent[] = [];
+        for (const res of results) {
+          if (res.status === 'fulfilled') merged.push(...res.value);
+        }
+        setPhotoEvents(merged);
       })
-      .catch((err) => console.warn('[WorkflowLogs] Photo sheet warning:', err));
+      .catch((err) => console.warn('[SystemLogs] Photo sheet warning:', err));
 
     return () => {
       cancelled = true;
     };
-  }, [authChecked, user, selYear, mNum, scopeMode, todayIso]);
+  }, [authChecked, user, todayIso, min7DaysIso]);
 
   const unifiedLogs = useMemo<UnifiedLogRow[]>(() => {
     const rows: UnifiedLogRow[] = [];
@@ -262,18 +283,18 @@ export default function WorkflowLogsPage() {
     return rows.sort((a, b) => b.sortKey.localeCompare(a.sortKey));
   }, [activityLogs, ledRecords, photoEvents, newsList]);
 
-  // First filter by period scope (default: Month)
+  // Enforce maximum 7-day rolling window ending today
   const periodScopedLogs = useMemo(() => {
-    return unifiedLogs.filter((row) => {
-      if (scopeMode === 'month') {
-        return row.isoDateOnly.startsWith(monthPrefix);
-      }
-      if (scopeMode === 'today') {
-        return row.isoDateOnly === todayIso;
-      }
-      return true;
-    });
-  }, [unifiedLogs, scopeMode, monthPrefix, todayIso]);
+    const startBound =
+      scopeMode === 'today'
+        ? todayIso
+        : scopeMode === '3d'
+          ? min3DaysIso
+          : min7DaysIso;
+    return unifiedLogs.filter(
+      (row) => row.isoDateOnly >= startBound && row.isoDateOnly <= todayIso,
+    );
+  }, [unifiedLogs, scopeMode, todayIso, min3DaysIso, min7DaysIso]);
 
   const moduleCounts = useMemo(() => {
     const c = { all: periodScopedLogs.length, biz: 0, led: 0, photo: 0, news: 0, attention: 0, completed: 0 };
@@ -301,11 +322,11 @@ export default function WorkflowLogsPage() {
   }, [periodScopedLogs, moduleFilter, signalFilter, searchText]);
 
   const periodSubtitle =
-    scopeMode === 'month'
-      ? `Tháng ${String(mNum).padStart(2, '0')}/${selYear}`
-      : scopeMode === 'today'
-        ? `Hôm nay (${formatDisplayDate(todayIso)})`
-        : 'Toàn bộ lịch sử';
+    scopeMode === 'today'
+      ? `Hôm nay (${formatDisplayDate(todayIso)})`
+      : scopeMode === '3d'
+        ? `3 ngày gần nhất (${formatDisplayDate(min3DaysIso)} – ${formatDisplayDate(todayIso)})`
+        : `7 ngày gần nhất (${formatDisplayDate(min7DaysIso)} – ${formatDisplayDate(todayIso)})`;
 
   return (
     <div className="dash-wrap">
@@ -313,10 +334,12 @@ export default function WorkflowLogsPage() {
         <div className="dash-toolbar">
           <div className="dash-toolbar-left">
             <div className="dash-title-wrap">
-              <h1 className="dash-title">Nhật ký Luồng Công việc &amp; Dữ liệu Hệ thống</h1>
+              <h1 className="dash-title">Nhật ký Hệ thống</h1>
               <p className="dash-subtitle">
                 <span className="dash-live-dot" aria-hidden="true" />
-                <span>Kỳ xem: {periodSubtitle} · Tổng {moduleCounts.all} biến động (cần chú ý: {moduleCounts.attention})</span>
+                <span>
+                  Hiển thị tối đa {MAX_LOG_DAYS} ngày · {periodSubtitle} · Tổng {moduleCounts.all} biến động (cần chú ý: {moduleCounts.attention})
+                </span>
               </p>
             </div>
           </div>
@@ -329,45 +352,14 @@ export default function WorkflowLogsPage() {
                 onChange={(e) => setScopeMode(e.target.value as LogScopeMode)}
                 aria-label="Phạm vi thời gian"
               >
-                <option value="month">Theo Tháng</option>
+                <option value="7d">7 ngày gần nhất (Tối đa)</option>
+                <option value="3d">3 ngày gần nhất</option>
                 <option value="today">Hôm nay</option>
-                <option value="all">Toàn bộ lịch sử</option>
               </select>
-
-              {scopeMode === 'month' && (
-                <>
-                  <select
-                    className="rp-select"
-                    value={selMonth}
-                    onChange={(e) => setSelMonth(Number(e.target.value))}
-                    aria-label="Chọn tháng"
-                  >
-                    {MONTH_OPTIONS.map((lbl, idx) => (
-                      <option key={lbl} value={idx}>
-                        {lbl}
-                      </option>
-                    ))}
-                  </select>
-                  <select
-                    className="rp-select"
-                    value={selYear}
-                    onChange={(e) => setSelYear(Number(e.target.value))}
-                    aria-label="Chọn năm"
-                  >
-                    {Array.from(new Set([2025, 2026, new Date().getFullYear(), new Date().getFullYear() + 1, selYear]))
-                      .sort((a, b) => a - b)
-                      .map((y) => (
-                      <option key={y} value={y}>
-                        Năm {y}
-                      </option>
-                    ))}
-                  </select>
-                </>
-              )}
             </div>
 
             <Link href="/admin/dashboard/" className="rp-btn-action" style={{ textDecoration: 'none' }}>
-              &larr; Bảng điều hành Tổng quan
+              &larr; Bảng điều hành
             </Link>
           </div>
         </div>
@@ -446,7 +438,7 @@ export default function WorkflowLogsPage() {
           <div className="rp-card">
             <div className="rp-card-header">
               <h3 className="rp-card-title">
-                Nhật ký Luồng hoạt động — {periodSubtitle} ({filteredLogs.length} bản ghi)
+                Nhật ký Hệ thống — {periodSubtitle} ({filteredLogs.length} bản ghi)
               </h3>
             </div>
             <div className="rp-table-wrapper">

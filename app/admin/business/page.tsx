@@ -826,7 +826,7 @@ function BusinessAdminContent() {
     <div className="biz-wrap">
       <header className="biz-header biz-header-title-hide">
         <div className="biz-title-group">
-          <h1>Sự kiện Doanh nghiệp</h1>
+          <h1>Đặt bàn sự kiện</h1>
         </div>
       </header>
 

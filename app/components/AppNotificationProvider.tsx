@@ -144,7 +144,7 @@ const ROUTE_GUIDES: Array<{ match: (path: string) => boolean; guide: RouteGuideS
   {
     match: (p) => p.startsWith('/admin/business'),
     guide: {
-      scopeLabel: 'Admin · Sự kiện Doanh nghiệp',
+      scopeLabel: 'Admin · Đặt bàn sự kiện',
       title: 'Quy trình Thẩm định, Điều phối & Hậu kiểm Sự kiện DN',
       steps: [
         'Kiểm tra cảnh báo hồ sơ gấp (< 10 ngày), cờ Ký 3 bên và cảnh báo lịch sử vi phạm Điều 9 trước khi phê duyệt hoặc trình BGH.',

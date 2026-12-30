@@ -49,7 +49,7 @@ type NavGroup = {
 
 const standaloneOverviewItems: NavItem[] = [
   { href: '/admin/dashboard/', label: 'Bảng điều hành', icon: OverviewIcon },
-  { href: '/admin/dashboard/logs/', label: 'Nhật ký Luồng công việc', icon: JournalIcon },
+  { href: '/admin/dashboard/logs/', label: 'Nhật ký hệ thống', icon: JournalIcon },
 ];
 
 const standaloneHelpItems: NavItem[] = [
@@ -61,7 +61,7 @@ const navGroups: NavGroup[] = [
   {
     title: 'Nghiệp vụ ICC',
     items: [
-      { href: '/admin/business/', label: 'Sự kiện doanh nghiệp', icon: BusinessIcon, badgeKey: 'businessPending', moduleScope: 'business' },
+      { href: '/admin/business/', label: 'Đặt bàn sự kiện', icon: BusinessIcon, badgeKey: 'businessPending', moduleScope: 'business' },
       { href: '/admin/led/', label: 'Màn hình LED', icon: LedIcon, badgeKey: 'ledPending', moduleScope: 'led' },
       { href: '/admin/photo-booking/', label: 'Đặt lịch chụp hình', icon: CameraIcon, badgeKey: 'photoPending', moduleScope: 'schedule' },
       { href: '/admin/schedule/', label: 'Nhiếp ảnh sự kiện', icon: CameraIcon, moduleScope: 'schedule' },

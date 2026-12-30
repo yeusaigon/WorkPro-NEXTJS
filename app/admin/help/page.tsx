@@ -79,8 +79,8 @@ const FAQ_ITEMS: FaqItem[] = [
     ],
     note: 'Khi Từ chối hoặc Hủy lịch cần nhập lý do công khai để đơn vị tự xem bằng SĐT tra cứu.',
     actionHref: '/admin/business/',
-    actionLabel: 'Mở Sự kiện Doanh nghiệp',
-    keywords: 'su kien doanh nghiep 10 ngay ky 3 ben dieu 9 hau kiem duyet',
+    actionLabel: 'Mở Đặt bàn sự kiện',
+    keywords: 'dat ban su kien doanh nghiep 10 ngay ky 3 ben dieu 9 hau kiem duyet',
   },
   {
     id: 'faq-led-spec',
@@ -188,11 +188,10 @@ const FAQ_ITEMS: FaqItem[] = [
     question: 'Trang trắng, dữ liệu tin tức/lịch chưa cập nhật hoặc vừa duyệt lịch không thấy bên cổng công khai?',
     bullets: [
       'Kiểm tra trạng thái mạng hoặc làm mới trang (Ctrl/Cmd + Shift + R) khi vừa cập nhật phiên bản mới.',
-      'Tại /admin/dashboard/, bấm "Làm mới nguồn ngoài" để tải lại nguồn JSON tin tức/lịch tuần từ IUH.',
-      'Kiểm tra mục "Nhật ký Luồng công việc" (/admin/dashboard/logs/) để xem lịch sử trạng thái hồ sơ vừa xử lý.',
+      'Kiểm tra mục "Nhật ký hệ thống" (/admin/dashboard/logs/) để xem lịch sử trạng thái hồ sơ xử lý trong 7 ngày gần nhất.',
     ],
     actionHref: '/admin/dashboard/logs/',
-    actionLabel: 'Mở Nhật ký Luồng công việc',
+    actionLabel: 'Mở Nhật ký hệ thống',
     keywords: 'loi khong thay du lieu lam moi cache mang trang trang',
   },
 ];
