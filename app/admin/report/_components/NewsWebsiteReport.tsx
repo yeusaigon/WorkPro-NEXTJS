@@ -323,7 +323,7 @@ export default function NewsWebsiteReport({
       <div className="rp-sub-nav">
         <div className="rp-sub-tabs">
           <Link href="/admin/news/" className="rp-btn-action" style={{ textDecoration: "none", marginRight: 6 }}>
-            &larr; Tin tức &amp; Truyền thông
+            &larr; Tin tức &amp; truyền thông
           </Link>
           <button
             type="button"

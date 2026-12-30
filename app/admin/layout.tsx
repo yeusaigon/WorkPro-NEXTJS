@@ -81,10 +81,10 @@ const navGroups: NavGroup[] = [
     title: 'Trung tâm Báo cáo',
     items: [
       { href: '/admin/report/personal/', label: 'Báo cáo Cá nhân', icon: ReportIcon, moduleScope: 'reports' },
-      { href: '/admin/report/business/', label: 'Sự kiện Doanh nghiệp', icon: BusinessIcon, moduleScope: 'business' },
+      { href: '/admin/report/business/', label: 'Đặt bàn sự kiện', icon: BusinessIcon, moduleScope: 'business' },
       { href: '/admin/report/led/', label: 'Màn hình LED', icon: LedIcon, moduleScope: 'led' },
-      { href: '/admin/report/photo/', label: 'Nhiếp ảnh Sự kiện', icon: CameraIcon, moduleScope: 'schedule' },
-      { href: '/admin/report/news/', label: 'Website & Truyền thông', icon: NewsIcon, moduleScope: 'news' },
+      { href: '/admin/report/photo/', label: 'Nhiếp ảnh sự kiện', icon: CameraIcon, moduleScope: 'schedule' },
+      { href: '/admin/report/news/', label: 'Tin tức & truyền thông', icon: NewsIcon, moduleScope: 'news' },
       { href: '/admin/report/union/', label: 'Hoạt động Công đoàn', icon: UnionIcon, moduleScope: 'union' },
     ],
   },

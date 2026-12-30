@@ -25,8 +25,8 @@ export const REPORT_CATALOG: ReportCatalogItem[] = [
   {
     id: 'business',
     href: '/admin/report/business/',
-    label: 'Sự kiện Doanh nghiệp',
-    scopeNote: 'Mặt bằng đặt bàn/Booth, Điều 9 & đối tác',
+    label: 'Đặt bàn sự kiện',
+    scopeNote: 'Mặt bằng đặt bàn/Booth & đối tác',
     outputs: ['Word', 'Excel'],
   },
   {
@@ -39,14 +39,14 @@ export const REPORT_CATALOG: ReportCatalogItem[] = [
   {
     id: 'photo',
     href: '/admin/report/photo/',
-    label: 'Nhiếp ảnh Sự kiện',
+    label: 'Nhiếp ảnh sự kiện',
     scopeNote: 'Lịch tác nghiệp Google Sheet & album ảnh',
     outputs: ['Word', 'Mục I.1'],
   },
   {
     id: 'news',
     href: '/admin/report/news/',
-    label: 'Website & Truyền thông',
+    label: 'Tin tức & truyền thông',
     scopeNote: 'Tin bài, lượt xem trên iuh.edu.vn',
     outputs: ['Excel', 'Word'],
   },

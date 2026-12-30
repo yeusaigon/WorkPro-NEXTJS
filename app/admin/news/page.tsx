@@ -401,7 +401,7 @@ export default function NewsPage() {
               href="/admin/report/news/"
               className="biz-tab"
               style={{ textDecoration: 'none' }}
-              title="Mở Trung tâm Báo cáo & Thống kê Website IUH"
+              title="Mở Báo cáo Tin tức & truyền thông"
             >
               Báo cáo &amp; Thống kê &rarr;
             </Link>
@@ -814,7 +814,7 @@ export default function NewsPage() {
                   router.push('/admin/report/news/');
                 }}
               >
-                Đến trang Báo cáo Website &rarr;
+                Đến trang Báo cáo Tin tức &amp; truyền thông &rarr;
               </button>
             </div>
           </div>
