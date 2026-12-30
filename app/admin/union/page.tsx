@@ -26,14 +26,6 @@ export default function UnionPage() {
 
   const [isApplyingTemplate, setIsApplyingTemplate] = useState(false);
 
-  // Xác thực quyền Tổ trưởng qua Mã PIN
-  const [isLeaderAuth, setIsLeaderAuth] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    return sessionStorage.getItem('union_leader_auth') === 'true';
-  });
-  const [pinInput, setPinInput] = useState('');
-  const [pinError, setPinError] = useState('');
-
   // Real data lists (NO sample/mock data)
   const [members, setMembers] = useState<UnionMember[]>([]);
   const [activities, setActivities] = useState<UnionActivityItem[]>([]);
@@ -426,33 +418,6 @@ export default function UnionPage() {
     }
   };
 
-  /* ── 14b. Xác thực Mã PIN Tổ trưởng ── */
-  const handleVerifyPin = (e: React.FormEvent) => {
-    e.preventDefault();
-    const correctPin = typeof window !== 'undefined' ? (localStorage.getItem('union_leader_pin') || '123456') : '123456';
-    if (pinInput.trim() === correctPin) {
-      setIsLeaderAuth(true);
-      if (typeof window !== 'undefined') {
-        sessionStorage.setItem('union_leader_auth', 'true');
-      }
-      setPinInput('');
-      setPinError('');
-      showToast('Xác thực quyền Tổ trưởng Công đoàn thành công!');
-    } else {
-      setPinError('Mã PIN không chính xác. Vui lòng thử lại.');
-    }
-  };
-
-  const handleLockLeader = () => {
-    setIsLeaderAuth(false);
-    if (typeof window !== 'undefined') {
-      sessionStorage.removeItem('union_leader_auth');
-    }
-    setPinInput('');
-    setPinError('');
-    showToast('Đã khóa quyền quản trị Tổ Công đoàn.');
-  };
-
   /* ── 14c. Dọn sạch dữ liệu đoàn viên mẫu (khi cần làm sạch) ── */
   const handleClearAllMembers = async () => {
     const ok = await appNotify.confirm({
@@ -686,56 +651,6 @@ export default function UnionPage() {
     setOpenPreviewModal(true);
   };
 
-  if (!isLeaderAuth) {
-    return (
-      <div className="union-pin-gate-wrap">
-        <div className="union-pin-gate-card">
-          <div className="union-pin-gate-badge">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#21409a" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-            </svg>
-          </div>
-          <h2 className="union-pin-gate-title">Tổ Công đoàn</h2>
-          <p className="union-pin-gate-desc">
-            Nhập mã PIN Tổ trưởng Công đoàn để mở quyền chỉnh sửa.
-          </p>
-
-          <form onSubmit={handleVerifyPin} className="union-pin-gate-form">
-            <input
-              type="password"
-              maxLength={6}
-              autoFocus
-              className="union-pin-input"
-              placeholder="••••••"
-              value={pinInput}
-              onChange={(e) => {
-                setPinInput(e.target.value);
-                setPinError('');
-              }}
-            />
-            {pinError && (
-              <span className="union-pin-error">
-                {pinError}
-              </span>
-            )}
-            <button
-              type="submit"
-              className="union-pin-submit-btn"
-              disabled={!pinInput.trim()}
-            >
-              Mở khóa truy cập
-            </button>
-          </form>
-
-          <Link href="/admin/" className="union-pin-back-link">
-            &larr; Quay lại Bàn làm việc
-          </Link>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <section className="union-container">
       {/* ─── 1. Header ─── */}
@@ -743,20 +658,6 @@ export default function UnionPage() {
         <div className="union-header-title">
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
             <h1>Tổ Công đoàn</h1>
-            <span className="union-leader-indicator">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-              </svg>
-              Tổ trưởng Công đoàn
-            </span>
-            <button
-              type="button"
-              className="union-lock-btn"
-              onClick={handleLockLeader}
-              title="Khóa quyền quản trị và yêu cầu nhập lại mã PIN"
-            >
-              Khóa quyền
-            </button>
           </div>
         </div>
 

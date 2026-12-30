@@ -220,10 +220,10 @@ const ROUTE_GUIDES: Array<{ match: (path: string) => boolean; guide: RouteGuideS
       scopeLabel: 'Admin · Tổ Công đoàn',
       title: 'Hướng dẫn quản lý Tổ Công đoàn',
       steps: [
-        'Nhập mã PIN Tổ trưởng để mở quyền chỉnh sửa danh sách đoàn viên.',
-        'Ghi nhận các hoạt động sinh hoạt, chăm lo và đưa vào báo cáo khi cần.',
+        'Cập nhật danh sách đoàn viên và ghi nhận các hoạt động sinh hoạt, chăm lo theo tháng.',
+        'Chọn hoạt động cần tổng hợp để đưa vào báo cáo tháng hoặc xuất file Word.',
       ],
-      tip: 'Khóa lại quyền Tổ trưởng sau khi hoàn tất chỉnh sửa trên máy tính dùng chung.',
+      tip: 'Có thể dùng mẫu hoạt động có sẵn để tạo nhanh các đầu việc định kỳ hàng tháng.',
     },
   },
   {
