@@ -7,7 +7,10 @@ import { FormEvent, Suspense, useEffect, useMemo, useRef, useState } from 'react
 import { useSearchParams } from 'next/navigation';
 import PublicHeader from '@/app/components/PublicHeader';
 import PublicFooter from '@/app/components/PublicFooter';
-import MathCaptcha, { type MathCaptchaRef } from '@/app/components/MathCaptcha';
+import TurnstileWidget, {
+  verifyTurnstileBeforeSubmit,
+  type TurnstileWidgetRef,
+} from '@/app/components/TurnstileWidget';
 import IuhUnitSelect from '@/app/components/IuhUnitSelect';
 import RevealSection from '@/app/components/RevealSection';
 import { useAppNotify } from '@/app/components/AppNotificationProvider';
@@ -68,7 +71,7 @@ function LedRegisterContent() {
   // 3. Cam kết & Anti-spam
   const [confirmedSpecs, setConfirmedSpecs] = useState(false);
   const [honeypot, setHoneypot] = useState('');
-  const captchaRef = useRef<MathCaptchaRef>(null);
+  const captchaRef = useRef<TurnstileWidgetRef>(null);
 
   // UI states
   const [submitting, setSubmitting] = useState(false);
@@ -256,7 +259,7 @@ function LedRegisterContent() {
       return;
     }
     if (!captchaRef.current?.validate()) {
-      setErrorMsg('Kết quả phép tính xác thực chưa chính xác.');
+      setErrorMsg('Vui lòng hoàn tất xác thực bảo mật chống gửi tự động.');
       return;
     }
 
@@ -290,6 +293,9 @@ function LedRegisterContent() {
     setErrorMsg(null);
 
     try {
+      const turnstileToken = captchaRef.current?.getToken() || '';
+      await verifyTurnstileBeforeSubmit(turnstileToken, 'led_booking');
+
       const sanitizedDrive = sanitizePublicHttpUrl(driveFileUrl);
       const res = await createLedBooking({
         unitName: unitName.trim(),
@@ -325,7 +331,6 @@ function LedRegisterContent() {
       setProgramTitle('');
       setDriveFileUrl('');
       setConfirmedSpecs(false);
-      captchaRef.current?.refresh();
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Không thể gửi đăng ký lúc này.';
       setErrorMsg(msg);
@@ -333,6 +338,7 @@ function LedRegisterContent() {
       appNotify.toast.error(msg);
     } finally {
       setSubmitting(false);
+      captchaRef.current?.refresh();
     }
   };
 
@@ -643,7 +649,7 @@ function LedRegisterContent() {
                         <h2 className="ev-section-title">3. Cam kết Kỹ thuật &amp; Xác nhận gửi</h2>
 
                         <div style={{ marginBottom: 12 }}>
-                          <MathCaptcha ref={captchaRef} />
+                          <TurnstileWidget ref={captchaRef} action="led_booking" />
                         </div>
 
                         <label

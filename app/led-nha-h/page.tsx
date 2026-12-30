@@ -343,7 +343,7 @@ function LedPageContent() {
                     <div className="led-venue-photo-card">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src="/images/led-nha-h-real.jpg?v=2"
+                        src="/images/led-nha-h-real.webp?v=2"
                         alt="Sơ đồ chú thích thực tế Màn hình LED Nhà H: 2 vách ngăn Alu hai bên, MHL lớn 3328 × 768 px ở trên và dải MHL nhỏ 3328 × 64 px chỉ chạy 1 dòng ở mép dưới"
                         className="led-venue-photo"
                       />

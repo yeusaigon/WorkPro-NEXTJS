@@ -3,8 +3,7 @@
 import { useMemo, useState } from "react";
 import { IUHNewsItem } from "./NewsWebsiteReport";
 import { sanitizePublicHttpUrl } from "@/lib/event-booking-constants";
-import { exportDirectorSpecializedReportDocx } from "@/lib/news-specialized-report-docx";
-import { exportDirectorExecutiveExcel, NewsItemExcel } from "@/lib/news-excel-export";
+import type { NewsItemExcel } from "@/lib/news-excel-export";
 
 interface NewsDirectorReportViewProps {
   user: any;
@@ -248,6 +247,7 @@ Nguồn: Trung tâm Thông tin và Truyền thông (ICC IUH) - iuh.edu.vn`;
     }
     setIsExportingDocx(true);
     try {
+      const { exportDirectorSpecializedReportDocx } = await import("@/lib/news-specialized-report-docx");
       await exportDirectorSpecializedReportDocx({
         month: exportMonthArg,
         year: currentYear,
@@ -272,6 +272,7 @@ Nguồn: Trung tâm Thông tin và Truyền thông (ICC IUH) - iuh.edu.vn`;
     }
     setIsExportingExcel(true);
     try {
+      const { exportDirectorExecutiveExcel } = await import("@/lib/news-excel-export");
       await exportDirectorExecutiveExcel(
         monthItems as NewsItemExcel[],
         exportMonthArg,

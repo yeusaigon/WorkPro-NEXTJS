@@ -349,7 +349,11 @@ export async function sendPhotoBookingEmails(
   let staffSent = false;
   let userSent = false;
   const targets =
-    notifyEmails && notifyEmails.length > 0 ? notifyEmails : config.recipientEmails;
+    notifyEmails && notifyEmails.length > 0
+      ? notifyEmails
+      : config.photoNotifyEmails && config.photoNotifyEmails.length > 0
+      ? config.photoNotifyEmails
+      : config.recipientEmails;
 
   if (config.emailjsTemplateStaffId && targets.length > 0) {
     try {

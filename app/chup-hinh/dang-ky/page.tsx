@@ -7,7 +7,10 @@ import { FormEvent, Suspense, useEffect, useMemo, useRef, useState } from 'react
 import { useSearchParams } from 'next/navigation';
 import PublicHeader from '@/app/components/PublicHeader';
 import PublicFooter from '@/app/components/PublicFooter';
-import MathCaptcha, { type MathCaptchaRef } from '@/app/components/MathCaptcha';
+import TurnstileWidget, {
+  verifyTurnstileBeforeSubmit,
+  type TurnstileWidgetRef,
+} from '@/app/components/TurnstileWidget';
 import IuhUnitSelect from '@/app/components/IuhUnitSelect';
 import RevealSection from '@/app/components/RevealSection';
 import { useAppNotify } from '@/app/components/AppNotificationProvider';
@@ -79,7 +82,7 @@ function PhotoRegisterContent() {
   // 3. Cam kết & Anti-spam
   const [confirmedRules, setConfirmedRules] = useState(false);
   const [honeypot, setHoneypot] = useState('');
-  const captchaRef = useRef<MathCaptchaRef>(null);
+  const captchaRef = useRef<TurnstileWidgetRef>(null);
 
   // UI states
   const [submitting, setSubmitting] = useState(false);
@@ -303,7 +306,7 @@ function PhotoRegisterContent() {
       return;
     }
     if (!captchaRef.current?.validate()) {
-      setErrorMsg('Kết quả phép tính xác thực chưa chính xác.');
+      setErrorMsg('Vui lòng hoàn tất xác thực bảo mật chống gửi tự động.');
       return;
     }
 
@@ -316,6 +319,9 @@ function PhotoRegisterContent() {
     setErrorMsg(null);
 
     try {
+      const turnstileToken = captchaRef.current?.getToken() || '';
+      await verifyTurnstileBeforeSubmit(turnstileToken, 'photo_booking');
+
       const payload = {
         unitName: unitName.trim(),
         unitType,
@@ -357,7 +363,7 @@ function PhotoRegisterContent() {
         updatedAt: nowIso,
       };
 
-      sendPhotoBookingEmails(emailRecord, photoConfig.photoNotifyEmails).catch(() => undefined);
+      sendPhotoBookingEmails(emailRecord).catch(() => undefined);
 
       try {
         localStorage.removeItem(PHOTO_DRAFT_STORAGE_KEY);
@@ -382,7 +388,6 @@ function PhotoRegisterContent() {
       setExpectedGuests('');
       setNotes('');
       setConfirmedRules(false);
-      captchaRef.current?.refresh();
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Không thể gửi đăng ký lúc này.';
       setErrorMsg(msg);
@@ -390,6 +395,7 @@ function PhotoRegisterContent() {
       appNotify.toast.error(msg);
     } finally {
       setSubmitting(false);
+      captchaRef.current?.refresh();
     }
   };
 
@@ -813,7 +819,7 @@ function PhotoRegisterContent() {
                         <h2 className="ev-section-title">3. Xác nhận &amp; Gửi Yêu cầu Chụp hình</h2>
 
                         <div style={{ marginBottom: 12 }}>
-                          <MathCaptcha ref={captchaRef} />
+                          <TurnstileWidget ref={captchaRef} action="photo_booking" />
                         </div>
 
                         <label

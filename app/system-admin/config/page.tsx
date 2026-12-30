@@ -67,9 +67,21 @@ export default function SystemAdminConfigPage() {
         setEventConfig(evCfg);
         setRecipientEmailsText((evCfg.recipientEmails || []).join(', '));
         setPortalConfig(siteCfg);
-        setLedEmailsText((siteCfg.ledPortal.ledNotifyEmails || []).join(', '));
+        const legacyLed = (siteCfg.ledPortal as { ledNotifyEmails?: string[] }).ledNotifyEmails;
+        const legacyPhoto = (siteCfg.photoPortal as { photoNotifyEmails?: string[] } | undefined)?.photoNotifyEmails;
+        setLedEmailsText(
+          ((evCfg.ledNotifyEmails && evCfg.ledNotifyEmails.length > 0
+            ? evCfg.ledNotifyEmails
+            : legacyLed) || []
+          ).join(', ')
+        );
         setLedRulesText((siteCfg.ledPortal.mandatoryRules || []).join('\n'));
-        setPhotoEmailsText((siteCfg.photoPortal?.photoNotifyEmails || []).join(', '));
+        setPhotoEmailsText(
+          ((evCfg.photoNotifyEmails && evCfg.photoNotifyEmails.length > 0
+            ? evCfg.photoNotifyEmails
+            : legacyPhoto) || []
+          ).join(', ')
+        );
         setPhotoRulesText(
           (siteCfg.photoPortal?.mandatoryRules || DEFAULT_SITE_PORTAL_CONFIG.photoPortal.mandatoryRules).join('\n')
         );
@@ -99,6 +111,8 @@ export default function SystemAdminConfigPage() {
       const nextEventCfg: EventNotificationConfig = {
         ...eventConfig,
         recipientEmails: parseEmails(recipientEmailsText),
+        ledNotifyEmails: parseEmails(ledEmailsText),
+        photoNotifyEmails: parseEmails(photoEmailsText),
       };
 
       const nextRules = ledRulesText
@@ -125,7 +139,6 @@ export default function SystemAdminConfigPage() {
             nextRules.length > 0
               ? nextRules
               : DEFAULT_SITE_PORTAL_CONFIG.ledPortal.mandatoryRules,
-          ledNotifyEmails: parseEmails(ledEmailsText),
         },
         photoPortal: {
           ...portalConfig.photoPortal,
@@ -133,7 +146,6 @@ export default function SystemAdminConfigPage() {
             nextPhotoRules.length > 0
               ? nextPhotoRules
               : DEFAULT_SITE_PORTAL_CONFIG.photoPortal.mandatoryRules,
-          photoNotifyEmails: parseEmails(photoEmailsText),
         },
       };
 

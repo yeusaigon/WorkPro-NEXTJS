@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 import {
   DEFAULT_SITE_PORTAL_CONFIG,
-  subscribeSitePortalConfig,
+  getCachedSitePortalConfig,
+  getSitePortalConfig,
   type SitePortalConfig,
 } from '@/lib/site-config-service';
 
@@ -12,7 +13,19 @@ export default function PublicFooter() {
   const [portalConfig, setPortalConfig] = useState<SitePortalConfig>(DEFAULT_SITE_PORTAL_CONFIG);
 
   useEffect(() => {
-    return subscribeSitePortalConfig(setPortalConfig);
+    let active = true;
+    const rafId = requestAnimationFrame(() => {
+      if (active) setPortalConfig(getCachedSitePortalConfig());
+    });
+    getSitePortalConfig(false)
+      .then((cfg) => {
+        if (active) setPortalConfig(cfg);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+      cancelAnimationFrame(rafId);
+    };
   }, []);
 
   const footer = portalConfig.footer;

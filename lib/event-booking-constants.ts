@@ -488,6 +488,8 @@ export const DEFAULT_EVENT_NOTIFICATION_CONFIG: EventNotificationConfig = {
   enabled: false,
   provider: 'emailjs',
   recipientEmails: [],
+  ledNotifyEmails: [],
+  photoNotifyEmails: [],
   emailjsServiceId: '',
   emailjsTemplateStaffId: '',
   emailjsTemplateUserId: '',

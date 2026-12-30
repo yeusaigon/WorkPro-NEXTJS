@@ -366,6 +366,19 @@ async function mergeWithLegacyFallbackIfNeeded(
   }
 }
 
+export async function fetchPublicEventSlotsWithFallback(
+  options?: PublicSlotQueryOptions
+): Promise<{ items: EventPublicSlotRecord[]; notice: string | null }> {
+  try {
+    const items = await fetchPublicEventSlots(options);
+    const merged = await mergeWithLegacyFallbackIfNeeded(items);
+    return { items: merged, notice: null };
+  } catch {
+    const merged = await mergeWithLegacyFallbackIfNeeded([]);
+    return { items: merged, notice: 'Đang hiển thị dữ liệu đồng bộ mặt bằng trực tuyến.' };
+  }
+}
+
 export function subscribePublicEventSlotsWithFallback(
   onData: (items: EventPublicSlotRecord[], notice: string | null) => void,
   options?: PublicSlotQueryOptions

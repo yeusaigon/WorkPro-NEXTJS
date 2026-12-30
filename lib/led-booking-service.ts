@@ -70,6 +70,33 @@ export interface LedSlotQueryOptions {
   maxItems?: number;
 }
 
+const LED_SLOTS_CACHE_TTL_MS = 90_000;
+let ledSlotsCache: { key: string; fetchedAt: number; items: LedPublicSlotRecord[] } | null = null;
+
+export async function fetchLedPublicSlots(
+  options?: LedSlotQueryOptions
+): Promise<LedPublicSlotRecord[]> {
+  const minDate = options?.minDate ?? getOffsetIsoDate(-30);
+  const maxItems = options?.maxItems ?? 150;
+  const cacheKey = `${minDate}_${maxItems}`;
+  if (ledSlotsCache && ledSlotsCache.key === cacheKey && Date.now() - ledSlotsCache.fetchedAt < LED_SLOTS_CACHE_TTL_MS) {
+    return ledSlotsCache.items;
+  }
+  const db = getFirebaseDb();
+  const q = query(
+    collection(db, LED_SLOTS_COLLECTION),
+    where('date', '>=', minDate),
+    orderBy('date', 'asc'),
+    limit(maxItems)
+  );
+  const snap = await getDocs(q);
+  const items = snap.docs
+    .map((d) => ({ ...(d.data() as LedPublicSlotRecord), id: d.id }))
+    .sort((a, b) => a.date.localeCompare(b.date) || a.timeStart.localeCompare(b.timeStart));
+  ledSlotsCache = { key: cacheKey, fetchedAt: Date.now(), items };
+  return items;
+}
+
 export function subscribeLedPublicSlots(
   onUpdate: (items: LedPublicSlotRecord[]) => void,
   onError?: (err: Error) => void,

@@ -289,3 +289,35 @@ export function processPhotoEvents(
 
   return result;
 }
+
+/**
+ * Tổng hợp chuỗi đoạn văn: - Chụp hình tháng MM/YYYY: [Sự kiện 1] ([ngày]); [Sự kiện 2] ([ngày]); ...
+ */
+export function buildPhotoReportParagraph(
+  items: PhotoGroupedItem[],
+  month: number,
+  year: number,
+  includeLinks: boolean = false
+): string {
+  const isFullYear = month === 0;
+  const periodPrefix = isFullYear
+    ? `- Chụp hình năm ${year}:`
+    : `- Chụp hình tháng ${String(month).padStart(2, '0')}/${year}:`;
+  const selectedItems = items.filter((it) => it.selected && it.title);
+  if (selectedItems.length === 0) {
+    return `${periodPrefix} Không có sự kiện tác nghiệp phát sinh.`;
+  }
+
+  const eventsStr = selectedItems
+    .map((it) => {
+      let str = `${it.title} ${it.dateDisplay}`;
+      if (includeLinks && it.photo_link) {
+        const countStr = it.photo_count ? ` (${it.photo_count} ảnh)` : '';
+        str += ` [Link ảnh: ${it.photo_link}${countStr}]`;
+      }
+      return str;
+    })
+    .join('; ');
+
+  return `${periodPrefix} ${eventsStr}.`;
+}

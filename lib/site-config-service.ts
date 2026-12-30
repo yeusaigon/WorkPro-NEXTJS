@@ -1,4 +1,4 @@
-import { doc, getDoc, onSnapshot, setDoc } from 'firebase/firestore';
+import { deleteField, doc, getDoc, onSnapshot, setDoc, updateDoc } from 'firebase/firestore';
 import { getFirebaseDb } from './firebase';
 import {
   DEFAULT_EVENT_NOTIFICATION_CONFIG,
@@ -83,7 +83,6 @@ export interface SitePortalConfig {
     videoFormatHint: string;
     imageFormatHint: string;
     mandatoryRules: string[];
-    ledNotifyEmails: string[];
   };
   photoPortal: {
     registrationOpen: boolean;
@@ -92,7 +91,6 @@ export interface SitePortalConfig {
     defaultTimeStart: string;
     defaultTimeEnd: string;
     mandatoryRules: string[];
-    photoNotifyEmails: string[];
   };
   footer: {
     universityName: string;
@@ -174,7 +172,6 @@ export const DEFAULT_SITE_PORTAL_CONFIG: SitePortalConfig = {
     videoFormatHint: LED_NHA_H_SPECS.recommendedFormats.videoContainer,
     imageFormatHint: LED_NHA_H_SPECS.recommendedFormats.imageFormat,
     mandatoryRules: [...LED_NHA_H_SPECS.mandatoryRules],
-    ledNotifyEmails: [],
   },
   photoPortal: {
     registrationOpen: true,
@@ -184,7 +181,6 @@ export const DEFAULT_SITE_PORTAL_CONFIG: SitePortalConfig = {
     defaultTimeStart: '07:30',
     defaultTimeEnd: '11:30',
     mandatoryRules: [...PHOTO_BOOKING_RULES],
-    photoNotifyEmails: [],
   },
   footer: {
     universityName: 'ĐẠI HỌC CÔNG NGHIỆP TP. HỒ CHÍ MINH',
@@ -341,9 +337,6 @@ export function mergeSitePortalConfig(
         Array.isArray(r.ledPortal?.mandatoryRules) && r.ledPortal.mandatoryRules.length > 0
           ? r.ledPortal.mandatoryRules
           : def.ledPortal.mandatoryRules,
-      ledNotifyEmails: Array.isArray(r.ledPortal?.ledNotifyEmails)
-        ? r.ledPortal.ledNotifyEmails
-        : [],
     },
     photoPortal: {
       ...def.photoPortal,
@@ -358,9 +351,6 @@ export function mergeSitePortalConfig(
         Array.isArray(r.photoPortal?.mandatoryRules) && r.photoPortal.mandatoryRules.length > 0
           ? r.photoPortal.mandatoryRules
           : def.photoPortal.mandatoryRules,
-      photoNotifyEmails: Array.isArray(r.photoPortal?.photoNotifyEmails)
-        ? r.photoPortal.photoNotifyEmails
-        : [],
     },
     footer: {
       ...def.footer,
@@ -468,9 +458,14 @@ export async function saveSitePortalConfig(
     updatedAt: new Date().toISOString(),
     updatedBy,
   });
-  await setDoc(doc(db, PORTAL_CONFIG_COLLECTION, PORTAL_CONFIG_DOC_ID), normalized, {
+  const docRef = doc(db, PORTAL_CONFIG_COLLECTION, PORTAL_CONFIG_DOC_ID);
+  await setDoc(docRef, normalized, {
     merge: true,
   });
+  await updateDoc(docRef, {
+    'ledPortal.ledNotifyEmails': deleteField(),
+    'photoPortal.photoNotifyEmails': deleteField(),
+  }).catch(() => undefined);
   memoryConfigCache = { value: normalized, fetchedAt: Date.now() };
   if (typeof window !== 'undefined') {
     try {

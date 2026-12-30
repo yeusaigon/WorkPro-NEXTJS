@@ -155,6 +155,8 @@ export interface EventNotificationConfig {
   enabled: boolean;
   provider: 'emailjs';
   recipientEmails: string[];
+  ledNotifyEmails?: string[];
+  photoNotifyEmails?: string[];
   emailjsServiceId: string;
   emailjsTemplateStaffId: string;
   emailjsTemplateUserId: string;

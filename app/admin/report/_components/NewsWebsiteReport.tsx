@@ -8,7 +8,6 @@ import { sanitizePublicHttpUrl } from "@/lib/event-booking-constants";
 import { getFirebaseDb } from "@/lib/firebase";
 import NewsComparisonView from "./NewsComparisonView";
 import NewsDirectorReportView from "./NewsDirectorReportView";
-import { exportNewsListExcel } from "@/lib/news-excel-export";
 import { fetchLiveJsonData } from "@/lib/live-data-fetcher";
 
 interface NewsWebsiteReportProps {
@@ -245,6 +244,7 @@ export default function NewsWebsiteReport({
 
     setIsExportingExcel(true);
     try {
+      const { exportNewsListExcel } = await import("@/lib/news-excel-export");
       await exportNewsListExcel(selectedList, exportMonthArg, newsYear);
       showToast(
         `Đã tải xuống file Excel (.xlsx) ${periodLabel} cho ${selectedList.length} tin bài!`,

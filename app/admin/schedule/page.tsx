@@ -26,10 +26,8 @@ import {
   fetchMonthEventsFromGoogleSheet,
   processPhotoEvents,
   buildPhotoReportParagraph,
-  exportPhotoReportDocx,
   type PhotoGroupedItem,
-  type PhotoReportConfig,
-} from '@/lib/photo-report-exporter';
+} from '@/lib/photo-sheet-fetcher';
 import {
   type ICCPhotoAlbum,
   buildPhotoMatchMap,
@@ -590,6 +588,7 @@ export default function SchedulePage() {
   const handleExportPhotoDocx = async () => {
     setIsExportingPhotoWord(true);
     try {
+      const { exportPhotoReportDocx } = await import('@/lib/photo-report-exporter');
       const blob = await exportPhotoReportDocx({
         month: photoMonth,
         year: photoYear,

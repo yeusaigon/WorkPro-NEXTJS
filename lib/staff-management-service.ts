@@ -265,58 +265,71 @@ export async function provisionStaffUser(
   const secondaryDb = getFirestore(secondaryApp);
 
   let createdUid = '';
+  let directorySynced = false;
+  let rulesBlocked = false;
+  let record: IccStaffRecord;
+
   try {
     const cred = await createUserWithEmailAndPassword(secondaryAuth, email, input.password);
     createdUid = cred.user.uid;
     await updateProfile(cred.user, { displayName: fullName });
 
-    // Ghi sẵn hồ sơ cá nhân trong users/{uid}/profile/info (đã được firestore.rules mở cho chính uid)
-    await setDoc(doc(secondaryDb, 'users', createdUid, 'profile', 'info'), {
+    record = {
       email,
+      uid: createdUid,
       fullName,
       department: input.department.trim() || 'Trung tâm Thông tin - Truyền thông (ICC)',
       role: input.role,
       modules: input.modules,
+      status: 'active',
       mustChangePassword: input.mustChangePassword,
       passwordChangedAt: null,
+      lastLoginAt: null,
       createdAt: nowIso,
       createdBy: actorEmail,
       updatedAt: nowIso,
-    });
+      note: input.note?.trim() || '',
+    };
+
+    try {
+      const db = getFirebaseDb();
+      await setDoc(doc(db, STAFF_USERS_COLLECTION, email), record);
+      directorySynced = true;
+    } catch (err) {
+      if (isPermissionDeniedError(err)) {
+        rulesBlocked = true;
+      } else {
+        throw err;
+      }
+    }
+
+    if (directorySynced) {
+      // Ghi sẵn hồ sơ cá nhân trong users/{uid}/profile/info sau khi đã có bản ghi icc_staff_users active
+      await setDoc(doc(secondaryDb, 'users', createdUid, 'profile', 'info'), {
+        email,
+        fullName,
+        department: record.department,
+        role: input.role,
+        modules: input.modules,
+        mustChangePassword: input.mustChangePassword,
+        passwordChangedAt: null,
+        createdAt: nowIso,
+        createdBy: actorEmail,
+        updatedAt: nowIso,
+      }).catch(() => undefined);
+    }
   } finally {
     await signOut(secondaryAuth).catch(() => {});
     await deleteApp(secondaryApp).catch(() => {});
   }
 
-  const record: IccStaffRecord = {
-    email,
-    uid: createdUid,
-    fullName,
-    department: input.department.trim() || 'Trung tâm Thông tin - Truyền thông (ICC)',
-    role: input.role,
-    modules: input.modules,
-    status: 'active',
-    mustChangePassword: input.mustChangePassword,
-    passwordChangedAt: null,
-    lastLoginAt: null,
-    createdAt: nowIso,
-    createdBy: actorEmail,
-    updatedAt: nowIso,
-    note: input.note?.trim() || '',
-  };
-
-  try {
-    const db = getFirebaseDb();
-    await setDoc(doc(db, STAFF_USERS_COLLECTION, email), record);
-    return { record, directorySynced: true, rulesBlocked: false };
-  } catch (err) {
-    if (isPermissionDeniedError(err)) {
-      const pendingRec = { ...record, pendingRulesSync: true };
-      saveOneLocalFallbackStaff(pendingRec);
-      return { record: pendingRec, directorySynced: false, rulesBlocked: true };
-    }
-    throw err;
+  if (rulesBlocked) {
+    const pendingRec = { ...record, pendingRulesSync: true };
+    saveOneLocalFallbackStaff(pendingRec);
+    return { record: pendingRec, directorySynced: false, rulesBlocked: true };
   }
+
+  return { record, directorySynced: true, rulesBlocked: false };
 }
 
 export async function syncLocalDraftsToDirectory(actorEmail: string): Promise<number> {

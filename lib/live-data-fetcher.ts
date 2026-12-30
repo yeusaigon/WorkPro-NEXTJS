@@ -85,9 +85,8 @@ export async function fetchLiveJsonData<T>(
   const portalCfg = await getSitePortalConfig().catch(() => null);
   const githubRawBase = portalCfg?.dataSources?.githubRawBaseUrl || GITHUB_RAW_BASE;
 
-  const cacheBuster = `?_t=${Date.now()}`;
-  const localUrl = `/data/${cleanName}${cacheBuster}`;
-  const liveUrl = `${githubRawBase}/${cleanName}${cacheBuster}`;
+  const localUrl = forceRefresh ? `/data/${cleanName}?_t=${Date.now()}` : `/data/${cleanName}`;
+  const liveUrl = `${githubRawBase}/${cleanName}?_t=${Date.now()}`;
 
   // Khi yêu cầu làm mới trực tiếp (forceRefresh), ưu tiên GitHub Raw mới nhất trước rồi mới fallback static local
   if (forceRefresh) {
@@ -140,9 +139,8 @@ export async function fetchLatestPhotoSnapshot(
 
   const portalCfg = await getSitePortalConfig().catch(() => null);
   const githubRawBase = portalCfg?.dataSources?.githubRawBaseUrl || GITHUB_RAW_BASE;
-  const cacheBuster = `?_t=${Date.now()}`;
-  const localUrl = `/data/${cacheKey}${cacheBuster}`;
-  const liveUrl = `${githubRawBase}/${cacheKey}${cacheBuster}`;
+  const localUrl = forceRefresh ? `/data/${cacheKey}?_t=${Date.now()}` : `/data/${cacheKey}`;
+  const liveUrl = `${githubRawBase}/${cacheKey}?_t=${Date.now()}`;
 
   const primary = forceRefresh
     ? await fetchJsonWithTimeout<LatestPhotoSnapshot>(liveUrl, 4000, true)
@@ -407,7 +405,7 @@ export async function fetchTodayPhotographyEvents(
 ): Promise<TodayPhotographyResult> {
   const todayIso = getVietnamTodayIso();
   const [weeks, portalCfg] = await Promise.all([
-    fetchLiveSheetWeeks({ forceRefresh: options.forceRefresh ?? true }),
+    fetchLiveSheetWeeks({ forceRefresh: options.forceRefresh ?? false }),
     getSitePortalConfig(options.forceRefresh ?? false).catch(() => null),
   ]);
   const activeSheetId = portalCfg?.dataSources?.scheduleSheetId || SHEET_ID;
@@ -545,13 +543,14 @@ export async function fetchLiveIuhFlashNews(
   const { forceRefresh = false, limit = 6 } = options;
   const portalCfg = await getSitePortalConfig(forceRefresh).catch(() => null);
   const githubRawBase = portalCfg?.dataSources?.githubRawBaseUrl || GITHUB_RAW_BASE;
-  const cacheBuster = `?_t=${Date.now()}`;
+  const localUrl = forceRefresh ? `/data/iuh_news.json?_t=${Date.now()}` : `/data/iuh_news.json`;
+  const remoteUrl = `${githubRawBase}/iuh_news.json?_t=${Date.now()}`;
 
   const [localList, remoteList] = await Promise.all([
-    fetchJsonWithTimeout<RawIuhNewsRecord[]>(`/data/iuh_news.json${cacheBuster}`, 3000, forceRefresh),
+    fetchJsonWithTimeout<RawIuhNewsRecord[]>(localUrl, 3000, forceRefresh),
     forceRefresh
       ? fetchJsonWithTimeout<RawIuhNewsRecord[]>(
-          `${githubRawBase}/iuh_news.json${cacheBuster}`,
+          remoteUrl,
           4500,
           true
         )

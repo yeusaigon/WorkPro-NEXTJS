@@ -5,11 +5,7 @@ import { addDoc, collection } from "firebase/firestore";
 import { getFirebaseDb } from "@/lib/firebase";
 import { IUHNewsItem } from "./NewsWebsiteReport";
 import { sanitizePublicHttpUrl } from "@/lib/event-booking-constants";
-import {
-  exportComparisonExcel,
-  exportYearlyComparisonExcel,
-  type YearlyComparisonSummaryInput,
-} from "@/lib/news-excel-export";
+import type { YearlyComparisonSummaryInput } from "@/lib/news-excel-export";
 
 interface NewsComparisonViewProps {
   user: any;
@@ -630,6 +626,7 @@ export default function NewsComparisonView({
 
     setIsExportingExcel(true);
     try {
+      const { exportYearlyComparisonExcel, exportComparisonExcel } = await import("@/lib/news-excel-export");
       if (compareMode === "year_to_year") {
         await exportYearlyComparisonExcel(yoySummary.metricA, yoySummary.metricB);
         showToast(

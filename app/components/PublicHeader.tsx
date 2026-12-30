@@ -9,7 +9,8 @@ import { getFirebaseAuth } from '@/lib/firebase';
 import { isAuthorizedIccUser, isSuperAdminUser } from '@/lib/admin-auth-guard';
 import {
   DEFAULT_SITE_PORTAL_CONFIG,
-  subscribeSitePortalConfig,
+  getCachedSitePortalConfig,
+  getSitePortalConfig,
   type SitePortalConfig,
 } from '@/lib/site-config-service';
 import TopBarFlashNews from './TopBarFlashNews';
@@ -148,7 +149,19 @@ export default function PublicHeader() {
   }, []);
 
   useEffect(() => {
-    return subscribeSitePortalConfig(setPortalConfig);
+    let active = true;
+    const rafId = requestAnimationFrame(() => {
+      if (active) setPortalConfig(getCachedSitePortalConfig());
+    });
+    getSitePortalConfig(false)
+      .then((cfg) => {
+        if (active) setPortalConfig(cfg);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+      cancelAnimationFrame(rafId);
+    };
   }, []);
 
   useEffect(() => {

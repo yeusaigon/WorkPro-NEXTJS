@@ -3,7 +3,6 @@
 import "../report.css";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { collection, getDocs, query, where } from "firebase/firestore";
-import ExcelJS from "exceljs";
 import { getFirebaseDb } from "@/lib/firebase";
 import { EVENT_REGISTRATIONS_COLLECTION } from "@/lib/event-booking-constants";
 import { LED_BOOKINGS_COLLECTION } from "@/lib/led-booking-constants";
@@ -12,7 +11,7 @@ import {
   fetchMonthEventsFromGoogleSheet,
   fetchYearEventsFromGoogleSheet,
   processPhotoEvents,
-} from "@/lib/photo-report-exporter";
+} from "@/lib/photo-sheet-fetcher";
 import { fetchLiveJsonData } from "@/lib/live-data-fetcher";
 import type { IUHNewsItem } from "./NewsWebsiteReport";
 
@@ -220,6 +219,7 @@ export default function ReportOverviewStats({
   const handleExportOverviewExcel = async () => {
     setIsExportingExcel(true);
     try {
+      const ExcelJS = (await import("exceljs")).default;
       const wb = new ExcelJS.Workbook();
       wb.creator = "Trung tâm Thông tin và Truyền thông - ICC IUH";
       wb.created = new Date();

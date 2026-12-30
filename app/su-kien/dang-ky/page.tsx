@@ -4,7 +4,10 @@ import '../su-kien.css';
 import Link from 'next/link';
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import MathCaptcha, { type MathCaptchaRef } from '@/app/components/MathCaptcha';
+import TurnstileWidget, {
+  verifyTurnstileBeforeSubmit,
+  type TurnstileWidgetRef,
+} from '@/app/components/TurnstileWidget';
 import RevealSection from '@/app/components/RevealSection';
 import PublicHeader from '@/app/components/PublicHeader';
 import PublicFooter from '@/app/components/PublicFooter';
@@ -111,7 +114,7 @@ function RegistrationFormContent() {
   // Anti-spam & xác nhận
   const [agreedRules, setAgreedRules] = useState(false);
   const [honeypot, setHoneypot] = useState('');
-  const captchaRef = useRef<MathCaptchaRef>(null);
+  const captchaRef = useRef<TurnstileWidgetRef>(null);
 
   // UI states
   const [submitting, setSubmitting] = useState(false);
@@ -531,7 +534,7 @@ function RegistrationFormContent() {
     }
 
     if (captchaRef.current && !captchaRef.current.validate()) {
-      setErrorMsg('Kết quả phép tính xác thực chưa đúng.');
+      setErrorMsg('Vui lòng hoàn tất xác thực bảo mật chống gửi tự động.');
       return;
     }
 
@@ -550,6 +553,7 @@ function RegistrationFormContent() {
       setShowConfirmModal(true);
     } finally {
       setSubmitting(false);
+      captchaRef.current?.refresh();
     }
   };
 
@@ -565,6 +569,9 @@ function RegistrationFormContent() {
         setShowConfirmModal(false);
         return;
       }
+
+      const turnstileToken = captchaRef.current?.getToken() || '';
+      await verifyTurnstileBeforeSubmit(turnstileToken, 'event_booking');
 
       const sanitizedDrive = sanitizePublicHttpUrl(scanDriveUrl);
 
@@ -631,6 +638,7 @@ function RegistrationFormContent() {
       setShowConfirmModal(false);
     } finally {
       setSubmitting(false);
+      captchaRef.current?.refresh();
     }
   };
 
@@ -1254,7 +1262,7 @@ function RegistrationFormContent() {
               <RevealSection delayMs={120}>
               <section className="ev-section-card">
                 <div style={{ marginBottom: 12 }}>
-                  <MathCaptcha ref={captchaRef} />
+                  <TurnstileWidget ref={captchaRef} action="event_booking" />
                 </div>
 
                 <label style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 13, cursor: 'pointer', marginBottom: 14 }}>

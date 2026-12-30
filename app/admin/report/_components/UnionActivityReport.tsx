@@ -9,9 +9,7 @@ import {
   type UnionActivityItem,
   type UnionMember,
   buildUnionReportString,
-  exportUnionReportDocx,
-  exportUnionReportExcel,
-} from "@/lib/union-report-exporter";
+} from "@/lib/union-report-helpers";
 
 interface UnionActivityReportProps {
   user: any;
@@ -226,6 +224,7 @@ export default function UnionActivityReport({
       const totalMembers = members.length || 7;
       const femaleMembers = members.filter((m) => m.gender === "Nữ").length || 3;
 
+      const { exportUnionReportDocx } = await import("@/lib/union-report-exporter");
       const blob = await exportUnionReportDocx({
         year: unionYear,
         month: isFullYear ? 0 : unionMonth,
@@ -265,6 +264,7 @@ export default function UnionActivityReport({
     try {
       const totalMembers = members.length || 7;
       const femaleMembers = members.filter((m) => m.gender === "Nữ").length || 3;
+      const { exportUnionReportExcel } = await import("@/lib/union-report-exporter");
       const blob = await exportUnionReportExcel({
         year: unionYear,
         month: isFullYear ? 0 : unionMonth,

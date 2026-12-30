@@ -1,10 +1,55 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model (WorkPro-NEXTJS / ICC WorkFlow)
+    // ===============================================================
+    //
+    // 1. icc_staff_users/{staffEmail}
+    //    - Document ID: lowercase staff email
+    //    - Fields: email, uid, fullName, department, role, modules, status ('active'|'disabled'),
+    //      mustChangePassword, passwordChangedAt, lastLoginAt, createdAt, createdBy, updatedAt, note
+    //    - Access: SuperAdmin full; self-read & bounded self-update (immutable status/role/email/modules/createdAt/createdBy)
+    //
+    // 2. users/{userId}/{document=**}
+    //    - Private workspace subcollections (profile, tasks, subtasks, union_activities, union_members, report_*)
+    //    - Access: Active ICC staff (or SuperAdmin) matching request.auth.uid == userId
+    //
+    // 3. icc_event_config/{docId}
+    //    - Config docs: portal_settings, iuh_units_directory, sheet_migration (public read);
+    //      notification, notification_settings (ICC staff read only)
+    //    - Write: SuperAdmin only
+    //
+    // 4. icc_event_activity_logs/{logId}
+    //    - Immutable audit log: action, targetId, refCode (optional), actorName, details, timestamp
+    //    - Access: ICC staff read & validated create; update/delete denied
+    //
+    // 5. icc_event_slots/{slotId} & icc_event_registrations/{regId}
+    //    - Event space public schedule (slots: public read) & full PII dossiers (registrations: staff read)
+    //    - Public portal create allowed only with strict schema, status='pending', source='portal', bounded lists/strings
+    //
+    // 6. icc_led_slots/{slotId} & icc_led_bookings/{bookingId}
+    //    - LED Nhà H public schedule (slots: public read) & full booking dossiers (bookings: staff read)
+    //    - Public portal create allowed only with strict schema, status='pending', source='portal', valid driveFileUrl
+    //
+    // 7. icc_photo_slots/{slotId} & icc_photo_bookings/{bookingId}
+    //    - Photo booking public schedule (slots: public read) & full dossiers (bookings: staff read)
+    //    - Public portal create allowed only with strict schema, status='pending', source='portal', albumUrl==''
+    // ===============================================================
+
+    // ===============================================================
+    // Authentication & RBAC Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
     function isSuperAdmin() {
-      return request.auth != null
+      return isAuthenticated()
         && request.auth.token.firebase.sign_in_provider == 'google.com'
         && request.auth.token.email_verified == true
+        && request.auth.token.email != null
         && request.auth.token.email in ['vietnam.tri@gmail.com'];
     }
 
@@ -12,43 +57,26 @@ service cloud.firestore {
       return /databases/$(database)/documents/icc_staff_users/$(request.auth.token.email.lower());
     }
 
-    function isStaffAccountDisabled() {
-      return request.auth.token.email != null
-        && exists(staffDocPath())
-        && get(staffDocPath()).data.status == 'disabled';
-    }
-
     function isIccStaff() {
-      return request.auth != null
+      return isAuthenticated()
         && (
           isSuperAdmin()
           || (
             request.auth.token.firebase.sign_in_provider == 'password'
-            && !isStaffAccountDisabled()
+            && request.auth.token.email != null
+            && exists(staffDocPath())
+            && get(staffDocPath()).data.status == 'active'
           )
         );
     }
 
-    // Danh bạ nhân sự nội bộ ICC (/system-admin/users/)
-    match /icc_staff_users/{staffEmail} {
-      allow read: if isSuperAdmin() || (
-        request.auth != null
-        && request.auth.token.email != null
-        && request.auth.token.email.lower() == staffEmail
-      );
-      allow create, delete: if isSuperAdmin();
-      allow update: if isSuperAdmin() || (
-        request.auth != null
-        && request.auth.token.email != null
-        && request.auth.token.email.lower() == staffEmail
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'uid', 'mustChangePassword', 'passwordChangedAt', 'lastLoginAt', 'updatedAt', 'fullName'
-        ])
-        && request.resource.data.status == resource.data.status
-        && request.resource.data.role == resource.data.role
-        && request.resource.data.email == resource.data.email
-      );
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
     }
+
+    // ===============================================================
+    // Generic Primitive & Schema Validation Helpers
+    // ===============================================================
 
     function isNonEmptyStr(val, maxLen) {
       return val is string && val.size() > 0 && val.size() <= maxLen;
@@ -62,44 +90,367 @@ service cloud.firestore {
       return val is string && val.matches('^20[0-9]{2}-[0-9]{2}-[0-9]{2}$');
     }
 
+    function isHhMm(val) {
+      return val is string && val.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+    }
+
     function isHttpUrl(val, maxLen) {
-      return val is string && val.size() <= maxLen && val.matches('^https?://.*');
+      return val is string && val.size() > 0 && val.size() <= maxLen && val.matches('^https?://.*');
+    }
+
+    function hasExactKeys(data, allowedKeys) {
+      return data.keys().hasOnly(allowedKeys) && data.keys().hasAll(allowedKeys);
+    }
+
+    function isValidPhoneHashList(hashes) {
+      return hashes is list
+        && hashes.size() >= 1
+        && hashes.size() <= 5
+        && isNonEmptyStr(hashes[0], 40)
+        && isNonEmptyStr(hashes[hashes.size() - 1], 40);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidStaffSelfUpdate(staffEmail) {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      return isAuthenticated()
+        && request.auth.token.firebase.sign_in_provider == 'password'
+        && request.auth.token.email != null
+        && request.auth.token.email.lower() == staffEmail
+        && resource.data.status == 'active'
+        && changed.hasOnly([
+          'uid', 'mustChangePassword', 'passwordChangedAt', 'lastLoginAt', 'updatedAt', 'fullName'
+        ])
+        && !changed.hasAny([
+          'status', 'role', 'email', 'modules', 'createdAt', 'createdBy', 'department', 'note'
+        ])
+        && request.resource.data.status == resource.data.status
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.email == resource.data.email
+        && request.resource.data.get('modules', null) == resource.data.get('modules', null)
+        && request.resource.data.get('createdAt', null) == resource.data.get('createdAt', null)
+        && request.resource.data.get('createdBy', null) == resource.data.get('createdBy', null)
+        && (!changed.hasAny(['uid']) || (
+          request.resource.data.uid is string
+          && request.resource.data.uid.size() <= 128
+          && request.resource.data.uid == request.auth.uid
+        ))
+        && (!changed.hasAny(['fullName']) || isNonEmptyStr(request.resource.data.fullName, 120))
+        && (!changed.hasAny(['mustChangePassword']) || request.resource.data.mustChangePassword is bool)
+        && (!changed.hasAny(['passwordChangedAt']) || (
+          request.resource.data.passwordChangedAt == null
+          || isNonEmptyStr(request.resource.data.passwordChangedAt, 40)
+        ))
+        && (!changed.hasAny(['lastLoginAt']) || (
+          request.resource.data.lastLoginAt == null
+          || isNonEmptyStr(request.resource.data.lastLoginAt, 40)
+        ))
+        && (!changed.hasAny(['updatedAt']) || isNonEmptyStr(request.resource.data.updatedAt, 40));
+    }
+
+    function isValidActivityLog(data) {
+      return data.keys().hasOnly(['action', 'targetId', 'refCode', 'actorName', 'details', 'timestamp'])
+        && data.keys().hasAll(['action', 'targetId', 'actorName', 'details', 'timestamp'])
+        && data.action in [
+          'CREATE_REGISTRATION',
+          'UPDATE_STATUS',
+          'UPDATE_BOOKING',
+          'DELETE_BOOKING',
+          'IMPORT_SHEET',
+          'EXPORT_DOC',
+          'POST_EVENT_REVIEW'
+        ]
+        && isNonEmptyStr(data.targetId, 120)
+        && (!('refCode' in data) || isOptionalStr(data.refCode, 60))
+        && isNonEmptyStr(data.actorName, 120)
+        && isNonEmptyStr(data.details, 1000)
+        && isNonEmptyStr(data.timestamp, 40);
+    }
+
+    function isValidTimeSlotItem(slot) {
+      return slot is map
+        && hasExactKeys(slot, ['date', 'prepStart', 'timeStart', 'timeEnd', 'teardownEnd'])
+        && isIsoDate(slot.date)
+        && isHhMm(slot.prepStart)
+        && isHhMm(slot.timeStart)
+        && isHhMm(slot.timeEnd)
+        && isHhMm(slot.teardownEnd);
+    }
+
+    function isValidEventSlotBaseFields(data) {
+      return isNonEmptyStr(data.refCode, 40)
+        && isNonEmptyStr(data.companyName, 200)
+        && isNonEmptyStr(data.eventTitle, 300)
+        && data.organizerType in ['business', 'internal_unit', 'individual_lecturer', 'school_event']
+        && data.spaceCategory in ['ban_booth', 'backdrop']
+        && data.setupFormat in ['ban_12x20', 'booth_3x3', 'booth_lon', 'backdrop', 'ket_hop']
+        && data.locationIds is list
+        && data.locationIds.size() >= 1
+        && data.locationIds.size() <= 22
+        && isNonEmptyStr(data.locationIds[0], 60)
+        && isNonEmptyStr(data.locationIds[data.locationIds.size() - 1], 60)
+        && isIsoDate(data.date)
+        && isHhMm(data.timeStart)
+        && isHhMm(data.timeEnd)
+        && isHhMm(data.prepStart)
+        && isHhMm(data.teardownEnd)
+        && data.timeSlots is list
+        && data.timeSlots.size() >= 1
+        && data.timeSlots.size() <= 45
+        && isValidTimeSlotItem(data.timeSlots[0])
+        && isValidTimeSlotItem(data.timeSlots[data.timeSlots.size() - 1])
+        && data.status == 'pending'
+        && data.isHolidayBlock == false
+        && data.isRushRequest is bool
+        && data.isBghOverride == false
+        && data.needsConstructionOrPower is bool
+        && data.hasSamplingFood is bool
+        && data.needsThreePartySign is bool
+        && isValidPhoneHashList(data.lookupPhoneHashes)
+        && data.source == 'portal'
+        && isNonEmptyStr(data.createdAt, 40)
+        && isNonEmptyStr(data.updatedAt, 40);
+    }
+
+    function isValidEventSlotPortalCreate(data) {
+      return hasExactKeys(data, [
+          'refCode', 'companyName', 'eventTitle', 'organizerType',
+          'spaceCategory', 'setupFormat', 'locationIds', 'date',
+          'timeStart', 'timeEnd', 'prepStart', 'teardownEnd',
+          'timeSlots', 'status', 'isHolidayBlock', 'isRushRequest',
+          'isBghOverride', 'needsConstructionOrPower', 'hasSamplingFood',
+          'needsThreePartySign', 'lookupPhoneHashes', 'source',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidEventSlotBaseFields(data);
+    }
+
+    function isValidStaffListItem(item) {
+      return item is map
+        && item.keys().hasOnly(['fullName', 'cccd', 'unit', 'role', 'dutyNote'])
+        && isOptionalStr(item.get('fullName', ''), 120)
+        && isOptionalStr(item.get('cccd', ''), 30)
+        && isOptionalStr(item.get('unit', ''), 120)
+        && isOptionalStr(item.get('role', ''), 120)
+        && isOptionalStr(item.get('dutyNote', ''), 200);
+    }
+
+    function isValidEquipmentListItem(item) {
+      return item is map
+        && item.keys().hasOnly(['name', 'unit', 'quantity', 'hasPowerOrLoad'])
+        && isOptionalStr(item.get('name', ''), 200)
+        && isOptionalStr(item.get('unit', ''), 60)
+        && item.get('quantity', 0) is number
+        && item.get('hasPowerOrLoad', false) is bool;
+    }
+
+    function isValidEventComplianceChecklist(checklist) {
+      return checklist is map
+        && hasExactKeys(checklist, [
+          'thuNgo', 'camKetAnToan', 'danhSachNhanSu',
+          'yKienPhongDichVu', 'yKienPhongQuanTri', 'yKienPhongKtx',
+          'toTrinhBgh', 'nghiemThuMatBang'
+        ])
+        && checklist.thuNgo == false
+        && checklist.camKetAnToan == false
+        && checklist.danhSachNhanSu is bool
+        && checklist.yKienPhongDichVu == false
+        && checklist.yKienPhongQuanTri == false
+        && checklist.yKienPhongKtx == false
+        && checklist.toTrinhBgh == false
+        && checklist.nghiemThuMatBang == false;
+    }
+
+    function isValidEventRegistrationPortalCreate(data) {
+      return hasExactKeys(data, [
+          'refCode', 'companyName', 'eventTitle', 'organizerType',
+          'spaceCategory', 'setupFormat', 'locationIds', 'date',
+          'timeStart', 'timeEnd', 'prepStart', 'teardownEnd',
+          'timeSlots', 'status', 'isHolidayBlock', 'isRushRequest',
+          'isBghOverride', 'needsConstructionOrPower', 'hasSamplingFood',
+          'needsThreePartySign', 'lookupPhoneHashes', 'source',
+          'createdAt', 'updatedAt',
+          'companyAddress', 'taxCode', 'contactName', 'contactTitle',
+          'contactPhone', 'contactEmail', 'representativeCccd',
+          'representativeCccdDate', 'representativeCccdPlace',
+          'representativePermanentAddress', 'representativeCurrentAddress',
+          'supervisorName', 'supervisorCccd', 'supervisorPhone',
+          'programContent', 'areaSize', 'staffCount', 'staffMale', 'staffFemale',
+          'hasCommunicationPlan', 'communicationDetails', 'samplingDetails',
+          'samplingCosmetics', 'samplingFood', 'scanDeliveryMethod', 'scanDriveUrl',
+          'equipmentDetailsSummary', 'notes', 'staffList', 'equipmentList',
+          'complianceChecklist', 'postEventStatus', 'postEventNote'
+        ])
+        && isValidEventSlotBaseFields(data)
+        && isNonEmptyStr(data.companyAddress, 400)
+        && isOptionalStr(data.taxCode, 40)
+        && isNonEmptyStr(data.contactName, 120)
+        && isOptionalStr(data.contactTitle, 120)
+        && isNonEmptyStr(data.contactPhone, 30)
+        && isNonEmptyStr(data.contactEmail, 160)
+        && isOptionalStr(data.representativeCccd, 30)
+        && isOptionalStr(data.representativeCccdDate, 20)
+        && isOptionalStr(data.representativeCccdPlace, 200)
+        && isOptionalStr(data.representativePermanentAddress, 300)
+        && isOptionalStr(data.representativeCurrentAddress, 300)
+        && isNonEmptyStr(data.supervisorName, 120)
+        && isOptionalStr(data.supervisorCccd, 30)
+        && isNonEmptyStr(data.supervisorPhone, 30)
+        && isNonEmptyStr(data.programContent, 2000)
+        && isOptionalStr(data.areaSize, 120)
+        && data.staffCount is int && data.staffCount >= 0 && data.staffCount <= 10000
+        && data.staffMale is int && data.staffMale >= 0 && data.staffMale <= 10000
+        && data.staffFemale is int && data.staffFemale >= 0 && data.staffFemale <= 10000
+        && data.hasCommunicationPlan is bool
+        && isOptionalStr(data.communicationDetails, 600)
+        && isOptionalStr(data.samplingDetails, 600)
+        && data.samplingCosmetics is bool
+        && data.samplingFood is bool
+        && data.scanDeliveryMethod in ['drive', 'email']
+        && (data.scanDriveUrl == '' || isHttpUrl(data.scanDriveUrl, 500))
+        && isOptionalStr(data.equipmentDetailsSummary, 600)
+        && isOptionalStr(data.notes, 1000)
+        && data.staffList is list && data.staffList.size() <= 60
+        && (data.staffList.size() == 0 || (
+          isValidStaffListItem(data.staffList[0])
+          && isValidStaffListItem(data.staffList[data.staffList.size() - 1])
+        ))
+        && data.equipmentList is list && data.equipmentList.size() <= 60
+        && (data.equipmentList.size() == 0 || (
+          isValidEquipmentListItem(data.equipmentList[0])
+          && isValidEquipmentListItem(data.equipmentList[data.equipmentList.size() - 1])
+        ))
+        && isValidEventComplianceChecklist(data.complianceChecklist)
+        && data.postEventStatus == 'pending'
+        && data.postEventNote == '';
+    }
+
+    function isValidLedBaseFields(data) {
+      return isNonEmptyStr(data.refCode, 40)
+        && isNonEmptyStr(data.unitName, 200)
+        && data.unitType in ['khoa_vien', 'phong_ban', 'trung_tam', 'doan_hoi', 'clb_khac']
+        && isNonEmptyStr(data.programTitle, 300)
+        && isIsoDate(data.date)
+        && isHhMm(data.timeStart)
+        && isHhMm(data.timeEnd)
+        && data.status == 'pending'
+        && isNonEmptyStr(data.createdAt, 40)
+        && isNonEmptyStr(data.updatedAt, 40)
+        && data.source == 'portal';
+    }
+
+    function isValidLedSlotPortalCreate(data) {
+      return hasExactKeys(data, [
+          'refCode', 'unitName', 'unitType', 'programTitle',
+          'date', 'timeStart', 'timeEnd', 'status',
+          'createdAt', 'updatedAt', 'source'
+        ])
+        && isValidLedBaseFields(data);
+    }
+
+    function isValidLedBookingPortalCreate(data) {
+      return hasExactKeys(data, [
+          'refCode', 'unitName', 'unitType', 'programTitle',
+          'date', 'timeStart', 'timeEnd', 'status',
+          'createdAt', 'updatedAt', 'source',
+          'requesterName', 'requesterPhone', 'requesterEmail',
+          'driveFileUrl', 'fileSpecNote', 'notes', 'adminNote'
+        ])
+        && isValidLedBaseFields(data)
+        && isNonEmptyStr(data.requesterName, 120)
+        && isNonEmptyStr(data.requesterPhone, 30)
+        && isOptionalStr(data.requesterEmail, 160)
+        && isHttpUrl(data.driveFileUrl, 500)
+        && isOptionalStr(data.fileSpecNote, 300)
+        && isOptionalStr(data.notes, 500)
+        && data.adminNote == '';
+    }
+
+    function isValidPhotoBaseFields(data) {
+      return isNonEmptyStr(data.refCode, 40)
+        && isNonEmptyStr(data.unitName, 200)
+        && data.unitType in ['khoa_vien', 'phong_ban', 'trung_tam', 'doan_hoi', 'clb_khac']
+        && isNonEmptyStr(data.eventTitle, 300)
+        && data.eventCategory in [
+          'hoi_nghi_hoi_thao', 'ky_ket_hop_tac', 'le_tuyen_duong',
+          'don_doan_khach', 'hoat_dong_sv', 'khac'
+        ]
+        && isIsoDate(data.date)
+        && isHhMm(data.timeStart)
+        && isHhMm(data.timeEnd)
+        && isNonEmptyStr(data.location, 200)
+        && data.status == 'pending'
+        && data.assignedPhotographer == ''
+        && data.albumUrl == ''
+        && data.statusReason == ''
+        && isValidPhoneHashList(data.lookupPhoneHashes)
+        && isNonEmptyStr(data.createdAt, 40)
+        && isNonEmptyStr(data.updatedAt, 40)
+        && data.source == 'portal';
+    }
+
+    function isValidPhotoSlotPortalCreate(data) {
+      return hasExactKeys(data, [
+          'refCode', 'unitName', 'unitType', 'eventTitle', 'eventCategory',
+          'date', 'timeStart', 'timeEnd', 'location', 'status',
+          'assignedPhotographer', 'albumUrl', 'statusReason', 'lookupPhoneHashes',
+          'createdAt', 'updatedAt', 'source'
+        ])
+        && isValidPhotoBaseFields(data);
+    }
+
+    function isValidPhotoBookingPortalCreate(data) {
+      return hasExactKeys(data, [
+          'refCode', 'unitName', 'unitType', 'eventTitle', 'eventCategory',
+          'date', 'timeStart', 'timeEnd', 'location', 'status',
+          'assignedPhotographer', 'albumUrl', 'statusReason', 'lookupPhoneHashes',
+          'createdAt', 'updatedAt', 'source',
+          'requesterName', 'requesterPhone', 'requesterEmail',
+          'expectedGuests', 'notes', 'adminNote', 'syncedToSchedule'
+        ])
+        && isValidPhotoBaseFields(data)
+        && isNonEmptyStr(data.requesterName, 120)
+        && isNonEmptyStr(data.requesterPhone, 30)
+        && isOptionalStr(data.requesterEmail, 160)
+        && isOptionalStr(data.expectedGuests, 80)
+        && isOptionalStr(data.notes, 600)
+        && data.adminNote == ''
+        && data.syncedToSchedule == false;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Danh bạ nhân sự nội bộ ICC (/system-admin/users/)
+    match /icc_staff_users/{staffEmail} {
+      allow read: if isSuperAdmin() || (
+        isAuthenticated()
+        && request.auth.token.email != null
+        && request.auth.token.email.lower() == staffEmail
+      );
+      allow create, delete: if isSuperAdmin();
+      allow update: if isSuperAdmin() || isValidStaffSelfUpdate(staffEmail);
     }
 
     // Dữ liệu tác nghiệp riêng của từng chuyên viên ICC (/admin/)
     match /users/{userId}/{document=**} {
-      allow read, write: if isIccStaff() && request.auth.uid == userId;
+      allow read, write: if isIccStaff() && isOwner(userId);
     }
 
     // Lịch mặt bằng công khai (/su-kien/) — KHÔNG chứa CCCD, SĐT, Email cá nhân
     match /icc_event_slots/{slotId} {
       allow read: if true;
-      allow create: if isIccStaff() || (
-        request.resource.data.status == 'pending'
-        && request.resource.data.isHolidayBlock == false
-        && request.resource.data.source == 'portal'
-        && isNonEmptyStr(request.resource.data.companyName, 200)
-        && isNonEmptyStr(request.resource.data.eventTitle, 300)
-        && isIsoDate(request.resource.data.date)
-        && request.resource.data.locationIds is list
-        && request.resource.data.locationIds.size() > 0
-      );
+      allow create: if isIccStaff() || isValidEventSlotPortalCreate(request.resource.data);
       allow update, delete: if isIccStaff();
     }
 
     // Hồ sơ đăng ký sự kiện doanh nghiệp đầy đủ (bảo vệ PII: SĐT, Email, CCCD nhân sự)
     match /icc_event_registrations/{regId} {
-      allow create: if isIccStaff() || (
-        request.resource.data.status == 'pending'
-        && request.resource.data.isHolidayBlock == false
-        && request.resource.data.source == 'portal'
-        && isNonEmptyStr(request.resource.data.companyName, 200)
-        && isNonEmptyStr(request.resource.data.eventTitle, 300)
-        && isIsoDate(request.resource.data.date)
-        && isNonEmptyStr(request.resource.data.contactName, 120)
-        && isNonEmptyStr(request.resource.data.contactPhone, 30)
-        && isNonEmptyStr(request.resource.data.contactEmail, 160)
-      );
+      allow create: if isIccStaff() || isValidEventRegistrationPortalCreate(request.resource.data);
       allow read, update, delete: if isIccStaff();
     }
 
@@ -111,70 +462,34 @@ service cloud.firestore {
 
     // Nhật ký xử lý nghiệp vụ sự kiện doanh nghiệp
     match /icc_event_activity_logs/{logId} {
-      allow read, create: if isIccStaff();
+      allow read: if isIccStaff();
+      allow create: if isIccStaff() && isValidActivityLog(request.resource.data);
       allow update, delete: if false;
     }
 
     // Lịch công khai Màn hình LED Nhà H (/led-nha-h/) — KHÔNG chứa SĐT, Email, link nội bộ
     match /icc_led_slots/{slotId} {
       allow read: if true;
-      allow create: if isIccStaff() || (
-        request.resource.data.status == 'pending'
-        && request.resource.data.source == 'portal'
-        && isNonEmptyStr(request.resource.data.unitName, 200)
-        && isNonEmptyStr(request.resource.data.programTitle, 300)
-        && isIsoDate(request.resource.data.date)
-        && isNonEmptyStr(request.resource.data.timeStart, 10)
-        && isNonEmptyStr(request.resource.data.timeEnd, 10)
-      );
+      allow create: if isIccStaff() || isValidLedSlotPortalCreate(request.resource.data);
       allow update, delete: if isIccStaff();
     }
 
     // Hồ sơ đăng ký khai thác Màn hình LED Nhà H đầy đủ (bảo vệ SĐT, Email, Drive link)
     match /icc_led_bookings/{bookingId} {
-      allow create: if isIccStaff() || (
-        request.resource.data.status == 'pending'
-        && request.resource.data.source == 'portal'
-        && isNonEmptyStr(request.resource.data.unitName, 200)
-        && isNonEmptyStr(request.resource.data.programTitle, 300)
-        && isIsoDate(request.resource.data.date)
-        && isNonEmptyStr(request.resource.data.requesterName, 120)
-        && isNonEmptyStr(request.resource.data.requesterPhone, 30)
-        && isOptionalStr(request.resource.data.requesterEmail, 160)
-        && isHttpUrl(request.resource.data.driveFileUrl, 500)
-      );
+      allow create: if isIccStaff() || isValidLedBookingPortalCreate(request.resource.data);
       allow read, update, delete: if isIccStaff();
     }
 
     // Lịch công khai Đăng ký chụp hình (/chup-hinh/) — KHÔNG chứa SĐT, Email
     match /icc_photo_slots/{slotId} {
       allow read: if true;
-      allow create: if isIccStaff() || (
-        request.resource.data.status == 'pending'
-        && request.resource.data.source == 'portal'
-        && isNonEmptyStr(request.resource.data.unitName, 200)
-        && isNonEmptyStr(request.resource.data.eventTitle, 300)
-        && isIsoDate(request.resource.data.date)
-        && isNonEmptyStr(request.resource.data.timeStart, 10)
-        && isNonEmptyStr(request.resource.data.timeEnd, 10)
-        && isNonEmptyStr(request.resource.data.location, 200)
-      );
+      allow create: if isIccStaff() || isValidPhotoSlotPortalCreate(request.resource.data);
       allow update, delete: if isIccStaff();
     }
 
     // Hồ sơ đăng ký chụp hình đầy đủ (bảo vệ SĐT, Email, ghi chú nội bộ)
     match /icc_photo_bookings/{bookingId} {
-      allow create: if isIccStaff() || (
-        request.resource.data.status == 'pending'
-        && request.resource.data.source == 'portal'
-        && isNonEmptyStr(request.resource.data.unitName, 200)
-        && isNonEmptyStr(request.resource.data.eventTitle, 300)
-        && isIsoDate(request.resource.data.date)
-        && isNonEmptyStr(request.resource.data.location, 200)
-        && isNonEmptyStr(request.resource.data.requesterName, 120)
-        && isNonEmptyStr(request.resource.data.requesterPhone, 30)
-        && isOptionalStr(request.resource.data.requesterEmail, 160)
-      );
+      allow create: if isIccStaff() || isValidPhotoBookingPortalCreate(request.resource.data);
       allow read, update, delete: if isIccStaff();
     }
 

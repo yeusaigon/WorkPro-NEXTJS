@@ -86,6 +86,33 @@ export interface PhotoSlotQueryOptions {
 
 const RATE_LIMIT_KEY = 'icc_photo_last_submit_at';
 
+const PHOTO_SLOTS_CACHE_TTL_MS = 90_000;
+let photoSlotsCache: { key: string; fetchedAt: number; items: PhotoPublicSlotRecord[] } | null = null;
+
+export async function fetchPhotoPublicSlots(
+  options?: PhotoSlotQueryOptions
+): Promise<PhotoPublicSlotRecord[]> {
+  const minDate = options?.minDate ?? getOffsetIsoDate(-30);
+  const maxItems = options?.maxItems ?? 150;
+  const cacheKey = `${minDate}_${maxItems}`;
+  if (photoSlotsCache && photoSlotsCache.key === cacheKey && Date.now() - photoSlotsCache.fetchedAt < PHOTO_SLOTS_CACHE_TTL_MS) {
+    return photoSlotsCache.items;
+  }
+  const db = getFirebaseDb();
+  const q = query(
+    collection(db, PHOTO_SLOTS_COLLECTION),
+    where('date', '>=', minDate),
+    orderBy('date', 'asc'),
+    limit(maxItems)
+  );
+  const snap = await getDocs(q);
+  const items = snap.docs
+    .map((d) => ({ ...(d.data() as PhotoPublicSlotRecord), id: d.id }))
+    .sort((a, b) => a.date.localeCompare(b.date) || a.timeStart.localeCompare(b.timeStart));
+  photoSlotsCache = { key: cacheKey, fetchedAt: Date.now(), items };
+  return items;
+}
+
 export function subscribePhotoPublicSlots(
   onUpdate: (items: PhotoPublicSlotRecord[]) => void,
   onError?: (err: Error) => void,

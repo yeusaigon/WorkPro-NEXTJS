@@ -14,18 +14,6 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getFirebaseAuth, getFirebaseDb } from "@/lib/firebase";
 import {
-  Document,
-  Paragraph,
-  TextRun,
-  Table,
-  TableRow,
-  TableCell,
-  WidthType,
-  AlignmentType,
-  BorderStyle,
-  Packer,
-} from "docx";
-import {
   ICC_CATEGORIES,
   ICC_DEFAULT_SECTIONS,
   detectICCCategory,
@@ -35,7 +23,6 @@ import {
 } from "@/lib/icc";
 import { sanitizeHtml } from "@/lib/security";
 import { fetchMyStaffProfile } from "@/lib/staff-management-service";
-import { exportPersonalReportExcel } from "@/lib/personal-excel-export";
 import { useAppNotify } from "@/app/components/AppNotificationProvider";
 
 /* ─── Types ─── */
@@ -1220,6 +1207,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
     setIsExportingExcel(true);
     try {
       const staffName = config.creatorName.trim() || accountDisplayName || "Chuyen_vien_ICC";
+      const { exportPersonalReportExcel } = await import("@/lib/personal-excel-export");
       const blob = await exportPersonalReportExcel({
         items: reportItems,
         month: isFullYear ? 0 : selMonth + 1,
@@ -1252,6 +1240,18 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
   const handleExportWord = useCallback(async () => {
     setIsExportingWord(true);
     try {
+      const {
+        Document,
+        Paragraph,
+        TextRun,
+        Table,
+        TableRow,
+        TableCell,
+        WidthType,
+        AlignmentType,
+        BorderStyle,
+        Packer,
+      } = await import("docx");
       const monthLabel = String(selMonth + 1).padStart(2, "0");
       const nextMonthLabel = String(selMonth + 2 > 12 ? 1 : selMonth + 2).padStart(2, "0");
       const nextYear = selMonth + 2 > 12 ? selYear + 1 : selYear;
@@ -1300,7 +1300,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
         ],
       });
 
-      const bodyParagraphs: Paragraph[] = [
+      const bodyParagraphs: InstanceType<typeof Paragraph>[] = [
         new Paragraph({ children: [] }), // Khoảng cách
         new Paragraph({
           alignment: AlignmentType.CENTER,
@@ -1339,7 +1339,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
           cleanDesc = cleanDesc.replace(/^\((Cả ngày|\d{1,2}:\d{2})\)$/i, "").trim();
           cleanDesc = cleanDesc.replace(/^:\s*/, "").trim();
 
-          const runs: TextRun[] = [
+          const runs: InstanceType<typeof TextRun>[] = [
             new TextRun({ text: `+ ${item.title}`, font: "Times New Roman", size: 26 }),
           ];
           if (fullMeta) {
@@ -1434,7 +1434,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
         ...recipientLines.map((line) => new Paragraph({ children: [new TextRun({ text: line, font: "Times New Roman", size: 20 })] })),
       ];
 
-      let sigRows: TableRow[];
+      let sigRows: InstanceType<typeof TableRow>[];
       if (config.showApprover) {
         sigRows = [
           new TableRow({

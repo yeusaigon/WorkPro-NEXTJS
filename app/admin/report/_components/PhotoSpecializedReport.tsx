@@ -10,11 +10,9 @@ import {
   fetchYearEventsFromGoogleSheet,
   processPhotoEvents,
   buildPhotoReportParagraph,
-  exportPhotoReportDocx,
-  exportPhotoReportExcel,
   type PhotoGroupedItem,
-  type PhotoReportConfig,
-} from "@/lib/photo-report-exporter";
+} from "@/lib/photo-sheet-fetcher";
+import type { PhotoReportConfig } from "@/lib/photo-report-exporter";
 import { findMatchingAlbum, type ICCPhotoAlbum } from "@/lib/photo-matcher";
 import { fetchLiveIccAlbums } from "@/lib/live-data-fetcher";
 import {
@@ -323,6 +321,7 @@ export default function PhotoSpecializedReport({
         suggestions,
       };
 
+      const { exportPhotoReportDocx } = await import("@/lib/photo-report-exporter");
       const blob = await exportPhotoReportDocx({
         month: reportMonthArg,
         year: photoYear,
@@ -354,6 +353,7 @@ export default function PhotoSpecializedReport({
     setIsExportingExcel(true);
     try {
       const selectedItems = groupedItems.filter((it) => it.selected);
+      const { exportPhotoReportExcel } = await import("@/lib/photo-report-exporter");
       const blob = await exportPhotoReportExcel({
         month: reportMonthArg,
         year: photoYear,

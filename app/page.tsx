@@ -11,7 +11,7 @@ import {
   fetchTodayPhotographyEvents,
   type PublicTodayPhotoEvent,
 } from '@/lib/live-data-fetcher';
-import { subscribePublicEventSlotsWithFallback } from '@/lib/event-booking-service';
+import { fetchPublicEventSlotsWithFallback } from '@/lib/event-booking-service';
 import {
   STATUS_LABELS,
   formatDisplayDate,
@@ -19,10 +19,10 @@ import {
   getTodayIso,
   isPubliclyVisibleSlot,
 } from '@/lib/event-booking-constants';
-import { subscribeLedPublicSlots, type LedPublicSlotRecord } from '@/lib/led-booking-service';
+import { fetchLedPublicSlots, type LedPublicSlotRecord } from '@/lib/led-booking-service';
 import { LED_STATUS_LABELS } from '@/lib/led-booking-constants';
 import {
-  subscribePhotoPublicSlots,
+  fetchPhotoPublicSlots,
   type PhotoPublicSlotRecord,
 } from '@/lib/photo-booking-service';
 import {
@@ -32,7 +32,8 @@ import {
 import { useClientTodayIso } from '@/app/hooks/useClientTodayIso';
 import {
   DEFAULT_SITE_PORTAL_CONFIG,
-  subscribeSitePortalConfig,
+  getCachedSitePortalConfig,
+  getSitePortalConfig,
   type SitePortalConfig,
 } from '@/lib/site-config-service';
 import type { EventPublicSlotRecord } from '@/lib/event-booking-types';
@@ -84,6 +85,7 @@ export default function HomePage() {
   }, []);
 
   useEffect(() => {
+    let lastLiveSyncAt = Date.now();
     const rafId = requestAnimationFrame(() => {
       const formatted = new Intl.DateTimeFormat('vi-VN', {
         timeZone: 'Asia/Ho_Chi_Minh',
@@ -93,17 +95,20 @@ export default function HomePage() {
         year: 'numeric',
       }).format(new Date());
       setTodayHeadingDate(formatted.charAt(0).toUpperCase() + formatted.slice(1));
+      setPortalConfig(getCachedSitePortalConfig());
     });
 
-    syncAllLiveFeeds(true);
+    syncAllLiveFeeds(false);
 
     const intervalId = setInterval(() => {
+      lastLiveSyncAt = Date.now();
       syncAllLiveFeeds(true);
-    }, 180_000);
+    }, 300_000);
 
     const handleVisibility = () => {
-      if (document.visibilityState === 'visible') {
-        syncAllLiveFeeds(true);
+      if (document.visibilityState === 'visible' && Date.now() - lastLiveSyncAt >= 90_000) {
+        lastLiveSyncAt = Date.now();
+        syncAllLiveFeeds(false);
       }
     };
     document.addEventListener('visibilitychange', handleVisibility);
@@ -116,42 +121,44 @@ export default function HomePage() {
   }, [syncAllLiveFeeds]);
 
   useEffect(() => {
-    return subscribeSitePortalConfig(setPortalConfig);
-  }, []);
-
-  useEffect(() => {
+    let active = true;
     const minDate = getTodayIso();
-    const unsubEvents = subscribePublicEventSlotsWithFallback(
-      (items) => {
-        setPublicSlots(items);
-        setSlotsLoading(false);
-      },
-      { minDate, maxItems: 60 }
-    );
-    const unsubLed = subscribeLedPublicSlots(
-      (items) => {
-        setLedSlots(items);
-        setLedLoading(false);
-      },
-      () => {
-        setLedLoading(false);
-      },
-      { minDate, maxItems: 30 }
-    );
-    const unsubPhoto = subscribePhotoPublicSlots(
-      (items) => {
-        setPhotoSlots(items);
-        setPhotoLoading(false);
-      },
-      () => {
-        setPhotoLoading(false);
-      },
-      { minDate, maxItems: 30 }
-    );
+
+    getSitePortalConfig(false)
+      .then((cfg) => {
+        if (active) setPortalConfig(cfg);
+      })
+      .catch(() => undefined);
+
+    fetchPublicEventSlotsWithFallback({ minDate, maxItems: 60 })
+      .then((res) => {
+        if (active) setPublicSlots(res.items);
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (active) setSlotsLoading(false);
+      });
+
+    fetchLedPublicSlots({ minDate, maxItems: 30 })
+      .then((items) => {
+        if (active) setLedSlots(items);
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (active) setLedLoading(false);
+      });
+
+    fetchPhotoPublicSlots({ minDate, maxItems: 30 })
+      .then((items) => {
+        if (active) setPhotoSlots(items);
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (active) setPhotoLoading(false);
+      });
+
     return () => {
-      unsubEvents();
-      unsubLed();
-      unsubPhoto();
+      active = false;
     };
   }, []);
 

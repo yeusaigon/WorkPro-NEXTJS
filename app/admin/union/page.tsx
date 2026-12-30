@@ -6,12 +6,12 @@ import { addDoc, collection, deleteDoc, doc, getDocs, updateDoc } from 'firebase
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase';
+import { isAuthorizedIccUser } from '@/lib/admin-auth-guard';
 import {
   type UnionActivityItem,
   type UnionMember,
   buildUnionReportString,
-  exportUnionReportDocx,
-} from '@/lib/union-report-exporter';
+} from '@/lib/union-report-helpers';
 import { useAppNotify } from '@/app/components/AppNotificationProvider';
 
 export default function UnionPage() {
@@ -74,7 +74,7 @@ export default function UnionPage() {
   /* ── 1. Auth ── */
   useEffect(() => {
     return onAuthStateChanged(auth, (u) => {
-      if (!u) {
+      if (!isAuthorizedIccUser(u)) {
         window.location.href = '/';
         return;
       }
@@ -610,6 +610,7 @@ export default function UnionPage() {
   const handleDownloadDocx = async () => {
     setIsExportingDocx(true);
     try {
+      const { exportUnionReportDocx } = await import('@/lib/union-report-exporter');
       const blob = await exportUnionReportDocx({
         year: selectedYear,
         month: selectedMonth,
