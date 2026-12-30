@@ -59,9 +59,9 @@ const FAQ_ITEMS: FaqItem[] = [
     topicLabel: 'Chrome Extension',
     question: 'Khi bấm "Đẩy sang ICC WorkFlow" nhiều lần trong tháng có bị trùng lịch không?',
     bullets: [
-      'Không trùng nhờ cơ chế 2 lớp: Lớp 1 tại Extension v2.3.0 tự ghi nhớ các sự kiện đã đẩy trong tháng và mặc định chỉ gửi việc mới phát sinh.',
-      'Lớp 2 tại trang /admin/ tự đối soát tiêu đề chuẩn hóa và ngày diễn ra với dữ liệu thật trên Firestore, tự bỏ chọn và gắn nhãn "Đã có trên phần mềm".',
-      'Nếu muốn đẩy lại toàn bộ để kiểm tra, bạn chỉ cần bỏ chọn ô lọc ở Extension hoặc bấm "Đẩy toàn bộ" trong hộp thoại xác nhận.',
+      'Không trùng: Tiện ích tự nhớ các lịch đã đẩy trước đó trong tháng và chỉ gửi thêm việc mới.',
+      'Khi nạp vào trang /admin/, phần mềm kiểm tra lại tiêu đề và ngày với danh sách hiện có để bỏ chọn việc trùng.',
+      'Nếu muốn đẩy lại toàn bộ để kiểm tra, bạn có thể tắt mục lọc trùng ở Tiện ích hoặc bấm "Đẩy toàn bộ".',
     ],
     actionHref: '/admin/',
     actionLabel: 'Mở Cập nhật công việc',
@@ -70,17 +70,17 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     id: 'faq-biz-flow',
     topic: 'business_led',
-    topicLabel: 'Sự kiện DN & LED',
-    question: 'Quy trình thẩm định, điều phối và hậu kiểm Sự kiện Doanh nghiệp hoạt động thế nào?',
+    topicLabel: 'Đặt bàn & LED',
+    question: 'Quy trình duyệt hồ sơ Đặt bàn sự kiện hoạt động thế nào?',
     bullets: [
-      'Doanh nghiệp nộp hồ sơ tại /su-kien/dang-ky/; hệ thống khóa tạm ô lịch và báo qua Chuông điều hành Admin.',
-      'Cán bộ ICC kiểm tra các cờ tự động: nộp gấp (< 10 ngày làm việc), yêu cầu Ký 3 bên (Booth/Backdrop/thi công) và lịch sử vi phạm Điều 9.',
-      'Sau khi duyệt / trình BGH, sự kiện diễn ra xong sẽ tự chuyển vào tab Hậu kiểm Điều 9 để nghiệm thu hoàn tất.',
+      'Doanh nghiệp hoặc Giảng viên gửi hồ sơ tại /su-kien/dang-ky/; ô lịch được giữ tạm để tránh trùng.',
+      'Cán bộ kiểm tra cảnh báo gửi gấp (< 10 ngày làm việc), yêu cầu ký 3 bên (Booth/Backdrop) và hồ sơ Google Drive.',
+      'Sau khi kiểm tra xong, bấm Duyệt, Trình BGH hoặc Từ chối (nhập rõ lý do để người đăng ký tra cứu bằng SĐT).',
     ],
-    note: 'Khi Từ chối hoặc Hủy lịch cần nhập lý do công khai để đơn vị tự xem bằng SĐT tra cứu.',
+    note: 'Mọi thay đổi trạng thái được cập nhật ngay sang lịch công khai /su-kien/.',
     actionHref: '/admin/business/',
     actionLabel: 'Mở Đặt bàn sự kiện',
-    keywords: 'dat ban su kien doanh nghiep 10 ngay ky 3 ben dieu 9 hau kiem duyet',
+    keywords: 'dat ban su kien doanh nghiep 10 ngay ky 3 ben duyet',
   },
   {
     id: 'faq-led-spec',
@@ -173,12 +173,12 @@ const FAQ_ITEMS: FaqItem[] = [
     topicLabel: 'Bảo mật & Lỗi thường gặp',
     question: 'Tài khoản truy cập Admin và Chrome Extension bảo mật dữ liệu nội bộ ra sao?',
     bullets: [
-      'Toàn bộ khu vực /admin/ khóa theo cơ chế xác thực Firebase nội bộ ICC và phân tầng quyền riêng cho /system-admin/ (Google Allowlist).',
-      'Chrome Extension không xin quyền cookies, tabs, history hay <all_urls>; chỉ chạy duy nhất trên icc.iuh.edu.vn/online/modules/lichcongtac/*.',
-      'Dữ liệu truyền sang phần mềm qua URL Hash (#import_icc=...) nên không đi qua HTTP Header lên proxy trung gian.',
+      'Khu vực /admin/ chỉ mở cho tài khoản cán bộ ICC đã đăng nhập; mục /system-admin/ giới hạn riêng cho quản trị viên.',
+      'Chrome Extension không xin quyền đọc cookie, lịch sử web hay các tab khác; chỉ chạy trên trang lịch công tác ICC.',
+      'Dữ liệu lịch được chuyển trực tiếp trên trình duyệt sang phần mềm, không gửi qua máy chủ ngoài.',
     ],
     actionHref: '/admin/dashboard/extension/',
-    actionLabel: 'Xem Chi tiết Bảo mật Extension',
+    actionLabel: 'Xem chi tiết Tiện ích Chrome',
     keywords: 'bao mat an toan thong tin phan quyen firebase manifest cookies',
   },
   {
@@ -308,7 +308,7 @@ function AdminHelpCenterContent() {
     <div className="biz-wrap">
       <header className="biz-header biz-header-title-hide">
         <div className="biz-title-group">
-          <h1>Trung tâm Trợ giúp &amp; FAQ Admin</h1>
+          <h1>Trung tâm Trợ giúp Admin</h1>
         </div>
       </header>
 
@@ -409,10 +409,10 @@ function AdminHelpCenterContent() {
             </div>
           )}
 
-          {/* Thanh liên hệ kỹ thuật sống từ Firestore config */}
+          {/* Thanh liên hệ kỹ thuật */}
           <div className="help-support-bar">
             <div className="help-support-info">
-              <strong>Hỗ trợ Kỹ thuật &amp; Điều phối ICC (Dữ liệu cấu hình trực tiếp)</strong>
+              <strong>Liên hệ hỗ trợ kỹ thuật ICC</strong>
               <span>
                 Hotline: <b>{hotline}</b> &bull; Email: <b>{email}</b>
               </span>

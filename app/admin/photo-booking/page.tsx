@@ -472,7 +472,7 @@ function AdminPhotoBookingContent() {
       {firestoreError && (
         <div className="biz-banner" style={{ borderLeftColor: '#dc2626', borderColor: '#fecaca' }}>
           <div>
-            <strong>Thông báo Firestore:</strong> {firestoreError}
+            <strong>Lỗi tải dữ liệu:</strong> {firestoreError}
           </div>
         </div>
       )}

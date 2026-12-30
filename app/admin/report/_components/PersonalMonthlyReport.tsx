@@ -2048,7 +2048,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
                 border: `1px solid ${cloudSaving ? "#fde68a" : "#bbf7d0"}`,
                 fontWeight: 500,
               }}
-              title={cloudSaving ? "Đang đồng bộ dữ liệu lên Firebase Firestore" : "Toàn bộ tùy chỉnh đã được lưu an toàn trên Firebase"}
+              title={cloudSaving ? "Đang lưu thay đổi..." : "Các tùy chỉnh báo cáo đã được lưu"}
             >
               <span
                 style={{
@@ -2059,7 +2059,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
                   display: "inline-block",
                 }}
               />
-              <span>{cloudSaving ? "Đang lưu..." : (cloudSyncedTime ? `Đã lưu (${cloudSyncedTime})` : "Đã lưu Firebase")}</span>
+              <span>{cloudSaving ? "Đang lưu..." : (cloudSyncedTime ? `Đã lưu (${cloudSyncedTime})` : "Đã lưu")}</span>
             </div>
 
             {/* Quick Cloud Save button */}
@@ -2069,12 +2069,12 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
               onClick={handleManualSaveCloud}
               disabled={cloudSaving}
               type="button"
-              title="Lưu toàn bộ tùy chỉnh báo cáo vào Firebase Firestore"
+              title="Lưu tùy chỉnh báo cáo"
             >
               <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
               </svg>
-              <span>{cloudSaving ? "Đang lưu..." : "Lưu Cloud"}</span>
+              <span>{cloudSaving ? "Đang lưu..." : "Lưu báo cáo"}</span>
             </button>
 
             {/* Quick Word export button */}
@@ -2184,7 +2184,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
                       + Thêm nhóm mới
                     </button>
                     <button className="rp-btn-secondary" onClick={() => fetchData(true)} type="button">
-                      Tải lại từ Firestore
+                      Tải lại dữ liệu
                     </button>
                   </div>
                   <p className="rp-hint" style={{ margin: "4px 0 0" }}>
@@ -2544,7 +2544,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
                   display: "inline-block",
                 }}
               />
-              <span>{cloudSaving ? "Đang lưu Cloud..." : (cloudSyncedTime ? `Đã lưu Cloud (${cloudSyncedTime})` : "Đã đồng bộ Cloud")}</span>
+              <span>{cloudSaving ? "Đang lưu..." : (cloudSyncedTime ? `Đã lưu (${cloudSyncedTime})` : "Đã lưu")}</span>
             </div>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
@@ -2553,13 +2553,13 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
               onClick={handleManualSaveCloud}
               disabled={cloudSaving}
               type="button"
-              title="Lưu toàn bộ tùy chỉnh vào Firebase Firestore"
+              title="Lưu tùy chỉnh báo cáo"
               style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}
             >
               <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
               </svg>
-              <span>{cloudSaving ? "Đang lưu..." : "Lưu Firebase"}</span>
+              <span>{cloudSaving ? "Đang lưu..." : "Lưu báo cáo"}</span>
             </button>
             <button
               className="rp-btn-secondary"
@@ -3043,7 +3043,7 @@ export default function PersonalMonthlyReport(props: PersonalMonthlyReportProps)
                               cursor: "pointer",
                             }}
                             onClick={() => handleDeleteForeignTasks(snap)}
-                            title="Xóa vĩnh viễn các tác vụ phát sinh ngoài phiên bản này khỏi Firestore"
+                            title="Xóa các công việc không thuộc nhóm dữ liệu hiện tại"
                           >
                             Xóa {foreignTasksCount} task lạ
                           </button>

@@ -16,43 +16,43 @@ const PACKAGE_FILES = [
 
 const BENEFITS = [
   {
-    kicker: 'Hiệu năng 10x',
-    title: 'Trích xuất cả tháng trong 1–2 giây',
-    desc: 'Thuật toán duyệt tuần 1 chiều từ tuần đầu đến cuối tháng tự động bóc tách lịch, thay thế 15–20 phút copy-paste thủ công.',
+    kicker: 'Lấy lịch nhanh',
+    title: 'Tải lịch cả tháng chỉ trong vài giây',
+    desc: 'Tự động đọc các tuần trong tháng trên trang lịch công tác ICC, thay cho việc sao chép từng dòng thủ công.',
   },
   {
-    kicker: 'Thông minh 2 lớp',
-    title: 'Tự động bỏ qua nội dung trùng lặp',
-    desc: 'Khi đồng bộ lại từ cổng ICC, tiện ích bỏ qua việc đã gửi và phần mềm đối soát trực tiếp cơ sở dữ liệu để không nạp đúp.',
+    kicker: 'Chống trùng lặp',
+    title: 'Tự bỏ qua việc đã đồng bộ',
+    desc: 'Khi lấy lại lịch mới, tiện ích bỏ qua sự kiện đã gửi trước đó và phần mềm kiểm tra lại để không tạo việc trùng.',
   },
   {
-    kicker: 'Chuẩn hóa ICC',
-    title: 'Gom ngày liên tiếp & gắn nhóm việc',
-    desc: 'Tự động gộp sự kiện kéo dài nhiều ngày thành 1 đầu việc hoàn chỉnh và phân loại sẵn vào đúng nhóm báo cáo tháng ICC.',
+    kicker: 'Gom nhóm việc',
+    title: 'Gộp ngày liên tiếp & phân loại sẵn',
+    desc: 'Sự kiện kéo dài nhiều ngày được gom thành một đầu việc và gắn sẵn nhóm để đưa vào báo cáo tháng.',
   },
   {
-    kicker: 'Đa định dạng',
-    title: 'Xuất file Excel (.xlsx) tức thì',
-    desc: 'Tải xuống trực tiếp bảng lịch công tác tháng chuẩn UTF-8 tiếng Việt với đầy đủ Ngày, Thứ, Giờ, Địa điểm và Phân công.',
+    kicker: 'Xuất file Excel',
+    title: 'Tải bảng lịch dạng .xlsx',
+    desc: 'Xuất thẳng bảng lịch công tác tháng (Ngày, Thứ, Giờ, Địa điểm, Phân công) sang file Excel tiếng Việt.',
   },
 ];
 
 const SECURITY_GUARANTEES = [
   {
-    title: 'Không xin quyền nhạy cảm (Zero Special Permissions)',
-    desc: 'Tệp manifest.json hoàn toàn không khai báo cookies, tabs, history, webRequest hay <all_urls>. Tiện ích bị cô lập khỏi email, ngân hàng và các tab cá nhân khác.',
+    title: 'Không xin quyền nhạy cảm',
+    desc: 'Tiện ích không đọc cookie, lịch sử duyệt web, các tab khác hay lưu thông tin trình duyệt.',
   },
   {
-    title: 'Chỉ chạy trên 1 đường dẫn nội bộ duy nhất',
-    desc: 'Content script chỉ được Chrome kích hoạt khi bạn mở đúng https://icc.iuh.edu.vn/online/modules/lichcongtac/*. Ra khỏi trang này, tiện ích hoàn toàn ngừng hoạt động.',
+    title: 'Chỉ chạy trên trang lịch ICC',
+    desc: 'Tiện ích chỉ hoạt động khi bạn mở đúng địa chỉ https://icc.iuh.edu.vn/online/modules/lichcongtac/*.',
   },
   {
-    title: 'Xử lý 100% cục bộ — Không máy chủ trung gian',
-    desc: 'Dữ liệu bảng lịch được đọc trực tiếp từ trang bạn đang mở và truyền qua URL Hash (#import_icc=...) / window.name sang ICC WorkFlow, không gửi qua server ngoài hay lưu log HTTP Header.',
+    title: 'Xử lý tại máy, không qua máy chủ ngoài',
+    desc: 'Dữ liệu lấy trực tiếp từ bảng lịch đang mở và chuyển thẳng sang phần mềm công việc.',
   },
   {
-    title: 'Mã nguồn minh bạch — Kiểm chứng trước khi cài',
-    desc: 'Gói .zip không nén rối hay làm mờ mã (no obfuscation). Kỹ thuật viên có thể mở trực tiếp manifest.json và content.js để kiểm tra từng dòng lệnh trước khi nạp vào Chrome.',
+    title: 'Mã nguồn rõ ràng',
+    desc: 'Gói .zip không mã hóa ẩn, có thể mở kiểm tra trực tiếp tệp manifest.json và content.js trước khi cài.',
   },
 ];
 
@@ -75,9 +75,9 @@ export default function ChromeExtensionPage() {
         <div className="dash-toolbar">
           <div className="dash-toolbar-left">
             <div className="dash-title-wrap">
-              <h1 className="dash-title">Tiện ích Chrome — Đồng bộ Lịch Công tác ICC</h1>
+              <h1 className="dash-title">Tiện ích Chrome — Lấy lịch công tác ICC</h1>
               <p className="dash-subtitle">
-                <span>Phiên bản 2.3.0 · Thông minh &amp; Chống trùng lặp · Manifest V3</span>
+                <span>Phiên bản 2.3.0 · Đồng bộ lịch &amp; tránh trùng việc</span>
               </p>
             </div>
           </div>
@@ -158,8 +158,8 @@ export default function ChromeExtensionPage() {
           {/* Hình minh họa thao tác 3 bước */}
           <div className="rp-card">
             <div className="rp-card-header">
-              <h3 className="rp-card-title">Hình minh họa quy trình cài đặt &amp; đồng bộ thông minh</h3>
-              <span className="rp-badge-muted">3 giai đoạn trực quan</span>
+              <h3 className="rp-card-title">Minh họa 3 bước cài đặt &amp; sử dụng</h3>
+              <span className="rp-badge-muted">3 bước ngắn gọn</span>
             </div>
 
             <div className="ext-visual-grid">
@@ -239,8 +239,8 @@ export default function ChromeExtensionPage() {
                 <div className="ext-mockup-stage">
                   <div className="ext-mockup-win">
                     <div className="ext-mockup-bar">
-                      <span>Đối soát dữ liệu trên ICC WorkFlow</span>
-                      <span style={{ color: '#21409a', fontWeight: 700 }}>Live DB</span>
+                      <span>Đối soát dữ liệu trên phần mềm</span>
+                      <span style={{ color: '#21409a', fontWeight: 700 }}>Đang mở</span>
                     </div>
                     <div className="ext-mockup-body">
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, padding: '5px 7px', borderRadius: 4, background: '#f8fafc', border: '1px dashed #cbd5e1', opacity: 0.72 }}>
@@ -333,7 +333,7 @@ export default function ChromeExtensionPage() {
             <div className="rp-card">
               <div className="rp-card-header">
                 <h3 className="rp-card-title">Thành phần gói cài đặt (.zip)</h3>
-                <span className="rp-badge-muted">5 tệp nguồn mở nội bộ</span>
+                <span className="rp-badge-muted">5 tệp</span>
               </div>
               <div className="rp-table-wrapper">
                 <table className="rp-table">
@@ -370,9 +370,9 @@ export default function ChromeExtensionPage() {
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                   <path d="m9 12 2 2 4-4" />
                 </svg>
-                <h3 className="rp-card-title">Cam kết Bảo mật &amp; An toàn Thông tin</h3>
+                <h3 className="rp-card-title">An toàn &amp; bảo mật thông tin</h3>
               </div>
-              <span className="rp-kpi-badge kpi-green">Kiểm chứng được mã nguồn</span>
+              <span className="rp-kpi-badge kpi-green">Xem trực tiếp mã nguồn</span>
             </div>
 
             <div className="ext-sec-grid">

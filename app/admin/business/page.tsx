@@ -268,7 +268,7 @@ function BusinessAdminContent() {
       },
       (err) => {
         setLoading(false);
-        setFirestoreError(`Chưa đọc được Firestore (${err.message}).`);
+        setFirestoreError(`Chưa tải được danh sách hồ sơ (${err.message}).`);
       }
     );
 
@@ -833,7 +833,7 @@ function BusinessAdminContent() {
       {firestoreError && (
         <div className="biz-banner" style={{ borderLeftColor: '#dc2626', borderColor: '#fecaca' }}>
           <div>
-            <strong>Thông báo Firestore:</strong> {firestoreError}
+            <strong>Lỗi tải dữ liệu:</strong> {firestoreError}
           </div>
         </div>
       )}
@@ -1185,7 +1185,7 @@ function BusinessAdminContent() {
                   onChange={(e) => setSearchText(e.target.value)}
                 />
                 <span style={{ fontSize: 12, color: '#64748b' }}>
-                  Điều phối mặt bằng hiện tại &amp; sắp tới · Bấm ô trống để tạo lịch mới
+                  Bấm ô trống trên bảng lịch để tạo nhanh hồ sơ mới.
                 </span>
               </div>
 

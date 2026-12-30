@@ -1260,7 +1260,7 @@ export default function AdminPage() {
                 </div>
                 <div>
                   <h3 className="task-modal-title">{editingId ? 'Chỉnh sửa công việc' : 'Tạo công việc mới'}</h3>
-                  <p className="task-modal-subtitle">Phân loại chuẩn ICC &bull; Tự động đưa vào báo cáo tháng</p>
+                  <p className="task-modal-subtitle">Chọn nhóm việc để đưa vào báo cáo tháng</p>
                 </div>
               </div>
               <button

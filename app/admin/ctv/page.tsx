@@ -7,33 +7,33 @@ export const metadata = {
 const CTV_FEATURES = [
   {
     index: '01',
-    title: 'Hồ sơ & Danh bạ Kỹ năng CTV Sinh viên',
-    desc: 'Hệ thống quản lý dữ liệu thành viên Câu lạc bộ Truyền thông / CTV ICC, phân loại chuyên môn năng khiếu: Nhiếp ảnh gia, Quay phim, Dựng bài recap, MC dẫn hiện trường, Biên tập viên.',
-    tag: 'Quản trị nhân lực',
+    title: 'Danh sách cộng tác viên sinh viên',
+    desc: 'Lưu thông tin thành viên và phân nhóm theo sở trường: chụp ảnh, quay phim, viết bài, dẫn chương trình.',
+    tag: 'Danh bạ',
   },
   {
     index: '02',
-    title: 'Phân ca Trực & Đăng ký Tác nghiệp Tự động',
-    desc: 'Thuật toán khớp thời gian biểu rảnh của sinh viên với lịch công tác sự kiện thực tế của Trường; hỗ trợ sinh viên nhận ca nhanh và quét mã QR xác nhận có mặt tại hiện trường.',
-    tag: 'Điều phối ca trực',
+    title: 'Đăng ký & xếp ca trực sự kiện',
+    desc: 'Đối chiếu lịch rảnh của sinh viên với lịch sự kiện để phân ca trực và ghi nhận có mặt.',
+    tag: 'Ca trực',
   },
   {
     index: '03',
-    title: 'Chấm công Tác nghiệp & Đề xuất Thù lao',
-    desc: 'Tự động tổng hợp số buổi trực, số hình ảnh/sản phẩm đã giao nộp; kết xuất bảng đề xuất thanh toán thù lao hỗ trợ học tập theo đúng quy định tài chính của Nhà trường.',
-    tag: 'Chấm công & Tài chính',
+    title: 'Tổng hợp buổi trực & đề xuất thù lao',
+    desc: 'Tổng hợp số buổi trực và sản phẩm đã nộp để làm bảng đề xuất hỗ trợ theo quy định.',
+    tag: 'Thù lao',
   },
   {
     index: '04',
-    title: 'Tích lũy Điểm Cống hiến & Vinh danh Khen thưởng',
-    desc: 'Xếp hạng mức độ cống hiến, cấp giấy chứng nhận CTV xuất sắc phục vụ cộng điểm rèn luyện sinh viên và đề xuất giấy khen của Ban Giám hiệu Nhà trường cuối năm học.',
-    tag: 'Đánh giá & Khen thưởng',
+    title: 'Ghi nhận điểm rèn luyện & khen thưởng',
+    desc: 'Tổng hợp mức độ tham gia cuối học kỳ để xét cộng điểm rèn luyện và đề xuất khen thưởng.',
+    tag: 'Đánh giá',
   },
   {
     index: '05',
-    title: 'Cẩm nang Nghiệp vụ & Khóa Đào tạo Nội bộ',
-    desc: 'Trung tâm tài nguyên cung cấp cẩm nang tác nghiệp chuẩn ICC IUH, tài liệu đào tạo kỹ năng chụp ảnh báo chí, quay phim sự kiện và lịch các buổi workshop chuyên đề.',
-    tag: 'Đào tạo & Phát triển',
+    title: 'Tài liệu hướng dẫn cho CTV',
+    desc: 'Lưu các hướng dẫn tác nghiệp nội bộ, kỹ năng chụp ảnh, quay phim và lịch tập huấn.',
+    tag: 'Tài liệu',
   },
 ];
 
@@ -41,10 +41,10 @@ export default function CollaboratorsPage() {
   return (
     <TeamDevPage
       teamName="Cộng tác viên"
-      heroTitle="Đang phát triển"
-      heroDesc="Phân hệ Cộng tác viên hiện đang trong quá trình phát triển và hoàn thiện."
+      heroTitle="Chức năng đang được chuẩn bị"
+      heroDesc="Mục Cộng tác viên sẽ bổ sung danh bạ thành viên, xếp ca trực và tổng hợp buổi trực trong thời gian tới."
       features={CTV_FEATURES}
-      phaseName="Triển khai Phân hệ Quản trị Cộng tác viên"
+      phaseName="Mục Cộng tác viên"
     />
   );
 }

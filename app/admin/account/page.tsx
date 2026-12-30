@@ -168,7 +168,7 @@ export default function AdminAccountPage() {
     <div className="biz-wrap">
       <header className="biz-header">
         <div className="biz-title-group">
-          <h1>Tài khoản &amp; Bảo mật Cá nhân</h1>
+          <h1>Tài khoản cá nhân</h1>
           <span className="biz-subtitle-pill">{user?.email || 'Chuyên viên ICC'}</span>
         </div>
         <div className="biz-header-actions">
@@ -205,8 +205,8 @@ export default function AdminAccountPage() {
         <section className="biz-panel">
           <div className="biz-panel-head">
             <div>
-              <h2>Thông tin Tài khoản Nội bộ</h2>
-              <p>Hồ sơ định danh gắn với phiên làm việc ICC WorkFlow.</p>
+              <h2>Thông tin tài khoản</h2>
+              <p>Họ tên hiển thị dùng trên báo cáo và nhật ký công việc.</p>
             </div>
           </div>
 
@@ -328,8 +328,7 @@ export default function AdminAccountPage() {
 
           {!isPasswordProvider ? (
             <div style={{ padding: 16, fontSize: 13, color: '#475569', lineHeight: 1.6 }}>
-              Phiên hiện tại đang xác thực qua <strong>Google Sign-In (Allowlist)</strong> nên mật khẩu được
-              quản lý trực tiếp bởi Google Account của bạn.
+              Bạn đang đăng nhập bằng <strong>tài khoản Google</strong>, việc đổi mật khẩu được thực hiện trực tiếp trên Google.
             </div>
           ) : (
             <form onSubmit={handleChangePassword} style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>

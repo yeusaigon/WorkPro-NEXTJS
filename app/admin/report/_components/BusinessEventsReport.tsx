@@ -380,7 +380,7 @@ export default function BusinessEventsReport({
 
         <div className="rp-sub-toolbar-right">
           <Link href="/admin/business/" className="rp-btn-action" style={{ textDecoration: 'none' }}>
-            &larr; Sự kiện Doanh nghiệp
+            &larr; Đặt bàn sự kiện
           </Link>
 
           <button

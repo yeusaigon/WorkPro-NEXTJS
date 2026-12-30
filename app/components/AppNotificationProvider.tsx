@@ -145,23 +145,22 @@ const ROUTE_GUIDES: Array<{ match: (path: string) => boolean; guide: RouteGuideS
     match: (p) => p.startsWith('/admin/business'),
     guide: {
       scopeLabel: 'Admin · Đặt bàn sự kiện',
-      title: 'Quy trình Thẩm định, Điều phối & Hậu kiểm Sự kiện DN',
+      title: 'Hướng dẫn duyệt hồ sơ Đặt bàn sự kiện',
       steps: [
-        'Kiểm tra cảnh báo hồ sơ gấp (< 10 ngày), cờ Ký 3 bên và cảnh báo lịch sử vi phạm Điều 9 trước khi phê duyệt hoặc trình BGH.',
-        'Khi từ chối hoặc hủy lịch, hệ thống yêu cầu nhập lý do công khai để doanh nghiệp tự xem khi tra cứu bằng SĐT.',
-        'Dùng mục Chờ hậu kiểm Điều 9 cho các sự kiện đã diễn ra để nghiệm thu mặt bằng và cập nhật trạng thái hoàn tất.',
+        'Kiểm tra cảnh báo hồ sơ gửi gấp (< 10 ngày), yêu cầu ký 3 bên (Booth/Backdrop) và link hồ sơ Drive trước khi duyệt.',
+        'Khi từ chối hoặc hủy lịch, nhập lý do rõ ràng để đơn vị tra cứu được bằng SĐT.',
       ],
-      tip: 'Mọi thao tác duyệt, từ chối và xuất biểu mẫu đều được đồng bộ real-time sang Lịch công khai /su-kien/ và lưu vào Nhật ký thông báo.',
+      tip: 'Mọi thay đổi trạng thái được cập nhật ngay sang lịch công khai /su-kien/ và lưu vào Nhật ký hệ thống.',
     },
   },
   {
     match: (p) => p.startsWith('/admin/led'),
     guide: {
       scopeLabel: 'Admin · Màn hình LED',
-      title: 'Quy trình Kiểm duyệt File & Lịch Màn hình LED Nhà H',
+      title: 'Hướng dẫn duyệt lịch Màn hình LED Nhà H',
       steps: [
-        'Mở link Google Drive đơn vị gửi, đối chiếu thông số 3328 × 832 px (tách 2 vùng 768px + 64px).',
-        'Bấm Duyệt trình chiếu để khóa khung giờ công khai hoặc Yêu cầu chỉnh sửa kèm ghi chú cụ thể.',
+        'Mở link Google Drive đơn vị gửi, kiểm tra đúng kích thước 3328 × 832 px (phần trên 768 px, dải dưới 64 px).',
+        'Bấm Duyệt trình chiếu để giữ khung giờ hoặc Yêu cầu chỉnh sửa kèm ghi chú cụ thể.',
       ],
       tip: 'Cán bộ có thể tự thêm lịch nội bộ khẩn cho Nhà trường trực tiếp tại bảng này.',
     },
@@ -169,25 +168,25 @@ const ROUTE_GUIDES: Array<{ match: (path: string) => boolean; guide: RouteGuideS
   {
     match: (p) => p.startsWith('/admin/photo-booking'),
     guide: {
-      scopeLabel: 'Admin · Chụp hình Sự kiện',
-      title: 'Điều phối Lịch Chụp hình từ Khoa / Viện',
+      scopeLabel: 'Admin · Đặt lịch chụp hình',
+      title: 'Hướng dẫn sắp xếp lịch chụp hình',
       steps: [
-        'Tiếp nhận yêu cầu chụp hình trực tuyến (tối thiểu trước 7 ngày), kiểm tra cảnh báo trùng giờ và phân công nhiếp ảnh gia phụ trách.',
-        'Sau khi tác nghiệp xong, gắn link Album ảnh Google Photos và chuyển trạng thái Đã chụp & trả ảnh để đơn vị nhận link qua email & tra cứu.',
+        'Xem yêu cầu chụp hình từ Khoa/Viện (gửi trước tối thiểu 7 ngày), kiểm tra trùng giờ và phân công người chụp.',
+        'Sau sự kiện, dán link Album Google Photos và chuyển sang Đã trả ảnh để đơn vị tra cứu.',
       ],
-      tip: 'Có thể bấm + Tạo lịch chụp để nhập nhanh yêu cầu khẩn qua điện thoại hoặc bấm Đẩy sang Việc cá nhân để ghi nhận vào báo cáo tháng.',
+      tip: 'Có thể bấm + Tạo lịch chụp để nhập nhanh yêu cầu qua điện thoại hoặc đẩy sang việc cá nhân.',
     },
   },
   {
     match: (p) => p.startsWith('/admin/schedule'),
     guide: {
-      scopeLabel: 'Admin · Nhiếp ảnh',
-      title: 'Hướng dẫn Đồng bộ Lịch Chụp hình & Khớp Album ICC',
+      scopeLabel: 'Admin · Nhiếp ảnh sự kiện',
+      title: 'Hướng dẫn xem lịch chụp & gắn Album ảnh',
       steps: [
-        'Chọn tháng/tuần để hệ thống tải lịch công tác mới nhất và tự động đối chiếu Album ảnh từ Kho ICC.',
-        'Ghim thủ công Album chuẩn hoặc bấm Xuất Word / Nạp việc để đưa đầu việc sang Báo cáo tháng.',
+        'Chọn tháng/tuần để xem lịch công tác mới nhất và tự đối chiếu Album ảnh từ Kho ICC.',
+        'Gắn thêm link Album nếu cần hoặc bấm Xuất Word / Nạp việc để đưa vào báo cáo tháng.',
       ],
-      tip: 'Dùng nút xuất file .ics nếu muốn đồng bộ lịch chụp nhanh sang Google Calendar cá nhân.',
+      tip: 'Dùng nút xuất file .ics nếu muốn đưa lịch chụp sang Google Calendar cá nhân.',
     },
   },
   {
@@ -206,49 +205,49 @@ const ROUTE_GUIDES: Array<{ match: (path: string) => boolean; guide: RouteGuideS
     match: (p) => p.startsWith('/admin/report'),
     guide: {
       scopeLabel: 'Admin · Trung tâm Báo cáo',
-      title: 'Biên tập & Kết xuất Báo cáo Chuyên đề',
+      title: 'Hướng dẫn xuất Báo cáo tháng',
       steps: [
-        'Chọn trực tiếp từng loại báo cáo tại nhóm menu "Trung tâm Báo cáo" trên thanh bên trái.',
-        'Kiểm tra Tháng/Năm cần tổng hợp (tự đồng bộ giữa các báo cáo) và tùy chỉnh nội dung trước khi kết xuất.',
-        'Xuất file Word (.docx), Excel (.xlsx) hoặc sao chép theo đúng thể thức từng phân hệ.',
+        'Chọn loại báo cáo trong nhóm "Trung tâm Báo cáo" ở thanh menu bên trái.',
+        'Chọn đúng Tháng/Năm cần tổng hợp và chỉnh sửa lại các mục trước khi tải file.',
+        'Xuất file Word (.docx) hoặc Excel (.xlsx) theo mẫu có sẵn.',
       ],
-      tip: 'Mỗi phân hệ báo cáo có URL độc lập để mở nhanh hoặc ghim bookmark trình duyệt.',
+      tip: 'Mỗi loại báo cáo có đường dẫn riêng để mở nhanh khi cần.',
     },
   },
   {
     match: (p) => p.startsWith('/admin/union'),
     guide: {
       scopeLabel: 'Admin · Tổ Công đoàn',
-      title: 'Quản lý Đoàn viên & Hoạt động Công đoàn ICC',
+      title: 'Hướng dẫn quản lý Tổ Công đoàn',
       steps: [
-        'Nhập Mã PIN Tổ trưởng để mở khóa quyền chỉnh sửa danh sách đoàn viên và dọn/xóa dữ liệu.',
-        'Ghi nhận các hoạt động sinh hoạt, chăm lo, phong trào và nạp vào Báo cáo tháng hoặc xuất Word.',
+        'Nhập mã PIN Tổ trưởng để mở quyền chỉnh sửa danh sách đoàn viên.',
+        'Ghi nhận các hoạt động sinh hoạt, chăm lo và đưa vào báo cáo khi cần.',
       ],
-      tip: 'Nhớ khóa lại quyền Tổ trưởng sau khi hoàn tất chỉnh sửa trên máy tính dùng chung.',
+      tip: 'Khóa lại quyền Tổ trưởng sau khi hoàn tất chỉnh sửa trên máy tính dùng chung.',
     },
   },
   {
     match: (p) => p.startsWith('/system-admin'),
     guide: {
-      scopeLabel: 'Quản trị cấp cao · System Admin',
-      title: 'Cấu hình Hệ thống, Nhật ký & Phân quyền ICC',
+      scopeLabel: 'Quản trị hệ thống',
+      title: 'Cấu hình chung, Nhật ký & Phân quyền',
       steps: [
-        'Cập nhật số Hotline điều phối, chế độ kiểm tra 10 ngày làm việc (Cảnh báo mềm / Bắt buộc chặt) và EmailJS Service / Template.',
-        'Theo dõi nhật ký vận hành trực tiếp, kiểm tra quy tắc bảo mật Firestore và đặt lại dữ liệu mẫu cá nhân khi cần.',
+        'Cập nhật số Hotline, quy định gửi hồ sơ trước 10 ngày làm việc và cấu hình gửi email.',
+        'Xem nhật ký hoạt động, kiểm tra phân quyền và xử lý dữ liệu khi cần.',
       ],
-      tip: 'Trang này chỉ mở cho tài khoản Quản trị cấp cao (Google Allowlist); cấu hình Hotline đồng bộ trực tiếp sang /su-kien/.',
+      tip: 'Trang này chỉ mở cho tài khoản quản trị cấp cao; số Hotline sẽ hiển thị trực tiếp trên cổng công khai /su-kien/.',
     },
   },
   {
     match: (p) => p.startsWith('/admin'),
     guide: {
-      scopeLabel: 'Admin · Bàn làm việc ICC',
-      title: 'Hướng dẫn Bàn làm việc & Trung tâm Thông báo',
+      scopeLabel: 'Admin · Bàn làm việc',
+      title: 'Hướng dẫn sử dụng',
       steps: [
-        'Theo dõi Chuông Thông báo trên thanh đỉnh trang để nắm ngay: Hồ sơ Sự kiện mới, Đăng ký Màn hình LED chờ duyệt và Công việc đến hạn hôm nay.',
-        'Sử dụng menu bên trái để chuyển nhanh giữa Việc cá nhân, Nhật ký, Việc định kỳ và các phân hệ Nghiệp vụ ICC.',
+        'Xem thông báo ở góc trên để nắm nhanh hồ sơ mới, lịch LED chờ duyệt và công việc đến hạn hôm nay.',
+        'Dùng menu bên trái để chuyển giữa việc cá nhân và các mảng công tác của trung tâm.',
       ],
-      tip: 'Dữ liệu thay đổi trên các phân hệ công tác được lưu đồng bộ real-time trên Firestore.',
+      tip: 'Mọi thay đổi đều được lưu tự động.',
     },
   },
 ];

@@ -698,7 +698,7 @@ export default function UnionPage() {
           </div>
           <h2 className="union-pin-gate-title">Tổ Công đoàn</h2>
           <p className="union-pin-gate-desc">
-            Phân hệ quản trị dành riêng cho Tổ trưởng Công đoàn. Vui lòng nhập mã PIN bảo mật để tiếp tục.
+            Nhập mã PIN Tổ trưởng Công đoàn để mở quyền chỉnh sửa.
           </p>
 
           <form onSubmit={handleVerifyPin} className="union-pin-gate-form">
@@ -766,7 +766,7 @@ export default function UnionPage() {
               type="button"
               className="union-danger-btn"
               onClick={() => handleWipeAllUnionData()}
-              title="Dọn sạch sẽ 100% toàn bộ đoàn viên và hoạt động mẫu trong tài khoản"
+              title="Xóa toàn bộ đoàn viên và hoạt động mẫu"
               style={{ fontWeight: 700 }}
             >
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">

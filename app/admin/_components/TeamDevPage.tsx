@@ -41,10 +41,10 @@ export default function TeamDevPage({
               Nhiếp ảnh Sự kiện
             </Link>
             <Link href="/admin/business/" className="biz-tab" style={{ textDecoration: 'none' }}>
-              Sự kiện Doanh nghiệp
+              Đặt bàn sự kiện
             </Link>
             <Link href="/admin/help/" className="biz-tab" style={{ textDecoration: 'none' }}>
-              Trung tâm Trợ giúp &rarr;
+              Trợ giúp &rarr;
             </Link>
           </div>
 
@@ -75,7 +75,7 @@ export default function TeamDevPage({
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-              <span className="biz-badge is-info">Giai đoạn 2 · Số hóa Quy trình ICC</span>
+              <span className="biz-badge is-info">Đang xây dựng</span>
               <span className="biz-badge is-gray">{phaseName}</span>
             </div>
             <h2 style={{ margin: '2px 0 0', fontSize: 17, fontWeight: 800, color: '#0f172a' }}>
@@ -141,29 +141,29 @@ export default function TeamDevPage({
             }}
           >
             <h4 style={{ margin: 0, fontSize: 14, fontWeight: 800, color: '#0f172a' }}>
-              Lộ trình Phát triển Hệ sinh thái ICC WorkFlow
+              Kế hoạch triển khai
             </h4>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
               <div style={{ padding: 12, borderRadius: 6, border: '1px solid #bbf7d0', background: '#f0fdf4' }}>
                 <div style={{ fontSize: 11, fontWeight: 800, color: '#15803d', textTransform: 'uppercase' }}>
-                  Giai đoạn 1 · Hoàn thành
+                  Giai đoạn 1 · Đã xong
                 </div>
                 <div style={{ fontWeight: 700, fontSize: 13, color: '#0f172a', marginTop: 3 }}>
-                  Số hóa Bàn làm việc, Nghiệp vụ DN, LED &amp; Nhiếp ảnh
+                  Việc cá nhân, Đặt bàn, LED &amp; Nhiếp ảnh
                 </div>
                 <p style={{ margin: '4px 0 0', fontSize: 12, color: '#475569', lineHeight: 1.45 }}>
-                  Đồng bộ lịch công tác, Chrome Extension chống trùng lặp và Trung tâm Báo cáo chuẩn ICC.
+                  Đồng bộ lịch công tác, tiện ích Chrome lấy lịch và xuất báo cáo tháng.
                 </p>
               </div>
               <div style={{ padding: 12, borderRadius: 6, border: '1px solid #bfdbfe', background: '#eff6ff' }}>
                 <div style={{ fontSize: 11, fontWeight: 800, color: '#21409a', textTransform: 'uppercase' }}>
-                  Giai đoạn 2 · Đang triển khai
+                  Giai đoạn 2 · Đang làm
                 </div>
                 <div style={{ fontWeight: 700, fontSize: 13, color: '#0f172a', marginTop: 3 }}>
                   {phaseName}
                 </div>
                 <p style={{ margin: '4px 0 0', fontSize: 12, color: '#475569', lineHeight: 1.45 }}>
-                  Thiết kế cấu trúc dữ liệu, quy trình duyệt sản phẩm và quản lý ca trực / cộng tác viên thực tế.
+                  Hoàn thiện biểu mẫu nhập liệu, phân công lịch quay và quản lý cộng tác viên.
                 </p>
               </div>
               <div style={{ padding: 12, borderRadius: 6, border: '1px solid #e2e8f0', background: '#f8fafc' }}>
@@ -171,10 +171,10 @@ export default function TeamDevPage({
                   Giai đoạn 3 · Quý 2/2027
                 </div>
                 <div style={{ fontWeight: 700, fontSize: 13, color: '#0f172a', marginTop: 3 }}>
-                  Cổng Tác nghiệp Liên thông Toàn Trung tâm
+                  Kết nối dữ liệu giữa các tổ
                 </div>
                 <p style={{ margin: '4px 0 0', fontSize: 12, color: '#475569', lineHeight: 1.45 }}>
-                  Đồng bộ 4 tổ tác nghiệp thành một nền tảng điều phối nghiệp vụ truyền thông thống nhất.
+                  Gộp lịch tác nghiệp và số liệu báo cáo giữa các tổ trong trung tâm.
                 </p>
               </div>
             </div>

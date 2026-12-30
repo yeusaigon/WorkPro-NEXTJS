@@ -862,9 +862,9 @@ export default function TemplatesPage() {
                   Nếu bạn có một công việc định kỳ có cấu trúc tương tự công việc hiện có, hãy dùng nút <strong>&ldquo;Nhân bản&rdquo;</strong> để sao chép nhanh và chỉnh sửa lại nội dung cần thiết.
                 </p>
 
-                <h4 className="templates-guide-subtitle">Tiết kiệm tối đa thời gian</h4>
+                <h4 className="templates-guide-subtitle">Tạo nhanh mẫu báo cáo</h4>
                 <p className="templates-guide-text">
-                  Chỉ cần thiết lập danh sách công việc thường kỳ một lần, mỗi tháng bạn chỉ mất chưa đầy 30 giây để hoàn thiện đầy đủ nội dung báo cáo công việc tháng.
+                  Chỉ cần tạo danh sách việc lặp lại một lần để sao chép nhanh vào các tháng sau.
                 </p>
               </div>
             </div>
