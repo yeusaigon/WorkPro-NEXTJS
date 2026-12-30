@@ -220,10 +220,10 @@ const ROUTE_GUIDES: Array<{ match: (path: string) => boolean; guide: RouteGuideS
       scopeLabel: 'Admin · Tổ Công đoàn',
       title: 'Hướng dẫn quản lý Tổ Công đoàn',
       steps: [
-        'Cập nhật danh sách đoàn viên và ghi nhận các hoạt động sinh hoạt, chăm lo theo tháng.',
+        'Mục này chỉ dành cho Tổ trưởng Công đoàn phụ trách cập nhật danh sách đoàn viên và hoạt động của tổ.',
         'Chọn hoạt động cần tổng hợp để đưa vào báo cáo tháng hoặc xuất file Word.',
       ],
-      tip: 'Có thể dùng mẫu hoạt động có sẵn để tạo nhanh các đầu việc định kỳ hàng tháng.',
+      tip: 'Chỉ Tổ trưởng Công đoàn phụ trách thực hiện chỉnh sửa và chốt số liệu tại mục này.',
     },
   },
   {

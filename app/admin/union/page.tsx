@@ -658,6 +658,7 @@ export default function UnionPage() {
         <div className="union-header-title">
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
             <h1>Tổ Công đoàn</h1>
+            <span className="union-badge-unit">Chỉ dành cho Tổ trưởng Công đoàn phụ trách</span>
           </div>
         </div>
 
