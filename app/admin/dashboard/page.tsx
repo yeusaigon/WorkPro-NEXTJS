@@ -4,36 +4,30 @@ import '../report/report.css';
 import './exec-dashboard.css';
 import Link from 'next/link';
 import { onAuthStateChanged, type User } from 'firebase/auth';
-import { collection, getDocs, limit, onSnapshot, orderBy, query } from 'firebase/firestore';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { collection, onSnapshot } from 'firebase/firestore';
+import { useEffect, useMemo, useState } from 'react';
 import { isAuthorizedIccUser } from '@/lib/admin-auth-guard';
 import {
-  EVENT_LOGS_COLLECTION,
   STATUS_LABELS,
   formatDisplayDate,
   getTodayIso,
 } from '@/lib/event-booking-constants';
 import { subscribeAdminRegistrations } from '@/lib/event-booking-service';
-import type { EventActivityLog, EventRegistrationRecord } from '@/lib/event-booking-types';
+import type { EventRegistrationRecord } from '@/lib/event-booking-types';
 import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase';
-import { LED_STATUS_LABELS } from '@/lib/led-booking-constants';
+import { LED_STATUS_LABELS, calcLedDurationMinutes } from '@/lib/led-booking-constants';
 import { subscribeLedBookingsAdmin, type LedBookingRecord } from '@/lib/led-booking-service';
-import { calcLedDurationMinutes } from '@/lib/led-booking-constants';
 import { PHOTO_STATUS_LABELS } from '@/lib/photo-booking-constants';
 import {
   subscribePhotoBookingsAdmin,
   type PhotoBookingRecord,
 } from '@/lib/photo-booking-service';
-import { fetchLiveJsonData } from '@/lib/live-data-fetcher';
-import { fetchMonthEventsFromGoogleSheet, processPhotoEvents } from '@/lib/photo-sheet-fetcher';
 import { useReportPeriodState } from '../report/_components/ReportSectionShell';
-import type { IUHNewsItem } from '../report/_components/NewsWebsiteReport';
 
 const MONTH_LABELS = Array.from({ length: 12 }, (_, idx) => `Tháng ${String(idx + 1).padStart(2, '0')}`);
 
 interface TaskSummaryState {
   doing: number;
-  dueHigh: number;
   monthTotal: number;
   monthCompleted: number;
   monthOnTime: number;
@@ -53,29 +47,6 @@ interface AttentionQueueItem {
   href: string;
 }
 
-interface DataStreamEvent {
-  id: string;
-  sortKey: string;
-  module: 'biz' | 'led' | 'photo' | 'news';
-  moduleLabel: string;
-  title: string;
-  detail: string;
-  timeDisplay: string;
-  href: string;
-}
-
-function formatIsoStampShort(raw?: string): string {
-  if (!raw) return '--';
-  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return formatDisplayDate(raw);
-  const dt = new Date(raw);
-  if (Number.isNaN(dt.getTime())) return raw.slice(0, 16);
-  const dd = String(dt.getDate()).padStart(2, '0');
-  const mm = String(dt.getMonth() + 1).padStart(2, '0');
-  const hh = String(dt.getHours()).padStart(2, '0');
-  const min = String(dt.getMinutes()).padStart(2, '0');
-  return `${hh}:${min} · ${dd}/${mm}`;
-}
-
 export default function ExecutiveDashboardPage() {
   const todayIso = getTodayIso();
   const { selMonth, setSelMonth, selYear, setSelYear } = useReportPeriodState();
@@ -91,14 +62,7 @@ export default function ExecutiveDashboardPage() {
   const [bizRecords, setBizRecords] = useState<EventRegistrationRecord[]>([]);
   const [ledRecords, setLedRecords] = useState<LedBookingRecord[]>([]);
   const [photoRecords, setPhotoRecords] = useState<PhotoBookingRecord[]>([]);
-  const [activityLogs, setActivityLogs] = useState<EventActivityLog[]>([]);
   const [rawTasks, setRawTasks] = useState<Array<Record<string, unknown>>>([]);
-
-  // External & Monthly Batch Feeds (Photo Google Sheet, Website JSON, Union)
-  const [loadingFeeds, setLoadingFeeds] = useState(false);
-  const [photoStats, setPhotoStats] = useState({ events: 0, sessions: 0 });
-  const [newsList, setNewsList] = useState<IUHNewsItem[]>([]);
-  const [unionStats, setUnionStats] = useState({ total: 0, cost: 0, members: 0 });
 
   useEffect(() => {
     const auth = getFirebaseAuth();
@@ -128,21 +92,6 @@ export default function ExecutiveDashboardPage() {
       (err) => console.warn('[Dashboard] Photo booking listener warning:', err.message),
     );
 
-    const qLogs = query(
-      collection(db, EVENT_LOGS_COLLECTION),
-      orderBy('timestamp', 'desc'),
-      limit(12),
-    );
-    const unsubLogs = onSnapshot(
-      qLogs,
-      (snap) => {
-        setActivityLogs(
-          snap.docs.map((d) => ({ ...(d.data() as EventActivityLog), id: d.id })),
-        );
-      },
-      (err) => console.warn('[Dashboard] Activity log listener warning:', err.message),
-    );
-
     const unsubTasks = onSnapshot(
       collection(db, 'users', user.uid, 'tasks'),
       (snap) => {
@@ -159,58 +108,9 @@ export default function ExecutiveDashboardPage() {
       unsubBiz();
       unsubLed();
       unsubPhoto();
-      unsubLogs();
       unsubTasks();
     };
   }, [authChecked, user]);
-
-  // Period-Scoped External Feeds (Photo Google Sheet + Website JSON + Union)
-  const loadMonthlyFeeds = useCallback(async (forceRefresh = false) => {
-    if (!user) return;
-    setLoadingFeeds(true);
-    const db = getFirebaseDb();
-    try {
-      const [photoRes, newsRes, unionRes] = await Promise.allSettled([
-        fetchMonthEventsFromGoogleSheet(selYear, mNum),
-        fetchLiveJsonData<IUHNewsItem>('iuh_news.json', { forceRefresh }),
-        Promise.all([
-          getDocs(collection(db, 'users', user.uid, 'union_activities')),
-          getDocs(collection(db, 'users', user.uid, 'union_members')),
-        ]),
-      ]);
-
-      if (photoRes.status === 'fulfilled') {
-        const processed = processPhotoEvents(photoRes.value, selYear, mNum, 'all');
-        setPhotoStats({ events: processed.length, sessions: photoRes.value.length });
-      }
-      if (newsRes.status === 'fulfilled') {
-        setNewsList(newsRes.value);
-      }
-      if (unionRes.status === 'fulfilled') {
-        const [actSnap, memSnap] = unionRes.value;
-        let uTotal = 0;
-        let uCost = 0;
-        actSnap.docs.forEach((d) => {
-          const data = d.data();
-          if (data.year === selYear && data.month === mNum) {
-            uTotal += 1;
-            uCost += Number(data.cost || 0);
-          }
-        });
-        setUnionStats({ total: uTotal, cost: uCost, members: memSnap.docs.length });
-      }
-    } finally {
-      setLoadingFeeds(false);
-    }
-  }, [user, selYear, mNum]);
-
-  useEffect(() => {
-    if (!authChecked || !user) return;
-    const raf = requestAnimationFrame(() => {
-      void loadMonthlyFeeds();
-    });
-    return () => cancelAnimationFrame(raf);
-  }, [authChecked, user, loadMonthlyFeeds]);
 
   // Derived Real-time Operational Pipeline Metrics + Period Summary
   const metrics = useMemo(() => {
@@ -221,8 +121,6 @@ export default function ExecutiveDashboardPage() {
     let bizRushPending = 0;
     let bizMonthTotal = 0;
     let bizMonthProcessed = 0;
-    let bizMonthApproved = 0;
-    const bizMonthCompanies = new Set<string>();
 
     for (const r of validBiz) {
       if (r.status === 'pending') {
@@ -237,9 +135,6 @@ export default function ExecutiveDashboardPage() {
       if (r.date.startsWith(periodPrefix)) {
         bizMonthTotal += 1;
         if (r.status !== 'pending') bizMonthProcessed += 1;
-        if (r.status === 'approved' || r.status === 'completed') bizMonthApproved += 1;
-        const cKey = r.companyName.trim().toLowerCase();
-        if (cKey) bizMonthCompanies.add(cKey);
       }
     }
 
@@ -250,7 +145,6 @@ export default function ExecutiveDashboardPage() {
     let ledMonthProcessed = 0;
     let ledMonthApproved = 0;
     let ledMonthMinutes = 0;
-    const ledMonthUnits = new Set<string>();
 
     for (const b of ledRecords) {
       if (b.status === 'pending') ledPending += 1;
@@ -264,14 +158,11 @@ export default function ExecutiveDashboardPage() {
           ledMonthApproved += 1;
           ledMonthMinutes += calcLedDurationMinutes(b.timeStart, b.timeEnd);
         }
-        const uKey = b.unitName.trim().toLowerCase();
-        if (uKey) ledMonthUnits.add(uKey);
       }
     }
 
     const taskStats: TaskSummaryState = {
       doing: 0,
-      dueHigh: 0,
       monthTotal: 0,
       monthCompleted: 0,
       monthOnTime: 0,
@@ -280,21 +171,11 @@ export default function ExecutiveDashboardPage() {
     for (const t of rawTasks) {
       const status = String(t.status || '');
       const dateStr = String(t.endDate || t.startDate || t.dueDate || '').slice(0, 10);
-      const priority = String(t.priority || '');
       const isDone = status === 'done' || status === 'completed';
       if (!isDone) {
         taskStats.doing += 1;
         if (dateStr && dateStr < todayIso) {
           taskStats.monthOverdue += 1;
-        }
-        if (
-          (dateStr && dateStr <= todayIso) ||
-          priority === 'high' ||
-          priority === 'urgent' ||
-          priority === 'Khẩn cấp' ||
-          priority === 'Quan trọng'
-        ) {
-          taskStats.dueHigh += 1;
         }
       }
       if (dateStr.startsWith(periodPrefix)) {
@@ -336,50 +217,35 @@ export default function ExecutiveDashboardPage() {
       }
     }
 
-    const monthNews = newsList.filter((i) => i.date?.startsWith(periodPrefix));
-    const newsViews = monthNews.reduce((sum, i) => sum + (i.views || 0), 0);
-
     return {
       biz: {
         pending: bizPending,
         coordinating: bizCoordinating,
         approvedUpcoming: bizApprovedUpcoming,
         rushPending: bizRushPending,
-        monthTotal: bizMonthTotal,
         monthProcessedPct:
           bizMonthTotal > 0 ? Math.round((bizMonthProcessed / bizMonthTotal) * 100) : 0,
-        monthApproved: bizMonthApproved,
-        monthCompanies: bizMonthCompanies.size,
         activeTotal: bizPending + bizCoordinating + bizApprovedUpcoming,
       },
       led: {
         pending: ledPending,
         rejected: ledRejected,
         todayApproved: ledTodayApproved,
-        monthTotal: ledMonthTotal,
         monthProcessedPct:
           ledMonthTotal > 0 ? Math.round((ledMonthProcessed / ledMonthTotal) * 100) : 0,
         monthApproved: ledMonthApproved,
         monthHours: Math.round((ledMonthMinutes / 60) * 10) / 10,
-        monthUnits: ledMonthUnits.size,
       },
       photo: {
         pending: photoPending,
         approvedUpcoming: photoApprovedUpcoming,
         completedMonth: photoCompletedMonth,
-        monthTotal: photoMonthTotal,
         monthProcessedPct:
           photoMonthTotal > 0 ? Math.round((photoMonthProcessed / photoMonthTotal) * 100) : 0,
       },
       tasks: taskStats,
-      news: {
-        total: monthNews.length,
-        news: monthNews.filter((i) => i.type === 'tin_tuc').length,
-        notify: monthNews.filter((i) => i.type === 'thong_bao').length,
-        views: newsViews,
-      },
     };
-  }, [bizRecords, ledRecords, photoRecords, rawTasks, newsList, periodPrefix, todayIso]);
+  }, [bizRecords, ledRecords, photoRecords, rawTasks, periodPrefix, todayIso]);
 
   // Unified Priority Attention Queue (Live Actions + Upcoming)
   const attentionQueue = useMemo<AttentionQueueItem[]>(() => {
@@ -508,53 +374,6 @@ export default function ExecutiveDashboardPage() {
       .slice(0, 6);
   }, [bizRecords, ledRecords, photoRecords, todayIso]);
 
-  // Unified Live System Data Flow Stream (compact preview — full history on /admin/dashboard/logs/)
-  const dataStream = useMemo<DataStreamEvent[]>(() => {
-    const feed: DataStreamEvent[] = [];
-
-    for (const log of activityLogs) {
-      feed.push({
-        id: `log_${log.id || log.timestamp}`,
-        sortKey: log.timestamp || '',
-        module: 'biz',
-        moduleLabel: 'Doanh nghiệp',
-        title: `${log.actorName || 'Hệ thống'} · ${log.refCode || 'Hồ sơ DN'}`,
-        detail: log.details,
-        timeDisplay: formatIsoStampShort(log.timestamp),
-        href: log.refCode ? `/admin/business/?ref=${encodeURIComponent(log.refCode)}` : '/admin/business/',
-      });
-    }
-
-    for (const b of ledRecords.slice(0, 6)) {
-      const ts = b.updatedAt || b.createdAt || b.date;
-      feed.push({
-        id: `led_s_${b.id}`,
-        sortKey: ts,
-        module: 'led',
-        moduleLabel: 'LED',
-        title: `${b.unitName} · ${LED_STATUS_LABELS[b.status]}`,
-        detail: `${b.programTitle} (${formatDisplayDate(b.date)} · ${b.timeStart}–${b.timeEnd})`,
-        timeDisplay: formatIsoStampShort(ts),
-        href: '/admin/led/',
-      });
-    }
-
-    newsList.slice(0, 4).forEach((n, idx) => {
-      feed.push({
-        id: `news_s_${idx}_${n.id || n.title}`,
-        sortKey: n.date || '',
-        module: 'news',
-        moduleLabel: 'Website',
-        title: n.title,
-        detail: `${n.views ? `${n.views.toLocaleString('vi-VN')} lượt xem · ` : ''}${formatDisplayDate(n.date || '')}`,
-        timeDisplay: formatIsoStampShort(n.date),
-        href: '/admin/report/news/',
-      });
-    });
-
-    return feed.sort((a, b) => b.sortKey.localeCompare(a.sortKey)).slice(0, 5);
-  }, [activityLogs, ledRecords, newsList]);
-
   const bizPipeDenom = Math.max(1, metrics.biz.activeTotal);
   const ledPipeDenom = Math.max(1, metrics.led.pending + metrics.led.rejected + metrics.led.monthApproved);
   const photoPipeDenom = Math.max(
@@ -581,7 +400,7 @@ export default function ExecutiveDashboardPage() {
               <p className="dash-subtitle">
                 <span className="dash-live-dot" aria-hidden="true" />
                 <span>
-                  Giám sát thời gian thực 6 phân hệ · Hôm nay {formatDisplayDate(todayIso)}
+                  Giám sát hồ sơ &amp; tác nghiệp thời gian thực · Hôm nay {formatDisplayDate(todayIso)}
                 </span>
               </p>
             </div>
@@ -616,19 +435,6 @@ export default function ExecutiveDashboardPage() {
                 ))}
               </select>
             </div>
-
-            <button
-              type="button"
-              className="rp-btn-action"
-              onClick={() => void loadMonthlyFeeds(true)}
-              disabled={loadingFeeds}
-            >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                <path d="M23 4v6h-6M1 20v-6h6" />
-                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
-              </svg>
-              <span>{loadingFeeds ? 'Đang đồng bộ...' : 'Làm mới nguồn ngoài'}</span>
-            </button>
           </div>
         </div>
 
@@ -865,162 +671,8 @@ export default function ExecutiveDashboardPage() {
             </div>
           </section>
 
-          {/* BLOCK 2: 6-Pillar Monthly Summary */}
-          <section aria-label="Tổng hợp số liệu theo tháng">
-            <div className="dash-section-head">
-              <h2 className="dash-section-title">
-                Sản lượng 6 phân hệ — Tháng {monthStr}/{yearStr}
-              </h2>
-              <span className="dash-section-note">Truy cập nhanh từng báo cáo chuyên sâu</span>
-            </div>
-
-            <div className="rp-kpi-grid rp-kpi-grid-3col">
-              {/* Card 1: Doanh nghiệp */}
-              <div className="rp-kpi-card">
-                <div className="rp-kpi-header">
-                  <span className="rp-kpi-badge kpi-teal" style={{ background: '#f0fdfa', color: '#0f766e' }}>
-                    Sự kiện Doanh nghiệp
-                  </span>
-                </div>
-                <div className="rp-kpi-value">{metrics.biz.monthTotal}</div>
-                <div className="rp-kpi-label">
-                  Hồ sơ mặt bằng ({metrics.biz.monthCompanies} đơn vị)
-                </div>
-                <div className="rp-kpi-footer">
-                  <span>
-                    Đã duyệt / xong: <strong>{metrics.biz.monthApproved}</strong>
-                  </span>
-                  <div className="dash-kpi-actions">
-                    <Link href="/admin/business/" className="dash-kpi-action-link dash-kpi-action-muted">
-                      Điều phối
-                    </Link>
-                    <Link href="/admin/report/business/" className="dash-kpi-action-link">
-                      Báo cáo &rarr;
-                    </Link>
-                  </div>
-                </div>
-              </div>
-
-              {/* Card 2: LED */}
-              <div className="rp-kpi-card">
-                <div className="rp-kpi-header">
-                  <span className="rp-kpi-badge kpi-blue">Màn hình LED</span>
-                </div>
-                <div className="rp-kpi-value">{metrics.led.monthTotal}</div>
-                <div className="rp-kpi-label">
-                  Lượt đăng ký ({metrics.led.monthHours} giờ duyệt)
-                </div>
-                <div className="rp-kpi-footer">
-                  <span>
-                    Đơn vị dùng: <strong>{metrics.led.monthUnits}</strong>
-                  </span>
-                  <div className="dash-kpi-actions">
-                    <Link href="/admin/led/" className="dash-kpi-action-link dash-kpi-action-muted">
-                      Kiểm duyệt
-                    </Link>
-                    <Link href="/admin/report/led/" className="dash-kpi-action-link">
-                      Báo cáo &rarr;
-                    </Link>
-                  </div>
-                </div>
-              </div>
-
-              {/* Card 3: Nhiếp ảnh */}
-              <div className="rp-kpi-card">
-                <div className="rp-kpi-header">
-                  <span className="rp-kpi-badge kpi-purple">Nhiếp ảnh Sự kiện</span>
-                </div>
-                <div className="rp-kpi-value">{photoStats.events}</div>
-                <div className="rp-kpi-label">Sự kiện tác nghiệp chụp ảnh</div>
-                <div className="rp-kpi-footer">
-                  <span>
-                    Sheet: <strong>{photoStats.sessions}</strong> · Đặt web T{monthStr}:{' '}
-                    <strong>{metrics.photo.monthTotal}</strong>
-                  </span>
-                  <div className="dash-kpi-actions">
-                    <Link href="/admin/photo-booking/" className="dash-kpi-action-link dash-kpi-action-muted">
-                      Đặt lịch
-                    </Link>
-                    <Link href="/admin/schedule/" className="dash-kpi-action-link dash-kpi-action-muted">
-                      Lịch chụp
-                    </Link>
-                    <Link href="/admin/report/photo/" className="dash-kpi-action-link">
-                      Báo cáo &rarr;
-                    </Link>
-                  </div>
-                </div>
-              </div>
-
-              {/* Card 4: Website */}
-              <div className="rp-kpi-card">
-                <div className="rp-kpi-header">
-                  <span className="rp-kpi-badge kpi-emerald">Website &amp; Truyền thông</span>
-                </div>
-                <div className="rp-kpi-value">{metrics.news.total}</div>
-                <div className="rp-kpi-label">Tin bài xuất bản cổng IUH</div>
-                <div className="rp-kpi-footer">
-                  <span>
-                    <strong>{metrics.news.views.toLocaleString('vi-VN')}</strong> lượt xem
-                  </span>
-                  <div className="dash-kpi-actions">
-                    <Link href="/admin/news/" className="dash-kpi-action-link dash-kpi-action-muted">
-                      Tin tức
-                    </Link>
-                    <Link href="/admin/report/news/" className="dash-kpi-action-link">
-                      Báo cáo &rarr;
-                    </Link>
-                  </div>
-                </div>
-              </div>
-
-              {/* Card 5: Cá nhân */}
-              <div className="rp-kpi-card">
-                <div className="rp-kpi-header">
-                  <span className="rp-kpi-badge kpi-blue">Công việc Cá nhân</span>
-                </div>
-                <div className="rp-kpi-value">{metrics.tasks.monthCompleted}</div>
-                <div className="rp-kpi-label">Đầu việc hoàn thành trong tháng</div>
-                <div className="rp-kpi-footer">
-                  <span>
-                    Tổng tháng: <strong>{metrics.tasks.monthTotal}</strong>
-                  </span>
-                  <div className="dash-kpi-actions">
-                    <Link href="/admin/journal/" className="dash-kpi-action-link dash-kpi-action-muted">
-                      Nhật ký
-                    </Link>
-                    <Link href="/admin/report/personal/" className="dash-kpi-action-link">
-                      Báo cáo &rarr;
-                    </Link>
-                  </div>
-                </div>
-              </div>
-
-              {/* Card 6: Công đoàn */}
-              <div className="rp-kpi-card">
-                <div className="rp-kpi-header">
-                  <span className="rp-kpi-badge kpi-amber">Hoạt động Công đoàn</span>
-                </div>
-                <div className="rp-kpi-value">{unionStats.total}</div>
-                <div className="rp-kpi-label">Hoạt động sinh hoạt / chăm lo</div>
-                <div className="rp-kpi-footer">
-                  <span>
-                    Đoàn viên: <strong>{unionStats.members}</strong>
-                  </span>
-                  <div className="dash-kpi-actions">
-                    <Link href="/admin/union/" className="dash-kpi-action-link dash-kpi-action-muted">
-                      Công đoàn
-                    </Link>
-                    <Link href="/admin/report/union/" className="dash-kpi-action-link">
-                      Báo cáo &rarr;
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* BLOCK 3: Compact Attention Queue + Concise Data Flow Feed */}
-          <section className="rp-grid-2" aria-label="Hàng đợi ưu tiên và dòng dữ liệu">
+          {/* BLOCK 2: Compact Attention Queue */}
+          <section aria-label="Hàng đợi ưu tiên cần xử lý">
             <div className="rp-card">
               <div className="rp-card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <h3 className="rp-card-title">
@@ -1069,47 +721,6 @@ export default function ExecutiveDashboardPage() {
                         <div className="dash-feed-sub">{item.subtitle}</div>
                       </div>
                       <div className="dash-feed-time">{item.dateLabel}</div>
-                    </Link>
-                  ))
-                )}
-              </div>
-            </div>
-
-            <div className="rp-card">
-              <div className="rp-card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <h3 className="rp-card-title">
-                  Luồng Dữ liệu Mới nhất
-                </h3>
-                <Link href="/admin/dashboard/logs/" className="dash-pipe-link">
-                  Xem toàn bộ Nhật ký &rarr;
-                </Link>
-              </div>
-              <div className="dash-feed-list">
-                {dataStream.length === 0 ? (
-                  <div style={{ padding: 16, fontSize: 12.5, color: '#64748b', textAlign: 'center' }}>
-                    Chưa có nhật ký luồng dữ liệu mới.
-                  </div>
-                ) : (
-                  dataStream.map((ev) => (
-                    <Link key={ev.id} href={ev.href} className="dash-feed-row">
-                      <div className="dash-feed-main">
-                        <div className="dash-feed-title">
-                          <span
-                            className={`dash-mod-tag ${
-                              ev.module === 'biz'
-                                ? 'dash-mod-biz'
-                                : ev.module === 'led'
-                                  ? 'dash-mod-led'
-                                  : 'dash-mod-news'
-                            }`}
-                          >
-                            {ev.moduleLabel}
-                          </span>
-                          <span className="dash-feed-text-ellipsis">{ev.title}</span>
-                        </div>
-                        <div className="dash-feed-sub">{ev.detail}</div>
-                      </div>
-                      <div className="dash-feed-time">{ev.timeDisplay}</div>
                     </Link>
                   ))
                 )}
