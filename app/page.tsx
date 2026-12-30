@@ -389,11 +389,8 @@ export default function HomePage() {
                         <div className="wp-skeleton" style={{ height: 46 }} />
                       </div>
                     ) : todayPhotoEvents.length === 0 ? (
-                      <div className="iuh-empty-block">
-                        <p className="iuh-empty-title">Chưa ghi nhận lịch tác nghiệp hôm nay</p>
-                        <p className="iuh-empty-desc">
-                          Lịch công tác tuần của ICC chưa có sự kiện trong ngày hôm nay.
-                        </p>
+                      <div className="iuh-empty-block is-centered">
+                        <p className="iuh-empty-title">Chưa có lịch tác nghiệp</p>
                       </div>
                     ) : (
                       <div className="iuh-timeline-list">
